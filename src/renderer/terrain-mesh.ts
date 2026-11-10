@@ -121,10 +121,14 @@ export class TerrainMeshBuilder {
         }
         case 'BOTW_DIORAMA':
         default: {
-          if (tile.isWater && !tile.isShallowWater) {
+          // Écoulements de fluides [SPEC-FLU-001]
+          if (tile.fluid === 'LAVA') {
+            return COMMON_COLORS.LAVA_GLOW;
+          }
+          if (tile.fluid === 'WATER' && !tile.isShallowWater) {
             return COMMON_COLORS.WATER_DEEP;
           }
-          if (tile.isShallowWater) {
+          if (tile.fluid === 'WATER' && tile.isShallowWater) {
             return COMMON_COLORS.WATER_SHALLOW;
           }
 

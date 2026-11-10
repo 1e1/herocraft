@@ -22,6 +22,23 @@ export type LithologyType =
 
 export type CataclysmType = 'NONE' | 'CRATER' | 'VOLCANO' | 'RIFT';
 
+export type RoomPOIType = 
+  | 'ROOM_SPAWN' 
+  | 'ROOM_TREASURE_VAULT' 
+  | 'ROOM_MONSTER_LAIR' 
+  | 'ROOM_ANCIENT_SANCTUARY' 
+  | 'ROOM_WORKSHOP_CAMP' 
+  | 'ROOM_CATACLYSM_EPICENTER' 
+  | 'ROOM_AMBUSH_GLADE';
+
+export type CorridorType = 
+  | 'CORRIDOR_WINDING' 
+  | 'CORRIDOR_PLAIN' 
+  | 'CORRIDOR_GORGE' 
+  | 'CORRIDOR_BRIDGE';
+
+export type FluidType = 'NONE' | 'WATER' | 'LAVA';
+
 export interface CataclysmFeature {
   type: CataclysmType;
   centerX: number;
@@ -33,6 +50,7 @@ export interface CataclysmFeature {
 export interface FunctionalRoom {
   id: number;
   name: string;
+  poi: RoomPOIType;
   centerX: number;
   centerY: number;
   radiusX: number;
@@ -48,7 +66,16 @@ export type PropType =
   | 'RUIN_COLUMN' 
   | 'CAMP_FIRE_SITE' 
   | 'FLOWER_CLUSTER'
-  | 'REEDS';
+  | 'REEDS'
+  // Nouveaux props interactifs et destructibles [SPEC-PRP-001]
+  | 'BARREL'
+  | 'CRATE'
+  | 'TREASURE_CHEST'
+  | 'RUNIC_ALTAR'
+  | 'ORE_VEIN_IRON'
+  | 'ORE_VEIN_GOLD'
+  | 'MONSTER_BARRICADE'
+  | 'MONSTER_TOTEM';
 
 export interface TileData {
   x: number;
@@ -62,6 +89,8 @@ export interface TileData {
   lithology: LithologyType; // [SPEC-GEO-005] Type géologique du sous-sol
   roomId?: number;         // [SPEC-TOP-001] Salle HeroQuest d'appartenance
   isChokePoint?: boolean;  // [SPEC-TOP-001] Défilé ou passage stratégique
+  fluid: FluidType;        // [SPEC-FLU-001] Fluide actif (eau, lave ou aucun)
+  fluidDepth: number;      // Profondeur du fluide
   isWater: boolean;        // [SPEC-WAT-001]
   isShallowWater: boolean; // Gué franchissable
   isRiver: boolean;        // [SPEC-WAT-002]

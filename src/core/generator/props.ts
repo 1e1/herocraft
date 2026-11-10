@@ -1,9 +1,9 @@
 /**
- * [SPEC-GEO-002] & [SPEC-BLD-002] Distribution de la végétation et des décors
- * Algorithme par échantillonnage à bruit bleu, respectant les zones de spawn et de construction.
+ * [SPEC-PRP-001] Générateur de Props, Végétation et Éléments Destructibles
+ * Habillage thématique selon les salles HeroQuest (coffres, autels, tonneaux, barricades, filons).
  */
 import { PRNG } from '../math/prng';
-import { BiomeType, MAP_CONFIG, PropType } from '../types';
+import { BiomeType, FluidType, FunctionalRoom, MAP_CONFIG, PropType } from '../types';
 
 export class PropsGenerator {
   private prng: PRNG;
@@ -13,57 +13,100 @@ export class PropsGenerator {
   }
 
   /**
-   * Distribue les props décoratifs sur la grille
+   * Distribue les éléments de décor, destructibles et POIs thématiques
    */
   public generateProps(
     heightmap: number[][],
-    waterMap: boolean[][],
+    fluidMap: FluidType[][],
     shallowWaterMap: boolean[][],
     cliffMap: boolean[][],
     dominantBiome: BiomeType[][],
+    rooms: FunctionalRoom[],
     treeDensity = 0.12
   ): (PropType | null)[][] {
     const width = MAP_CONFIG.WIDTH;
     const height = MAP_CONFIG.HEIGHT;
     const props: (PropType | null)[][] = Array.from({ length: height }, () => new Array(width).fill(null));
 
+    // 1. Habillage thématique spécifique de chaque salle HeroQuest [SPEC-PRP-001]
+    for (const room of rooms) {
+      const cx = room.centerX;
+      const cy = room.centerY;
+
+      if (room.poi === 'ROOM_TREASURE_VAULT') {
+        // Coffre au trésor central
+        props[cy][cx] = 'TREASURE_CHEST';
+        // Caisses et tonneaux destructibles autour
+        if (cx - 1 >= 0) props[cy][cx - 1] = 'BARREL';
+        if (cx + 1 < width) props[cy][cx + 1] = 'CRATE';
+        if (cy - 1 >= 0) props[cy - 1][cx] = 'RUIN_COLUMN';
+        if (cy + 1 < height) props[cy + 1][cx] = 'RUIN_COLUMN';
+      } else if (room.poi === 'ROOM_MONSTER_LAIR') {
+        // Campement orque : Totem central et barricades
+        props[cy][cx] = 'MONSTER_TOTEM';
+        if (cx - 2 >= 0) props[cy][cx - 2] = 'MONSTER_BARRICADE';
+        if (cx + 2 < width) props[cy][cx + 2] = 'MONSTER_BARRICADE';
+        if (cy - 1 >= 0 && cx - 1 >= 0) props[cy - 1][cx - 1] = 'BARREL';
+      } else if (room.poi === 'ROOM_ANCIENT_SANCTUARY') {
+        // Autel runique sacré
+        props[cy][cx] = 'RUNIC_ALTAR';
+        if (cx - 2 >= 0) props[cy][cx - 2] = 'RUIN_COLUMN';
+        if (cx + 2 < width) props[cy][cx + 2] = 'RUIN_COLUMN';
+        if (cy - 2 >= 0) props[cy - 2][cx] = 'RUIN_COLUMN';
+        if (cy + 2 < height) props[cy + 2][cx] = 'RUIN_COLUMN';
+      } else if (room.poi === 'ROOM_AMBUSH_GLADE' || room.poi === 'ROOM_CATACLYSM_EPICENTER') {
+        // Filons de minerai récoltables
+        if (cx - 1 >= 0) props[cy][cx - 1] = 'ORE_VEIN_IRON';
+        if (cx + 1 < width) props[cy][cx + 1] = 'ORE_VEIN_GOLD';
+      }
+    }
+
+    // 2. Végétation sauvage et éléments disséminés
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {
-        const isWater = waterMap[y][x];
+        // Ne pas écraser les props de salle déjà posés
+        if (props[y][x] !== null) continue;
+
+        const fluid = fluidMap[y][x];
         const isShallow = shallowWaterMap[y][x];
         const isCliff = cliffMap[y][x];
         const biome = dominantBiome[y][x];
         const elev = heightmap[y][x];
 
-        // 1. Décoration aquatique (roseaux dans les gués/marais)
-        if (isShallow && (biome === 'SWAMP' || biome === 'PLAINS')) {
-          if (this.prng.next() < 0.18) {
+        // Éléments aquatiques
+        if (fluid === 'WATER' && isShallow) {
+          if (this.prng.next() < 0.16) {
             props[y][x] = 'REEDS';
-            continue;
           }
+          continue;
         }
 
-        // Pas d'arbres ou de rochers dans l'eau ou sur les falaises abruptes
-        if (isWater || isCliff) {
+        // Rien dans l'eau profonde ou la lave ardente
+        if (fluid === 'WATER' || fluid === 'LAVA' || isCliff) {
           continue;
         }
 
         const roll = this.prng.next();
 
-        // 2. Ruines antiques (rares colonnes de pierre taillée)
-        if (roll < 0.012 && elev > 0.35) {
+        // Ruines antiques clairsemées
+        if (roll < 0.010 && elev > 0.4) {
           props[y][x] = 'RUIN_COLUMN';
           continue;
         }
 
-        // 3. Rochers et pierriers (plus fréquents en Highlands)
-        const rockChance = biome === 'HIGHLANDS' ? 0.08 : 0.02;
-        if (roll < 0.012 + rockChance) {
-          props[y][x] = 'BOULDER';
+        // Filons de minerai et rochers
+        if (roll < 0.025) {
+          props[y][x] = this.prng.next() < 0.4 ? 'ORE_VEIN_IRON' : 'BOULDER';
           continue;
         }
 
-        // 4. Arbres selon le biome
+        // Tonneaux ou caisses perdus dans la nature
+        if (roll < 0.035) {
+          props[y][x] = this.prng.next() < 0.5 ? 'BARREL' : 'CRATE';
+          continue;
+        }
+
+        // Végétation (arbres)
         let treeChance = treeDensity;
         if (biome === 'FOREST') treeChance *= 1.8;
         if (biome === 'HIGHLANDS') treeChance *= 0.3;
@@ -77,12 +120,12 @@ export class PropsGenerator {
           } else if (biome === 'SWAMP') {
             props[y][x] = 'TREE_DECIDUOUS';
           } else {
-            props[y][x] = this.prng.next() < 0.8 ? 'TREE_DECIDUOUS' : 'TREE_PINE';
+            props[y][x] = this.prng.next() < 0.75 ? 'TREE_DECIDUOUS' : 'TREE_PINE';
           }
           continue;
         }
 
-        // 5. Fleurs décoratives au sol (plaines Zelda BotW, non bloquantes)
+        // Fleurs au sol (Plaines BotW)
         if (biome === 'PLAINS' && this.prng.next() < 0.08) {
           props[y][x] = 'FLOWER_CLUSTER';
         }
@@ -92,4 +135,3 @@ export class PropsGenerator {
     return props;
   }
 }
-

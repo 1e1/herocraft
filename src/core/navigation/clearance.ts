@@ -15,7 +15,13 @@ export class NavigationAnalyzer {
       prop === 'TREE_PINE' ||
       prop === 'TREE_AUTUMN' ||
       prop === 'BOULDER' ||
-      prop === 'RUIN_COLUMN'
+      prop === 'RUIN_COLUMN' ||
+      prop === 'BARREL' ||
+      prop === 'CRATE' ||
+      prop === 'MONSTER_BARRICADE' ||
+      prop === 'MONSTER_TOTEM' ||
+      prop === 'ORE_VEIN_IRON' ||
+      prop === 'ORE_VEIN_GOLD'
     );
   }
 

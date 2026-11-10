@@ -12,6 +12,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { GeneratedMap } from '../core/types';
 import { TerrainMeshBuilder, DisplayMode } from './terrain-mesh';
 import { PropsRenderer } from './props-mesh';
+import { BuildingRenderer } from './building-renderer';
 
 export class DioramaScene {
   private engine: Engine;
@@ -19,6 +20,7 @@ export class DioramaScene {
   private camera: ArcRotateCamera;
   private currentTerrainMesh: Mesh | null = null;
   private propsRenderer: PropsRenderer;
+  private buildingRenderer: BuildingRenderer;
   private currentMap: GeneratedMap | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -58,6 +60,7 @@ export class DioramaScene {
     this.camera.upperBetaLimit = Math.PI / 2.1;
 
     this.propsRenderer = new PropsRenderer(this.scene);
+    this.buildingRenderer = new BuildingRenderer(this.scene);
 
     window.addEventListener('resize', () => {
       this.engine.resize();
@@ -89,6 +92,7 @@ export class DioramaScene {
       this.currentTerrainMesh = null;
     }
     this.propsRenderer.clear();
+    this.buildingRenderer.clear();
 
     // Construction du nouveau diorama
     this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(
@@ -112,6 +116,10 @@ export class DioramaScene {
 
   public getPropsRenderer(): PropsRenderer {
     return this.propsRenderer;
+  }
+
+  public getBuildingRenderer(): BuildingRenderer {
+    return this.buildingRenderer;
   }
 
   public getScene(): Scene {

@@ -1,14 +1,16 @@
 /**
  * HERO CRAFT — Workbench & Visual Testbed
- * Interface interactive Lil-GUI pour tester la topologie fonctionnelle HeroQuest,
- * les cataclysmes géologiques, les biomes et le pathfinding 2x2.
+ * Interface interactive Lil-GUI : Topologie fonctionnelle HeroQuest, Salles & POIs,
+ * Couloirs variés, Multi-Fluides (Eau & Lave), Construction dynamique et Pathfinding 2x2.
  */
 import GUI from 'lil-gui';
 import { MapGenerator } from './core/generator/map-generator';
 import { AStarPathfinder } from './core/navigation/pathfinding';
+import { BuildingSystem } from './core/construction/building-system';
+import { WorldGraph } from './core/generator/world-graph';
 import { DioramaScene } from './renderer/diorama-scene';
 import { DisplayMode } from './renderer/terrain-mesh';
-import { BiomeType, CataclysmType, GeneratedMap } from './core/types';
+import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/types';
 
 // État global du workbench
 const state = {
@@ -17,7 +19,7 @@ const state = {
   chunkY: 0,
   cataclysmChoice: 'RANDOM',
   terraceMode: true,
-  terraceSteps: 7,
+  terraceSteps: 8,
   biomePreset: '4_BIOMES',
   waterLevel: 0.22,
   thermalPasses: 8,
@@ -25,6 +27,11 @@ const state = {
   roughness: 1.0,
   treeDensity: 0.12,
   displayMode: 'BOTW_DIORAMA' as DisplayMode,
+  // Interaction & Construction [SPEC-BLD-003]
+  actionMode: 'HERO_MOVE' as 'HERO_MOVE' | 'BUILD_MODE',
+  selectedStructure: 'STRUCTURE_CAMP' as StructureType,
+  holdProgress: 0,
+  isHolding: false,
   // Actions
   randomSeed: () => {
     state.seed = `seed-${Math.floor(Math.random() * 1000000)}`;
@@ -35,14 +42,10 @@ const state = {
     dioramaScene.resetToDefaultView();
   },
   nextChunkEast: () => {
-    state.chunkX += 1;
-    guiControllers.chunkX.updateDisplay();
-    regenerate();
+    evacuateToNextMap('EAST');
   },
   prevChunkWest: () => {
-    state.chunkX -= 1;
-    guiControllers.chunkX.updateDisplay();
-    regenerate();
+    evacuateToNextMap('WEST');
   }
 };
 
@@ -54,7 +57,6 @@ let isHeroMoving = false;
 const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
 const dioramaScene = new DioramaScene(canvas);
 
-// Convertit le preset de biome en liste de BiomeType
 function getActiveBiomesFromPreset(preset: string): BiomeType[] {
   switch (preset) {
     case 'PLAINS_ONLY': return ['PLAINS'];
@@ -92,8 +94,10 @@ function regenerate(): void {
   });
 
   heroPos = { ...currentMap.heroSpawn };
+  state.holdProgress = 0;
+  state.isHolding = false;
 
-  // Mise à jour de la scène 3D avec les terrasses
+  // Mise à jour de la scène 3D
   dioramaScene.loadMap(
     currentMap, 
     state.displayMode, 
@@ -109,23 +113,83 @@ function regenerate(): void {
   }
 }
 
+// [SPEC-TRN-003] Évacuation continue vers la carte suivante
+function evacuateToNextMap(direction: 'EAST' | 'WEST'): void {
+  const oldExitY = heroPos.y;
+  const oldElevations = currentMap.tiles.map(row => direction === 'EAST' ? row[currentMap.width - 1].elevation : row[0].elevation);
+  const oldBiome = currentMap.tiles[Math.min(currentMap.height - 1, oldExitY)][direction === 'EAST' ? currentMap.width - 1 : 0].biome;
+
+  if (direction === 'EAST') {
+    state.chunkX += 1;
+  } else {
+    state.chunkX -= 1;
+  }
+  guiControllers.chunkX.updateDisplay();
+
+  // Régénère la nouvelle carte
+  regenerate();
+
+  // Raccordement géologique de bordure [SPEC-TRN-002]
+  const borderToStitch = direction === 'EAST' ? 'WEST' : 'EAST';
+  WorldGraph.stitchBorder(
+    currentMap.tiles.map(row => row.map(t => t.elevation)),
+    borderToStitch,
+    {
+      elevations: oldElevations,
+      dominantBiome: oldBiome
+    }
+  );
+
+  // Transfert du héros à la bordure correspondante [SPEC-TRN-003]
+  heroPos = {
+    x: direction === 'EAST' ? 2 : currentMap.width - 3,
+    y: Math.max(1, Math.min(currentMap.height - 2, oldExitY))
+  };
+
+  dioramaScene.getPropsRenderer().renderHeroPawn(heroPos.x, heroPos.y, currentMap);
+
+  const hudPath = document.getElementById('hud-path-time');
+  if (hudPath) {
+    hudPath.innerText = `Évacuation réussie ! Entrée en (${heroPos.x}, ${heroPos.y})`;
+    hudPath.style.color = '#38bdf8';
+  }
+}
+
 // Configuration de Lil-GUI
 const gui = new GUI({ title: '🕹️ HERO CRAFT — Contrôles' });
-gui.domElement.style.width = '320px';
+gui.domElement.style.width = '330px';
 
-// Dossier 1 : Déterminisme & Graines
-const fGen = gui.addFolder('1. Graine & Continuité');
+// Dossier 1 : Mode d'Action & Gameplay
+const fAction = gui.addFolder('1. Mode de Jeu & Construction');
+fAction.add(state, 'actionMode', {
+  '🧭 Déplacement Héros 2x2': 'HERO_MOVE',
+  '🔨 Mode Construction & Défense': 'BUILD_MODE'
+}).name('Action au Clic').onChange(() => {
+  if (state.actionMode === 'HERO_MOVE') {
+    dioramaScene.getBuildingRenderer().hideGhost();
+  }
+});
+
+fAction.add(state, 'selectedStructure', {
+  '🏕️ Campement Fortifié (3x3)': 'STRUCTURE_CAMP',
+  '🛶 Cale & Pirogue Côtière (2x4)': 'STRUCTURE_PIROGUE',
+  '🎈 Aéronef d\'Évasion (4x4)': 'STRUCTURE_AIRSHIP',
+  '🪵 Palissade Défensive (1x1)': 'STRUCTURE_PALISADE'
+}).name('Bâtiment à Poser');
+
+fAction.add(state, 'nextChunkEast').name('🚀 Évacuation vers l\'Est');
+
+// Dossier 2 : Graine & Continuité
+const fGen = gui.addFolder('2. Graine & Monde');
 const guiControllers = {
   seed: fGen.add(state, 'seed').name('Graine (Seed)').listen().onFinishChange(regenerate),
   chunkX: fGen.add(state, 'chunkX', -20, 20, 1).name('Secteur Macro X').listen().onChange(regenerate),
   chunkY: fGen.add(state, 'chunkY', -20, 20, 1).name('Secteur Macro Y').listen().onChange(regenerate)
 };
 fGen.add(state, 'randomSeed').name('🎲 Nouvelle Graine');
-fGen.add(state, 'nextChunkEast').name('➡️ Carte Suivante (Est)');
-fGen.add(state, 'prevChunkWest').name('⬅️ Carte Précédente (Ouest)');
 
-// Dossier 2 : Géologie & Cataclysmes
-const fGeo = gui.addFolder('2. Géologie & Cataclysmes');
+// Dossier 3 : Géologie & Cataclysmes
+const fGeo = gui.addFolder('3. Géologie & Cataclysmes');
 fGeo.add(state, 'cataclysmChoice', {
   '🎲 Aléatoire': 'RANDOM',
   '☄️ Cratère de Météorite': 'CRATER',
@@ -141,8 +205,8 @@ fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(() 
   dioramaScene.loadMap(currentMap, state.displayMode, state.terraceMode, state.terraceSteps);
 });
 
-// Dossier 3 : Biomes & Climat
-const fBio = gui.addFolder('3. Biomes & Climat');
+// Dossier 4 : Biomes & Climat
+const fBio = gui.addFolder('4. Biomes & Climat');
 fBio.add(state, 'biomePreset', {
   'Tous les 4 Biomes': '4_BIOMES',
   '1 Biome : Plaines Zelda BotW': 'PLAINS_ONLY',
@@ -153,16 +217,16 @@ fBio.add(state, 'biomePreset', {
   '2 Biomes : Forêt & Marais': 'FOREST_SWAMP'
 }).name('Sélection Biomes').onChange(regenerate);
 
-// Dossier 4 : Érosion & Relief
-const fPhys = gui.addFolder('4. Érosion & Relief');
+// Dossier 5 : Érosion & Relief
+const fPhys = gui.addFolder('5. Érosion & Relief');
 fPhys.add(state, 'waterLevel', 0.12, 0.38, 0.01).name('Niveau de l\'eau').onChange(regenerate);
 fPhys.add(state, 'thermalPasses', 0, 15, 1).name('Érosion Thermique').onChange(regenerate);
 fPhys.add(state, 'hydraulicDrops', 0, 6000, 500).name('Pluie Hydraulique').onChange(regenerate);
 fPhys.add(state, 'roughness', 0.5, 1.8, 0.1).name('Rugosité Relief').onChange(regenerate);
 fPhys.add(state, 'treeDensity', 0.02, 0.25, 0.01).name('Densité Arbres').onChange(regenerate);
 
-// Dossier 5 : Calques de Débogage & Rendu
-const fView = gui.addFolder('5. Calques de Rendu');
+// Dossier 6 : Calques de Débogage & Rendu
+const fView = gui.addFolder('6. Calques de Rendu');
 fView.add(state, 'displayMode', {
   '🎨 3D Diorama Zelda BotW': 'BOTW_DIORAMA',
   '🏰 Salles & Couloirs HeroQuest': 'HEROQUEST_ROOMS',
@@ -177,12 +241,81 @@ fView.add(state, 'displayMode', {
 });
 fView.add(state, 'resetCamera').name('🎥 Vue TV Plein Écran');
 
-// Gestion du clic pour le test interactif de Pathfinding A* 2x2
+// Gestion du survol de souris pour le curseur fantôme en mode construction
+canvas.addEventListener('pointermove', (evt) => {
+  if (state.actionMode !== 'BUILD_MODE') return;
+
+  const coord = dioramaScene.pickGridCoordinates(evt.clientX, evt.clientY);
+  if (!coord) {
+    dioramaScene.getBuildingRenderer().hideGhost();
+    return;
+  }
+
+  const validation = BuildingSystem.canBuild(state.selectedStructure, coord.x, coord.y, currentMap);
+  dioramaScene.getBuildingRenderer().updateGhost(
+    state.selectedStructure,
+    coord.x,
+    coord.y,
+    validation.valid,
+    currentMap
+  );
+
+  const hudPath = document.getElementById('hud-path-time');
+  if (hudPath) {
+    if (validation.valid) {
+      hudPath.innerText = `Constructible en (${coord.x}, ${coord.y})`;
+      hudPath.style.color = '#7ee787';
+    } else {
+      hudPath.innerText = `Bloqué : ${validation.reason ?? 'Emplacement invalide'}`;
+      hudPath.style.color = '#f85149';
+    }
+  }
+});
+
+// Gestion du clic (Navigation A* OU Pose de bâtiment)
 canvas.addEventListener('pointerdown', (evt) => {
-  if (evt.button !== 0 || isHeroMoving) return;
+  if (evt.button !== 0) return;
 
   const clickedCoord = dioramaScene.pickGridCoordinates(evt.clientX, evt.clientY);
   if (!clickedCoord) return;
+
+  // CAS A : Mode Construction [SPEC-BLD-003]
+  if (state.actionMode === 'BUILD_MODE') {
+    const placed = BuildingSystem.placeBuilding(state.selectedStructure, clickedCoord.x, clickedCoord.y, currentMap);
+    if (placed) {
+      dioramaScene.getBuildingRenderer().renderBuilding(placed, currentMap);
+
+      const hudPath = document.getElementById('hud-path-time');
+      if (hudPath) {
+        hudPath.innerText = `Bâtiment érigé ! NavGrid recalculée instantanément.`;
+        hudPath.style.color = '#7ee787';
+      }
+
+      // Si le bâtiment est un campement ou un véhicule d'évacuation, déclenche la jauge de défense
+      if (placed.type !== 'STRUCTURE_PALISADE') {
+        state.isHolding = true;
+        state.holdProgress = 0;
+        const progressTimer = setInterval(() => {
+          state.holdProgress += 10;
+          if (hudPath) {
+            hudPath.innerText = `Tenir la position : ${state.holdProgress}% achevé...`;
+            hudPath.style.color = '#fbbf24';
+          }
+          if (state.holdProgress >= 100) {
+            clearInterval(progressTimer);
+            if (hudPath) {
+              hudPath.innerText = `Chantier achevé ! Évacuation déverrouillée vers l'Est !`;
+              hudPath.style.color = '#38bdf8';
+            }
+          }
+        }, 300);
+      }
+    }
+    return;
+  }
+
+  // CAS B : Mode Déplacement Héros 2x2 (Pathfinding A*)
+  if (isHeroMoving) return;
 
   const targetX = clickedCoord.x;
   const targetY = clickedCoord.y;

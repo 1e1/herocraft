@@ -104,6 +104,40 @@ Chaque secteur a une probabilité d'accueillir un cataclysme géologique remarqu
   * **Murs Naturels (Natural Walls)** : Crêtes montagneuses impénétrables, falaises abruptes ou dépressions aquatiques séparant les salles.
   * **Couloirs & Goulots d'Étranglement (Choke Points)** : Passages étroits de largeur $2$ à $3$ tuiles (défilés de canyon, cols de montagne, gués fluviaux) que les héros $2 \times 2$ peuvent verrouiller tactiquement.
 
+### `[SPEC-TOP-002]` Room Typologies & Points of Interest (POIs)
+Chaque salle naturelle possède un rôle et une identité de jeu spécifiques :
+1. `ROOM_SPAWN` : Vallon d'entrée protégé où apparaissent les héros.
+2. `ROOM_TREASURE_VAULT` : Ruines antiques renfermant des coffres au trésor, des urnes et des obélisques runiques.
+3. `ROOM_MONSTER_LAIR` : Campement hostile fortifié (tentes primitives, piques, tonneaux d'armes, nids de gobelins/orcs).
+4. `ROOM_ANCIENT_SANCTUARY` : Cercle de monolithes ou autel de pierre sacré octroyant des bénédictions magiques.
+5. `ROOM_WORKSHOP_CAMP` : Plateau stratégique optimal pour bâtir le campement ou le véhicule d'évacuation.
+6. `ROOM_CATACLYSM_EPICENTER` : Zone sinistrée abritant le cataclysme géologique (cratère de météorite, caldeira ou rift).
+7. `ROOM_AMBUSH_GLADE` : Clairière dense propice aux embuscades de monstres et aux trésors cachés.
+
+### `[SPEC-TOP-003]` Dynamic Corridor Typologies
+Les salles ne sont plus reliées par de simples lignes droites mais par des liaisons aux topologies variées :
+1. `CORRIDOR_WINDING` : Boyau sinueux et tordu en méandres (largeur variable $2$ à $4$ tuiles) serpentant entre les parois rocheuses.
+2. `CORRIDOR_PLAIN` : Vaste plaine ouverte ou plateau de liaison permettant des manœuvres larges.
+3. `CORRIDOR_GORGE` : Défilé de canyon étroit et encaissé flanqué de falaises verticales.
+4. `CORRIDOR_BRIDGE` : Pont rocheux naturel ou gué pavé de pierres permettant de franchir une faille ou une rivière.
+
+---
+
+## 3c. Props, Destructibles & Multi-Fluids (`SPEC-PRP` & `SPEC-FLU`)
+
+### `[SPEC-PRP-001]` Destructible & Interactive Props Taxonomy
+Les props du plateau sont divisés en éléments passifs, destructibles et interactifs :
+1. **Destructibles Légers** : Tonneaux (`BARREL`) et Caisses en bois (`CRATE`) contenant du butin (or, potions).
+2. **Ressources Récoltables** : Arbres abattables (`TREE_CHOPPABLE`) fournissant du bois, Filons de minerai friables (`ORE_VEIN_IRON`, `ORE_VEIN_GOLD`, `CRYSTAL_SPARK`) fournissant des minéraux.
+3. **Interactifs & Trésors** : Coffres au trésor (`TREASURE_CHEST`), Autels runiques sacrés (`RUNIC_ALTAR`).
+4. **Obstacles Hostiles** : Barricades de pieux (`MONSTER_BARRICADE`), Totems de camp (`MONSTER_TOTEM`).
+
+### `[SPEC-FLU-001]` Multi-Fluid Flow Simulation (Water & Magmatic Lava)
+* Le système simule l'écoulement de deux fluides distincts par gradients de pente :
+  1. **Eau de source** : Fluide rapide, transparent, créant des cascades, gués peu profonds et lacs.
+  2. **Lave magmatique** : Fluide visqueux, incandescent (rouge/orangé), émis par les caldeiras ou failles volcaniques, mortel au contact sans protection thermique.
+* **Règle de Réaction Fluide** : Le contact d'un écoulement de lave avec un volume d'eau provoque une réaction de trempe instantanée créant une croûte de basalte/obsidienne franchissable (`LITHO_VOLCANIC`).
+
 ---
 
 ## 4. Erosion Physical Simulation (`SPEC-ERO`)
@@ -217,6 +251,18 @@ Une zone de dimensions $W_b \times H_b$ est déclarée `buildable` à l'ancrage 
   * `STRUCTURE_PALISADE` : $1 \times 1$ tuile (Mur défensif bloquant les monstres et les héros).
 * **Dynamic Grid Mutation**: Lors de la pose d'une structure, les tuiles occupées deviennent des obstacles solides, la matrice de franchissabilité $\text{walkable}$ et le champ de dégagement $\text{clearance}$ sont recalculés instantanément, forçant le pathfinding à contourner la construction.
 
+### `[SPEC-BLD-004]` Footprint Validation Predicates
+Pour valider l'emplacement d'une structure en $(x, y)$ :
+1. **Campement ($3 \times 3$)** : Toutes les tuiles doivent être sèches ($\text{isWater} = \text{false}$), franchissables, avec un dénivelé interne $\le 0.08$.
+2. **Cale & Pirogue ($2 \times 4$)** : Doit chevaucher le rivage : au minimum $2$ tuiles terrestres franchissables et $2$ tuiles d'eau navigable ($\text{isWater} = \text{true}$).
+3. **Aéronef d'Évasion ($4 \times 4$)** : Toutes les tuiles doivent se situer sur un plateau d'altitude élevée ($h \ge 0.48$), sans falaise interne.
+4. **Palissade Défensive ($1 \times 1$)** : Posable sur toute case sèche franchissable pour barricader un goulot d'étranglement (*choke point*).
+
+### `[SPEC-BLD-005]` Hold-the-Line Phase & Map Transition
+* Une fois le chantier d'évacuation posé, une phase chronométrée de défense de position s'enclenche ($T_{build} \in [20, 60]$ secondes).
+* La structure possède des points de vie (PV). Les héros doivent sécuriser les goulots d'étranglement avec des palissades.
+* À l'achèvement des travaux ($100\%$), le passage vers la carte suivante est déverrouillé, déclenchant le transfert continu vers le secteur géographique adjacent (`[SPEC-TRN-003]`).
+
 ---
 
 ## 9. Map Transitions & Continuity (`SPEC-TRN`)
@@ -252,6 +298,27 @@ Une zone de dimensions $W_b \times H_b$ est déclarée `buildable` à l'ancrage 
   * Eau : Turquoise cristalline `#2ab5b5` avec ligne d'écume blanche en bordure.
   * Roche / Falaise : Gris ardoise chaleureux `#6d6978` avec arêtes claires.
   * Végétation : Arbres volumétriques stylisés low-poly avec feuillage touffu et dégradé zénithal.
+
+### `[SPEC-RND-003]` Zelda BotW Cel-Shading & 3-Band Toon Lighting
+* **Luminance Quantization**: Le calcul d'éclairement Lambertien $N \cdot L$ est discrétisé en 3 échelons francs :
+  $$I_{toon} = \begin{cases} 
+  1.00 & \text{si } N \cdot L > 0.50 \text{ (Haute lumière)} \\
+  0.72 & \text{si } 0.15 \le N \cdot L \le 0.50 \text{ (Teinte moyenne)} \\
+  0.45 & \text{si } N \cdot L < 0.15 \text{ (Ombre franche)}
+  \end{cases}$$
+* **Fresnel Rim Light**: Les crêtes et arêtes supérieures bénéficient d'un liseré doré doux renforçant l'impression de diorama sous le soleil couchant.
+
+### `[SPEC-TEX-001]` Multi-Texture Ground Splatting & Triplanar Projection
+* **Splatting Rules**: La surface du terrain échantillonne 5 textures de base selon l'usage topologique :
+  1. *Herbe peinte BotW* : Plaines plates et clairières douces ($\text{slope} \le 0.08$).
+  2. *Falaise rocheuse striée* : Pentes abruptes ($\text{slope} > 0.12$), projetée verticalement en coordonnées triplanaires pour éliminer tout étirement de texture sur les murs verticaux.
+  3. *Terre battue / Gravier* : Couloirs HeroQuest et zones de circulation.
+  4. *Sable & Galets mouillés* : Tuiles riveraines en contact avec l'eau.
+  5. *Croûte de basalte & magma* : Zones d'impact et de failles volcaniques.
+
+### `[SPEC-AST-001]` Modular GLTF Asset Pipeline
+* **Model Formats**: Support natif des fichiers glTF 2.0 / GLB optimisés.
+* **Fallback Invariant**: Si un fichier modèle 3D externe n'est pas encore téléchargé dans `/public/models/`, le moteur instancie automatiquement le gabarit procédural natif correspondant sans jamais interrompre le rendu.
 
 ### `[SPEC-RND-004]` Terraced Stepped Plateaus vs Continuous Relief
 * Le moteur de rendu supporte deux modes d'extrusion du relief :
