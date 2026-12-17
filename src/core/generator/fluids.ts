@@ -113,9 +113,10 @@ export class FluidSimulator {
       if (cataclysm.type === 'VOLCANO') {
         lavaSources.push({ x: cataclysm.centerX, y: cataclysm.centerY });
       } else {
-        // Faille de rift : 2 sources de lave le long du gouffre
-        lavaSources.push({ x: cataclysm.centerX - 3, y: cataclysm.centerY });
-        lavaSources.push({ x: cataclysm.centerX + 3, y: cataclysm.centerY });
+        // Faille de rift : 2 sources de lave au fond du gouffre (droite dx + 0.75·dy = 0),
+        // de part et d'autre du pont naturel (|dy| < 2, cf. geology.ts) pour ne jamais le couvrir.
+        lavaSources.push({ x: cataclysm.centerX - 4, y: cataclysm.centerY + 5 });
+        lavaSources.push({ x: cataclysm.centerX + 4, y: cataclysm.centerY - 5 });
       }
 
       for (const src of lavaSources) {
@@ -125,6 +126,8 @@ export class FluidSimulator {
 
         for (let step = 0; step < 30; step++) {
           if (lx < 0 || lx >= width || ly < 0 || ly >= height) break;
+          // Le pont naturel du rift reste praticable : la coulée s'y fige
+          if (cataclysm.type === 'RIFT' && Math.abs(ly - cataclysm.centerY) < 2) break;
 
           visitedLava.add(`${lx},${ly}`);
 

@@ -11,6 +11,7 @@ import { FluidSimulator } from './fluids';
 import { BiomeGenerator } from './biomes';
 import { PropsGenerator } from './props';
 import { NavigationAnalyzer } from '../navigation/clearance';
+import { ReachabilityGuard } from '../navigation/reachability';
 import { 
   GeneratedMap, 
   MapGenOptions, 
@@ -103,12 +104,13 @@ export class MapGenerator {
       cliffMap,
       dominantBiome,
       topology.rooms,
+      topology.corridorMask,
       treeDensity
     );
 
     // 9. Franchissabilité & Clearance
     // La lave et l'eau profonde bloquent le passage
-    const impassableFluids = fluidMap.map((row, y) => row.map((f, x) => f === 'LAVA' || (f === 'WATER' && !shallowWaterMap[y][x])));
+    let impassableFluids = fluidMap.map((row, y) => row.map((f, x) => f === 'LAVA' || (f === 'WATER' && !shallowWaterMap[y][x])));
     let walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
     let clearance = NavigationAnalyzer.computeClearanceField(walkable);
 
@@ -135,16 +137,7 @@ export class MapGenerator {
       if (foundSpawn) break;
     }
 
-    if (!foundSpawn) {
-      for (let dy = 0; dy < 2; dy++) {
-        for (let dx = 0; dx < 2; dx++) {
-          props[heroSpawn.y + dy][heroSpawn.x + dx] = null;
-          fluidMap[heroSpawn.y + dy][heroSpawn.x + dx] = 'NONE';
-        }
-      }
-      walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
-      clearance = NavigationAnalyzer.computeClearanceField(walkable);
-    }
+    // Si aucune empreinte libre n'est trouvée, la passe 11b taille le spawn.
 
     // 11. Emplacement de l'objectif de mission
     const campRoom = topology.rooms.find(r => r.type === 'CAMP_SITE') ?? topology.rooms[topology.rooms.length - 1];
@@ -171,6 +164,38 @@ export class MapGenerator {
     };
 
     props[objective.y + 1][objective.x + 1] = 'CAMP_FIRE_SITE';
+
+    // 11b. [SPEC-NAV-004] Garantie d'accessibilité spawn → objectif pour le héros 2x2
+    walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
+    clearance = NavigationAnalyzer.computeClearanceField(walkable);
+    const approaches = ReachabilityGuard.objectiveApproaches(objective);
+    if (!ReachabilityGuard.isReachable(clearance, heroSpawn, approaches)) {
+      const carvePath = ReachabilityGuard.findCarvePath(
+        {
+          solidProp: props.map(row => row.map(p => NavigationAnalyzer.isSolidObstacle(p))),
+          deepWater: impassableFluids.map((row, y) => row.map((blocked, x) => blocked && fluidMap[y][x] === 'WATER')),
+          lava: fluidMap.map(row => row.map(f => f === 'LAVA')),
+          cliff: cliffMap
+        },
+        heroSpawn,
+        approaches
+      );
+      for (const { x, y } of ReachabilityGuard.footprintTiles(carvePath)) {
+        if (NavigationAnalyzer.isSolidObstacle(props[y][x])) props[y][x] = null; // Props abattus
+        if (fluidMap[y][x] === 'LAVA') {
+          fluidMap[y][x] = 'NONE'; // Croûte de basalte
+          fluidDepth[y][x] = 0;
+          lithology[y][x] = 'LITHO_VOLCANIC';
+        } else if (fluidMap[y][x] === 'WATER' && !shallowWaterMap[y][x]) {
+          shallowWaterMap[y][x] = true; // Gué
+          fluidDepth[y][x] = Math.min(fluidDepth[y][x], 0.05);
+        }
+        cliffMap[y][x] = false; // Rampe taillée dans la falaise
+      }
+      impassableFluids = fluidMap.map((row, y) => row.map((f, x) => f === 'LAVA' || (f === 'WATER' && !shallowWaterMap[y][x])));
+      walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
+      clearance = NavigationAnalyzer.computeClearanceField(walkable);
+    }
 
     // 12. Détection des sorties praticables
     const exits: MapExit[] = [];

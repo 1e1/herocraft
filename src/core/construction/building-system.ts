@@ -94,6 +94,28 @@ export class BuildingSystem {
           };
         }
 
+        // Lave active : rien ne s'y construit
+        if (tile.fluid === 'LAVA') {
+          return {
+            valid: false,
+            reason: 'Impossible de bâtir sur une coulée de lave',
+            waterTileCount: waterCount,
+            landTileCount: landCount,
+            avgElevation: totalElev / (dx + 1 + dy * def.width)
+          };
+        }
+
+        // Terre ferme non praticable = déjà occupée (bâtiment posé)
+        if (!tile.walkable && !tile.isWater) {
+          return {
+            valid: false,
+            reason: 'Emplacement déjà occupé',
+            waterTileCount: waterCount,
+            landTileCount: landCount,
+            avgElevation: totalElev / (dx + 1 + dy * def.width)
+          };
+        }
+
         // Vérification falaise abrupte
         if (tile.isCliff) {
           return {

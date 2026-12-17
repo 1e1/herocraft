@@ -4,6 +4,7 @@
  */
 import { PRNG } from '../math/prng';
 import { BiomeType, FluidType, FunctionalRoom, MAP_CONFIG, PropType } from '../types';
+import { NavigationAnalyzer } from '../navigation/clearance';
 
 export class PropsGenerator {
   private prng: PRNG;
@@ -22,6 +23,7 @@ export class PropsGenerator {
     cliffMap: boolean[][],
     dominantBiome: BiomeType[][],
     rooms: FunctionalRoom[],
+    corridorMask: boolean[][],
     treeDensity = 0.12
   ): (PropType | null)[][] {
     const width = MAP_CONFIG.WIDTH;
@@ -60,6 +62,9 @@ export class PropsGenerator {
         if (cx + 1 < width) props[cy][cx + 1] = 'ORE_VEIN_GOLD';
       }
     }
+
+    // Props thématiques des salles, à conserver tels quels
+    const isThemed = props.map(row => row.map(p => p !== null));
 
     // 2. Végétation sauvage et éléments disséminés
     for (let y = 1; y < height - 1; y++) {
@@ -128,6 +133,16 @@ export class PropsGenerator {
         // Fleurs au sol (Plaines BotW)
         if (biome === 'PLAINS' && this.prng.next() < 0.08) {
           props[y][x] = 'FLOWER_CLUSTER';
+        }
+      }
+    }
+
+    // 3. [SPEC-TOP-003] Les couloirs restent dégagés pour le héros 2x2 :
+    // aucun obstacle disséminé n'y est conservé (tirage PRNG inchangé ailleurs).
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (corridorMask[y][x] && !isThemed[y][x] && NavigationAnalyzer.isSolidObstacle(props[y][x])) {
+          props[y][x] = null;
         }
       }
     }
