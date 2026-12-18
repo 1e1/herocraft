@@ -8,6 +8,8 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { GeneratedMap, PlacedBuilding, StructureType } from '../core/types';
 import { STRUCTURE_CATALOG } from '../core/construction/building-system';
+import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, footprintBaseY, footprintCenterWorld } from '../core/terrain/surface';
+import { sitOnBase } from './props-mesh';
 
 export class BuildingRenderer {
   private scene: Scene;
@@ -15,6 +17,7 @@ export class BuildingRenderer {
   private ghostMatValid: StandardMaterial;
   private ghostMatInvalid: StandardMaterial;
   private placedMeshes: Mesh[] = [];
+  private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -30,6 +33,15 @@ export class BuildingRenderer {
     this.ghostMatInvalid.diffuseColor = Color3.FromHexString('#ef4444');
     this.ghostMatInvalid.emissiveColor = new Color3(0.4, 0.05, 0.05);
     this.ghostMatInvalid.alpha = 0.55;
+  }
+
+  /** Mode et paliers du terrain courant (fournis par DioramaScene). */
+  public setSurfaceOptions(opts: SurfaceOptions): void {
+    this.surface = { ...opts };
+  }
+
+  public getGhostMesh(): Mesh | null {
+    return this.ghostMesh;
   }
 
   public clear(): void {
@@ -57,43 +69,25 @@ export class BuildingRenderer {
     gridX: number,
     gridY: number,
     valid: boolean,
-    mapData: GeneratedMap,
-    heightScale = 3.8,
-    cellSize = 1.0
+    mapData: GeneratedMap
   ): void {
     const def = STRUCTURE_CATALOG[type];
-    const halfW = (mapData.width - 1) * 0.5;
-    const halfH = (mapData.height - 1) * 0.5;
-
-    const centerX = gridX + (def.width - 1) * 0.5;
-    const centerY = gridY + (def.height - 1) * 0.5;
-    const posX = (centerX - halfW) * cellSize;
-    const posZ = -(centerY - halfH) * cellSize;
-
-    // Altitude moyenne sous l'empreinte
-    let totalElev = 0;
-    for (let dy = 0; dy < def.height; dy++) {
-      for (let dx = 0; dx < def.width; dx++) {
-        const tx = Math.min(mapData.width - 1, gridX + dx);
-        const ty = Math.min(mapData.height - 1, gridY + dy);
-        totalElev += mapData.tiles[ty][tx].elevation;
-      }
-    }
-    const avgElev = totalElev / (def.width * def.height);
-    const posY = avgElev * heightScale + 0.15;
+    // Base = plus haute tuile de l'empreinte, comme le bâtiment posé.
+    const center = footprintCenterWorld(mapData, gridX, gridY, def.width, def.height);
+    const baseY = footprintBaseY(mapData, gridX, gridY, def.width, def.height, this.surface);
 
     if (!this.ghostMesh || this.ghostMesh.name !== `ghost_${type}`) {
       if (this.ghostMesh) this.ghostMesh.dispose();
-      this.ghostMesh = MeshBuilder.CreateBox(`ghost_${type}`, {
-        width: def.width * cellSize * 0.95,
+      this.ghostMesh = sitOnBase(MeshBuilder.CreateBox(`ghost_${type}`, {
+        width: def.width * 0.95,
         height: 0.6,
-        depth: def.height * cellSize * 0.95
-      }, this.scene);
+        depth: def.height * 0.95
+      }, this.scene));
     }
 
     this.ghostMesh.setEnabled(true);
     this.ghostMesh.material = valid ? this.ghostMatValid : this.ghostMatInvalid;
-    this.ghostMesh.position.set(posX, posY, posZ);
+    this.ghostMesh.position.set(center.x, baseY, center.z);
   }
 
   /**
@@ -101,20 +95,11 @@ export class BuildingRenderer {
    */
   public renderBuilding(
     building: PlacedBuilding,
-    mapData: GeneratedMap,
-    heightScale = 3.8,
-    cellSize = 1.0
+    mapData: GeneratedMap
   ): Mesh {
-    const halfW = (mapData.width - 1) * 0.5;
-    const halfH = (mapData.height - 1) * 0.5;
-
-    const centerX = building.x + (building.width - 1) * 0.5;
-    const centerY = building.y + (building.height - 1) * 0.5;
-    const posX = (centerX - halfW) * cellSize;
-    const posZ = -(centerY - halfH) * cellSize;
-
-    const tile = mapData.tiles[building.y][building.x];
-    const posY = tile.elevation * heightScale;
+    // Enfants modelés avec leur base à y = 0 ; racine posée sur la plus haute tuile de l'empreinte.
+    const center = footprintCenterWorld(mapData, building.x, building.y, building.width, building.height);
+    const baseY = footprintBaseY(mapData, building.x, building.y, building.width, building.height, this.surface);
 
     const rootMesh = new Mesh(`building_${building.id}`, this.scene);
 
@@ -168,14 +153,14 @@ export class BuildingRenderer {
       balloonMat.emissiveColor = new Color3(0.2, 0.1, 0.02);
 
       const balloon = MeshBuilder.CreateSphere('airship_balloon', { diameterX: 3.2, diameterY: 1.8, diameterZ: 2.2, segments: 12 }, this.scene);
-      balloon.position.y = 2.4;
+      balloon.position.y = 1.9;
       balloon.material = balloonMat;
       balloon.parent = rootMesh;
 
       const gondolaMat = new StandardMaterial('gondolaMat', this.scene);
       gondolaMat.diffuseColor = Color3.FromHexString('#451a03');
       const gondola = MeshBuilder.CreateBox('airship_gondola', { width: 1.4, height: 0.6, depth: 1.8 }, this.scene);
-      gondola.position.y = 0.8;
+      gondola.position.y = 0.3; // nacelle posée au sol
       gondola.material = gondolaMat;
       gondola.parent = rootMesh;
     } else if (building.type === 'STRUCTURE_PALISADE') {
@@ -191,7 +176,7 @@ export class BuildingRenderer {
       }
     }
 
-    rootMesh.position.set(posX, posY, posZ);
+    rootMesh.position.set(center.x, baseY, center.z);
     this.placedMeshes.push(rootMesh);
     return rootMesh;
   }

@@ -6,18 +6,79 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import { GeneratedMap } from '../core/types';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { GeneratedMap, PropType } from '../core/types';
+import {
+  DEFAULT_SURFACE_OPTIONS,
+  SurfaceOptions,
+  footprintBaseY,
+  footprintCenterWorld,
+  tileToWorld,
+  tileTopY
+} from '../core/terrain/surface';
 import { COMMON_COLORS } from './palette';
+
+/**
+ * Pièces volontairement enfoncées sous la surface (profondeur en unités monde, mesurée à la base).
+ * Les rochers et filons sont des octaèdres : posés sur leur pointe, ils paraîtraient en équilibre.
+ */
+export const PROP_SINK_DEPTH: Partial<Record<PropType, number>> = {
+  BOULDER: 0.1,
+  ORE_VEIN_IRON: 0.15,
+  ORE_VEIN_GOLD: 0.15
+};
+
+/** Hauteur de l'axe du ruban de chemin au-dessus de la base du héros 2×2. */
+export const PATH_RIBBON_LIFT = 0.22;
+export const PATH_RIBBON_RADIUS = 0.16;
+export const PATH_RIBBON_TESSELLATION = 8;
+
+/** Empreinte du héros [SPEC-MAP-003]. */
+const HERO_FOOTPRINT = 2;
+
+export interface PropMeshMetadata {
+  tileX: number;
+  tileY: number;
+  prop: PropType;
+  /** Objets multi-tuiles (marqueur d'objectif) : empreinte qui fixe la base. */
+  footprint?: { x: number; y: number; w: number; h: number };
+}
+
+/** Recale la géométrie pour que le pivot soit au bas de la boîte englobante (Y local = 0). */
+export function sitOnBase(mesh: Mesh): Mesh {
+  mesh.refreshBoundingInfo();
+  const minY = mesh.getBoundingInfo().boundingBox.minimum.y;
+  mesh.bakeTransformIntoVertices(Matrix.Translation(0, -minY, 0));
+  mesh.refreshBoundingInfo();
+  return mesh;
+}
 
 export class PropsRenderer {
   private scene: Scene;
   private spawnedMeshes: Mesh[] = [];
   private heroPawn: Mesh | null = null;
   private pathMesh: Mesh | null = null;
+  private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
 
   constructor(scene: Scene) {
     this.scene = scene;
+  }
+
+  /** Mode et paliers du terrain courant (fournis par DioramaScene). */
+  public setSurfaceOptions(opts: SurfaceOptions): void {
+    this.surface = { ...opts };
+  }
+
+  public getPropMeshes(): readonly Mesh[] {
+    return this.spawnedMeshes;
+  }
+
+  public getHeroPawn(): Mesh | null {
+    return this.heroPawn;
+  }
+
+  public getPathMesh(): Mesh | null {
+    return this.pathMesh;
   }
 
   public clear(): void {
@@ -38,11 +99,9 @@ export class PropsRenderer {
   /**
    * Crée et instancie les modèles 3D pour la végétation, rochers et ruines
    */
-  public renderProps(mapData: GeneratedMap, heightScale = 3.5, cellSize = 1.0): void {
+  public renderProps(mapData: GeneratedMap): void {
     const width = mapData.width;
     const height = mapData.height;
-    const halfW = (width - 1) * 0.5;
-    const halfH = (height - 1) * 0.5;
 
     // Matériaux partagés
     const trunkMat = new StandardMaterial('trunkMat', this.scene);
@@ -64,56 +123,57 @@ export class PropsRenderer {
     ruinMat.diffuseColor = Color3.FromHexString('#c2b8a3');
 
     // Modèles de base (gabarits)
-    const baseDeciduous = MeshBuilder.CreateCylinder('base_deciduous_trunk', { height: 0.6, diameter: 0.2 }, this.scene);
+    // Gabarits : pivot à la base (sitOnBase), enfants placés depuis la base.
+    const baseDeciduous = sitOnBase(MeshBuilder.CreateCylinder('base_deciduous_trunk', { height: 0.6, diameter: 0.2 }, this.scene));
     baseDeciduous.material = trunkMat;
     const foliageSphere = MeshBuilder.CreateSphere('foliage_sphere', { diameter: 0.85, segments: 4 }, this.scene);
-    foliageSphere.position.y = 0.55;
+    foliageSphere.position.y = 0.85;
     foliageSphere.parent = baseDeciduous;
     foliageSphere.material = foliageGreenMat;
     baseDeciduous.setEnabled(false);
 
-    const basePine = MeshBuilder.CreateCylinder('base_pine_trunk', { height: 0.5, diameter: 0.16 }, this.scene);
+    const basePine = sitOnBase(MeshBuilder.CreateCylinder('base_pine_trunk', { height: 0.5, diameter: 0.16 }, this.scene));
     basePine.material = trunkMat;
     const pineCone = MeshBuilder.CreateCylinder('pine_cone', { height: 1.1, diameterTop: 0.05, diameterBottom: 0.8, tessellation: 5 }, this.scene);
-    pineCone.position.y = 0.65;
+    pineCone.position.y = 0.9;
     pineCone.parent = basePine;
     pineCone.material = foliagePineMat;
     basePine.setEnabled(false);
 
-    const baseRock = MeshBuilder.CreatePolyhedron('base_rock', { type: 1, size: 0.35 }, this.scene);
+    const baseRock = sitOnBase(MeshBuilder.CreatePolyhedron('base_rock', { type: 1, size: 0.35 }, this.scene));
     baseRock.material = rockMat;
     baseRock.setEnabled(false);
 
-    const baseRuin = MeshBuilder.CreateCylinder('base_ruin', { height: 1.0, diameter: 0.35, tessellation: 6 }, this.scene);
+    const baseRuin = sitOnBase(MeshBuilder.CreateCylinder('base_ruin', { height: 1.0, diameter: 0.35, tessellation: 6 }, this.scene));
     baseRuin.material = ruinMat;
     baseRuin.setEnabled(false);
 
     // [SPEC-PRP-001] Nouveaux gabarits interactifs et destructibles
     const barrelMat = new StandardMaterial('barrelMat', this.scene);
     barrelMat.diffuseColor = Color3.FromHexString('#78350f');
-    const baseBarrel = MeshBuilder.CreateCylinder('base_barrel', { height: 0.5, diameter: 0.38, tessellation: 8 }, this.scene);
+    const baseBarrel = sitOnBase(MeshBuilder.CreateCylinder('base_barrel', { height: 0.5, diameter: 0.38, tessellation: 8 }, this.scene));
     baseBarrel.material = barrelMat;
     baseBarrel.setEnabled(false);
 
     const crateMat = new StandardMaterial('crateMat', this.scene);
     crateMat.diffuseColor = Color3.FromHexString('#92400e');
-    const baseCrate = MeshBuilder.CreateBox('base_crate', { size: 0.42 }, this.scene);
+    const baseCrate = sitOnBase(MeshBuilder.CreateBox('base_crate', { size: 0.42 }, this.scene));
     baseCrate.material = crateMat;
     baseCrate.setEnabled(false);
 
     const chestMat = new StandardMaterial('chestMat', this.scene);
     chestMat.diffuseColor = Color3.FromHexString('#d97706');
     chestMat.emissiveColor = new Color3(0.2, 0.15, 0.05);
-    const baseChest = MeshBuilder.CreateBox('base_chest', { width: 0.6, height: 0.4, depth: 0.4 }, this.scene);
+    const baseChest = sitOnBase(MeshBuilder.CreateBox('base_chest', { width: 0.6, height: 0.4, depth: 0.4 }, this.scene));
     baseChest.material = chestMat;
     baseChest.setEnabled(false);
 
     const altarMat = new StandardMaterial('altarMat', this.scene);
     altarMat.diffuseColor = Color3.FromHexString('#64748b');
-    const baseAltar = MeshBuilder.CreateCylinder('base_altar', { height: 0.5, diameter: 0.7, tessellation: 8 }, this.scene);
+    const baseAltar = sitOnBase(MeshBuilder.CreateCylinder('base_altar', { height: 0.5, diameter: 0.7, tessellation: 8 }, this.scene));
     baseAltar.material = altarMat;
     const altarGem = MeshBuilder.CreateSphere('altar_gem', { diameter: 0.3, segments: 6 }, this.scene);
-    altarGem.position.y = 0.45;
+    altarGem.position.y = 0.7;
     altarGem.parent = baseAltar;
     const gemMat = new StandardMaterial('gemMat', this.scene);
     gemMat.diffuseColor = Color3.FromHexString('#06b6d4');
@@ -124,30 +184,30 @@ export class PropsRenderer {
     const totemMat = new StandardMaterial('totemMat', this.scene);
     totemMat.diffuseColor = Color3.FromHexString('#b91c1c');
     totemMat.emissiveColor = new Color3(0.3, 0.05, 0.05);
-    const baseTotem = MeshBuilder.CreateCylinder('base_totem', { height: 1.2, diameter: 0.18 }, this.scene);
+    const baseTotem = sitOnBase(MeshBuilder.CreateCylinder('base_totem', { height: 1.2, diameter: 0.18 }, this.scene));
     baseTotem.material = totemMat;
     const skull = MeshBuilder.CreateSphere('totem_skull', { diameter: 0.35, segments: 6 }, this.scene);
-    skull.position.y = 0.7;
+    skull.position.y = 1.3;
     skull.parent = baseTotem;
     baseTotem.setEnabled(false);
 
     const barricadeMat = new StandardMaterial('barricadeMat', this.scene);
     barricadeMat.diffuseColor = Color3.FromHexString('#451a03');
-    const baseBarricade = MeshBuilder.CreateBox('base_barricade', { width: 0.85, height: 0.6, depth: 0.25 }, this.scene);
+    const baseBarricade = sitOnBase(MeshBuilder.CreateBox('base_barricade', { width: 0.85, height: 0.6, depth: 0.25 }, this.scene));
     baseBarricade.material = barricadeMat;
     baseBarricade.setEnabled(false);
 
     const ironMat = new StandardMaterial('ironMat', this.scene);
     ironMat.diffuseColor = Color3.FromHexString('#94a3b8');
     ironMat.specularColor = new Color3(0.4, 0.4, 0.4);
-    const baseIron = MeshBuilder.CreatePolyhedron('base_iron', { type: 1, size: 0.38 }, this.scene);
+    const baseIron = sitOnBase(MeshBuilder.CreatePolyhedron('base_iron', { type: 1, size: 0.38 }, this.scene));
     baseIron.material = ironMat;
     baseIron.setEnabled(false);
 
     const goldMat = new StandardMaterial('goldOreMat', this.scene);
     goldMat.diffuseColor = Color3.FromHexString('#facc15');
     goldMat.emissiveColor = new Color3(0.25, 0.2, 0.02);
-    const baseGold = MeshBuilder.CreatePolyhedron('base_gold', { type: 1, size: 0.38 }, this.scene);
+    const baseGold = sitOnBase(MeshBuilder.CreatePolyhedron('base_gold', { type: 1, size: 0.38 }, this.scene));
     baseGold.material = goldMat;
     baseGold.setEnabled(false);
 
@@ -158,9 +218,10 @@ export class PropsRenderer {
         const prop = tile.prop;
         if (!prop || prop === 'FLOWER_CLUSTER' || prop === 'REEDS') continue;
 
-        const posX = (x - halfW) * cellSize;
-        const posZ = -(y - halfH) * cellSize;
-        const posY = tile.elevation * heightScale;
+        const center = tileToWorld(mapData, x, y);
+        // Objet d'une tuile : base à la surface au centre de la tuile, moins l'enfoncement déclaré.
+        let posY = tileTopY(mapData, x, y, this.surface) - (PROP_SINK_DEPTH[prop] ?? 0);
+        const metadata: PropMeshMetadata = { tileX: x, tileY: y, prop };
 
         let instance: Mesh | null = null;
 
@@ -202,7 +263,11 @@ export class PropsRenderer {
           instance = baseGold.clone(`gold_${x}_${y}`);
         } else if (prop === 'CAMP_FIRE_SITE') {
           // Balise visuelle de l'objectif de mission
-          instance = MeshBuilder.CreateCylinder(`camp_${x}_${y}`, { height: 0.3, diameter: 1.8, tessellation: 8 }, this.scene);
+          instance = sitOnBase(MeshBuilder.CreateCylinder(`camp_${x}_${y}`, { height: 0.3, diameter: 1.8, tessellation: 8 }, this.scene));
+          // Objet multi-tuiles : base = la plus haute tuile de l'empreinte de l'objectif.
+          const o = mapData.objective;
+          metadata.footprint = { x: o.x, y: o.y, w: o.width, h: o.height };
+          posY = footprintBaseY(mapData, o.x, o.y, o.width, o.height, this.surface);
           const campMat = new StandardMaterial('campMat', this.scene);
           campMat.diffuseColor = COMMON_COLORS.OBJECTIVE_COLOR;
           campMat.emissiveColor = new Color3(0.4, 0.1, 0.1);
@@ -211,7 +276,8 @@ export class PropsRenderer {
 
         if (instance) {
           instance.setEnabled(true);
-          instance.position.set(posX, posY, posZ);
+          instance.metadata = metadata;
+          instance.position.set(center.x, posY, center.z);
           this.spawnedMeshes.push(instance);
         }
       }
@@ -234,40 +300,21 @@ export class PropsRenderer {
   /**
    * [SPEC-MAP-003] Rendu du pion de Héros miniature (socle 2x2 unités)
    */
-  public renderHeroPawn(
-    gridX: number,
-    gridY: number,
-    mapData: GeneratedMap,
-    heightScale = 3.5,
-    cellSize = 1.0
-  ): Mesh {
+  public renderHeroPawn(gridX: number, gridY: number, mapData: GeneratedMap): Mesh {
     if (this.heroPawn) {
       this.heroPawn.dispose();
     }
 
-    const halfW = (mapData.width - 1) * 0.5;
-    const halfH = (mapData.height - 1) * 0.5;
-
-    // Le héros 2x2 est centré entre (gridX, gridY) et (gridX + 1, gridY + 1)
-    const centerX = gridX + 0.5;
-    const centerY = gridY + 0.5;
-    const posX = (centerX - halfW) * cellSize;
-    const posZ = -(centerY - halfH) * cellSize;
-
-    // Altitude moyenne sous le héros
-    const t00 = mapData.tiles[gridY]?.[gridX]?.elevation ?? 0.3;
-    const t10 = mapData.tiles[gridY]?.[gridX + 1]?.elevation ?? 0.3;
-    const t01 = mapData.tiles[gridY + 1]?.[gridX]?.elevation ?? 0.3;
-    const t11 = mapData.tiles[gridY + 1]?.[gridX + 1]?.elevation ?? 0.3;
-    const avgElev = (t00 + t10 + t01 + t11) * 0.25;
-    const posY = avgElev * heightScale;
+    // Le héros 2x2 est centré entre (gridX, gridY) et (gridX + 1, gridY + 1) ; base = plus haute tuile.
+    const center = footprintCenterWorld(mapData, gridX, gridY, HERO_FOOTPRINT, HERO_FOOTPRINT);
+    const baseY = footprintBaseY(mapData, gridX, gridY, HERO_FOOTPRINT, HERO_FOOTPRINT, this.surface);
 
     // Socle rond HeroQuest de 2 unités de diamètre
-    const pawnBase = MeshBuilder.CreateCylinder('hero_pawn_base', {
+    const pawnBase = sitOnBase(MeshBuilder.CreateCylinder('hero_pawn_base', {
       height: 0.25,
       diameter: 1.85,
       tessellation: 24
-    }, this.scene);
+    }, this.scene));
 
     const baseMat = new StandardMaterial('pawn_base_mat', this.scene);
     baseMat.diffuseColor = COMMON_COLORS.HERO_COLOR;
@@ -281,7 +328,7 @@ export class PropsRenderer {
       diameterBottom: 0.7,
       tessellation: 12
     }, this.scene);
-    body.position.y = 0.6;
+    body.position.y = 0.725;
     body.parent = pawnBase;
 
     const bodyMat = new StandardMaterial('hero_body_mat', this.scene);
@@ -289,18 +336,18 @@ export class PropsRenderer {
     body.material = bodyMat;
 
     const head = MeshBuilder.CreateSphere('hero_head', { diameter: 0.6, segments: 8 }, this.scene);
-    head.position.y = 1.35;
+    head.position.y = 1.475;
     head.parent = pawnBase;
 
     const crest = MeshBuilder.CreateBox('hero_crest', { width: 0.15, height: 0.35, depth: 0.5 }, this.scene);
-    crest.position.y = 1.65;
+    crest.position.y = 1.775;
     crest.parent = pawnBase;
     const goldMat = new StandardMaterial('goldMat', this.scene);
     goldMat.diffuseColor = COMMON_COLORS.HERO_ACCENT;
     goldMat.emissiveColor = new Color3(0.3, 0.2, 0.05);
     crest.material = goldMat;
 
-    pawnBase.position.set(posX, posY + 0.12, posZ);
+    pawnBase.position.set(center.x, baseY, center.z);
     this.heroPawn = pawnBase;
     return pawnBase;
   }
@@ -308,12 +355,7 @@ export class PropsRenderer {
   /**
    * [SPEC-NAV-003] Affiche le ruban lumineux du chemin A* 2x2
    */
-  public renderPathRibbon(
-    path: { x: number; y: number }[],
-    mapData: GeneratedMap,
-    heightScale = 3.5,
-    cellSize = 1.0
-  ): void {
+  public renderPathRibbon(path: { x: number; y: number }[], mapData: GeneratedMap): void {
     if (this.pathMesh) {
       this.pathMesh.dispose();
       this.pathMesh = null;
@@ -321,22 +363,17 @@ export class PropsRenderer {
 
     if (path.length <= 1) return;
 
-    const halfW = (mapData.width - 1) * 0.5;
-    const halfH = (mapData.height - 1) * 0.5;
-
+    // Axe du ruban : base du héros 2×2 à chaque pas + décalage constant.
     const points: Vector3[] = path.map(p => {
-      const centerX = p.x + 0.5;
-      const centerY = p.y + 0.5;
-      const px = (centerX - halfW) * cellSize;
-      const pz = -(centerY - halfH) * cellSize;
-      const elev = mapData.tiles[Math.min(mapData.height - 1, p.y)][Math.min(mapData.width - 1, p.x)].elevation;
-      return new Vector3(px, elev * heightScale + 0.22, pz);
+      const c = footprintCenterWorld(mapData, p.x, p.y, HERO_FOOTPRINT, HERO_FOOTPRINT);
+      const baseY = footprintBaseY(mapData, p.x, p.y, HERO_FOOTPRINT, HERO_FOOTPRINT, this.surface);
+      return new Vector3(c.x, baseY + PATH_RIBBON_LIFT, c.z);
     });
 
     const pathLine = MeshBuilder.CreateTube('astar_path_tube', {
       path: points,
-      radius: 0.16,
-      tessellation: 8,
+      radius: PATH_RIBBON_RADIUS,
+      tessellation: PATH_RIBBON_TESSELLATION,
       updatable: false
     }, this.scene);
 

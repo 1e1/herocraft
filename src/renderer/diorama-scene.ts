@@ -10,7 +10,9 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color4, Color3 } from '@babylonjs/core/Maths/math.color';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { GeneratedMap } from '../core/types';
+import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, worldToTileIndex } from '../core/terrain/surface';
 import { TerrainMeshBuilder, DisplayMode } from './terrain-mesh';
+import { DEBUG_FREE_CAMERA_DEFAULT, createDioramaCamera, resetToCanonicalView, setFreeCamera } from './camera';
 import { PropsRenderer } from './props-mesh';
 import { BuildingRenderer } from './building-renderer';
 
@@ -22,8 +24,10 @@ export class DioramaScene {
   private propsRenderer: PropsRenderer;
   private buildingRenderer: BuildingRenderer;
   private currentMap: GeneratedMap | null = null;
+  private canvas: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     this.engine = new Engine(canvas, true, {
       preserveDrawingBuffer: false,
       stencil: true,
@@ -44,20 +48,9 @@ export class DioramaScene {
     dirLight.diffuse = new Color3(1.0, 0.92, 0.8);
     dirLight.intensity = 0.95;
 
-    // [SPEC-SYS-001] Caméra diorama calibrée pour englober la grille 54x30 en 16:9
-    this.camera = new ArcRotateCamera(
-      'diorama_camera',
-      -Math.PI / 2.3,   // Angle horizontal
-      Math.PI / 3.2,    // Plongée ~56°
-      46,               // Distance
-      new Vector3(0, 0.8, 0),
-      this.scene
-    );
-    this.camera.attachControl(canvas, true);
-    this.camera.lowerRadiusLimit = 15;
-    this.camera.upperRadiusLimit = 85;
-    this.camera.lowerBetaLimit = 0.2;
-    this.camera.upperBetaLimit = Math.PI / 2.1;
+    // [SPEC-SYS-001] Caméra diorama fixe (vue canonique) ; contrôle libre en débogage seulement
+    this.camera = createDioramaCamera(this.scene);
+    this.setFreeCamera(DEBUG_FREE_CAMERA_DEFAULT);
 
     this.propsRenderer = new PropsRenderer(this.scene);
     this.buildingRenderer = new BuildingRenderer(this.scene);
@@ -72,19 +65,23 @@ export class DioramaScene {
   }
 
   public resetToDefaultView(): void {
-    this.camera.alpha = -Math.PI / 2.3;
-    this.camera.beta = Math.PI / 3.2;
-    this.camera.radius = 46;
-    this.camera.target.set(0, 0.8, 0);
+    resetToCanonicalView(this.camera);
+  }
+
+  /** Option de débogage : orbite et zoom à la souris. */
+  public setFreeCamera(enabled: boolean): void {
+    setFreeCamera(this.camera, this.canvas, enabled);
   }
 
   public loadMap(
     mapData: GeneratedMap, 
     mode: DisplayMode = 'BOTW_DIORAMA',
-    terraceMode = true,
-    terraceSteps = 7
+    surface: SurfaceOptions = DEFAULT_SURFACE_OPTIONS
   ): void {
     this.currentMap = mapData;
+    // Une seule source de mode et de paliers pour le terrain et tous les objets.
+    this.propsRenderer.setSurfaceOptions(surface);
+    this.buildingRenderer.setSurfaceOptions(surface);
 
     // Nettoyage ancien maillage
     if (this.currentTerrainMesh) {
@@ -95,15 +92,7 @@ export class DioramaScene {
     this.buildingRenderer.clear();
 
     // Construction du nouveau diorama
-    this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(
-      this.scene, 
-      mapData, 
-      mode, 
-      3.8, 
-      1.0, 
-      terraceMode, 
-      terraceSteps
-    );
+    this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(this.scene, mapData, mode, surface);
 
     // Si on est en mode BotW standard, on affiche la végétation et les accessoires
     if (mode === 'BOTW_DIORAMA') {
@@ -134,15 +123,7 @@ export class DioramaScene {
 
     const pickInfo = this.scene.pick(pointerX, pointerY);
     if (pickInfo.hit && pickInfo.pickedPoint) {
-      const halfW = (this.currentMap.width - 1) * 0.5;
-      const halfH = (this.currentMap.height - 1) * 0.5;
-
-      const gridX = Math.round(pickInfo.pickedPoint.x + halfW);
-      const gridY = Math.round(-pickInfo.pickedPoint.z + halfH);
-
-      if (gridX >= 0 && gridX < this.currentMap.width && gridY >= 0 && gridY < this.currentMap.height) {
-        return { x: gridX, y: gridY };
-      }
+      return worldToTileIndex(this.currentMap, pickInfo.pickedPoint.x, pickInfo.pickedPoint.z);
     }
     return null;
   }

@@ -10,6 +10,8 @@ import { BuildingSystem } from './core/construction/building-system';
 import { WorldGraph } from './core/generator/world-graph';
 import { DioramaScene } from './renderer/diorama-scene';
 import { DisplayMode } from './renderer/terrain-mesh';
+import { DEBUG_FREE_CAMERA_DEFAULT } from './renderer/camera';
+import { DEFAULT_TERRACE_STEPS, SurfaceOptions } from './core/terrain/surface';
 import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/types';
 
 // État global du workbench
@@ -19,7 +21,7 @@ const state = {
   chunkY: 0,
   cataclysmChoice: 'RANDOM',
   terraceMode: true,
-  terraceSteps: 8,
+  terraceSteps: DEFAULT_TERRACE_STEPS,
   biomePreset: '4_BIOMES',
   waterLevel: 0.22,
   thermalPasses: 8,
@@ -27,6 +29,7 @@ const state = {
   roughness: 1.0,
   treeDensity: 0.12,
   displayMode: 'BOTW_DIORAMA' as DisplayMode,
+  debugFreeCamera: DEBUG_FREE_CAMERA_DEFAULT,
   // Interaction & Construction [SPEC-BLD-003]
   actionMode: 'HERO_MOVE' as 'HERO_MOVE' | 'BUILD_MODE',
   selectedStructure: 'STRUCTURE_CAMP' as StructureType,
@@ -52,6 +55,11 @@ const state = {
 let currentMap: GeneratedMap;
 let heroPos = { x: 4, y: 15 };
 let isHeroMoving = false;
+
+/** Mode et paliers courants : seule source transmise au terrain et aux objets. */
+function surfaceOptions(): SurfaceOptions {
+  return { terraceMode: state.terraceMode, terraceSteps: state.terraceSteps };
+}
 
 // Initialisation de la scène Babylon.js
 const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
@@ -98,12 +106,7 @@ function regenerate(): void {
   state.isHolding = false;
 
   // Mise à jour de la scène 3D
-  dioramaScene.loadMap(
-    currentMap, 
-    state.displayMode, 
-    state.terraceMode, 
-    state.terraceSteps
-  );
+  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 
   // Mise à jour HUD
   const hudGen = document.getElementById('hud-gen-time');
@@ -199,10 +202,10 @@ fGeo.add(state, 'cataclysmChoice', {
 }).name('Événement Rare').onChange(regenerate);
 
 fGeo.add(state, 'terraceMode').name('Terrasses Warcraft III').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, state.terraceMode, state.terraceSteps);
+  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 });
 fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, state.terraceMode, state.terraceSteps);
+  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 });
 
 // Dossier 4 : Biomes & Climat
@@ -237,9 +240,12 @@ fView.add(state, 'displayMode', {
   '🚶 NavGrid Franchissable': 'WALKABLE',
   '🛡️ Clearance 2x2 Héros': 'CLEARANCE'
 }).name('Mode de Vue').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, state.terraceMode, state.terraceSteps);
+  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 });
 fView.add(state, 'resetCamera').name('🎥 Vue TV Plein Écran');
+fView.add(state, 'debugFreeCamera').name('🐞 Caméra libre (débogage)').onChange((enabled: boolean) => {
+  dioramaScene.setFreeCamera(enabled);
+});
 
 // Gestion du survol de souris pour le curseur fantôme en mode construction
 canvas.addEventListener('pointermove', (evt) => {

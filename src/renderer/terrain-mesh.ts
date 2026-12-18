@@ -8,6 +8,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { GeneratedMap, MAP_CONFIG, TileData } from '../core/types';
+import { SurfaceOptions, tileTopY, tileToWorld } from '../core/terrain/surface';
 import { BIOME_PALETTES, COMMON_COLORS } from './palette';
 
 export type DisplayMode = 
@@ -21,14 +22,17 @@ export type DisplayMode =
   | 'CLEARANCE';
 
 export class TerrainMeshBuilder {
+  /**
+   * Construit le terrain. Toutes les cotes viennent de `tileTopY` (cœur) :
+   * le mesh est, par construction, la fonction `surfaceY`.
+   * - organique : un sommet au centre de chaque tuile, quads triangulés (i0, i2, i1) / (i1, i2, i3) ;
+   * - terrasses : une dalle plate par tuile et des faces verticales entre paliers différents.
+   */
   public static createTerrainMesh(
     scene: Scene,
     mapData: GeneratedMap,
-    mode: DisplayMode = 'BOTW_DIORAMA',
-    heightScale = 3.8,
-    cellSize = 1.0,
-    terraceMode = true,
-    terraceSteps = 7
+    mode: DisplayMode,
+    surface: SurfaceOptions
   ): Mesh {
     const width = mapData.width;
     const height = mapData.height;
@@ -39,8 +43,6 @@ export class TerrainMeshBuilder {
     const colors: number[] = [];
     const uvs: number[] = [];
 
-    const halfW = (width - 1) * 0.5;
-    const halfH = (height - 1) * 0.5;
     const slabBottomY = -2.5;
 
     const getTile = (x: number, y: number): TileData => {
@@ -48,20 +50,7 @@ export class TerrainMeshBuilder {
       const cy = Math.max(0, Math.min(height - 1, y));
       return mapData.tiles[cy][cx];
     };
-
-    // Calcul de l'altitude 3D avec option de terrasses Warcraft/HeroQuest [SPEC-RND-004]
-    const computeMeshElevation = (rawElev: number): number => {
-      if (!terraceMode) {
-        return rawElev * heightScale;
-      }
-      // Mode terrasses : discrétisation en paliers avec biseau
-      const stepVal = Math.floor(rawElev * terraceSteps) / terraceSteps;
-      const frac = (rawElev * terraceSteps) - Math.floor(rawElev * terraceSteps);
-      // Courbe en S pour créer des plateaux bien plats reliés par des montées franches
-      const smoothFrac = frac * frac * (3 - 2 * frac);
-      const blended = stepVal + (smoothFrac * 0.25) / terraceSteps;
-      return blended * heightScale;
-    };
+    const topY = (x: number, y: number): number => tileTopY(mapData, x, y, surface);
 
     // Détermination de la couleur selon le mode
     const getVertexColor = (tile: TileData): Color3 => {
@@ -169,90 +158,135 @@ export class TerrainMeshBuilder {
       }
     };
 
-    // 1. Surface de la grille
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const tile = getTile(x, y);
-        const posX = (x - halfW) * cellSize;
-        const posZ = -(y - halfH) * cellSize;
-        
-        let posY = computeMeshElevation(tile.elevation);
-        if (tile.isWater && !tile.isShallowWater) {
-          posY = computeMeshElevation(MAP_CONFIG.WATER_LEVEL) * 0.95;
-        }
-
-        positions.push(posX, posY, posZ);
-        uvs.push(x / (width - 1), y / (height - 1));
-
-        const c = getVertexColor(tile);
-        colors.push(c.r, c.g, c.b, 1.0);
-      }
-    }
-
-    // Triangulation
-    for (let y = 0; y < height - 1; y++) {
-      for (let x = 0; x < width - 1; x++) {
-        const i0 = y * width + x;
-        const i1 = y * width + (x + 1);
-        const i2 = (y + 1) * width + x;
-        const i3 = (y + 1) * width + (x + 1);
-
-        indices.push(i0, i2, i1);
-        indices.push(i1, i2, i3);
-      }
-    }
-
-    // 2. Murs verticaux du diorama (tranche géologique)
-    const addSideWall = (edgeCoords: [number, number][]) => {
-      for (let i = 0; i < edgeCoords.length - 1; i++) {
-        const [x0, y0] = edgeCoords[i];
-        const [x1, y1] = edgeCoords[i + 1];
-
-        const t0 = getTile(x0, y0);
-        const t1 = getTile(x1, y1);
-
-        const px0 = (x0 - halfW) * cellSize;
-        const pz0 = -(y0 - halfH) * cellSize;
-        const py0 = Math.max(computeMeshElevation(t0.elevation), 0);
-
-        const px1 = (x1 - halfW) * cellSize;
-        const pz1 = -(y1 - halfH) * cellSize;
-        const py1 = Math.max(computeMeshElevation(t1.elevation), 0);
-
-        const baseIdx = positions.length / 3;
-
-        positions.push(px0, py0, pz0);
-        positions.push(px1, py1, pz1);
-        positions.push(px0, slabBottomY, pz0);
-        positions.push(px1, slabBottomY, pz1);
-
-        uvs.push(0, 1, 1, 1, 0, 0, 1, 0);
-
-        const rockCol = COMMON_COLORS.ROCK_SLAB;
-        for (let k = 0; k < 4; k++) {
-          colors.push(rockCol.r, rockCol.g, rockCol.b, 1.0);
-        }
-
-        indices.push(baseIdx, baseIdx + 2, baseIdx + 1);
-        indices.push(baseIdx + 1, baseIdx + 2, baseIdx + 3);
-      }
+    const pushVertex = (gx: number, gy: number, y: number, c: Color3): number => {
+      const w = tileToWorld(mapData, gx, gy);
+      positions.push(w.x, y, w.z);
+      uvs.push(gx / (width - 1), gy / (height - 1));
+      colors.push(c.r, c.g, c.b, 1.0);
+      return positions.length / 3 - 1;
     };
 
-    const northEdge: [number, number][] = [];
-    for (let x = 0; x < width; x++) northEdge.push([x, 0]);
-    addSideWall(northEdge);
+    /**
+     * Ajoute un triangle orienté vers `outward` selon la convention de VertexData.ComputeNormals
+     * (normale = (p1 − p2) × (p3 − p2), main gauche).
+     */
+    const pushTri = (a: number, b: number, c: number, outward: [number, number, number]): void => {
+      const p = (i: number, k: number) => positions[i * 3 + k];
+      const ux = p(a, 0) - p(b, 0), uy = p(a, 1) - p(b, 1), uz = p(a, 2) - p(b, 2);
+      const vx = p(c, 0) - p(b, 0), vy = p(c, 1) - p(b, 1), vz = p(c, 2) - p(b, 2);
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      if (nx * outward[0] + ny * outward[1] + nz * outward[2] >= 0) indices.push(a, b, c);
+      else indices.push(a, c, b);
+    };
 
-    const southEdge: [number, number][] = [];
-    for (let x = width - 1; x >= 0; x--) southEdge.push([x, height - 1]);
-    addSideWall(southEdge);
+    /** Quad vertical sur l'arête (gx0, gy0)–(gx1, gy1), entre yLow et yHigh. */
+    const pushWall = (
+      gx0: number, gy0: number, gx1: number, gy1: number,
+      yLow: number, yHigh: number, c: Color3, outward: [number, number, number]
+    ): void => {
+      const t0 = pushVertex(gx0, gy0, yHigh, c);
+      const t1 = pushVertex(gx1, gy1, yHigh, c);
+      const b0 = pushVertex(gx0, gy0, yLow, c);
+      const b1 = pushVertex(gx1, gy1, yLow, c);
+      pushTri(t0, b0, t1, outward);
+      pushTri(t1, b0, b1, outward);
+    };
 
-    const eastEdge: [number, number][] = [];
-    for (let y = 0; y < height; y++) eastEdge.push([width - 1, y]);
-    addSideWall(eastEdge);
+    const rockCol = COMMON_COLORS.ROCK_SLAB;
 
-    const westEdge: [number, number][] = [];
-    for (let y = height - 1; y >= 0; y--) westEdge.push([0, y]);
-    addSideWall(westEdge);
+    if (!surface.terraceMode) {
+      // 1. Surface organique : un sommet au centre de chaque tuile
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          pushVertex(x, y, topY(x, y), getVertexColor(getTile(x, y)));
+        }
+      }
+      for (let y = 0; y < height - 1; y++) {
+        for (let x = 0; x < width - 1; x++) {
+          const i0 = y * width + x;
+          const i1 = y * width + (x + 1);
+          const i2 = (y + 1) * width + x;
+          const i3 = (y + 1) * width + (x + 1);
+          indices.push(i0, i2, i1);
+          indices.push(i1, i2, i3);
+        }
+      }
+
+      // 2. Tranches du diorama, le long des centres des tuiles de bord
+      const addSideWall = (edge: [number, number][], outward: [number, number, number]) => {
+        for (let i = 0; i < edge.length - 1; i++) {
+          const [x0, y0] = edge[i];
+          const [x1, y1] = edge[i + 1];
+          const v0 = pushVertex(x0, y0, Math.max(topY(x0, y0), 0), rockCol);
+          const v1 = pushVertex(x1, y1, Math.max(topY(x1, y1), 0), rockCol);
+          const v2 = pushVertex(x0, y0, slabBottomY, rockCol);
+          const v3 = pushVertex(x1, y1, slabBottomY, rockCol);
+          pushTri(v0, v2, v1, outward);
+          pushTri(v1, v2, v3, outward);
+        }
+      };
+      const north: [number, number][] = [];
+      const south: [number, number][] = [];
+      for (let x = 0; x < width; x++) { north.push([x, 0]); south.push([x, height - 1]); }
+      const east: [number, number][] = [];
+      const west: [number, number][] = [];
+      for (let y = 0; y < height; y++) { east.push([width - 1, y]); west.push([0, y]); }
+      addSideWall(north, [0, 0, 1]);
+      addSideWall(south, [0, 0, -1]);
+      addSideWall(east, [1, 0, 0]);
+      addSideWall(west, [-1, 0, 0]);
+    } else {
+      // 1. Une dalle plate par tuile (sommets non partagés : normales franches)
+      const up: [number, number, number] = [0, 1, 0];
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const yTop = topY(x, y);
+          const c = getVertexColor(getTile(x, y));
+          const a = pushVertex(x - 0.5, y - 0.5, yTop, c);
+          const b = pushVertex(x + 0.5, y - 0.5, yTop, c);
+          const cc = pushVertex(x - 0.5, y + 0.5, yTop, c);
+          const d = pushVertex(x + 0.5, y + 0.5, yTop, c);
+          pushTri(a, cc, b, up);
+          pushTri(b, cc, d, up);
+        }
+      }
+
+      // 2. Faces verticales entre tuiles voisines de paliers différents, tournées vers la plus basse
+      const cliffColor = (hx: number, hy: number): Color3 =>
+        mode === 'BOTW_DIORAMA' ? COMMON_COLORS.CLIFF_EDGE : getVertexColor(getTile(hx, hy)).scale(0.7);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const here = topY(x, y);
+          if (x + 1 < width) {
+            const east = topY(x + 1, y);
+            if (east !== here) {
+              const eastLower = east < here;
+              pushWall(x + 0.5, y - 0.5, x + 0.5, y + 0.5, Math.min(here, east), Math.max(here, east),
+                eastLower ? cliffColor(x, y) : cliffColor(x + 1, y), eastLower ? [1, 0, 0] : [-1, 0, 0]);
+            }
+          }
+          if (y + 1 < height) {
+            const south = topY(x, y + 1);
+            if (south !== here) {
+              const southLower = south < here;
+              // +y de grille = −z monde
+              pushWall(x - 0.5, y + 0.5, x + 0.5, y + 0.5, Math.min(here, south), Math.max(here, south),
+                southLower ? cliffColor(x, y) : cliffColor(x, y + 1), southLower ? [0, 0, -1] : [0, 0, 1]);
+            }
+          }
+        }
+      }
+
+      // 3. Tranches du diorama, sur le bord extérieur des dalles
+      for (let x = 0; x < width; x++) {
+        pushWall(x - 0.5, -0.5, x + 0.5, -0.5, slabBottomY, topY(x, 0), rockCol, [0, 0, 1]);
+        pushWall(x - 0.5, height - 0.5, x + 0.5, height - 0.5, slabBottomY, topY(x, height - 1), rockCol, [0, 0, -1]);
+      }
+      for (let y = 0; y < height; y++) {
+        pushWall(-0.5, y - 0.5, -0.5, y + 0.5, slabBottomY, topY(0, y), rockCol, [-1, 0, 0]);
+        pushWall(width - 0.5, y - 0.5, width - 0.5, y + 0.5, slabBottomY, topY(width - 1, y), rockCol, [1, 0, 0]);
+      }
+    }
 
     VertexData.ComputeNormals(positions, indices, normals);
 
