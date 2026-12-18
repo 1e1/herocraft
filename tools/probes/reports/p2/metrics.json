@@ -1,0 +1,1103 @@
+{
+  "shots": {
+    "s10-terrasses-crater-apres": {
+      "params": "seed=s10&view=crater",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "crater",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 55,
+        "activeMeshes": 57,
+        "activeTris": 12940
+      },
+      "withoutHero": {
+        "drawCalls": 54,
+        "activeMeshes": 54,
+        "activeTris": 7644
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "s10-terrasses-canon-avant": {
+      "params": "seed=s10",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "canon",
+      "hero": "procedural",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 232,
+        "activeMeshes": 232,
+        "activeTris": 25360
+      },
+      "withoutHero": {
+        "drawCalls": 228,
+        "activeMeshes": 228,
+        "activeTris": 24804
+      },
+      "heroDrawCalls": 4,
+      "character": null,
+      "frame": null
+    },
+    "s10-terrasses-crater-avant": {
+      "params": "seed=s10&view=crater",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "crater",
+      "hero": "procedural",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 58,
+        "activeMeshes": 58,
+        "activeTris": 8200
+      },
+      "withoutHero": {
+        "drawCalls": 54,
+        "activeMeshes": 54,
+        "activeTris": 7644
+      },
+      "heroDrawCalls": 4,
+      "character": null,
+      "frame": null
+    },
+    "s10-organique-canon-avant": {
+      "params": "seed=s10&terrace=0",
+      "done": true,
+      "seed": "s10",
+      "terrace": false,
+      "view": "canon",
+      "hero": "procedural",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 232,
+        "activeMeshes": 232,
+        "activeTris": 24198
+      },
+      "withoutHero": {
+        "drawCalls": 228,
+        "activeMeshes": 228,
+        "activeTris": 23642
+      },
+      "heroDrawCalls": 4,
+      "character": null,
+      "frame": null
+    },
+    "s10-terrasses-canon-apres": {
+      "params": "seed=s10",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "canon",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 229,
+        "activeMeshes": 231,
+        "activeTris": 30100
+      },
+      "withoutHero": {
+        "drawCalls": 228,
+        "activeMeshes": 228,
+        "activeTris": 24804
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "s10-organique-canon": {
+      "params": "seed=s10&terrace=0",
+      "done": true,
+      "seed": "s10",
+      "terrace": false,
+      "view": "canon",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 229,
+        "activeMeshes": 231,
+        "activeTris": 28938
+      },
+      "withoutHero": {
+        "drawCalls": 228,
+        "activeMeshes": 228,
+        "activeTris": 23642
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "s10-organique-crater": {
+      "params": "seed=s10&terrace=0&view=crater",
+      "done": true,
+      "seed": "s10",
+      "terrace": false,
+      "view": "crater",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 55,
+        "activeMeshes": 57,
+        "activeTris": 11778
+      },
+      "withoutHero": {
+        "drawCalls": 54,
+        "activeMeshes": 54,
+        "activeTris": 6482
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "s7-organique-canon": {
+      "params": "seed=s7&terrace=0",
+      "done": true,
+      "seed": "s7",
+      "terrace": false,
+      "view": "canon",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 33,
+        "centerY": 19,
+        "radius": 8.521690315566957,
+        "intensity": 0.9744373548892327
+      },
+      "withHero": {
+        "drawCalls": 168,
+        "activeMeshes": 170,
+        "activeTris": 21394
+      },
+      "withoutHero": {
+        "drawCalls": 167,
+        "activeMeshes": 167,
+        "activeTris": 16098
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "s0-organique-canon": {
+      "params": "seed=s0&terrace=0",
+      "done": true,
+      "seed": "s0",
+      "terrace": false,
+      "view": "canon",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "VOLCANO",
+        "centerX": 28,
+        "centerY": 14,
+        "radius": 8.951133236056194,
+        "intensity": 0.9446356687694788
+      },
+      "withHero": {
+        "drawCalls": 150,
+        "activeMeshes": 152,
+        "activeTris": 19298
+      },
+      "withoutHero": {
+        "drawCalls": 149,
+        "activeMeshes": 149,
+        "activeTris": 14002
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "hero-procedural": {
+      "params": "seed=s10&view=hero&char=0&r=4",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "hero",
+      "hero": "procedural",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 21,
+        "activeMeshes": 21,
+        "activeTris": 6356
+      },
+      "withoutHero": {
+        "drawCalls": 17,
+        "activeMeshes": 17,
+        "activeTris": 5800
+      },
+      "heroDrawCalls": 4,
+      "character": null,
+      "frame": null
+    },
+    "canon-procedural": {
+      "params": "seed=s10&char=0",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "canon",
+      "hero": "procedural",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 232,
+        "activeMeshes": 232,
+        "activeTris": 25360
+      },
+      "withoutHero": {
+        "drawCalls": 228,
+        "activeMeshes": 228,
+        "activeTris": 24804
+      },
+      "heroDrawCalls": 4,
+      "character": null,
+      "frame": null
+    },
+    "hero-close-f0": {
+      "params": "seed=s10&view=hero&frame=0&r=4",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "hero",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 18,
+        "activeMeshes": 20,
+        "activeTris": 11096
+      },
+      "withoutHero": {
+        "drawCalls": 17,
+        "activeMeshes": 17,
+        "activeTris": 5800
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": "0"
+    },
+    "hero-close-f30": {
+      "params": "seed=s10&view=hero&frame=30&r=4",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "hero",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 18,
+        "activeMeshes": 20,
+        "activeTris": 11096
+      },
+      "withoutHero": {
+        "drawCalls": 17,
+        "activeMeshes": 17,
+        "activeTris": 5800
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": "30"
+    },
+    "s7-organique-bord-sud": {
+      "params": "seed=s7&terrace=0&view=at&x=33&y=27&r=14",
+      "done": true,
+      "seed": "s7",
+      "terrace": false,
+      "view": "at",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 33,
+        "centerY": 19,
+        "radius": 8.521690315566957,
+        "intensity": 0.9744373548892327
+      },
+      "withHero": {
+        "drawCalls": 66,
+        "activeMeshes": 66,
+        "activeTris": 12742
+      },
+      "withoutHero": {
+        "drawCalls": 65,
+        "activeMeshes": 65,
+        "activeTris": 7446
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "s7-terrasses-bord-sud": {
+      "params": "seed=s7&terrace=1&view=at&x=33&y=27&r=14",
+      "done": true,
+      "seed": "s7",
+      "terrace": true,
+      "view": "at",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 33,
+        "centerY": 19,
+        "radius": 8.521690315566957,
+        "intensity": 0.9744373548892327
+      },
+      "withHero": {
+        "drawCalls": 59,
+        "activeMeshes": 59,
+        "activeTris": 13076
+      },
+      "withoutHero": {
+        "drawCalls": 58,
+        "activeMeshes": 58,
+        "activeTris": 7780
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    },
+    "hero-canon": {
+      "params": "seed=s10&view=hero",
+      "done": true,
+      "seed": "s10",
+      "terrace": true,
+      "view": "hero",
+      "hero": "knight",
+      "cataclysm": {
+        "type": "CRATER",
+        "centerX": 31,
+        "centerY": 10,
+        "radius": 8.730786375701427,
+        "intensity": 0.8736578533425927
+      },
+      "withHero": {
+        "drawCalls": 26,
+        "activeMeshes": 28,
+        "activeTris": 11596
+      },
+      "withoutHero": {
+        "drawCalls": 25,
+        "activeMeshes": 25,
+        "activeTris": 6300
+      },
+      "heroDrawCalls": 1,
+      "character": {
+        "parts": [
+          {
+            "name": "Knight_ArmLeft",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_ArmRight",
+            "vertices": 486,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Body",
+            "vertices": 1141,
+            "skinned": true
+          },
+          {
+            "name": "Knight_Head",
+            "vertices": 727,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegLeft",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Knight_LegRight",
+            "vertices": 438,
+            "skinned": true
+          },
+          {
+            "name": "Round_Shield",
+            "vertices": 322,
+            "skinned": false,
+            "bone": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "vertices": 359,
+            "skinned": false,
+            "bone": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "vertices": 504,
+            "skinned": false,
+            "bone": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "vertices": 56,
+            "skinned": false,
+            "bone": "chest"
+          }
+        ],
+        "vertices": 4957,
+        "triangles": 5296
+      },
+      "frame": null
+    }
+  },
+  "renderer": "",
+  "viewport": "1600x900"
+}

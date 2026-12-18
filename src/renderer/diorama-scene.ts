@@ -17,6 +17,7 @@ import { PropsRenderer } from './props-mesh';
 import { BuildingRenderer } from './building-renderer';
 import { KitRenderer } from './kit/kit-renderer';
 import { fetchKit } from './kit/kit-data';
+import { HERO_CHARACTER_PATH, loadHeroCharacter } from './hero-character';
 
 export class DioramaScene {
   private engine: Engine;
@@ -59,6 +60,11 @@ export class DioramaScene {
     this.propsRenderer = new PropsRenderer(this.scene);
     this.buildingRenderer = new BuildingRenderer(this.scene);
     this.kitRenderer = new KitRenderer(this.scene);
+
+    // Personnage du héros, chargé une fois ; en cas d'échec le pion procédural reste affiché.
+    loadHeroCharacter(this.scene, new URL(HERO_CHARACTER_PATH, document.baseURI).href)
+      .then(character => this.propsRenderer.setHeroCharacter(character))
+      .catch(e => console.warn('Personnage du héros indisponible, pion procédural conservé :', e));
 
     window.addEventListener('resize', () => {
       this.engine.resize();

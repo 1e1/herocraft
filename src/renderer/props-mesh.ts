@@ -17,6 +17,7 @@ import {
   tileTopY
 } from '../core/terrain/surface';
 import { COMMON_COLORS } from './palette';
+import type { HeroCharacter } from './hero-character';
 
 /**
  * Pièces volontairement enfoncées sous la surface (profondeur en unités monde, mesurée à la base).
@@ -56,7 +57,11 @@ export function sitOnBase(mesh: Mesh): Mesh {
 export class PropsRenderer {
   private scene: Scene;
   private spawnedMeshes: Mesh[] = [];
+  /** Héros affiché : le personnage s'il est chargé, sinon le pion procédural. Créé une fois, déplacé ensuite. */
   private heroPawn: Mesh | null = null;
+  private proceduralPawn: Mesh | null = null;
+  private heroCharacter: HeroCharacter | null = null;
+  private lastHero: { x: number; y: number; map: GeneratedMap } | null = null;
   private pathMesh: Mesh | null = null;
   private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
 
@@ -86,10 +91,7 @@ export class PropsRenderer {
       m.dispose();
     }
     this.spawnedMeshes = [];
-    if (this.heroPawn) {
-      this.heroPawn.dispose();
-      this.heroPawn = null;
-    }
+    // Le héros n'est pas détruit : il est replacé par le prochain renderHeroPawn.
     if (this.pathMesh) {
       this.pathMesh.dispose();
       this.pathMesh = null;
@@ -298,17 +300,40 @@ export class PropsRenderer {
   }
 
   /**
-   * [SPEC-MAP-003] Rendu du pion de Héros miniature (socle 2x2 unités)
+   * Personnage du héros (chargé à part) : remplace le pion procédural, qui reste le repli.
+   * `null` revient au pion procédural. Le héros est replacé à sa dernière position connue.
+   */
+  public setHeroCharacter(character: HeroCharacter | null): void {
+    if (this.heroCharacter === character) return;
+    this.heroCharacter?.root.setEnabled(false);
+    this.heroCharacter = character;
+    if (this.proceduralPawn) this.proceduralPawn.setEnabled(!character);
+    if (character) character.root.setEnabled(true);
+    if (this.lastHero) this.renderHeroPawn(this.lastHero.x, this.lastHero.y, this.lastHero.map);
+  }
+
+  public getHeroCharacter(): HeroCharacter | null {
+    return this.heroCharacter;
+  }
+
+  /**
+   * [SPEC-MAP-003] Place le héros (empreinte 2×2 ancrée en (gridX, gridY)) : centre de l'empreinte,
+   * base sur `footprintBaseY`. Le maillage est créé une seule fois puis déplacé.
    */
   public renderHeroPawn(gridX: number, gridY: number, mapData: GeneratedMap): Mesh {
-    if (this.heroPawn) {
-      this.heroPawn.dispose();
-    }
-
+    this.lastHero = { x: gridX, y: gridY, map: mapData };
     // Le héros 2x2 est centré entre (gridX, gridY) et (gridX + 1, gridY + 1) ; base = plus haute tuile.
     const center = footprintCenterWorld(mapData, gridX, gridY, HERO_FOOTPRINT, HERO_FOOTPRINT);
     const baseY = footprintBaseY(mapData, gridX, gridY, HERO_FOOTPRINT, HERO_FOOTPRINT, this.surface);
 
+    const pawn = this.heroCharacter?.root ?? (this.proceduralPawn ??= this.createProceduralPawn());
+    pawn.position.set(center.x, baseY, center.z);
+    this.heroPawn = pawn;
+    return pawn;
+  }
+
+  /** Pion procédural (socle HeroQuest, buste, casque) : repli quand le personnage manque. */
+  private createProceduralPawn(): Mesh {
     // Socle rond HeroQuest de 2 unités de diamètre
     const pawnBase = sitOnBase(MeshBuilder.CreateCylinder('hero_pawn_base', {
       height: 0.25,
@@ -347,8 +372,8 @@ export class PropsRenderer {
     goldMat.emissiveColor = new Color3(0.3, 0.2, 0.05);
     crest.material = goldMat;
 
-    pawnBase.position.set(center.x, baseY, center.z);
-    this.heroPawn = pawnBase;
+    pawnBase.isPickable = false;
+    for (const c of pawnBase.getChildMeshes()) c.isPickable = false;
     return pawnBase;
   }
 

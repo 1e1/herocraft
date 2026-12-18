@@ -9,7 +9,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { GeneratedMap, MAP_CONFIG, TileData } from '../core/types';
 import { SurfaceOptions, tileTopY, tileToWorld } from '../core/terrain/surface';
-import { BIOME_PALETTES, COMMON_COLORS } from './palette';
+import { BIOME_PALETTES, CLIFF_FACE_TINT, CLIFF_TOP_TINT, COMMON_COLORS, STEP_FACE_TINT } from './palette';
 
 export type DisplayMode = 
   | 'BOTW_DIORAMA' 
@@ -20,6 +20,68 @@ export type DisplayMode =
   | 'SLOPES' 
   | 'WALKABLE' 
   | 'CLEARANCE';
+
+/** Roche d'une tuile : roche de ses biomes (pondérée), ou de sa lithologie de cataclysme. */
+export function rockColor(tile: TileData): Color3 {
+  if (tile.lithology === 'LITHO_METEORIC') return COMMON_COLORS.LITHO_METEORIC.clone();
+  let r = 0, g = 0, b = 0, sum = 0;
+  for (const [biomeKey, w] of Object.entries(tile.biomeWeights)) {
+    if (w <= 0) continue;
+    const rock = BIOME_PALETTES[biomeKey as keyof typeof BIOME_PALETTES].rock;
+    r += rock.r * w; g += rock.g * w; b += rock.b * w; sum += w;
+  }
+  const biomeRock = sum > 0 ? new Color3(r / sum, g / sum, b / sum) : BIOME_PALETTES[tile.biome].rock.clone();
+  // Basalte : roche du biome noircie vers la lithologie volcanique.
+  return tile.lithology === 'LITHO_VOLCANIC' ? Color3.Lerp(biomeRock, COMMON_COLORS.LITHO_VOLCANIC, 0.5) : biomeRock;
+}
+
+/**
+ * Face verticale entre deux paliers : roche de la tuile haute (affichée légèrement assombrie,
+ * voir STEP_FACE_TINT). Si l'une des deux tuiles est une falaise (`isCliff`, infranchissable),
+ * la face est nettement plus sombre.
+ */
+export function stepFaceColor(high: TileData, low: TileData): Color3 {
+  return rockColor(high).scale(high.isCliff || low.isCliff ? CLIFF_FACE_TINT : STEP_FACE_TINT);
+}
+
+/** Couleur du dessus d'une tuile en mode diorama (eau, lave, sol, falaise). */
+export function dioramaGroundColor(tile: TileData): Color3 {
+  // Écoulements de fluides [SPEC-FLU-001]
+  if (tile.fluid === 'LAVA') return COMMON_COLORS.LAVA_GLOW;
+  if (tile.fluid === 'WATER') return tile.isShallowWater ? COMMON_COLORS.WATER_SHALLOW : COMMON_COLORS.WATER_DEEP;
+
+  // Effets cataclysmiques. Sol d'impact : verre sombre violacé, hors de la gamme de l'eau.
+  // L'accent cyan du cœur a été retiré : au fond de la cuvette, il se lisait comme une flaque.
+  if (tile.lithology === 'LITHO_METEORIC') return COMMON_COLORS.LITHO_METEORIC;
+  if (tile.lithology === 'LITHO_VOLCANIC') {
+    return tile.elevation > 0.55 ? COMMON_COLORS.LAVA_GLOW : COMMON_COLORS.LITHO_VOLCANIC;
+  }
+
+  // Falaise infranchissable : roche nue, plus sombre qu'une marche
+  if (tile.isCliff) return rockColor(tile).scale(CLIFF_TOP_TINT);
+
+  // Blending multi-biomes
+  let r = 0, g = 0, b = 0;
+  for (const [biomeKey, w] of Object.entries(tile.biomeWeights)) {
+    if (w <= 0) continue;
+    const pal = BIOME_PALETTES[biomeKey as keyof typeof BIOME_PALETTES];
+    const tElev = Math.min(1.0, tile.elevation * 1.3);
+    const groundCol = Color3.Lerp(pal.groundLow, pal.groundHigh, tElev);
+    r += groundCol.r * w;
+    g += groundCol.g * w;
+    b += groundCol.b * w;
+  }
+
+  // Si c'est un couloir battu
+  if (tile.walkable && tile.roomId === undefined) {
+    const pathTint = COMMON_COLORS.PATH_WAY;
+    r = r * 0.7 + pathTint.r * 0.3;
+    g = g * 0.7 + pathTint.g * 0.3;
+    b = b * 0.7 + pathTint.b * 0.3;
+  }
+
+  return new Color3(r, g, b);
+}
 
 export class TerrainMeshBuilder {
   /**
@@ -53,7 +115,8 @@ export class TerrainMeshBuilder {
     const topY = (x: number, y: number): number => tileTopY(mapData, x, y, surface);
 
     // Détermination de la couleur selon le mode
-    const getVertexColor = (tile: TileData): Color3 => {
+    const getVertexColor = (x: number, y: number): Color3 => {
+      const tile = getTile(x, y);
       switch (mode) {
         case 'HEROQUEST_ROOMS': {
           if (tile.isChokePoint) return new Color3(1.0, 0.85, 0.1); // Jaune or pour les goulots d'étranglement
@@ -109,52 +172,8 @@ export class TerrainMeshBuilder {
           return new Color3(0.4, 0.45, 0.98); // 3+
         }
         case 'BOTW_DIORAMA':
-        default: {
-          // Écoulements de fluides [SPEC-FLU-001]
-          if (tile.fluid === 'LAVA') {
-            return COMMON_COLORS.LAVA_GLOW;
-          }
-          if (tile.fluid === 'WATER' && !tile.isShallowWater) {
-            return COMMON_COLORS.WATER_DEEP;
-          }
-          if (tile.fluid === 'WATER' && tile.isShallowWater) {
-            return COMMON_COLORS.WATER_SHALLOW;
-          }
-
-          // Effets cataclysmiques
-          if (tile.lithology === 'LITHO_METEORIC') {
-            return Color3.Lerp(COMMON_COLORS.LITHO_METEORIC, COMMON_COLORS.METEOR_CORE, 0.35);
-          }
-          if (tile.lithology === 'LITHO_VOLCANIC') {
-            return tile.elevation > 0.55 ? COMMON_COLORS.LAVA_GLOW : COMMON_COLORS.LITHO_VOLCANIC;
-          }
-
-          if (tile.isCliff) {
-            return COMMON_COLORS.CLIFF_EDGE;
-          }
-
-          // Blending multi-biomes
-          let r = 0, g = 0, b = 0;
-          for (const [biomeKey, w] of Object.entries(tile.biomeWeights)) {
-            if (w <= 0) continue;
-            const pal = BIOME_PALETTES[biomeKey as keyof typeof BIOME_PALETTES];
-            const tElev = Math.min(1.0, tile.elevation * 1.3);
-            const groundCol = Color3.Lerp(pal.groundLow, pal.groundHigh, tElev);
-            r += groundCol.r * w;
-            g += groundCol.g * w;
-            b += groundCol.b * w;
-          }
-
-          // Si c'est un couloir battu
-          if (tile.walkable && tile.roomId === undefined) {
-            const pathTint = COMMON_COLORS.PATH_WAY;
-            r = r * 0.7 + pathTint.r * 0.3;
-            g = g * 0.7 + pathTint.g * 0.3;
-            b = b * 0.7 + pathTint.b * 0.3;
-          }
-
-          return new Color3(r, g, b);
-        }
+        default:
+          return dioramaGroundColor(tile);
       }
     };
 
@@ -182,23 +201,29 @@ export class TerrainMeshBuilder {
     /** Quad vertical sur l'arête (gx0, gy0)–(gx1, gy1), entre yLow et yHigh. */
     const pushWall = (
       gx0: number, gy0: number, gx1: number, gy1: number,
-      yLow: number, yHigh: number, c: Color3, outward: [number, number, number]
+      yLow: number, yHigh: number, c: Color3, outward: [number, number, number], cLow: Color3 = c
     ): void => {
       const t0 = pushVertex(gx0, gy0, yHigh, c);
       const t1 = pushVertex(gx1, gy1, yHigh, c);
-      const b0 = pushVertex(gx0, gy0, yLow, c);
-      const b1 = pushVertex(gx1, gy1, yLow, c);
+      const b0 = pushVertex(gx0, gy0, yLow, cLow);
+      const b1 = pushVertex(gx1, gy1, yLow, cLow);
       pushTri(t0, b0, t1, outward);
       pushTri(t1, b0, b1, outward);
     };
 
     const rockCol = COMMON_COLORS.ROCK_SLAB;
+    /**
+     * Haut des tranches extérieures : en diorama, la roche de la tuile de bord (même famille que les
+     * faces de palier), qui se fond vers le socle sombre ROCK_SLAB en bas ; ailleurs, le socle uni.
+     */
+    const sliceTop = (x: number, y: number): Color3 =>
+      mode === 'BOTW_DIORAMA' ? rockColor(getTile(x, y)).scale(STEP_FACE_TINT * 0.8) : rockCol;
 
     if (!surface.terraceMode) {
       // 1. Surface organique : un sommet au centre de chaque tuile
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
-          pushVertex(x, y, topY(x, y), getVertexColor(getTile(x, y)));
+          pushVertex(x, y, topY(x, y), getVertexColor(x, y));
         }
       }
       for (let y = 0; y < height - 1; y++) {
@@ -217,8 +242,8 @@ export class TerrainMeshBuilder {
         for (let i = 0; i < edge.length - 1; i++) {
           const [x0, y0] = edge[i];
           const [x1, y1] = edge[i + 1];
-          const v0 = pushVertex(x0, y0, Math.max(topY(x0, y0), 0), rockCol);
-          const v1 = pushVertex(x1, y1, Math.max(topY(x1, y1), 0), rockCol);
+          const v0 = pushVertex(x0, y0, Math.max(topY(x0, y0), 0), sliceTop(x0, y0));
+          const v1 = pushVertex(x1, y1, Math.max(topY(x1, y1), 0), sliceTop(x1, y1));
           const v2 = pushVertex(x0, y0, slabBottomY, rockCol);
           const v3 = pushVertex(x1, y1, slabBottomY, rockCol);
           pushTri(v0, v2, v1, outward);
@@ -241,7 +266,7 @@ export class TerrainMeshBuilder {
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const yTop = topY(x, y);
-          const c = getVertexColor(getTile(x, y));
+          const c = getVertexColor(x, y);
           const a = pushVertex(x - 0.5, y - 0.5, yTop, c);
           const b = pushVertex(x + 0.5, y - 0.5, yTop, c);
           const cc = pushVertex(x - 0.5, y + 0.5, yTop, c);
@@ -252,8 +277,9 @@ export class TerrainMeshBuilder {
       }
 
       // 2. Faces verticales entre tuiles voisines de paliers différents, tournées vers la plus basse
-      const cliffColor = (hx: number, hy: number): Color3 =>
-        mode === 'BOTW_DIORAMA' ? COMMON_COLORS.CLIFF_EDGE : getVertexColor(getTile(hx, hy)).scale(0.7);
+      // Diorama : roche de la tuile haute, assombrie modérément (plus fortement contre une falaise isCliff).
+      const cliffColor = (hx: number, hy: number, lx: number, ly: number): Color3 =>
+        mode === 'BOTW_DIORAMA' ? stepFaceColor(getTile(hx, hy), getTile(lx, ly)) : getVertexColor(hx, hy).scale(0.7);
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const here = topY(x, y);
@@ -262,7 +288,7 @@ export class TerrainMeshBuilder {
             if (east !== here) {
               const eastLower = east < here;
               pushWall(x + 0.5, y - 0.5, x + 0.5, y + 0.5, Math.min(here, east), Math.max(here, east),
-                eastLower ? cliffColor(x, y) : cliffColor(x + 1, y), eastLower ? [1, 0, 0] : [-1, 0, 0]);
+                eastLower ? cliffColor(x, y, x + 1, y) : cliffColor(x + 1, y, x, y), eastLower ? [1, 0, 0] : [-1, 0, 0]);
             }
           }
           if (y + 1 < height) {
@@ -271,7 +297,7 @@ export class TerrainMeshBuilder {
               const southLower = south < here;
               // +y de grille = −z monde
               pushWall(x - 0.5, y + 0.5, x + 0.5, y + 0.5, Math.min(here, south), Math.max(here, south),
-                southLower ? cliffColor(x, y) : cliffColor(x, y + 1), southLower ? [0, 0, -1] : [0, 0, 1]);
+                southLower ? cliffColor(x, y, x, y + 1) : cliffColor(x, y + 1, x, y), southLower ? [0, 0, -1] : [0, 0, 1]);
             }
           }
         }
@@ -279,12 +305,12 @@ export class TerrainMeshBuilder {
 
       // 3. Tranches du diorama, sur le bord extérieur des dalles
       for (let x = 0; x < width; x++) {
-        pushWall(x - 0.5, -0.5, x + 0.5, -0.5, slabBottomY, topY(x, 0), rockCol, [0, 0, 1]);
-        pushWall(x - 0.5, height - 0.5, x + 0.5, height - 0.5, slabBottomY, topY(x, height - 1), rockCol, [0, 0, -1]);
+        pushWall(x - 0.5, -0.5, x + 0.5, -0.5, slabBottomY, topY(x, 0), sliceTop(x, 0), [0, 0, 1], rockCol);
+        pushWall(x - 0.5, height - 0.5, x + 0.5, height - 0.5, slabBottomY, topY(x, height - 1), sliceTop(x, height - 1), [0, 0, -1], rockCol);
       }
       for (let y = 0; y < height; y++) {
-        pushWall(-0.5, y - 0.5, -0.5, y + 0.5, slabBottomY, topY(0, y), rockCol, [-1, 0, 0]);
-        pushWall(width - 0.5, y - 0.5, width - 0.5, y + 0.5, slabBottomY, topY(width - 1, y), rockCol, [1, 0, 0]);
+        pushWall(-0.5, y - 0.5, -0.5, y + 0.5, slabBottomY, topY(0, y), sliceTop(0, y), [-1, 0, 0], rockCol);
+        pushWall(width - 0.5, y - 0.5, width - 0.5, y + 0.5, slabBottomY, topY(width - 1, y), sliceTop(width - 1, y), [1, 0, 0], rockCol);
       }
     }
 
