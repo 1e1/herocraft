@@ -11,6 +11,11 @@ export const MAP_CONFIG = {
   CLIFF_THRESHOLD: 0.18 // [SPEC-NAV-001] Seuil de dénivelé critique falaise
 } as const;
 
+/** [SPEC-NAV-004] Version du générateur : incrémentée quand une même graine peut donner une autre carte. */
+export const GEN_VERSION = 2;
+
+export interface Point { x: number; y: number; }
+
 export type BiomeType = 'PLAINS' | 'FOREST' | 'HIGHLANDS' | 'SWAMP';
 
 export type LithologyType = 
@@ -56,6 +61,30 @@ export interface FunctionalRoom {
   radiusX: number;
   radiusY: number;
   type: 'SPAWN' | 'CAMP_SITE' | 'SANCTUARY' | 'WILD_CLEARING' | 'CATACLYSM_ZONE';
+  /** [SPEC-TOP-004] Tuiles portant ce roomId (ordre ligne par ligne). */
+  cells: Point[];
+  /** [SPEC-TOP-004] Couronne : tuiles hors salle et hors couloir, 8-voisines d'une tuile de la salle. */
+  rim: Point[];
+}
+
+/** [SPEC-TOP-004] Embouchure : cellules du couloir 4-voisines d'une tuile de la salle. */
+export interface CorridorMouth {
+  roomId: number;
+  cells: Point[];
+}
+
+/** [SPEC-TOP-004] Couloir gravé entre deux salles. */
+export interface Corridor {
+  id: number;
+  type: CorridorType;
+  fromRoomId: number;
+  toRoomId: number;
+  /** Largeur nominale du tracé en tuiles (3, ou 5 pour CORRIDOR_PLAIN). */
+  width: number;
+  /** Tuiles gravées pour ce couloir, hors tuiles de salle (ordre ligne par ligne). */
+  cells: Point[];
+  /** Une embouchure par salle reliée : [fromRoomId, toRoomId]. */
+  mouths: CorridorMouth[];
 }
 
 export type PropType = 
@@ -108,6 +137,16 @@ export interface MapExit {
   y: number;
   elevation: number;
   biome: BiomeType;
+  /** [SPEC-NAV-004] Ancre 2x2 (coin haut-gauche) à atteindre pour sortir ; clearance ≥ 2. */
+  anchor: Point;
+}
+
+/** [SPEC-NAV-004] Tuiles modifiées par la garde d'accessibilité (vides si rien n'a été taillé). */
+export interface NavRepairs {
+  objective: Point[];
+  exits: Point[];
+  /** Extension H1 : passages taillés vers une salle sans ancre atteignable. */
+  rooms: Point[];
 }
 
 export type ObjectiveType = 'CAMP' | 'PIROGUE' | 'AIRSHIP' | 'SHELTER';
@@ -157,6 +196,13 @@ export interface GeneratedMap {
   objective: MapObjective;
   cataclysm: CataclysmFeature;
   rooms: FunctionalRoom[];
+  /** [SPEC-TOP-004] Couloirs entre salles. */
+  corridors: Corridor[];
+  /** [SPEC-NAV-004] Tuiles taillées par la garde. */
+  navRepairs: NavRepairs;
+  /** [SPEC-NAV-005] Masque de bits RESERVED par tuile (0 = libre pour l'habillage). */
+  reserved: number[][];
+  genVersion: number;
   generationDurationMs: number;
 }
 
