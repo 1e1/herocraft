@@ -1,0 +1,462 @@
+{
+  "renderer": "",
+  "viewport": "1600x900",
+  "shots": {
+    "a-camp-props-old-x1": {
+      "done": true,
+      "seed": "s10",
+      "view": "camp",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "old",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 15,
+        "activeTris": 15733,
+        "activeMeshes": 15
+      },
+      "withCharacter": {
+        "drawCalls": 25,
+        "activeTris": 21029,
+        "activeMeshes": 26
+      },
+      "characterDrawCalls": 10,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "a-camp-props-new-x065": {
+      "done": true,
+      "seed": "s10",
+      "view": "camp",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 15,
+        "activeTris": 15733,
+        "activeMeshes": 15
+      },
+      "withCharacter": {
+        "drawCalls": 25,
+        "activeTris": 21029,
+        "activeMeshes": 26
+      },
+      "characterDrawCalls": 10,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "b-enclosures-3-families": {
+      "done": true,
+      "seed": "s10",
+      "view": "enclosures",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 23,
+        "activeTris": 23220,
+        "activeMeshes": 23
+      },
+      "withCharacter": {
+        "drawCalls": 63,
+        "activeTris": 44404,
+        "activeMeshes": 66
+      },
+      "characterDrawCalls": 40,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "b-enclosure-stone": {
+      "done": true,
+      "seed": "s10",
+      "view": "stone",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 14,
+        "activeTris": 16378,
+        "activeMeshes": 14
+      },
+      "withCharacter": {
+        "drawCalls": 24,
+        "activeTris": 21674,
+        "activeMeshes": 25
+      },
+      "characterDrawCalls": 10,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "b-enclosure-palisade": {
+      "done": true,
+      "seed": "s10",
+      "view": "palisade",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 18,
+        "activeTris": 22304,
+        "activeMeshes": 18
+      },
+      "withCharacter": {
+        "drawCalls": 38,
+        "activeTris": 32896,
+        "activeMeshes": 40
+      },
+      "characterDrawCalls": 20,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "b-enclosure-fence": {
+      "done": true,
+      "seed": "s10",
+      "view": "fence",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 14,
+        "activeTris": 15032,
+        "activeMeshes": 14
+      },
+      "withCharacter": {
+        "drawCalls": 34,
+        "activeTris": 25624,
+        "activeMeshes": 36
+      },
+      "characterDrawCalls": 20,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "c-village": {
+      "done": true,
+      "seed": "s10",
+      "view": "village",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 23,
+        "activeTris": 23220,
+        "activeMeshes": 23
+      },
+      "withCharacter": {
+        "drawCalls": 62,
+        "activeTris": 43810,
+        "activeMeshes": 65
+      },
+      "characterDrawCalls": 39,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    },
+    "d-canon": {
+      "done": true,
+      "seed": "s10",
+      "view": "canon",
+      "kit": true,
+      "char": "0",
+      "scene": "v1",
+      "props": "v1",
+      "poses": 124,
+      "pieceIds": 33,
+      "kitSources": 27,
+      "kitInstances": 124,
+      "kitFallbackSources": 0,
+      "kitTriangles": 20861,
+      "sceneWithoutCharacter": {
+        "drawCalls": 28,
+        "activeTris": 24437,
+        "activeMeshes": 28
+      },
+      "withCharacter": {
+        "drawCalls": 78,
+        "activeTris": 50917,
+        "activeMeshes": 83
+      },
+      "characterDrawCalls": 50,
+      "character": {
+        "count": 5,
+        "height": 2.5,
+        "scale": 1.0135496547606266
+      },
+      "focus": {
+        "enclosures": {
+          "x": 17,
+          "y": 6.5
+        },
+        "stone": {
+          "x": 7,
+          "y": 6.5
+        },
+        "palisade": {
+          "x": 17,
+          "y": 6.5
+        },
+        "fence": {
+          "x": 27,
+          "y": 6.5
+        },
+        "camp": {
+          "x": 40.5,
+          "y": 6
+        },
+        "village": {
+          "x": 16,
+          "y": 18.5
+        }
+      }
+    }
+  }
+}

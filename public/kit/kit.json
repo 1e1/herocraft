@@ -2,7 +2,7 @@
  "format": "herocraft-kit/1",
  "atlas": "atlas.png",
  "bin": "kit.bin",
- "byteLength": 566632,
+ "byteLength": 673596,
  "meshes": [
   {
    "id": "dgn.wall.straight",
@@ -158,31 +158,31 @@
   },
   {
    "id": "gen.palisade.2",
-   "vertexCount": 384,
-   "indexCount": 504,
+   "vertexCount": 432,
+   "indexCount": 576,
    "positions": 195472,
-   "normals": 200080,
-   "uvs": 204688,
-   "indices": 207760,
+   "normals": 200656,
+   "uvs": 205840,
+   "indices": 209296,
    "min": [
     -1,
     0,
-    -0.155
+    -0.19
    ],
    "max": [
     1,
     2.089064,
-    0.155
+    0.19
    ]
   },
   {
    "id": "gen.palisade.post",
    "vertexCount": 120,
    "indexCount": 192,
-   "positions": 208768,
-   "normals": 210208,
-   "uvs": 211648,
-   "indices": 212608,
+   "positions": 210448,
+   "normals": 211888,
+   "uvs": 213328,
+   "indices": 214288,
    "min": [
     -0.23,
     0,
@@ -198,10 +198,10 @@
    "id": "gen.tent",
    "vertexCount": 108,
    "indexCount": 156,
-   "positions": 212992,
-   "normals": 214288,
-   "uvs": 215584,
-   "indices": 216448,
+   "positions": 214672,
+   "normals": 215968,
+   "uvs": 217264,
+   "indices": 218128,
    "min": [
     -0.96,
     0,
@@ -217,10 +217,10 @@
    "id": "gen.campfire",
    "vertexCount": 317,
    "indexCount": 471,
-   "positions": 216760,
-   "normals": 220564,
-   "uvs": 224368,
-   "indices": 226904,
+   "positions": 218440,
+   "normals": 222244,
+   "uvs": 226048,
+   "indices": 228584,
    "min": [
     -0.45703,
     0,
@@ -236,10 +236,10 @@
    "id": "gen.banner",
    "vertexCount": 120,
    "indexCount": 192,
-   "positions": 227848,
-   "normals": 229288,
-   "uvs": 230728,
-   "indices": 231688,
+   "positions": 229528,
+   "normals": 230968,
+   "uvs": 232408,
+   "indices": 233368,
    "min": [
     -0.365,
     0,
@@ -255,143 +255,143 @@
    "id": "dgn.barrel.small",
    "vertexCount": 429,
    "indexCount": 621,
-   "positions": 232072,
-   "normals": 237220,
-   "uvs": 242368,
-   "indices": 245800,
+   "positions": 233752,
+   "normals": 238900,
+   "uvs": 244048,
+   "indices": 247480,
    "min": [
-    -0.500682,
+    -0.325443,
     0,
-    -0.500682
+    -0.325443
    ],
    "max": [
-    0.500682,
-    1.017664,
-    0.500682
+    0.325443,
+    0.661481,
+    0.325443
    ]
   },
   {
    "id": "dgn.box.small",
    "vertexCount": 330,
    "indexCount": 564,
-   "positions": 247044,
-   "normals": 251004,
-   "uvs": 254964,
-   "indices": 257604,
+   "positions": 248724,
+   "normals": 252684,
+   "uvs": 256644,
+   "indices": 259284,
    "min": [
-    -0.5,
+    -0.325,
     0,
-    -0.5
+    -0.325
    ],
    "max": [
-    0.5,
-    1,
-    0.5
+    0.325,
+    0.65,
+    0.325
    ]
   },
   {
    "id": "dgn.torch.lit",
    "vertexCount": 392,
    "indexCount": 810,
-   "positions": 258732,
-   "normals": 263436,
-   "uvs": 268140,
-   "indices": 271276,
+   "positions": 260412,
+   "normals": 265116,
+   "uvs": 269820,
+   "indices": 272956,
    "min": [
-    -0.275142,
+    -0.178842,
     0,
-    -0.275142
+    -0.178842
    ],
    "max": [
-    0.275142,
-    1.125793,
-    0.275142
+    0.178842,
+    0.731765,
+    0.178842
    ]
   },
   {
    "id": "hlw.lantern.standing",
    "vertexCount": 338,
    "indexCount": 792,
-   "positions": 272896,
-   "normals": 276952,
-   "uvs": 281008,
-   "indices": 283712,
+   "positions": 274576,
+   "normals": 278632,
+   "uvs": 282688,
+   "indices": 285392,
    "min": [
-    -0.32001,
+    -0.208007,
     0,
-    -0.32001
+    -0.208007
    ],
    "max": [
-    0.32001,
-    0.925192,
-    0.32001
+    0.208007,
+    0.601375,
+    0.208007
    ]
   },
   {
    "id": "hlw.bench",
    "vertexCount": 308,
    "indexCount": 516,
-   "positions": 285296,
-   "normals": 288992,
-   "uvs": 292688,
-   "indices": 295152,
+   "positions": 286976,
+   "normals": 290672,
+   "uvs": 294368,
+   "indices": 296832,
    "min": [
-    -1.000006,
+    -0.650004,
     0,
-    -0.375
+    -0.24375
    ],
    "max": [
-    1.000006,
-    0.5,
-    0.375
+    0.650004,
+    0.325,
+    0.24375
    ]
   },
   {
    "id": "hlw.shrine",
    "vertexCount": 176,
    "indexCount": 282,
-   "positions": 296184,
-   "normals": 298296,
-   "uvs": 300408,
-   "indices": 301816,
+   "positions": 297864,
+   "normals": 299976,
+   "uvs": 302088,
+   "indices": 303496,
    "min": [
-    -0.549547,
+    -0.357205,
     0,
-    -0.549547
+    -0.357205
    ],
    "max": [
-    0.549547,
-    2.4,
-    0.549547
+    0.357205,
+    1.56,
+    0.357205
    ]
   },
   {
    "id": "hlw.gravestone",
    "vertexCount": 334,
    "indexCount": 813,
-   "positions": 302380,
-   "normals": 306388,
-   "uvs": 310396,
-   "indices": 313068,
+   "positions": 304060,
+   "normals": 308068,
+   "uvs": 312076,
+   "indices": 314748,
    "min": [
-    -0.7,
+    -0.322,
     0,
-    -0.2
+    -0.092
    ],
    "max": [
-    0.7,
-    1.6,
-    0.2
+    0.322,
+    0.736,
+    0.092
    ]
   },
   {
    "id": "gen.column.full",
    "vertexCount": 128,
    "indexCount": 192,
-   "positions": 314696,
-   "normals": 316232,
-   "uvs": 317768,
-   "indices": 318792,
+   "positions": 316376,
+   "normals": 317912,
+   "uvs": 319448,
+   "indices": 320472,
    "min": [
     -0.4,
     0,
@@ -407,10 +407,10 @@
    "id": "gen.column.broken",
    "vertexCount": 134,
    "indexCount": 228,
-   "positions": 319176,
-   "normals": 320784,
-   "uvs": 322392,
-   "indices": 323464,
+   "positions": 320856,
+   "normals": 322464,
+   "uvs": 324072,
+   "indices": 325144,
    "min": [
     -0.4,
     0,
@@ -426,10 +426,10 @@
    "id": "dgn.rubble",
    "vertexCount": 607,
    "indexCount": 1170,
-   "positions": 323920,
-   "normals": 331204,
-   "uvs": 338488,
-   "indices": 343344,
+   "positions": 325600,
+   "normals": 332884,
+   "uvs": 340168,
+   "indices": 345024,
    "min": [
     -0.999913,
     0,
@@ -445,10 +445,10 @@
    "id": "gen.bridge.2",
    "vertexCount": 360,
    "indexCount": 540,
-   "positions": 345684,
-   "normals": 350004,
-   "uvs": 354324,
-   "indices": 357204,
+   "positions": 347364,
+   "normals": 351684,
+   "uvs": 356004,
+   "indices": 358884,
    "min": [
     -1,
     0,
@@ -464,10 +464,10 @@
    "id": "gen.dock.2",
    "vertexCount": 312,
    "indexCount": 492,
-   "positions": 358284,
-   "normals": 362028,
-   "uvs": 365772,
-   "indices": 368268,
+   "positions": 359964,
+   "normals": 363708,
+   "uvs": 367452,
+   "indices": 369948,
    "min": [
     -1,
     0,
@@ -483,10 +483,10 @@
    "id": "hlw.tree.dead",
    "vertexCount": 134,
    "indexCount": 648,
-   "positions": 369252,
-   "normals": 370860,
-   "uvs": 372468,
-   "indices": 373540,
+   "positions": 370932,
+   "normals": 372540,
+   "uvs": 374148,
+   "indices": 375220,
    "min": [
     -1.323162,
     0,
@@ -502,10 +502,10 @@
    "id": "hlw.tree.pine",
    "vertexCount": 385,
    "indexCount": 780,
-   "positions": 374836,
-   "normals": 379456,
-   "uvs": 384076,
-   "indices": 387156,
+   "positions": 376516,
+   "normals": 381136,
+   "uvs": 385756,
+   "indices": 388836,
    "min": [
     -1.215922,
     0,
@@ -521,10 +521,10 @@
    "id": "gen.tree.pine",
    "vertexCount": 104,
    "indexCount": 138,
-   "positions": 388716,
-   "normals": 389964,
-   "uvs": 391212,
-   "indices": 392044,
+   "positions": 390396,
+   "normals": 391644,
+   "uvs": 392892,
+   "indices": 393724,
    "min": [
     -0.456233,
     0,
@@ -540,10 +540,10 @@
    "id": "gen.rock",
    "vertexCount": 24,
    "indexCount": 24,
-   "positions": 392320,
-   "normals": 392608,
-   "uvs": 392896,
-   "indices": 393088,
+   "positions": 394000,
+   "normals": 394288,
+   "uvs": 394576,
+   "indices": 394768,
    "min": [
     -0.27,
     0,
@@ -559,10 +559,10 @@
    "id": "gen.bush",
    "vertexCount": 84,
    "indexCount": 96,
-   "positions": 393136,
-   "normals": 394144,
-   "uvs": 395152,
-   "indices": 395824,
+   "positions": 394816,
+   "normals": 395824,
+   "uvs": 396832,
+   "indices": 397504,
    "min": [
     -0.37,
     0,
@@ -578,10 +578,10 @@
    "id": "hex.house.small",
    "vertexCount": 1540,
    "indexCount": 3033,
-   "positions": 396016,
-   "normals": 414496,
-   "uvs": 432976,
-   "indices": 445296,
+   "positions": 397696,
+   "normals": 416176,
+   "uvs": 434656,
+   "indices": 446976,
    "min": [
     -0.910754,
     0,
@@ -597,10 +597,10 @@
    "id": "gen.house.3",
    "vertexCount": 306,
    "indexCount": 456,
-   "positions": 451364,
-   "normals": 455036,
-   "uvs": 458708,
-   "indices": 461156,
+   "positions": 453044,
+   "normals": 456716,
+   "uvs": 460388,
+   "indices": 462836,
    "min": [
     -1.32,
     0,
@@ -616,10 +616,10 @@
    "id": "gen.tower",
    "vertexCount": 224,
    "indexCount": 354,
-   "positions": 462068,
-   "normals": 464756,
-   "uvs": 467444,
-   "indices": 469236,
+   "positions": 463748,
+   "normals": 466436,
+   "uvs": 469124,
+   "indices": 470916,
    "min": [
     -0.896163,
     0,
@@ -635,10 +635,10 @@
    "id": "gen.tree.leafy",
    "vertexCount": 92,
    "indexCount": 102,
-   "positions": 469944,
-   "normals": 471048,
-   "uvs": 472152,
-   "indices": 472888,
+   "positions": 471624,
+   "normals": 472728,
+   "uvs": 473832,
+   "indices": 474568,
    "min": [
     -0.78,
     0,
@@ -654,10 +654,10 @@
    "id": "gen.rock.medium",
    "vertexCount": 70,
    "indexCount": 78,
-   "positions": 473092,
-   "normals": 473932,
-   "uvs": 474772,
-   "indices": 475332,
+   "positions": 474772,
+   "normals": 475612,
+   "uvs": 476452,
+   "indices": 477012,
    "min": [
     -0.419309,
     0,
@@ -673,10 +673,10 @@
    "id": "gen.rock.large",
    "vertexCount": 70,
    "indexCount": 78,
-   "positions": 475488,
-   "normals": 476328,
-   "uvs": 477168,
-   "indices": 477728,
+   "positions": 477168,
+   "normals": 478008,
+   "uvs": 478848,
+   "indices": 479408,
    "min": [
     -0.88416,
     0,
@@ -692,10 +692,10 @@
    "id": "gen.tent.large",
    "vertexCount": 222,
    "indexCount": 324,
-   "positions": 477884,
-   "normals": 480548,
-   "uvs": 483212,
-   "indices": 484988,
+   "positions": 479564,
+   "normals": 482228,
+   "uvs": 484892,
+   "indices": 486668,
    "min": [
     -1.45,
     0,
@@ -711,10 +711,10 @@
    "id": "gen.shelter",
    "vertexCount": 246,
    "indexCount": 384,
-   "positions": 485636,
-   "normals": 488588,
-   "uvs": 491540,
-   "indices": 493508,
+   "positions": 487316,
+   "normals": 490268,
+   "uvs": 493220,
+   "indices": 495188,
    "min": [
     -0.98,
     0,
@@ -730,10 +730,10 @@
    "id": "gen.totem",
    "vertexCount": 236,
    "indexCount": 348,
-   "positions": 494276,
-   "normals": 497108,
-   "uvs": 499940,
-   "indices": 501828,
+   "positions": 495956,
+   "normals": 498788,
+   "uvs": 501620,
+   "indices": 503508,
    "min": [
     -0.50293,
     0,
@@ -749,10 +749,10 @@
    "id": "dgn.chest",
    "vertexCount": 1204,
    "indexCount": 2184,
-   "positions": 502524,
-   "normals": 516972,
-   "uvs": 531420,
-   "indices": 541052,
+   "positions": 504204,
+   "normals": 518652,
+   "uvs": 533100,
+   "indices": 542732,
    "min": [
     -0.5525,
     0,
@@ -768,10 +768,10 @@
    "id": "gen.stele",
    "vertexCount": 132,
    "indexCount": 192,
-   "positions": 545420,
-   "normals": 547004,
-   "uvs": 548588,
-   "indices": 549644,
+   "positions": 547100,
+   "normals": 548684,
+   "uvs": 550268,
+   "indices": 551324,
    "min": [
     -0.4,
     0,
@@ -787,10 +787,10 @@
    "id": "gen.altar",
    "vertexCount": 152,
    "indexCount": 228,
-   "positions": 550028,
-   "normals": 551852,
-   "uvs": 553676,
-   "indices": 554892,
+   "positions": 551708,
+   "normals": 553532,
+   "uvs": 555356,
+   "indices": 556572,
    "min": [
     -0.97,
     0,
@@ -806,10 +806,10 @@
    "id": "gen.stairs.1",
    "vertexCount": 72,
    "indexCount": 108,
-   "positions": 555348,
-   "normals": 556212,
-   "uvs": 557076,
-   "indices": 557652,
+   "positions": 557028,
+   "normals": 557892,
+   "uvs": 558756,
+   "indices": 559332,
    "min": [
     -1,
     0,
@@ -825,10 +825,10 @@
    "id": "gen.plinth.2",
    "vertexCount": 72,
    "indexCount": 108,
-   "positions": 557868,
-   "normals": 558732,
-   "uvs": 559596,
-   "indices": 560172,
+   "positions": 559548,
+   "normals": 560412,
+   "uvs": 561276,
+   "indices": 561852,
    "min": [
     -1,
     0,
@@ -844,10 +844,10 @@
    "id": "gen.plinth.3",
    "vertexCount": 72,
    "indexCount": 108,
-   "positions": 560388,
-   "normals": 561252,
-   "uvs": 562116,
-   "indices": 562692,
+   "positions": 562068,
+   "normals": 562932,
+   "uvs": 563796,
+   "indices": 564372,
    "min": [
     -1.5,
     0,
@@ -863,10 +863,10 @@
    "id": "dgn.floor.path",
    "vertexCount": 104,
    "indexCount": 198,
-   "positions": 562908,
-   "normals": 564156,
-   "uvs": 565404,
-   "indices": 566236,
+   "positions": 564588,
+   "normals": 565836,
+   "uvs": 567084,
+   "indices": 567916,
    "min": [
     -0.5,
     0,
@@ -877,288 +877,643 @@
     0.075,
     0.5
    ]
+  },
+  {
+   "id": "gen.palisade.1",
+   "vertexCount": 264,
+   "indexCount": 360,
+   "positions": 568312,
+   "normals": 571480,
+   "uvs": 574648,
+   "indices": 576760,
+   "min": [
+    -0.5,
+    0,
+    -0.19
+   ],
+   "max": [
+    0.5,
+    2.124856,
+    0.19
+   ]
+  },
+  {
+   "id": "gen.palisade.corner",
+   "vertexCount": 402,
+   "indexCount": 558,
+   "positions": 577480,
+   "normals": 582304,
+   "uvs": 587128,
+   "indices": 590344,
+   "min": [
+    -0.19,
+    0,
+    -0.19
+   ],
+   "max": [
+    0.5,
+    2.080227,
+    0.5
+   ]
+  },
+  {
+   "id": "hlw.fence.1",
+   "vertexCount": 232,
+   "indexCount": 324,
+   "positions": 591460,
+   "normals": 594244,
+   "uvs": 597028,
+   "indices": 598884,
+   "min": [
+    -0.5,
+    0,
+    -0.125
+   ],
+   "max": [
+    0.5,
+    1.1,
+    0.125
+   ]
+  },
+  {
+   "id": "hlw.fence.corner",
+   "vertexCount": 248,
+   "indexCount": 360,
+   "positions": 599532,
+   "normals": 602508,
+   "uvs": 605484,
+   "indices": 607468,
+   "min": [
+    -0.125,
+    0,
+    -0.125
+   ],
+   "max": [
+    0.5,
+    1.1,
+    0.5
+   ]
+  },
+  {
+   "id": "gen.gatepost.stone",
+   "vertexCount": 172,
+   "indexCount": 258,
+   "positions": 608188,
+   "normals": 610252,
+   "uvs": 612316,
+   "indices": 613692,
+   "min": [
+    -0.44,
+    0,
+    -0.4
+   ],
+   "max": [
+    0.44,
+    2.6,
+    0.4
+   ]
+  },
+  {
+   "id": "gen.gatepost.palisade",
+   "vertexCount": 220,
+   "indexCount": 342,
+   "positions": 614208,
+   "normals": 616848,
+   "uvs": 619488,
+   "indices": 621248,
+   "min": [
+    -0.365,
+    0,
+    -0.25
+   ],
+   "max": [
+    0.365,
+    2.5,
+    0.25
+   ]
+  },
+  {
+   "id": "gen.gatepost.fence",
+   "vertexCount": 236,
+   "indexCount": 348,
+   "positions": 621932,
+   "normals": 624764,
+   "uvs": 627596,
+   "indices": 629484,
+   "min": [
+    -0.385,
+    0,
+    -0.18
+   ],
+   "max": [
+    0.385,
+    2.4,
+    0.18
+   ]
+  },
+  {
+   "id": "gen.house.2",
+   "vertexCount": 282,
+   "indexCount": 420,
+   "positions": 630180,
+   "normals": 633564,
+   "uvs": 636948,
+   "indices": 639204,
+   "min": [
+    -0.92,
+    0,
+    -0.98
+   ],
+   "max": [
+    0.92,
+    2.6,
+    0.98
+   ]
+  },
+  {
+   "id": "gen.well",
+   "vertexCount": 294,
+   "indexCount": 480,
+   "positions": 640044,
+   "normals": 643572,
+   "uvs": 647100,
+   "indices": 649452,
+   "min": [
+    -0.86,
+    0,
+    -0.702148
+   ],
+   "max": [
+    0.86,
+    2.1,
+    0.702148
+   ]
+  },
+  {
+   "id": "gen.stall",
+   "vertexCount": 264,
+   "indexCount": 396,
+   "positions": 650412,
+   "normals": 653580,
+   "uvs": 656748,
+   "indices": 658860,
+   "min": [
+    -0.98,
+    0,
+    -0.48
+   ],
+   "max": [
+    0.98,
+    1.91,
+    0.48
+   ]
+  },
+  {
+   "id": "gen.cart",
+   "vertexCount": 396,
+   "indexCount": 636,
+   "positions": 659652,
+   "normals": 664404,
+   "uvs": 669156,
+   "indices": 672324,
+   "min": [
+    -0.94,
+    0,
+    -0.44
+   ],
+   "max": [
+    0.94,
+    0.94,
+    0.44
+   ]
   }
  ],
  "pieces": {
   "dgn.wall.straight": {
    "mesh": "dgn.wall.straight",
    "scaleY": 0.6,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.2
   },
   "dgn.wall.straight.tall": {
    "mesh": "dgn.wall.straight",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2
   },
   "dgn.wall.half": {
    "mesh": "dgn.wall.half",
    "scaleY": 0.6,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.2
   },
   "dgn.wall.half.tall": {
    "mesh": "dgn.wall.half",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2
   },
   "dgn.wall.broken": {
    "mesh": "dgn.wall.broken",
    "scaleY": 0.6,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.2
   },
   "dgn.wall.broken.tall": {
    "mesh": "dgn.wall.broken",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2
   },
   "dgn.wall.corner": {
    "mesh": "dgn.wall.corner",
    "scaleY": 0.6,
-   "overhang": 0.000031
+   "overhang": 0.000031,
+   "totalHeight": 1.2
   },
   "dgn.wall.corner.tall": {
    "mesh": "dgn.wall.corner",
    "scaleY": 1,
-   "overhang": 0.000031
+   "overhang": 0.000031,
+   "totalHeight": 2
   },
   "dgn.pillar": {
    "mesh": "dgn.pillar",
    "scaleY": 0.6,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.2
   },
   "dgn.pillar.tall": {
    "mesh": "dgn.pillar",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2
   },
   "hlw.fence.straight": {
    "mesh": "hlw.fence.straight",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.1
   },
   "hlw.fence.straight.tall": {
    "mesh": "hlw.fence.straight",
    "scaleY": 2,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.2
   },
   "hlw.fence.broken": {
    "mesh": "hlw.fence.broken",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.1
   },
   "hlw.fence.broken.tall": {
    "mesh": "hlw.fence.broken",
    "scaleY": 2,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.2
   },
   "hlw.fence.pillar": {
    "mesh": "hlw.fence.pillar",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.1
   },
   "hlw.fence.pillar.tall": {
    "mesh": "hlw.fence.pillar",
    "scaleY": 2,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.2
   },
   "gen.palisade.2": {
    "mesh": "gen.palisade.2",
    "scaleY": 0.57442,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.2
   },
   "gen.palisade.2.tall": {
    "mesh": "gen.palisade.2",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.089064
   },
   "gen.palisade.post": {
    "mesh": "gen.palisade.post",
    "scaleY": 0.510638,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.2
   },
   "gen.palisade.post.tall": {
    "mesh": "gen.palisade.post",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.35
   },
   "gen.tent": {
    "mesh": "gen.tent",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.65
   },
   "gen.campfire": {
    "mesh": "gen.campfire",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.62
   },
   "gen.banner": {
    "mesh": "gen.banner",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.1
   },
   "dgn.barrel.small": {
    "mesh": "dgn.barrel.small",
    "scaleY": 1,
-   "overhang": 0.000682
+   "overhang": 0,
+   "totalHeight": 0.661481
   },
   "dgn.box.small": {
    "mesh": "dgn.box.small",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.65
   },
   "dgn.torch.lit": {
    "mesh": "dgn.torch.lit",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.474985
   },
   "hlw.lantern.standing": {
    "mesh": "hlw.lantern.standing",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.601375
   },
   "hlw.bench": {
    "mesh": "hlw.bench",
    "scaleY": 1,
-   "overhang": 0.000006
+   "overhang": 0,
+   "totalHeight": 0.325
   },
   "hlw.shrine": {
    "mesh": "hlw.shrine",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.56
   },
   "hlw.gravestone": {
    "mesh": "hlw.gravestone",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.736
   },
   "gen.column.full": {
    "mesh": "gen.column.full",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.4
   },
   "gen.column.broken": {
    "mesh": "gen.column.broken",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.049033
   },
   "dgn.rubble": {
    "mesh": "dgn.rubble",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.75
   },
   "gen.bridge.2": {
    "mesh": "gen.bridge.2",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.735
   },
   "gen.dock.2": {
    "mesh": "gen.dock.2",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.323815
   },
   "hlw.tree.dead": {
    "mesh": "hlw.tree.dead",
    "scaleY": 1,
-   "overhang": 0.823162
+   "overhang": 0.823162,
+   "totalHeight": 3.888742
   },
   "hlw.tree.pine": {
    "mesh": "hlw.tree.pine",
    "scaleY": 1,
-   "overhang": 0.215922
+   "overhang": 0.215922,
+   "totalHeight": 3.64776
   },
   "gen.tree.pine": {
    "mesh": "gen.tree.pine",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.3
   },
   "gen.rock": {
    "mesh": "gen.rock",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.25
   },
   "gen.bush": {
    "mesh": "gen.bush",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.55
   },
   "hex.house.small": {
    "mesh": "hex.house.small",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.139
   },
   "gen.house.3": {
    "mesh": "gen.house.3",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 3.1
   },
   "gen.tower": {
    "mesh": "gen.tower",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 4.5
   },
   "gen.tree.leafy": {
    "mesh": "gen.tree.leafy",
    "scaleY": 1,
-   "overhang": 0.28
+   "overhang": 0.28,
+   "totalHeight": 2.7
   },
   "gen.rock.medium": {
    "mesh": "gen.rock.medium",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.58
   },
   "gen.rock.large": {
    "mesh": "gen.rock.large",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.12
   },
   "gen.tent.large": {
    "mesh": "gen.tent.large",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.2
   },
   "gen.shelter": {
    "mesh": "gen.shelter",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.98
   },
   "gen.totem": {
    "mesh": "gen.totem",
    "scaleY": 1,
-   "overhang": 0.00293
+   "overhang": 0.00293,
+   "totalHeight": 2.074509
   },
   "dgn.chest": {
    "mesh": "dgn.chest",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.845
   },
   "gen.stele": {
    "mesh": "gen.stele",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 2.05
   },
   "gen.altar": {
    "mesh": "gen.altar",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 1.15
   },
   "gen.stairs.1": {
    "mesh": "gen.stairs.1",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.475
   },
   "gen.plinth.2": {
    "mesh": "gen.plinth.2",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.475
   },
   "gen.plinth.3": {
    "mesh": "gen.plinth.3",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.475
   },
   "dgn.floor.path": {
    "mesh": "dgn.floor.path",
    "scaleY": 1,
-   "overhang": 0
+   "overhang": 0,
+   "totalHeight": 0.025
+  },
+  "gen.palisade.1": {
+   "mesh": "gen.palisade.1",
+   "scaleY": 0.564744,
+   "overhang": 0,
+   "totalHeight": 1.2
+  },
+  "gen.palisade.1.tall": {
+   "mesh": "gen.palisade.1",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.124856
+  },
+  "gen.palisade.corner": {
+   "mesh": "gen.palisade.corner",
+   "scaleY": 0.57686,
+   "overhang": 0,
+   "totalHeight": 1.2
+  },
+  "gen.palisade.corner.tall": {
+   "mesh": "gen.palisade.corner",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.080227
+  },
+  "hlw.fence.1": {
+   "mesh": "hlw.fence.1",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 1.1
+  },
+  "hlw.fence.1.tall": {
+   "mesh": "hlw.fence.1",
+   "scaleY": 2,
+   "overhang": 0,
+   "totalHeight": 2.2
+  },
+  "hlw.fence.corner": {
+   "mesh": "hlw.fence.corner",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 1.1
+  },
+  "hlw.fence.corner.tall": {
+   "mesh": "hlw.fence.corner",
+   "scaleY": 2,
+   "overhang": 0,
+   "totalHeight": 2.2
+  },
+  "gen.gatepost.stone": {
+   "mesh": "gen.gatepost.stone",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.6
+  },
+  "gen.gatepost.palisade": {
+   "mesh": "gen.gatepost.palisade",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.5
+  },
+  "gen.gatepost.fence": {
+   "mesh": "gen.gatepost.fence",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.4
+  },
+  "gen.house.2": {
+   "mesh": "gen.house.2",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.6
+  },
+  "gen.well": {
+   "mesh": "gen.well",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 2.1
+  },
+  "gen.stall": {
+   "mesh": "gen.stall",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 1.91
+  },
+  "gen.cart": {
+   "mesh": "gen.cart",
+   "scaleY": 1,
+   "overhang": 0,
+   "totalHeight": 0.94
   }
  }
 }

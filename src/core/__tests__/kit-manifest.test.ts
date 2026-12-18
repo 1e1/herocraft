@@ -56,8 +56,8 @@ describe('K4 — manifeste du kit', () => {
     }
   });
 
-  it('variantes : défaut basse ≤ 1,2, `.tall` plus haute ou égale, même maillage source', () => {
-    const linear = KIT_PIECES.filter(p => p.tags.includes('wall') || p.tags.includes('post'));
+  it('variantes : défaut basse ≤ 1,2, `.tall` plus haute ou égale, même maillage source (poteaux de porte : une seule variante)', () => {
+    const linear = KIT_PIECES.filter(p => (p.tags.includes('wall') || p.tags.includes('post')) && !p.tags.includes('mast'));
     expect(linear.length).toBeGreaterThan(0);
     for (const p of linear) {
       if (p.tags.includes('tall')) continue;
@@ -96,7 +96,7 @@ describe('K4 — manifeste du kit', () => {
     }
   });
 
-  it('≤ 48 maillages sources dans le manifeste (le budget de 35 est par carte)', () => {
+  it('≤ 64 maillages sources dans le manifeste (le budget de 35 est par carte)', () => {
     const n = kitSourceMeshCount();
     expect(n).toBeLessThanOrEqual(KIT_MANIFEST_MAX_SOURCE_MESHES);
     expect(n).toBeGreaterThanOrEqual(20);
@@ -183,9 +183,9 @@ describe('P3 — pièces ajoutées', () => {
     for (const s of open) expect(socketsMate(c.sockets[s], def('dgn.wall.straight').sockets.e)).toBe(true);
   });
 
-  it('bâtiments : 3 ancres (2×2, 3×3, tour 2×2), 2 à 3,5 de haut (tour ≤ 4,5), ≤ 1 200 triangles, pleines, liseré 1', () => {
+  it('bâtiments : 4 ancres (2×2 ×2, 3×3, tour 2×2), 2 à 3,5 de haut (tour ≤ 4,5), ≤ 1 200 triangles, pleines, liseré 1', () => {
     const b = KIT_PIECES.filter(p => p.tags.includes('building'));
-    expect(b.map(p => p.id).sort()).toEqual(['gen.house.3', 'gen.tower', 'hex.house.small']);
+    expect(b.map(p => p.id).sort()).toEqual(['gen.house.2', 'gen.house.3', 'gen.tower', 'hex.house.small']);
     for (const p of b) {
       expect(p.tags, p.id).toContain('anchor');
       expect(p.tris, p.id).toBeLessThanOrEqual(1200);
@@ -258,19 +258,23 @@ function themedDressing(theme: 'village' | 'camp' | 'ruin' | 'sanctuary'): Place
   add('dgn.floor.path', 30); add('gen.stairs.1', 4); add('gen.plinth.2', 2); add('gen.plinth.3', 1);
   if (theme === 'village') {
     add('dgn.wall.straight', 20); add('dgn.wall.straight.tall', 6); add('dgn.wall.half', 4); add('dgn.wall.corner', 4); add('dgn.wall.corner.tall', 2);
-    add('dgn.pillar', 6); add('hex.house.small', 3); add('gen.house.3', 2); add('gen.tower', 1);
+    add('dgn.pillar', 6); add('gen.gatepost.stone', 4); add('gen.house.2', 3); add('gen.house.3', 2); add('gen.tower', 1);
+    add('gen.well', 1); add('gen.stall', 2); add('gen.cart', 1);
     add('dgn.barrel.small', 15); add('dgn.box.small', 15); add('hlw.bench', 6); add('hlw.lantern.standing', 8); add('dgn.chest', 1);
-    add('gen.palisade.2', 6); add('gen.palisade.post', 4); add('gen.campfire', 1); add('gen.banner', 3);
+    add('gen.palisade.2', 6); add('gen.palisade.1', 2); add('gen.palisade.corner', 4); add('gen.palisade.post', 4); add('gen.gatepost.palisade', 2);
+    add('gen.campfire', 1); add('gen.banner', 3);
   } else if (theme === 'camp') {
-    add('gen.palisade.2', 25); add('gen.palisade.2.tall', 6); add('gen.palisade.post', 12); add('gen.tent', 4); add('gen.tent.large', 2);
+    add('gen.palisade.2', 25); add('gen.palisade.2.tall', 6); add('gen.palisade.1', 4); add('gen.palisade.1.tall', 2); add('gen.palisade.corner', 4);
+    add('gen.palisade.corner.tall', 2); add('gen.palisade.post', 4); add('gen.gatepost.palisade', 4); add('gen.tent', 4); add('gen.tent.large', 2);
     add('gen.shelter', 2); add('gen.totem', 1); add('gen.campfire', 3); add('gen.banner', 8); add('dgn.barrel.small', 15);
     add('dgn.box.small', 15); add('dgn.torch.lit', 6); add('dgn.chest', 1); add('gen.tower', 1);
   } else if (theme === 'ruin') {
     add('dgn.wall.broken', 12); add('dgn.wall.broken.tall', 4); add('dgn.wall.half', 6); add('dgn.wall.corner', 4); add('dgn.pillar', 6);
     add('gen.column.full', 10); add('gen.column.broken', 10); add('dgn.rubble', 4); add('hlw.gravestone', 8); add('hlw.fence.broken', 4);
-    add('hlw.fence.pillar', 4); add('gen.stele', 2); add('dgn.chest', 1); add('gen.tower', 1); add('dgn.torch.lit', 6);
+    add('hlw.fence.pillar', 4); add('gen.gatepost.stone', 2); add('gen.stele', 2); add('dgn.chest', 1); add('gen.tower', 1); add('dgn.torch.lit', 6);
   } else {
-    add('hlw.fence.straight', 16); add('hlw.fence.straight.tall', 4); add('hlw.fence.pillar', 10); add('dgn.wall.straight', 10); add('dgn.wall.corner', 4);
+    add('hlw.fence.straight', 16); add('hlw.fence.straight.tall', 4); add('hlw.fence.1', 4); add('hlw.fence.1.tall', 2); add('hlw.fence.corner', 4);
+    add('hlw.fence.corner.tall', 2); add('hlw.fence.pillar', 4); add('gen.gatepost.fence', 4); add('dgn.wall.straight', 10); add('dgn.wall.corner', 4);
     add('dgn.pillar', 8); add('hlw.shrine', 1); add('gen.altar', 2); add('gen.stele', 4); add('dgn.chest', 1); add('gen.column.full', 8);
     add('hlw.lantern.standing', 10); add('dgn.torch.lit', 6); add('hlw.bench', 4); add('hlw.gravestone', 4);
   }
@@ -295,5 +299,116 @@ describe('P3 — budget VIS-2 par carte : ≤ 35 maillages sources et ≤ 85 000
 
   it('mutation : tout le manifeste posé sur une carte dépasse 35 maillages', () => {
     expect(kitSourceMeshCount(KIT_PIECES.map(p => ({ pieceId: p.id })))).toBeGreaterThan(KIT_MAX_SOURCE_MESHES);
+  });
+});
+
+// ---------------------------------------------------------------- V1 : enceintes lisibles, portes, échelle des props, village
+
+/** Familles d'enceinte : module de 2, module de 1, angle, poteau, poteau de porte, et nom du socket. */
+const V1_FAMILIES = {
+  stone: { socket: 'wall', wall2: 'dgn.wall.straight', wall1: 'dgn.wall.half', corner: 'dgn.wall.corner', post: 'dgn.pillar', gate: 'gen.gatepost.stone' },
+  palisade: { socket: 'palisade', wall2: 'gen.palisade.2', wall1: 'gen.palisade.1', corner: 'gen.palisade.corner', post: 'gen.palisade.post', gate: 'gen.gatepost.palisade' },
+  fence: { socket: 'fence', wall2: 'hlw.fence.straight', wall1: 'hlw.fence.1', corner: 'hlw.fence.corner', post: 'hlw.fence.pillar', gate: 'gen.gatepost.fence' }
+} as const;
+
+describe('V1 — familles d’enceinte complètes', () => {
+  const def = (id: string) => {
+    const p = kitPiece(id);
+    expect(p, id).toBeDefined();
+    return p!;
+  };
+
+  it.each(Object.entries(V1_FAMILIES))('%s : module de 2, module de 1, angle, poteau en basse + `.tall` ; poteau de porte unique', (_f, fam) => {
+    for (const id of [fam.wall2, fam.wall1, fam.corner, fam.post]) {
+      const low = def(id);
+      expect(low.height, id).toBeLessThanOrEqual(KIT_LOW_HEIGHT_CAP + 1e-9);
+      const tall = tallVariantOf(id);
+      expect(tall, `${id}.tall`).toBe(`${id}.tall`);
+      expect(def(tall!).height, id).toBeGreaterThan(low.height);
+      expect(kitSourceMeshOf(tall!)).toBe(kitSourceMeshOf(id));
+    }
+    expect(tallVariantOf(fam.gate), `${fam.gate} sans .tall`).toBeUndefined();
+    // empreintes
+    expect(def(fam.wall2).footprint).toEqual({ w: 2, h: 1 });
+    for (const id of [fam.wall1, fam.corner, fam.post, fam.gate]) expect(def(id).footprint, id).toEqual({ w: 1, h: 1 });
+    // étiquettes de rôle
+    expect(def(fam.wall1).tags).toContain('wall');
+    expect(def(fam.corner).tags).toContain('corner');
+    expect(def(fam.post).tags).toContain('post');
+    expect(def(fam.gate).tags).toEqual(expect.arrayContaining(['post', 'gate-post', 'mast']));
+  });
+
+  it.each(Object.entries(V1_FAMILIES))('%s : sockets — module de 1 sur deux arêtes opposées, angle sur deux arêtes adjacentes, même famille', (_f, fam) => {
+    for (const id of [fam.wall2, fam.wall1]) {
+      const p = def(id);
+      expect(SIDES.filter(k => p.sockets[k] !== 'none'), id).toEqual(['e', 'w']);
+      expect(p.sockets.e, id).toBe(fam.socket);
+      expect(p.sockets.w, id).toBe(fam.socket);
+    }
+    const c = def(fam.corner);
+    expect(SIDES.filter(k => c.sockets[k] !== 'none')).toEqual(['n', 'e']);
+    expect(c.sockets.n).toBe(fam.socket);
+    expect(c.sockets.e).toBe(fam.socket);
+    for (const id of [fam.post, fam.gate]) for (const k of SIDES) expect(def(id).sockets[k], `${id}.${k}`).toBe(fam.socket);
+    for (const id of [fam.wall1, fam.corner, fam.gate]) expect(def(id).pathMask, id).toEqual([1]);
+  });
+
+  it('poteaux de porte : hauteur occultante (PieceDef.height) ≤ 1,2 ; toute pièce `mast` est un poteau de porte', () => {
+    const gates = KIT_PIECES.filter(p => p.tags.includes('mast'));
+    expect(gates.map(p => p.id).sort()).toEqual(Object.values(V1_FAMILIES).map(f => f.gate).sort());
+    for (const p of gates) {
+      expect(p.tags, p.id).toContain('gate-post');
+      expect(p.height, p.id).toBeLessThanOrEqual(KIT_LOW_HEIGHT_CAP + 1e-9);
+      expect(p.height, p.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('mutation : une pièce `mast` déclarée à sa hauteur totale dépasserait le plafond occultant', () => {
+    // la hauteur totale (mât compris) vit dans kit.json et dépasse 1,2 : c'est pourquoi elle n'est pas dans le manifeste
+    // (témoin côté rendu : src/renderer/__tests__/kit.test.ts, « V1 — poteaux de porte »)
+    const g = def('gen.gatepost.stone');
+    expect({ ...g, height: 2.6 }.height).toBeGreaterThan(KIT_LOW_HEIGHT_CAP);
+  });
+});
+
+describe('V1 — échelle des props et ancres de village', () => {
+  it('aucune pièce `prop` issue d’un pack ne dépasse 0,75 de haut', () => {
+    const packProps = KIT_PIECES.filter(p => p.tags.includes('prop') && p.tags.some(t => t.startsWith('pack:')));
+    expect(packProps.map(p => p.id).sort()).toEqual(['dgn.barrel.small', 'dgn.box.small', 'hlw.bench', 'hlw.gravestone']);
+    for (const p of packProps) expect(p.height, p.id).toBeLessThanOrEqual(0.75);
+  });
+
+  it('petits objets des packs à ×0,65 : tonneau, caisse, lanterne, torche, coffre sous 0,9 ; un objet de moins d’une tuile garde 1×1', () => {
+    for (const id of ['dgn.barrel.small', 'dgn.box.small', 'hlw.lantern.standing', 'dgn.torch.lit', 'dgn.chest', 'hlw.bench']) {
+      expect(kitPiece(id)!.height, id).toBeLessThan(0.9);
+    }
+    for (const id of ['dgn.barrel.small', 'dgn.box.small', 'hlw.lantern.standing', 'dgn.torch.lit', 'hlw.gravestone', 'hlw.shrine']) {
+      expect(kitPiece(id)!.footprint, id).toEqual({ w: 1, h: 1 });
+    }
+    // l'autel de pack (2,4 dans le fichier) passe sous la hauteur du héros
+    expect(kitPiece('hlw.shrine')!.height).toBeCloseTo(2.4 * 0.65, 3);
+  });
+
+  it('ancres de village sans liseré : puits, étal 2×1, charrette 2×1 ; maison 2×2 générée de 2,4 à 2,8', () => {
+    const want: Record<string, { w: number; h: number }[]> = {
+      'gen.well': [{ w: 1, h: 1 }, { w: 2, h: 2 }],
+      'gen.stall': [{ w: 2, h: 1 }],
+      'gen.cart': [{ w: 2, h: 1 }]
+    };
+    for (const [id, fps] of Object.entries(want)) {
+      const p = kitPiece(id)!;
+      expect(p, id).toBeDefined();
+      expect(p.noBuildHalo, id).toBe(0);
+      expect(p.tags, id).toEqual(expect.arrayContaining(['village', 'anchor']));
+      expect(fps, id).toContainEqual(p.footprint);
+      expect(p.pathMask.every(c => c === 1), id).toBe(true);
+    }
+    const h = kitPiece('gen.house.2')!;
+    expect(h.footprint).toEqual({ w: 2, h: 2 });
+    expect(h.height).toBeGreaterThanOrEqual(2.4);
+    expect(h.height).toBeLessThanOrEqual(2.8);
+    expect(h.tags).toEqual(expect.arrayContaining(['village', 'anchor', 'building']));
+    // `hex.house.small` reste dans le manifeste (id conservé)
+    expect(kitPiece('hex.house.small')).toBeDefined();
   });
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // H4 — lance la page de démonstration (Vite) et Chromium headless, écrit les captures et metrics.json
 // dans tools/probes/reports/<lot>/ (h4 par défaut, p3 avec --set p3). Sans dépendance (WebSocket global de Node ≥ 22).
-// Usage (racine du dépôt) : node tools/kit/demo/capture.mjs <cache des packs> [--set h4|p3] [--chrome <chemin>]
+// Usage (racine du dépôt) : node tools/kit/demo/capture.mjs <cache des packs> [--set h4|p3|v1-kit] [--chrome <chemin>]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,7 +37,18 @@ const SHOTS_H4 = [
   ['canon-fallback', 'view=canon&kit=0'],
   ['enclosure-merged-char', 'view=enclosure&char=merged'],
 ];
-const SHOTS = SET === 'p3' ? SHOTS_P3 : SHOTS_H4;
+// V1 : carte aplanie, scènes écrites à la main (v1-scenes.ts), un héros de 2,5 par scène
+const SHOTS_V1 = [
+  ['a-camp-props-old-x1', 'scene=v1&view=camp&radius=15&props=old'],
+  ['a-camp-props-new-x065', 'scene=v1&view=camp&radius=15'],
+  ['b-enclosures-3-families', 'scene=v1&view=enclosures&radius=26'],
+  ['b-enclosure-stone', 'scene=v1&view=stone&radius=13'],
+  ['b-enclosure-palisade', 'scene=v1&view=palisade&radius=13'],
+  ['b-enclosure-fence', 'scene=v1&view=fence&radius=13'],
+  ['c-village', 'scene=v1&view=village&radius=16'],
+  ['d-canon', 'scene=v1&view=canon'],
+];
+const SHOTS = SET === 'p3' ? SHOTS_P3 : SET === 'v1-kit' ? SHOTS_V1 : SHOTS_H4;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function waitHttp(url, tries = 150) {

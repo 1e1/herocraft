@@ -29,6 +29,8 @@ const KIT_DIR = new URL('../../../public/kit/', import.meta.url);
 const NODE_FS = 'node:fs';
 
 let engine: NullEngine;
+/** V1 — hauteur totale visible d'une pièce (kit.json, `pieces[id].totalHeight`), mât compris. */
+const totalHeightOf = (id: string): number => (kit.index.pieces[id] as unknown as { totalHeight: number }).totalHeight;
 let maps: GeneratedMap[];
 let kit: KitData;
 
@@ -109,8 +111,9 @@ function checkScene(r: KitRenderer, m: GeneratedMap, opts: SurfaceOptions, place
       expect(b.max.x, `${pieceId} x+`).toBeLessThanOrEqual(c.x + fp.w / 2 + over);
       expect(b.min.z, `${pieceId} z−`).toBeGreaterThanOrEqual(c.z - fp.h / 2 - over);
       expect(b.max.z, `${pieceId} z+`).toBeLessThanOrEqual(c.z + fp.h / 2 + over);
-      // hauteur visible au-dessus de la base = height du manifeste
-      expect(Math.abs(b.max.y - b.min.y - def.sink - def.height), `${pieceId} hauteur`).toBeLessThanOrEqual(0.01);
+      // hauteur visible au-dessus de la base = height du manifeste ; pièces à mât : hauteur totale de kit.json (V1)
+      const visible = expectFallback ? def.height : totalHeightOf(pieceId);
+      expect(Math.abs(b.max.y - b.min.y - def.sink - visible), `${pieceId} hauteur`).toBeLessThanOrEqual(0.01);
       checked++;
     });
   }
@@ -290,5 +293,92 @@ describe('P3 — raccords géométriques des pièces ajoutées', () => {
       tested++;
     }
     expect(tested, 'au moins une graine offre un bord de terrasse').toBeGreaterThan(0);
+  });
+});
+
+describe('V1 — enceintes : angles et modules d’une tuile raccordés (géométrie réelle)', () => {
+  const FAMILIES = {
+    pierre: { wall2: 'dgn.wall.straight', wall1: 'dgn.wall.half', corner: 'dgn.wall.corner', gate: 'gen.gatepost.stone' },
+    palissade: { wall2: 'gen.palisade.2', wall1: 'gen.palisade.1', corner: 'gen.palisade.corner', gate: 'gen.gatepost.palisade' },
+    clôture: { wall2: 'hlw.fence.straight', wall1: 'hlw.fence.1', corner: 'hlw.fence.corner', gate: 'gen.gatepost.fence' }
+  } as const;
+
+  /** Boîtes monde par pose, dans l'ordre des poses (chaque pièce posée une fois). */
+  const boxesOf = (placements: Placement[]) => {
+    const scene = new Scene(engine);
+    const r = new KitRenderer(scene);
+    r.setKit(kit);
+    r.renderPlacements(maps[0], placements);
+    const byId = new Map<string, { min: Vector3; max: Vector3 }>();
+    for (const s of r.getSourceMeshes()) {
+      const meta = s.metadata as KitSourceMetadata;
+      instanceBoxes(s).forEach((b, i) => byId.set(`${meta.instances[i].pieceId}@${meta.instances[i].placement.x},${meta.instances[i].placement.y}`, b));
+    }
+    scene.dispose();
+    return (p: Placement) => byId.get(`${p.pieceId}@${p.x},${p.y}`)!;
+  };
+
+  it.each(Object.entries(FAMILIES))('%s : l’angle touche ses deux voisins à ≤ 0,01 (variantes basse et haute)', (_f, fam) => {
+    for (const sfx of ['', '.tall']) {
+      // angle au coin sud-ouest (bras nord + est, rot 0) en (10, 12) ; module de 2 à l'est ; module de 1 vertical au nord
+      const c: Placement = { pieceId: fam.corner + sfx, x: 10, y: 12, rot: 0, variant: 0 };
+      const e: Placement = { pieceId: fam.wall2 + sfx, x: 11, y: 12, rot: 0, variant: 0 };
+      const n: Placement = { pieceId: fam.wall1 + sfx, x: 10, y: 11, rot: 1, variant: 0 };
+      const box = boxesOf([c, e, n]);
+      const [bc, be, bn] = [box(c), box(e), box(n)];
+      expect(Math.abs(bc.max.x - be.min.x), `${c.pieceId} bras est`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(bc.max.z - bn.min.z), `${c.pieceId} bras nord`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(bc.min.z - be.min.z) + Math.abs(bc.min.x - bn.min.x), `${c.pieceId} faces extérieures alignées`).toBeLessThanOrEqual(0.02);
+      expect(Math.abs(bc.max.y - bc.min.y - (be.max.y - be.min.y)), `${c.pieceId} même hauteur que le module`).toBeLessThanOrEqual(0.15);
+      // un vrai raccord plein : l'angle couvre les deux bras jusqu'au bord de la tuile (≥ 0,5 au-delà de l'axe), pas un poteau
+      const cx = (be.min.x + be.max.x) / 2 - 1.5, cz = (bn.min.z + bn.max.z) / 2 - 1.5;
+      expect(bc.max.x - cx, `${c.pieceId} bras est jusqu'au bord`).toBeGreaterThanOrEqual(0.49);
+      expect(bc.max.z - cz, `${c.pieceId} bras nord jusqu'au bord`).toBeGreaterThanOrEqual(0.49);
+    }
+  });
+
+  it.each(Object.entries(FAMILIES))('%s : le module d’une tuile prolonge le module de 2 sans jour ni recouvrement', (_f, fam) => {
+    for (const sfx of ['', '.tall']) {
+      for (const rot of [0, 1] as Rot[]) {
+        const a: Placement = rot === 0 ? { pieceId: fam.wall2 + sfx, x: 10, y: 20, rot, variant: 0 } : { pieceId: fam.wall2 + sfx, x: 20, y: 10, rot, variant: 0 };
+        const b: Placement = rot === 0 ? { pieceId: fam.wall1 + sfx, x: 12, y: 20, rot, variant: 0 } : { pieceId: fam.wall1 + sfx, x: 20, y: 12, rot, variant: 0 };
+        const box = boxesOf([a, b]);
+        const [ba, bb] = [box(a), box(b)];
+        if (rot === 0) {
+          expect(Math.abs(bb.min.x - ba.max.x), `${b.pieceId} jointure est`).toBeLessThanOrEqual(0.01);
+          expect(Math.abs(bb.min.z - ba.min.z) + Math.abs(bb.max.z - ba.max.z), `${b.pieceId} même épaisseur`).toBeLessThanOrEqual(0.02);
+        } else {
+          // tourné d'un quart : y croissant = z décroissant (vers le sud)
+          expect(Math.abs(ba.min.z - bb.max.z), `${b.pieceId} jointure sud`).toBeLessThanOrEqual(0.01);
+          expect(Math.abs(bb.min.x - ba.min.x) + Math.abs(bb.max.x - ba.max.x), `${b.pieceId} même épaisseur`).toBeLessThanOrEqual(0.02);
+        }
+      }
+    }
+  });
+
+  it.each(Object.entries(FAMILIES))('%s : poteau de porte — corps ≤ 1,2 (manifeste), élément fin jusqu’à 2,2–2,6 (kit.json)', (_f, fam) => {
+    const def = kitPiece(fam.gate)!;
+    const total = totalHeightOf(fam.gate);
+    expect(def.height).toBeLessThanOrEqual(1.2 + 1e-9);
+    expect(total).toBeGreaterThanOrEqual(2.2);
+    expect(total).toBeLessThanOrEqual(2.6 + 1e-9);
+    // tout ce qui dépasse le corps est fin : boîte en plan ≤ 20 % de la tuile
+    const mesh = kit.index.meshes.find(m => m.id === kitSourceMeshOf(fam.gate))!;
+    const pos = new Float32Array(kit.bin, mesh.positions, mesh.vertexCount * 3);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, above = 0;
+    for (let i = 0; i < pos.length; i += 3) {
+      if (pos[i + 1] <= def.height + 0.01) continue;
+      above++;
+      x0 = Math.min(x0, pos[i]); x1 = Math.max(x1, pos[i]); z0 = Math.min(z0, pos[i + 2]); z1 = Math.max(z1, pos[i + 2]);
+    }
+    expect(above).toBeGreaterThan(0);
+    expect((x1 - x0) * (z1 - z0), `${fam.gate} élément haut en plan`).toBeLessThanOrEqual(0.2);
+  });
+
+  it('hauteur totale de kit.json = hauteur du manifeste pour toute pièce sans mât', () => {
+    for (const p of KIT_PIECES) {
+      if (p.tags.includes('mast')) expect(totalHeightOf(p.id), p.id).toBeGreaterThan(p.height + 0.5);
+      else expect(Math.abs(totalHeightOf(p.id) - p.height), p.id).toBeLessThanOrEqual(1e-6);
+    }
   });
 });

@@ -36,6 +36,10 @@ export const SWATCH = {
   plaster: { tex: 'hex', x: 704, y0: 275, y1: 500 },
   hexWood: { tex: 'hex', x: 960, y0: 280, y1: 500 },
   hexRed: { tex: 'hex', x: 192, y0: 790, y1: 1010 },
+  // Halloween (V1) : pierre grise du socle et des piliers de la clôture, fer noir des barreaux
+  // (cases lues aux UV de `fence.gltf` : socle u ≈ 0,41, barreaux u ≈ 0,19).
+  hlwStone: { tex: 'hlw', x: 420, y0: 88, y1: 112 },
+  hlwIron: { tex: 'hlw', x: 192, y0: 40, y1: 195 },
 };
 
 /** Mulberry32 : aléa déterministe pour les petites irrégularités (hauteur des pieux, rochers). */
@@ -147,15 +151,188 @@ export const T = {
 
 // ------------------------------------------------------------------ pièces
 
-/** Palissade : 8 pieux de 2,0 (± 0,12) à pointe, deux traverses côté intérieur (−z). Module 2 × 0,4. */
-export function palisade() {
-  const b = new Builder(), r = rng(7);
-  for (let i = 0; i < 8; i++) {
-    const x = -0.875 + i * 0.25, h = 1.72 + r() * 0.16;
-    b.frustum({ sides: 6, r0: 0.12, r1: 0.12, y0: 0, y1: h, sw: SWATCH.bark, phase: r(), caps: false, xf: T.translate(x, 0, 0) });
-    b.frustum({ sides: 6, r0: 0.12, r1: 0, y0: h, y1: h + 0.22 + r() * 0.06, sw: SWATCH.wood, phase: 0, caps: false, xf: T.translate(x, 0, 0) });
+/** Pieu de palissade à pointe, en (x, z), hauteur tirée par `r`. */
+function stake(b, r, x, z, rad = 0.12) {
+  const h = 1.72 + r() * 0.16;
+  b.frustum({ sides: 6, r0: rad, r1: rad, y0: 0, y1: h, sw: SWATCH.bark, phase: r(), caps: false, xf: T.translate(x, 0, z) });
+  b.frustum({ sides: 6, r0: rad, r1: 0, y0: h, y1: h + 0.22 + r() * 0.06, sw: SWATCH.wood, phase: 0, caps: false, xf: T.translate(x, 0, z) });
+}
+
+/**
+ * Palissade de `n` tuiles : 4 pieux par tuile (pas de 0,25), deux traverses de chaque côté (z = ±0,15).
+ * V1 : traverses des deux côtés (au lieu du seul côté intérieur) pour que la boîte soit symétrique en z :
+ * module de 2, module de 1 et angle partagent ainsi le même axe et les mêmes faces extérieures (±0,19).
+ */
+function palisadeRun(n, seed) {
+  const b = new Builder(), r = rng(seed);
+  for (let i = 0; i < 4 * n; i++) stake(b, r, -n / 2 + 0.125 + i * 0.25, 0);
+  for (const z of [-0.15, 0.15]) for (const y of [0.55, 1.35]) b.box(0, y, z, n, 0.12, 0.08, SWATCH.wood);
+  return b;
+}
+/** Palissade : module de 2 × 0,38, 8 pieux de 2,0 (± 0,12) à pointe. */
+export const palisade = () => palisadeRun(2, 7);
+/** Palissade : module d'une tuile (4 pieux), même style. */
+export const palisade1 = () => palisadeRun(1, 13);
+
+/**
+ * Angle de palissade, repère du pivot d'origine = centre de la tuile : deux pans pleins à 90°, vers
+ * l'est (+x) et le nord (+z), sur l'axe des modules ; pieu d'angle plus épais au centre ; traverses
+ * des deux côtés de chaque pan jusqu'au bord de la tuile (boîte : −0,19 … 0,5 sur x et z).
+ */
+export function palisadeCorner() {
+  const b = new Builder(), r = rng(17);
+  stake(b, r, 0, 0, 0.15);
+  for (const d of [0.19, 0.38]) { stake(b, r, d, 0); stake(b, r, 0, d); }
+  for (const s of [-0.15, 0.15]) for (const y of [0.55, 1.35]) {
+    b.box(0.155, y, s, 0.69, 0.12, 0.08, SWATCH.wood); // pan est : x −0,19 … 0,5
+    b.box(s, y, 0.155, 0.08, 0.12, 0.69, SWATCH.wood); // pan nord : z −0,19 … 0,5
   }
-  for (const y of [0.55, 1.35]) b.box(0, y, -0.15, 2.0, 0.12, 0.08, SWATCH.wood);
+  return b;
+}
+
+/**
+ * Clôture fer forgé générée dans le style de `hlw.fence.straight` à ×0,5 (mesures du fichier) : socle de
+ * pierre 0,25 × 0,25, barreaux de fer au pas de 0,25 (0,25 → 1,0, pointe à 1,1), deux lisses à 0,45 et
+ * 0,7. Hauteur 1,1, comme le module de 2.
+ */
+function fenceBars(b, xs, z, alongZ = false) {
+  for (const t of xs) {
+    const [x, zz] = alongZ ? [z, t] : [t, z];
+    b.box(x, 0.625, zz, 0.07, 0.75, 0.07, SWATCH.hlwIron);
+    b.frustum({ sides: 4, r0: 0.05, r1: 0, y0: 1.0, y1: 1.1, sw: SWATCH.hlwIron, phase: Math.PI / 4, caps: true, xf: T.translate(x, 0, zz) });
+  }
+}
+/** Clôture : module d'une tuile, sans pilier (il bute sur le pilier du voisin, poteau ou angle). */
+export function fence1() {
+  const b = new Builder();
+  b.box(0, 0.125, 0, 1.0, 0.25, 0.25, SWATCH.hlwStone);
+  fenceBars(b, [-0.375, -0.125, 0.125, 0.375], 0);
+  for (const y of [0.45, 0.7]) b.box(0, y, 0, 1.0, 0.05, 0.05, SWATCH.hlwIron);
+  return b;
+}
+/**
+ * Angle de clôture (pivot d'origine au centre de la tuile) : pilier de pierre 0,25 × 1,1 au centre,
+ * deux pans à 90° (est et nord) avec socle, lisses et un barreau chacun, jusqu'au bord de la tuile.
+ */
+export function fenceCorner() {
+  const b = new Builder();
+  b.box(0, 0.55, 0, 0.25, 1.1, 0.25, SWATCH.hlwStone);
+  b.box(0.3125, 0.125, 0, 0.375, 0.25, 0.25, SWATCH.hlwStone);
+  b.box(0, 0.125, 0.3125, 0.25, 0.25, 0.375, SWATCH.hlwStone);
+  fenceBars(b, [0.3125], 0);
+  fenceBars(b, [0.3125], 0, true);
+  for (const y of [0.45, 0.7]) {
+    b.box(0.3125, y, 0, 0.375, 0.05, 0.05, SWATCH.hlwIron);
+    b.box(0, y, 0.3125, 0.05, 0.05, 0.375, SWATCH.hlwIron);
+  }
+  return b;
+}
+
+// ------------------------------------------------------------------ poteaux de porte (V1)
+// Corps plein ≤ 1,2 (hauteur occultante du manifeste), surmonté d'un élément fin (mât de 0,04 de rayon,
+// bannière de 0,03 d'épaisseur, potence) qui monte vers 2,2 – 2,6 : repère visible de loin sans masquer
+// le chemin. La bannière est dans le plan x–y : face à la caméra (au sud) à la rotation 0.
+
+/** Mât, traverse, bannière rouge pendante et fleuron, à partir de y0 jusqu'à `top`. */
+function mastBanner(b, y0, top, { mast = SWATCH.wood, flag = SWATCH.red, finial = SWATCH.fire, w = 0.42, h = 0.72 } = {}) {
+  b.frustum({ sides: 6, r0: 0.045, r1: 0.035, y0, y1: top - 0.1, sw: mast });
+  b.box(w / 2 + 0.02, top - 0.17, 0, w + 0.08, 0.04, 0.04, mast);
+  b.box(w / 2 + 0.04, top - 0.19 - h / 2, 0, w, h, 0.03, flag);
+  b.frustum({ sides: 4, r0: 0.07, r1: 0, y0: top - 0.1, y1: top, sw: finial, phase: Math.PI / 4 });
+}
+
+/** Poteau de porte de pierre : socle, fût carré, chapeau (1,2), mât à bannière rouge jusqu'à 2,6. */
+export function gatepostStone() {
+  const b = new Builder();
+  b.box(0, 0.08, 0, 0.8, 0.16, 0.8, SWATCH.stoneDark);
+  b.box(0, 0.16 + 0.44, 0, 0.66, 0.88, 0.66, SWATCH.stoneLight);
+  b.box(0, 1.04 + 0.08, 0, 0.8, 0.16, 0.8, SWATCH.stoneDark);
+  mastBanner(b, 1.2, 2.6);
+  return b;
+}
+
+/** Poteau de porte de palissade : gros pieu à pointe et bandeau (1,2), mât à bannière rouge et brasero jusqu'à 2,5. */
+export function gatepostPalisade() {
+  const b = new Builder();
+  b.frustum({ sides: 8, r0: 0.22, r1: 0.22, y0: 0, y1: 1.0, sw: SWATCH.bark, caps: true });
+  b.frustum({ sides: 8, r0: 0.22, r1: 0, y0: 1.0, y1: 1.2, sw: SWATCH.wood, caps: false });
+  b.frustum({ sides: 8, r0: 0.25, r1: 0.25, y0: 0.7, y1: 0.8, sw: SWATCH.stoneDark, caps: true });
+  mastBanner(b, 1.1, 2.5, { mast: SWATCH.bark, finial: SWATCH.ember });
+  return b;
+}
+
+/** Poteau de porte de clôture : pilier de pierre (1,15), mât de fer, potence et lanterne allumée, petite bannière ; 2,4. */
+export function gatepostFence() {
+  const b = new Builder();
+  b.box(0, 0.06, 0, 0.36, 0.12, 0.36, SWATCH.hlwStone);
+  b.box(0, 0.12 + 0.48, 0, 0.28, 0.96, 0.28, SWATCH.hlwStone);
+  b.box(0, 1.08 + 0.035, 0, 0.34, 0.07, 0.34, SWATCH.hlwStone);
+  b.frustum({ sides: 6, r0: 0.04, r1: 0.03, y0: 1.15, y1: 2.32, sw: SWATCH.hlwIron });
+  b.frustum({ sides: 4, r0: 0.06, r1: 0, y0: 2.32, y1: 2.4, sw: SWATCH.hlwIron, phase: Math.PI / 4 });
+  b.box(0.21, 2.2, 0, 0.42, 0.035, 0.035, SWATCH.hlwIron); // potence
+  b.box(0.38, 2.12, 0, 0.02, 0.14, 0.02, SWATCH.hlwIron);
+  b.box(0.38, 1.94, 0, 0.18, 0.22, 0.18, SWATCH.fire); // lanterne
+  b.frustum({ sides: 4, r0: 0.12, r1: 0, y0: 2.05, y1: 2.12, sw: SWATCH.hlwIron, phase: Math.PI / 4, xf: T.translate(0.38, 0, 0) });
+  b.box(-0.17, 1.78, 0, 0.26, 0.5, 0.03, SWATCH.red); // fanion
+  return b;
+}
+
+// ------------------------------------------------------------------ ancres de village sans liseré (V1)
+
+/** Puits 2×2 : margelle octogonale de pierre (0,7), eau, deux montants, traverse, treuil, petit toit à deux pans. Hauteur 2,1. */
+export function well() {
+  const b = new Builder();
+  const ph = Math.PI / 8;
+  b.frustum({ sides: 8, r0: 0.74, r1: 0.7, y0: 0, y1: 0.66, sw: SWATCH.hexStone, phase: ph });
+  b.frustum({ sides: 8, r0: 0.76, r1: 0.76, y0: 0.66, y1: 0.74, sw: SWATCH.hexStoneDark, phase: ph });
+  b.frustum({ sides: 8, r0: 0.56, r1: 0.56, y0: 0.74, y1: 0.75, sw: SWATCH.rune, phase: ph }); // eau
+  for (const x of [-0.62, 0.62]) b.box(x, 1.3, 0, 0.12, 1.12, 0.12, SWATCH.hexWood);
+  b.frustum({ sides: 6, r0: 0.07, r1: 0.07, y0: -0.6, y1: 0.6, sw: SWATCH.bark, xf: T.chain(T.lieAlongX(0), T.translate(0, 1.42, 0)) }); // treuil
+  b.box(0, 1.15, 0, 0.16, 0.2, 0.16, SWATCH.wood); // seau
+  b.box(0, 1.88, 0, 1.4, 0.08, 0.1, SWATCH.hexWood);
+  gable(b, 0.86, 0.6, 1.9, 2.1, SWATCH.roof);
+  return b;
+}
+
+/** Étal de marché 2×1 : comptoir, quatre montants, auvent rayé (rouge) incliné vers le sud, marchandises. Hauteur 1,9. */
+export function stall() {
+  const b = new Builder();
+  b.box(0, 0.38, 0.05, 1.8, 0.76, 0.5, SWATCH.hexWood);
+  b.box(0, 0.79, 0.02, 1.9, 0.06, 0.62, SWATCH.wood);
+  for (const x of [-0.9, 0.9]) for (const [z, h] of [[-0.42, 1.62], [0.42, 1.82]]) b.box(x, h / 2, z, 0.08, h, 0.08, SWATCH.bark);
+  const yS = 1.6, yN = 1.86, X = 0.98, Z = 0.48, t = 0.05;
+  hexahedron(b, [[-X, yS, -Z], [X, yS, -Z], [X, yN, Z], [-X, yN, Z], [-X, yS + t, -Z], [X, yS + t, -Z], [X, yN + t, Z], [-X, yN + t, Z]], SWATCH.hexRed);
+  for (const [x, sw] of [[-0.6, SWATCH.fire], [-0.2, SWATCH.leaf], [0.25, SWATCH.ember], [0.62, SWATCH.canvas]]) b.box(x, 0.9, -0.02, 0.3, 0.16, 0.36, sw);
+  return b;
+}
+
+/** Charrette 2×1 : plateau à ridelles sur deux roues, brancards vers l'ouest, chargement (sacs, caisse). Hauteur ≈ 1,0. */
+export function cart() {
+  const b = new Builder();
+  const wheel = T.chain(p => [p[0], p[2], p[1]], T.translate(0.15, 0.34, 0)); // axe le long de z
+  for (const z of [-0.4, 0.4]) b.frustum({ sides: 8, r0: 0.34, r1: 0.34, y0: z - 0.04, y1: z + 0.04, sw: SWATCH.bark, xf: wheel });
+  b.frustum({ sides: 6, r0: 0.04, r1: 0.04, y0: -0.36, y1: 0.36, sw: SWATCH.bark, xf: wheel }); // essieu
+  b.box(0.2, 0.5, 0, 1.4, 0.08, 0.7, SWATCH.hexWood);
+  for (const z of [-0.33, 0.33]) b.box(0.2, 0.66, z, 1.4, 0.24, 0.04, SWATCH.wood);
+  for (const x of [-0.48, 0.88]) b.box(x, 0.66, 0, 0.04, 0.24, 0.7, SWATCH.wood);
+  for (const z of [-0.25, 0.25]) b.box(-0.73, 0.44, z, 0.5, 0.05, 0.05, SWATCH.bark); // brancards
+  b.box(0.45, 0.74, 0.05, 0.4, 0.4, 0.4, SWATCH.wood);
+  for (const [x, z] of [[-0.12, -0.12], [0.05, 0.16]]) b.frustum({ sides: 6, r0: 0.17, r1: 0.12, y0: 0.54, y1: 0.86, sw: SWATCH.canvas, xf: T.translate(x, 0, z) });
+  return b;
+}
+
+/** Maison 2×2 générée, même style que la 3×3 : soubassement, murs enduits, poteaux d'angle, toit, cheminée, porte au sud. Hauteur 2,6. */
+export function house2() {
+  const b = new Builder();
+  b.box(0, 0.15, 0, 1.7, 0.3, 1.7, SWATCH.hexStone);
+  b.box(0, 0.3 + 0.5, 0, 1.54, 1.0, 1.54, SWATCH.plaster);
+  for (const x of [-0.77, 0.77]) for (const z of [-0.77, 0.77]) b.box(x, 0.8, z, 0.13, 1.0, 0.13, SWATCH.hexWood);
+  b.box(0, 1.3, -0.78, 1.62, 0.1, 0.05, SWATCH.hexWood);
+  gable(b, 0.92, 0.98, 1.3, 2.42, SWATCH.roof);
+  b.box(0.42, 2.25, 0.36, 0.26, 0.7, 0.26, SWATCH.hexStoneDark);
+  b.box(-0.3, 0.68, -0.785, 0.42, 0.76, 0.05, SWATCH.wood); // porte
+  b.box(0.38, 0.88, -0.785, 0.32, 0.3, 0.04, SWATCH.hexStoneDark); // fenêtre sud
+  b.box(0.785, 0.88, 0.1, 0.04, 0.3, 0.32, SWATCH.hexStoneDark); // fenêtre est
   return b;
 }
 
@@ -472,6 +649,7 @@ export const plinth2 = () => plinth(2);
 export const plinth3 = () => plinth(3);
 
 export const GENERATORS = {
+  palisade1, palisadeCorner, fence1, fenceCorner, gatepostStone, gatepostPalisade, gatepostFence, well, stall, cart, house2,
   palisade, palisadePost, tent, campfire, banner, dock, bridge, columnFull, columnBroken, pine, rock, bush,
   house3, tower, leafy, rockMedium, rockLarge, tentLarge, shelter, totem, stele, altar, stairs, plinth2, plinth3,
 };

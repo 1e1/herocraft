@@ -1,6 +1,11 @@
 {
  "format": "herocraft-kit-manifest/1",
- "sourceMeshes": 46,
+ "conventions": {
+  "height": "PieceDef.height = hauteur occultante (corps plein, celle que lit la règle d’ombre VIS-1). Pièces `mast` (poteaux de porte) : un élément fin (mât, bannière, potence) dépasse au-dessus ; leur hauteur totale est dans public/kit/kit.json (pieces[id].totalHeight), pas ici.",
+  "enclosures": "Chaque famille (wall, palisade, fence) : module de 2 et de 1 (étiquette wall, sockets e/w), angle (corner, sockets n/e), poteau (post) en variantes basse et .tall ; poteau de porte (post + gate-post + mast) en une seule variante. Transition : les poteaux ordinaires portent encore gate-post tant que le générateur d’architecture les pose au cadre des portes.",
+  "scale": "Props et petits objets des packs à ×0,65 des fichiers sources (pierre tombale ×0,46, gravats ×0,5) ; pièces linéaires ×0,5, variante basse plafonnée à 1,2."
+ },
+ "sourceMeshes": 57,
  "meshOf": {
   "dgn.wall.straight": "dgn.wall.straight",
   "dgn.wall.straight.tall": "dgn.wall.straight",
@@ -57,7 +62,22 @@
   "gen.stairs.1": "gen.stairs.1",
   "gen.plinth.2": "gen.plinth.2",
   "gen.plinth.3": "gen.plinth.3",
-  "dgn.floor.path": "dgn.floor.path"
+  "dgn.floor.path": "dgn.floor.path",
+  "gen.palisade.1": "gen.palisade.1",
+  "gen.palisade.1.tall": "gen.palisade.1",
+  "gen.palisade.corner": "gen.palisade.corner",
+  "gen.palisade.corner.tall": "gen.palisade.corner",
+  "hlw.fence.1": "hlw.fence.1",
+  "hlw.fence.1.tall": "hlw.fence.1",
+  "hlw.fence.corner": "hlw.fence.corner",
+  "hlw.fence.corner.tall": "hlw.fence.corner",
+  "gen.gatepost.stone": "gen.gatepost.stone",
+  "gen.gatepost.palisade": "gen.gatepost.palisade",
+  "gen.gatepost.fence": "gen.gatepost.fence",
+  "gen.house.2": "gen.house.2",
+  "gen.well": "gen.well",
+  "gen.stall": "gen.stall",
+  "gen.cart": "gen.cart"
  },
  "pieces": [
   {
@@ -587,7 +607,7 @@
     "dry"
    ],
    "maxRelief": 0.15,
-   "tris": 168,
+   "tris": 192,
    "tags": [
     "camp",
     "wall",
@@ -617,7 +637,7 @@
     "dry"
    ],
    "maxRelief": 0.15,
-   "tris": 168,
+   "tris": 192,
    "tags": [
     "camp",
     "wall",
@@ -787,7 +807,7 @@
     1
    ],
    "noBuildHalo": 0,
-   "height": 1.017664,
+   "height": 0.661481,
    "sink": 0,
    "sockets": {
     "n": "none",
@@ -818,7 +838,7 @@
     1
    ],
    "noBuildHalo": 0,
-   "height": 1,
+   "height": 0.65,
    "sink": 0,
    "sockets": {
     "n": "none",
@@ -849,8 +869,8 @@
     0
    ],
    "noBuildHalo": 0,
-   "height": 0.730747,
-   "sink": 0.395046,
+   "height": 0.474985,
+   "sink": 0.25678,
    "sockets": {
     "n": "none",
     "e": "none",
@@ -880,7 +900,7 @@
     0
    ],
    "noBuildHalo": 0,
-   "height": 0.925192,
+   "height": 0.601375,
    "sink": 0,
    "sockets": {
     "n": "none",
@@ -911,7 +931,7 @@
     1
    ],
    "noBuildHalo": 0,
-   "height": 0.5,
+   "height": 0.325,
    "sink": 0,
    "sockets": {
     "n": "none",
@@ -934,17 +954,14 @@
   {
    "id": "hlw.shrine",
    "footprint": {
-    "w": 2,
-    "h": 2
+    "w": 1,
+    "h": 1
    },
    "pathMask": [
-    1,
-    1,
-    1,
     1
    ],
    "noBuildHalo": 1,
-   "height": 2.4,
+   "height": 1.56,
    "sink": 0,
    "sockets": {
     "n": "none",
@@ -966,15 +983,14 @@
   {
    "id": "hlw.gravestone",
    "footprint": {
-    "w": 2,
+    "w": 1,
     "h": 1
    },
    "pathMask": [
-    1,
     1
    ],
    "noBuildHalo": 0,
-   "height": 1.6,
+   "height": 0.736,
    "sink": 0,
    "sockets": {
     "n": "none",
@@ -1830,6 +1846,467 @@
     "ambient",
     "path",
     "pack:dgn"
+   ]
+  },
+  {
+   "id": "gen.palisade.1",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.2,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "palisade",
+    "s": "none",
+    "w": "palisade"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 120,
+   "tags": [
+    "camp",
+    "wall",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.palisade.1.tall",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2.124856,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "palisade",
+    "s": "none",
+    "w": "palisade"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 120,
+   "tags": [
+    "camp",
+    "wall",
+    "tall",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.palisade.corner",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.2,
+   "sink": 0,
+   "sockets": {
+    "n": "palisade",
+    "e": "palisade",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 186,
+   "tags": [
+    "camp",
+    "corner",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.palisade.corner.tall",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2.080227,
+   "sink": 0,
+   "sockets": {
+    "n": "palisade",
+    "e": "palisade",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 186,
+   "tags": [
+    "camp",
+    "corner",
+    "tall",
+    "generated"
+   ]
+  },
+  {
+   "id": "hlw.fence.1",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.1,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "fence",
+    "s": "none",
+    "w": "fence"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 108,
+   "tags": [
+    "village",
+    "sanctuary",
+    "wall",
+    "generated"
+   ]
+  },
+  {
+   "id": "hlw.fence.1.tall",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2.2,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "fence",
+    "s": "none",
+    "w": "fence"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 108,
+   "tags": [
+    "village",
+    "sanctuary",
+    "wall",
+    "tall",
+    "generated"
+   ]
+  },
+  {
+   "id": "hlw.fence.corner",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.1,
+   "sink": 0,
+   "sockets": {
+    "n": "fence",
+    "e": "fence",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 120,
+   "tags": [
+    "village",
+    "sanctuary",
+    "corner",
+    "generated"
+   ]
+  },
+  {
+   "id": "hlw.fence.corner.tall",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2.2,
+   "sink": 0,
+   "sockets": {
+    "n": "fence",
+    "e": "fence",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 120,
+   "tags": [
+    "village",
+    "sanctuary",
+    "corner",
+    "tall",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.gatepost.stone",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.2,
+   "sink": 0,
+   "sockets": {
+    "n": "wall",
+    "e": "wall",
+    "s": "wall",
+    "w": "wall"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 86,
+   "tags": [
+    "village",
+    "sanctuary",
+    "ruin",
+    "post",
+    "gate-post",
+    "mast",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.gatepost.palisade",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.2,
+   "sink": 0,
+   "sockets": {
+    "n": "palisade",
+    "e": "palisade",
+    "s": "palisade",
+    "w": "palisade"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 114,
+   "tags": [
+    "camp",
+    "post",
+    "gate-post",
+    "mast",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.gatepost.fence",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.15,
+   "sink": 0,
+   "sockets": {
+    "n": "fence",
+    "e": "fence",
+    "s": "fence",
+    "w": "fence"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 116,
+   "tags": [
+    "village",
+    "sanctuary",
+    "post",
+    "gate-post",
+    "mast",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.house.2",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 2.6,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 140,
+   "tags": [
+    "village",
+    "anchor",
+    "building",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.well",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2.1,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 160,
+   "tags": [
+    "village",
+    "anchor",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.stall",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "pathMask": [
+    1,
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.91,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 132,
+   "tags": [
+    "village",
+    "anchor",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.cart",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "pathMask": [
+    1,
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 0.94,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 212,
+   "tags": [
+    "village",
+    "anchor",
+    "generated"
    ]
   }
  ]

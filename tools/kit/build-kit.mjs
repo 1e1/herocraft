@@ -9,7 +9,8 @@
 // non fiables (seuls des nombres sont extraits ; rien n'est exécuté).
 // Sorties :
 //   public/kit/kit.bin                 géométrie de tous les maillages sources (float32 / uint16)
-//   public/kit/kit.json                index du binaire + infos de rendu par pièce (maillage, échelle verticale)
+//   public/kit/kit.json                index du binaire + infos de rendu par pièce (maillage, échelle verticale,
+//                                      débord, hauteur totale visible `totalHeight` — mât compris pour les pièces `mast`)
 //   public/kit/atlas.png               atlas fusionné 2048 × 2048 (Dungeon en haut à gauche, Halloween en haut
 //                                      à droite, Medieval Hexagon en bas à gauche, bas-droit vide)
 //   src/core/dressing/kit-manifest.json  PieceDef[] lisibles par le cœur
@@ -197,8 +198,16 @@ for (const p of PIECES) {
   } else {
     variants.push({ id: p.id, scaleY: 1, tags: [] });
   }
+  if (p.occludingHeight !== undefined) {
+    // V1 — pièce à mât : PieceDef.height = hauteur occultante (corps plein), la totale va dans kit.json
+    if (p.linear) fail(p.id, 'une pièce à mât n’a pas de variante `.tall`');
+    if (!p.tags.includes('mast')) fail(p.id, 'hauteur occultante déclarée sans étiquette `mast`');
+    if (p.occludingHeight > LOW_CAP + 1e-9) fail(p.id, `hauteur occultante ${p.occludingHeight} > ${LOW_CAP}`);
+    if (p.occludingHeight > H - g.sink) fail(p.id, `hauteur occultante ${p.occludingHeight} > hauteur totale ${H - g.sink}`);
+  } else if (p.tags.includes('mast')) fail(p.id, 'étiquette `mast` sans hauteur occultante');
   for (const v of variants) {
-    const height = r6(H * v.scaleY - g.sink);
+    const totalHeight = r6(H * v.scaleY - g.sink);
+    const height = p.occludingHeight ?? totalHeight;
     manifestPieces.push({
       id: v.id,
       footprint: { ...p.footprint },
@@ -212,8 +221,8 @@ for (const p of PIECES) {
       tris,
       tags: [...p.tags, ...v.tags, 'gen' in p.src ? 'generated' : `pack:${p.src.pack}`],
     });
-    renderPieces[v.id] = { mesh: meshId, scaleY: r6(v.scaleY), overhang: g.overhang };
-    report.push({ id: v.id, footprint: `${p.footprint.w}×${p.footprint.h}`, height, sink: g.sink, tris, overhang: g.overhang, src: 'gen' in p.src ? 'généré' : `${p.src.pack}/${p.src.file}`, volume: r6(g.vol), winding: r6(g.wind) });
+    renderPieces[v.id] = { mesh: meshId, scaleY: r6(v.scaleY), overhang: g.overhang, totalHeight };
+    report.push({ id: v.id, footprint: `${p.footprint.w}×${p.footprint.h}`, height, totalHeight, sink: g.sink, tris, overhang: g.overhang, src: 'gen' in p.src ? 'généré' : `${p.src.pack}/${p.src.file}`, volume: r6(g.vol), winding: r6(g.wind) });
   }
 }
 
@@ -224,7 +233,12 @@ if (errors.length) {
 
 const bin = Buffer.concat(chunks);
 const kitJson = { format: 'herocraft-kit/1', atlas: 'atlas.png', bin: 'kit.bin', byteLength: bin.length, meshes, pieces: renderPieces };
-const manifest = { format: 'herocraft-kit-manifest/1', sourceMeshes: meshes.length, meshOf: Object.fromEntries(Object.entries(renderPieces).map(([k, v]) => [k, v.mesh])), pieces: manifestPieces };
+const conventions = {
+  height: 'PieceDef.height = hauteur occultante (corps plein, celle que lit la règle d’ombre VIS-1). Pièces `mast` (poteaux de porte) : un élément fin (mât, bannière, potence) dépasse au-dessus ; leur hauteur totale est dans public/kit/kit.json (pieces[id].totalHeight), pas ici.',
+  enclosures: 'Chaque famille (wall, palisade, fence) : module de 2 et de 1 (étiquette wall, sockets e/w), angle (corner, sockets n/e), poteau (post) en variantes basse et .tall ; poteau de porte (post + gate-post + mast) en une seule variante. Transition : les poteaux ordinaires portent encore gate-post tant que le générateur d’architecture les pose au cadre des portes.',
+  scale: 'Props et petits objets des packs à ×0,65 des fichiers sources (pierre tombale ×0,46, gravats ×0,5) ; pièces linéaires ×0,5, variante basse plafonnée à 1,2.',
+};
+const manifest = { format: 'herocraft-kit-manifest/1', conventions, sourceMeshes: meshes.length, meshOf: Object.fromEntries(Object.entries(renderPieces).map(([k, v]) => [k, v.mesh])), pieces: manifestPieces };
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'kit.bin'), bin);

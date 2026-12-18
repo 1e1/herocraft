@@ -13,10 +13,19 @@
  *   ferment la chaîne et n'ont pas à être appariées (`isTerminalPiece`).
  * - `meshOf` : maillage source de chaque pièce ; deux pièces de même maillage coûtent un seul
  *   draw call. Budget VIS-2 : ≤ 35 maillages sources distincts **par carte** (`kitSourceMeshCount`
- *   sur les poses) ; le manifeste peut en contenir jusqu'à 48 (P3).
+ *   sur les poses) ; le manifeste peut en contenir jusqu'à 64 (V1).
  * - Rôles (étiquettes) : `anchor`, `dependency`, `building`, `wall`, `corner`, `post`, `prop`,
- *   `ambient`, `nature`, `stairs`, `plinth`, `path`, `treasure`. Un angle (`corner`) se raccorde sur
- *   deux arêtes adjacentes (nord et est à la rotation 0).
+ *   `ambient`, `nature`, `stairs`, `plinth`, `path`, `treasure`, `gate-post`, `mast`. Un angle (`corner`)
+ *   se raccorde sur deux arêtes adjacentes (nord et est à la rotation 0) ; un module d'une tuile, sur
+ *   deux arêtes opposées (est et ouest), comme un module de 2.
+ * - V1 — enceintes : chaque famille (pierre `wall`, palissade `palisade`, clôture `fence`) a module de 2,
+ *   module de 1, angle, poteau (`post`) et poteau de porte (`post` + `gate-post` + `mast`, une seule
+ *   variante). Transition : les poteaux ordinaires portent encore `gate-post` tant que le générateur
+ *   d'architecture les pose au cadre des portes (voir `tools/kit/pieces.mjs`).
+ * - V1 — hauteur occultante : `PieceDef.height` est la hauteur qui masque le sol à la caméra (VIS-1),
+ *   celle du corps plein. Pour une pièce `mast` (poteau de porte), un élément fin (mât, bannière,
+ *   potence) dépasse au-dessus sans masquer le chemin ; sa hauteur totale n'est que dans `kit.json`
+ *   (`pieces[id].totalHeight`, donnée de rendu). Pour toute autre pièce, `totalHeight === height`.
  */
 import type { PieceDef, Placement, SocketKind } from './types';
 import manifest from './kit-manifest.json';
@@ -34,8 +43,8 @@ const FILE = manifest as unknown as KitManifestFile;
 export const KIT_TRIANGLE_BUDGET = 85_000;
 /** Budget VIS-2 : maillages sources distincts par carte (un draw call chacun). */
 export const KIT_MAX_SOURCE_MESHES = 35;
-/** Plafond de maillages sources du manifeste entier (P3). */
-export const KIT_MANIFEST_MAX_SOURCE_MESHES = 48;
+/** Plafond de maillages sources du manifeste entier (P3 : 48 ; V1 : 64). Le budget de 35 reste par carte. */
+export const KIT_MANIFEST_MAX_SOURCE_MESHES = 64;
 /** Hauteur d'un palier du mode terrasses (HEIGHT_SCALE / DEFAULT_TERRACE_STEPS = 3,8 / 8). */
 export const KIT_TERRACE_STEP = 0.475;
 /** Plafond de hauteur des variantes basses (décision D2). */

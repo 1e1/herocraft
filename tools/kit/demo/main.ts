@@ -9,6 +9,9 @@
  *   kit=1|0                  0 = repli procédural (kit absent)
  *   char=0|1|merged          personnage KayKit (Knight) à 2,5 de haut ; merged = sous-maillages skinnés fusionnés
  *   hud=0                    masque le texte
+ *   scene=v1                 V1 : carte aplanie, scènes écrites à la main (v1-scenes.ts) ; view=canon|enclosures|stone|
+ *                            palisade|fence|camp|village ; un héros de 2,5 dans chaque scène
+ *   props=old                V1 : props de pack ramenés à leur ancienne échelle (×1 ; pierre tombale ×1, coffre ×0,65)
  * Résultat dans window.__h4 (lu par capture.mjs).
  */
 import { Engine } from '@babylonjs/core/Engines/engine';
@@ -31,6 +34,9 @@ import { createDioramaCamera } from '../../../src/renderer/camera';
 import { KitRenderer } from '../../../src/renderer/kit/kit-renderer';
 import { fetchKit } from '../../../src/renderer/kit/kit-data';
 import { buildDemoDressing } from './dressing';
+import { buildV1Scene, flattenMap } from './v1-scenes';
+import { Matrix } from '@babylonjs/core/Maths/math.vector';
+import type { KitSourceMetadata } from '../../../src/renderer/kit/kit-renderer';
 
 declare const __ASSET_CACHE__: string;
 
@@ -39,6 +45,13 @@ const SEED = q.get('seed') ?? 's10';
 const VIEW = q.get('view') ?? 'canon';
 const USE_KIT = q.get('kit') !== '0';
 const CHAR = q.get('char') ?? '0';
+const V1 = q.get('scene') === 'v1';
+const OLD_PROPS = q.get('props') === 'old';
+/** Facteur qui ramène chaque prop de pack de son échelle V1 à son échelle d'avant V1. */
+const OLD_PROP_FACTOR: Record<string, number> = {
+  'dgn.barrel.small': 1 / 0.65, 'dgn.box.small': 1 / 0.65, 'hlw.bench': 1 / 0.65, 'hlw.lantern.standing': 1 / 0.65,
+  'dgn.torch.lit': 1 / 0.65, 'hlw.shrine': 1 / 0.65, 'hlw.gravestone': 1 / 0.46, 'dgn.chest': 1
+};
 const hud = document.getElementById('hud')!;
 if (q.get('hud') === '0') hud.style.display = 'none';
 const log = (s: string) => { hud.textContent += '\n' + s; console.log(s); };
@@ -60,8 +73,42 @@ instr.captureFrameTime = false;
 
 const surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
 const map = MapGenerator.generate({ seed: SEED });
+if (V1) flattenMap(map);
 TerrainMeshBuilder.createTerrainMesh(scene, map, 'BOTW_DIORAMA', surface);
-const dressing = buildDemoDressing(map);
+const v1 = V1 ? buildV1Scene(map) : null;
+const dressing = v1 ? { placements: v1.placements, focus: v1.focus as Record<string, { x: number; y: number } | null> } : buildDemoDressing(map);
+
+/** V1 — héros KayKit à 2,5 de haut, un par position (coin nord-ouest de l'empreinte 2×2). */
+async function loadHeroes(at: { x: number; y: number }[]) {
+  const base = `/@fs${__ASSET_CACHE__}/adventurers/addons/kaykit_character_pack_adventures/Characters/gltf`;
+  const c = await LoadAssetContainerAsync(`${base}/Knight.glb`, scene);
+  const EXTRA = /(1H_Sword_Offhand|Badge_Shield|Rectangle_Shield|Spike_Shield|2H_Sword)/;
+  let k = 0, minY = 0;
+  for (let i = 0; i < at.length; i++) {
+    const inst = c.instantiateModelsToScene(n => `${n}_${i}`, false);
+    const root = inst.rootNodes[0] as AbstractMesh;
+    const meshes = root.getChildMeshes(false);
+    for (const m of meshes) if (EXTRA.test(m.name)) m.setEnabled(false);
+    const idle = inst.animationGroups.find(g => /idle/i.test(g.name));
+    for (const g of inst.animationGroups) g.stop();
+    idle?.start(true);
+    if (i === 0) {
+      let mn = Infinity, mx = -Infinity;
+      for (const m of meshes) {
+        if (!m.isEnabled() || m.getTotalVertices() === 0) continue;
+        m.computeWorldMatrix(true);
+        m.refreshBoundingInfo({ applySkeleton: false });
+        const bb = m.getBoundingInfo().boundingBox;
+        mn = Math.min(mn, bb.minimumWorld.y); mx = Math.max(mx, bb.maximumWorld.y);
+      }
+      k = 2.5 / (mx - mn); minY = mn;
+    }
+    root.scaling.scaleInPlace(k);
+    const w = tileToWorld(map, at[i].x + 1, at[i].y + 1);
+    root.position.set(w.x, footprintBaseY(map, at[i].x, at[i].y, 2, 2, surface) - minY * k, w.z);
+  }
+  return { count: at.length, height: 2.5, scale: k };
+}
 
 async function settle(frames = 10) {
   await scene.whenReadyAsync();
@@ -135,10 +182,26 @@ async function main() {
   kr.setSurfaceOptions(surface);
   kr.setKit(kitData);
   kr.renderPlacements(map, dressing.placements);
+  if (OLD_PROPS) {
+    // échelle d'avant V1, autour de la base de chaque instance (pivot au centre de l'empreinte, base à y = 0)
+    for (const src of kr.getSourceMeshes()) {
+      const meta = src.metadata as KitSourceMetadata;
+      const mats = src.thinInstanceGetWorldMatrices();
+      if (!meta.instances.some(inst => (OLD_PROP_FACTOR[inst.pieceId] ?? 1) !== 1)) continue;
+      // buffer réécrit en entier : celui du rendu est statique (thinInstanceSetMatrixAt n'y serait pas relu)
+      const buf = new Float32Array(16 * mats.length);
+      meta.instances.forEach((inst, i) => {
+        const f = OLD_PROP_FACTOR[inst.pieceId] ?? 1;
+        Matrix.Scaling(f, f, f).multiply(mats[i]).copyToArray(buf, 16 * i);
+      });
+      src.thinInstanceSetBuffer('matrix', buf, 16, true);
+      src.thinInstanceRefreshBoundingInfo(false);
+    }
+  }
   const stats = { ...kr.getStats() };
   log(`seed ${SEED} : ${dressing.placements.length} poses, ${new Set(dressing.placements.map(p => p.pieceId)).size} ids, ${stats.sources} sources, ${stats.instances} instances, repli ${stats.fallbackSources}`);
 
-  const FOCUS: Record<string, keyof typeof dressing.focus> = { enclosure: 'enclosure', village: 'enclosure', gen: 'camp', camp: 'camp', ruin: 'ruin', crossing: 'crossing', sanctuary: 'sanctuary', terrace: 'terrace', corner: 'corner' };
+  const FOCUS: Record<string, string> = V1 ? { enclosures: 'enclosures', stone: 'stone', palisade: 'palisade', fence: 'fence', camp: 'camp', village: 'village' } : { enclosure: 'enclosure', village: 'enclosure', gen: 'camp', camp: 'camp', ruin: 'ruin', crossing: 'crossing', sanctuary: 'sanctuary', terrace: 'terrace', corner: 'corner' };
   const focus = FOCUS[VIEW] ? dressing.focus[FOCUS[VIEW]] : null;
   if (focus) {
     const w = tileToWorld(map, focus.x, focus.y);
@@ -150,12 +213,15 @@ async function main() {
 
   const sceneOnly = await settle();
   let character = null, withChar = null;
-  if (CHAR !== '0') {
+  if (v1) {
+    character = await loadHeroes(v1.heroes);
+    withChar = await settle();
+  } else if (CHAR !== '0') {
     character = await loadCharacter(CHAR === 'merged', focus);
     withChar = await settle();
   }
   const res = {
-    seed: SEED, view: VIEW, kit: USE_KIT, char: CHAR,
+    seed: SEED, view: VIEW, kit: USE_KIT, char: CHAR, scene: V1 ? 'v1' : 'h4', props: OLD_PROPS ? 'old' : 'v1',
     poses: dressing.placements.length,
     pieceIds: new Set(dressing.placements.map(p => p.pieceId)).size,
     kitSources: stats.sources, kitInstances: stats.instances, kitFallbackSources: stats.fallbackSources, kitTriangles: stats.triangles,
