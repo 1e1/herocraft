@@ -53,8 +53,11 @@ export function dioramaGroundColor(tile: TileData): Color3 {
   // Effets cataclysmiques. Sol d'impact : verre sombre violacé, hors de la gamme de l'eau.
   // L'accent cyan du cœur a été retiré : au fond de la cuvette, il se lisait comme une flaque.
   if (tile.lithology === 'LITHO_METEORIC') return COMMON_COLORS.LITHO_METEORIC;
+  // Sol volcanique sec : basalte sombre qui vire aux scories brun-rouge avec l'altitude.
+  // La couleur de la lave est réservée aux tuiles qui portent réellement de la lave.
   if (tile.lithology === 'LITHO_VOLCANIC') {
-    return tile.elevation > 0.55 ? COMMON_COLORS.LAVA_GLOW : COMMON_COLORS.LITHO_VOLCANIC;
+    const t = Math.min(1, Math.max(0, (tile.elevation - 0.3) / 0.5));
+    return Color3.Lerp(COMMON_COLORS.LITHO_VOLCANIC, COMMON_COLORS.LITHO_VOLCANIC_HIGH, t);
   }
 
   // Falaise infranchissable : roche nue, plus sombre qu'une marche

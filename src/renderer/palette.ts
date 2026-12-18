@@ -53,6 +53,8 @@ export const COMMON_COLORS = {
   LITHO_SANDSTONE: Color3.FromHexString('#b88e58'),
   LITHO_ALLUVIUM: Color3.FromHexString('#5c853e'),
   LITHO_VOLCANIC: Color3.FromHexString('#241d21'),
+  // Scories des hauteurs d'un volcan : brun-rouge sombre, sans rapport avec l'orange vif de la lave liquide.
+  LITHO_VOLCANIC_HIGH: Color3.FromHexString('#5b3a35'),
   LITHO_METEORIC: Color3.FromHexString('#4a3658'), // verre d'impact : anthracite violacé (teinte ≈ 275°)
   // Cataclysme accents
   LAVA_GLOW: Color3.FromHexString('#e04b16')

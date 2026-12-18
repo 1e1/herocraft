@@ -92,6 +92,24 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
   }, 120_000);
 });
 
+describe('R1 bis — le sol volcanique sec ne se lit pas comme de la lave', () => {
+  it('cartes à volcan (s0…s19) : seule une tuile de fluide LAVA porte la couleur de la lave', () => {
+    const dist = (a: Color3, b: Color3) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
+    let dryVolcanic = 0, lava = 0;
+    for (let i = 0; i < 20; i++) {
+      const m = MapGenerator.generate({ seed: `s${i}`, cataclysm: 'VOLCANO', architecture: false });
+      for (const row of m.tiles) for (const t of row) {
+        const c = dioramaGroundColor(t);
+        if (t.fluid === 'LAVA') { lava++; expect(dist(c, COMMON_COLORS.LAVA_GLOW)).toBeLessThan(0.01); continue; }
+        if (t.lithology === 'LITHO_VOLCANIC') dryVolcanic++;
+        expect(dist(c, COMMON_COLORS.LAVA_GLOW), `${m.seed} (${t.x},${t.y}) ${t.lithology} e=${t.elevation.toFixed(2)} ${label(c)}`).toBeGreaterThan(0.35);
+      }
+    }
+    expect(dryVolcanic).toBeGreaterThan(500); // le témoin mord : il y a bien du sol volcanique sec
+    expect(lava).toBeGreaterThan(0);
+  }, 120_000);
+});
+
 describe('R2 — faces de palier en roche', () => {
   it('face de marche = roche de la tuile haute ; contre une falaise, nettement plus sombre', () => {
     const lum = (c: Color3) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
