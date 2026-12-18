@@ -3,6 +3,26 @@
 > Rédigé par IA (Claude Code · Fable 5.2, à partir de travaux délégués à des agents Opus 5.5), le 18/12/2026. Non relu par un humain.
 > S'appuie sur [`docs/etat-de-l-art/`](docs/etat-de-l-art/README.md) et sur deux sondes rejouables : [`joints-baseline`](tools/probes/reports/joints-baseline.md) et [`pathfinding-baseline`](tools/probes/reports/pathfinding-baseline.md).
 
+## 0. Avancement au 18/12/2026
+
+| Jalon | État | Preuve | Commit |
+|---|---|---|---|
+| H0 — Essais du kit | fait | [rapport et 20 captures](tools/probes/reports/h0/h0-essais-kit.md) | `a372f81` |
+| H1 — Socle de navigation | fait | 12 tests témoins ; sonde P1 : 100 % de sorties atteignables sur 600 cartes (74 à 81 % avant) | `1480ae9` |
+| H2 — Altitude unique | fait | 25 tests témoins ; [sonde](tools/probes/reports/h2/altitude-check.md) : 0 % de props flottants ou enterrés dans les deux modes (100 % enterrés avant en mode organique) | `ada62e7` |
+| Intégration | verte | 48 tests, typage, build | `807c6b8`, branche `habillage/integration` |
+
+Ce que ces trois jalons ont changé dans le plan :
+
+- **Portes** : aucune ouverture du kit ne laisse passer le héros à ×0,5 (`wall_doorway` mesure 2,00 de large). Une porte est donc un **module absent entre deux poteaux**, sur 3 tuiles.
+- **Personnages** : étirés à l'empreinte 2×2, ils feraient 3,8 à 4,3 unités de haut. Ils sont à afficher vers 2,5 de haut, l'empreinte de collision restant 2×2. Un personnage KayKit coûte 10 draw calls et 5 296 triangles : ses sous-maillages sont à fusionner (ajouté à H4).
+- **Murs sur pente** : sous un module, l'écart de terrain atteint 1,07 unité ; un mur bas y déborde dans le vide. L'architecture v1 (H5) se fait donc **en mode terrasses**, où H2 garantit une dalle plate par tuile ; le mode organique attend le terrassement de H6.
+- **Import** : après cuisson de la transformation, l'ordre des indices est à inverser, sinon les faces sont retournées (ajouté à H4). L'atlas fusionné fonctionne sans couture visible.
+- **Graines** : `genVersion` vaut 2 ; 68 graines par défaut sur 200 donnent une carte différente (salles qui se recouvraient, désormais séparées).
+- **Garde** : elle garantit aussi chaque salle et trace ce qu'elle taille dans `navRepairs`.
+
+Reste ouvert : la décision D1/D2 sur captures (§ 7), et l'aspect du mode organique après H2, non vu à l'écran.
+
 ## 1. But
 
 Remplacer le semis actuel (un prop par tuile, sans orientation ni composition) par un **générateur d'architecture** qui habille chaque salle de façon cohérente — camp, ruines, sanctuaire, enceintes, portes, ponts, voirie — avec trois garanties :
@@ -153,8 +173,8 @@ H0 essais ──┬── H1 navigation ──┐
 | **H1 — Socle de navigation** | Exporter couloirs (cellules, largeur, embouchures) et couronne des salles ; choisir les sorties parmi les ancres atteignables, sinon creuser ; `NavSkeleton` et masque `reserved` | `npm test` vert avec NAV-1 à NAV-3 ; la sonde P1 affiche 100 % |
 | **H2 — Altitude unique** | `surfaceY` dans le cœur ; mode terrasses en dalles plates et faces verticales ; objets posés par leur base ; échelle unique | REL-1 vert ; la sonde R1 affiche 0 % de flottants et d'enterrés dans les deux modes |
 | **H3 — Moteur de pose** | `PieceDef`, `Placement`, couches d'occupation, transaction avec annulation, critères de poches et de détour ; `BuildingSystem` branché dessus ; garde en assertion | NAV-4 à NAV-8, OBJ-1, DET-1 et les tests de mutation verts ; coût ≤ 10 ms par carte |
-| **H4 — Kit et manifeste** | Script de build (pivots, échelle, fusion d'atlas, fusion par fichier) ; manifeste ; pièces générées en code pour les trous (palissade, tente, quai, pont, colonne) ; rendu en thin instances depuis `placements` ; repli procédural | VIS-2 vert sur le manifeste ; draw calls mesurés ≤ 60 sur une carte de test |
-| **H5 — Architecture v1** | Gabarits de site par type de salle, en commençant par le repaire de monstres ; chaîne de repli complet → réduit → salle nue ; portes aux embouchures | NAV-9, NAV-10, OBJ-2, OBJ-3, VIS-1 verts ; segments de palissade ≥ 3 tuiles et enceintes ancrées (contre 1 tuile et 0 % aujourd'hui) |
+| **H4 — Kit et manifeste** | Script de build (pivots, échelle, fusion d'atlas, fusion par fichier, inversion de l'ordre des indices après cuisson, fusion des sous-maillages des personnages) ; manifeste ; pièces générées en code pour les trous (palissade, tente, quai, pont, colonne) ; rendu en thin instances depuis `placements` ; repli procédural | VIS-2 vert sur le manifeste ; draw calls mesurés ≤ 60 sur une carte de test |
+| **H5 — Architecture v1** | En mode terrasses d'abord (dalles plates). Gabarits de site par type de salle, en commençant par le repaire de monstres ; chaîne de repli complet → réduit → salle nue ; portes aux embouchures | NAV-9, NAV-10, OBJ-2, OBJ-3, VIS-1 verts ; segments de palissade ≥ 3 tuiles et enceintes ancrées (contre 1 tuile et 0 % aujourd'hui) |
 | **H6 — Relief et ouvrages** | Terrassement et socles ; murs en gradins au pas d'un palier ; ponts et quais pour les couloirs `BRIDGE` et l'objectif pirogue | REL-2 à REL-4 verts, y compris avec rift et volcan |
 | **H7 — Remplissage et finition** | Nature par disque de Poisson hors réservations ; ambiance non bloquante ; route peinte sur le squelette, décalques ; WFC locale **seulement si** les gabarits paraissent répétitifs ; histogrammes de variété | 12 captures de référence validées par un humain ; PERF-1 vert |
 
@@ -166,9 +186,9 @@ H1, H2 et H4 n'ont aucun fichier en commun et peuvent avancer en parallèle apr�
 
 | # | Décision | Option recommandée | Autre option | Coût de l'autre option |
 |---|---|---|---|---|
-| D1 | Échelle du kit | **×0,5 en plan** : un module = 2 tuiles = l'empreinte du héros | ×1 : mur de 4 tuiles | Ne divise pas les salles de 7 à 11 tuiles ; escaliers du kit inutilisables |
-| D2 | Occultation | **Plafond de 1,2 devant du sol jouable et caméra bornée** | Caméra libre, murs hauts rendus transparents près du héros | Un shader et un draw call de plus, lisibilité moindre sur téléviseur |
-| D3 | Compatibilité des graines | **Accepter que toutes les cartes changent**, avec un `genVersion` | Garder l'ancien ordre des passes | La garde continuerait de percer les murs générés |
+| D1 | Échelle du kit | **×0,5 en plan pour les pièces linéaires** (un module = 2 tuiles), portes par module absent, personnages vers 2,5 de haut, props à ×1. Captures H0 : lisible, avec un effet « maquette » (le héros dépasse les murs). Le mélange murs ×0,5 + props ×1 n'a pas été capturé. | ×1 : mur de 4 tuiles | Ne divise pas les salles de 7 à 11 tuiles ; le héros passe les portes sans aucune marge ; un mur plein le cache entièrement (capture H0) |
+| D2 | Occultation | **Plafond de 1,2 devant du sol jouable** ; la caméra est fixe depuis H2. Captures H0 : à 1,2 le héros est entièrement visible, à 2 il l'est à partir du torse, à 4 il disparaît. | Murs hauts rendus transparents près du héros | Un shader et un draw call de plus, lisibilité moindre sur téléviseur |
+| D3 | Compatibilité des graines | **Engagée par H1** : `genVersion` = 2, 68 graines par défaut sur 200 changent déjà | — | — |
 | D4 | Budget de triangles | **Rester à 100 000**, dont 85 000 pour le kit, en décimant les pièces de plus de 1 000 triangles | Monter à 120 000 | Risque sur Smart TV, non mesuré |
 | D5 | Trous du kit | **Générer en code** palissades, tentes, quais, ponts | Télécharger d'autres packs (Kenney, KayKit Forest Nature) | Demande une autorisation de téléchargement ; un atlas de plus à fusionner |
 
@@ -178,7 +198,8 @@ Sans réponse, le jalon H0 part sur les options recommandées et les confirme ou
 
 | Risque | Signal d'alerte | Parade |
 |---|---|---|
-| Le kit ×0,5 paraît minuscule ou écrasé | Captures de H0 | Kit bas généré en code, kit KayKit réservé aux props |
+| Le kit ×0,5 paraît minuscule ou écrasé | Captures de H0 : effet « maquette » constaté, à juger par un humain | Kit bas généré en code, kit KayKit réservé aux props |
+| Les personnages mangent le budget de draw calls | Mesuré en H0 : 10 par personnage, soit 40 pour 4 héros | Fusion des sous-maillages au build (H4) ; contrôle dans VIS-2 |
 | Les salles (~41 tuiles) sont trop petites pour un aménagement lisible | Taux de repli « salle nue » > 20 % en H5 | Agrandir les salles dans la topologie, ou gabarits plus sobres |
 | L'atlas fusionné montre des coutures | Captures de H4 | Marge de 4 px par case, échantillonnage borné |
 | Le budget de triangles saute avec la nature | VIS-2 rouge | Arbres à 38 triangles du pack Hexagon, densité plafonnée |
