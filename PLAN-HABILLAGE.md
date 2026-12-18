@@ -10,7 +10,9 @@
 | H0 — Essais du kit | fait | [rapport et 20 captures](tools/probes/reports/h0/h0-essais-kit.md) | `a372f81` |
 | H1 — Socle de navigation | fait | 12 tests témoins ; sonde P1 : 100 % de sorties atteignables sur 600 cartes (74 à 81 % avant) | `1480ae9` |
 | H2 — Altitude unique | fait | 25 tests témoins ; [sonde](tools/probes/reports/h2/altitude-check.md) : 0 % de props flottants ou enterrés dans les deux modes (100 % enterrés avant en mode organique) | `ada62e7` |
-| Intégration | verte | 48 tests, typage, build | `807c6b8`, branche `habillage/integration` |
+| H3 — Moteur de pose | fait | 34 tests témoins ; [sonde](tools/probes/reports/h3/dressing-stress.md) : un habilleur aléatoire de 80 tentatives ne casse aucune carte sur 200, sa variante sans filet les casse toutes ; ≈ 3 à 4 ms par carte | `5f372c7` |
+| H4 — Kit et manifeste | fait | 20 tests témoins ; 29 maillages sources, 38 pièces, 0,44 Mo ; [captures et mesures](tools/probes/reports/h4/metrics.json) : 300 poses en 30 draw calls ; habillage type à 62 128 triangles pour 85 000 | `2f604db` |
+| Intégration | verte | 102 tests, typage, build ; 50 cartes habillées au hasard avec les vraies pièces du kit par le vrai moteur : 45 poses par carte, aucune carte cassée | branche `habillage/integration` |
 
 Ce que ces trois jalons ont changé dans le plan :
 
@@ -23,7 +25,15 @@ Ce que ces trois jalons ont changé dans le plan :
 
 **Décision de l'utilisateur, le 18/12/2026, sur captures : murs ×0,5 plafonnés à 1,2 unité, héros affiché à 2,5 de haut** (capture `tools/probes/reports/h0/captures/s05-h12-close-char25.png`). D1 et D2 sont donc tranchées (§ 7).
 
-Reste ouvert : l'aspect du mode organique après H2, non vu à l'écran.
+Points ouverts à l'entrée du jalon H5 :
+
+- **Règle d'occultation trop stricte.** Telle qu'écrite (toute pièce de plus de 1,2 est refusée dès qu'une tuile marchable est dans son ombre), elle a refusé 22 % des tentatives de l'essai croisé, et **la tente (1,65) et l'autel (2,4) n'ont jamais pu être posés**. Un camp sans tente n'est pas un camp. À resserrer en H5 : ne protéger que le squelette et la zone de l'objectif, et placer les ancres hautes côté nord. La règle est déjà paramétrable dans le moteur.
+- **Semis existant.** Les pièces peuvent se superposer aux arbres et rochers du semis actuel, qui n'est pas dégagé sous les empreintes.
+- **Sol météoritique bleu.** Sur les cartes à cratère, le sol d'impact est peint en bleu et se lit comme de l'eau (visible sur les captures H4). À traiter avec la peinture du sol (H7).
+- **Portes.** Une ouverture d'une tuile n'est jamais franchissable par le héros ; le moteur ne valide que des passages de 3 tuiles.
+- **Personnages.** La fusion des sous-maillages ramène un personnage de 10 à 5 draw calls (les 4 accessoires rigides restent séparés), soit 20 pour 4 héros.
+- **Kit.** Manquent encore : angle de pierre dédié, tentes variées, nature verte riche, bâtiments, escaliers et socles.
+- **Non vu à l'écran** : le mode organique après H2, et l'animation d'un personnage fusionné.
 
 ## 1. But
 
