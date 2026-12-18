@@ -6,9 +6,9 @@
  * props abattus, lave figée en basalte, eau profonde changée en gué, falaise taillée en rampe.
  * Aucun tirage PRNG : le résultat reste déterministe pour une graine donnée.
  */
-import { MAP_CONFIG } from '../types';
+import { MAP_CONFIG, Point } from '../types';
 
-export interface Point { x: number; y: number; }
+export type { Point } from '../types';
 
 /** Coût de franchissement d'une case bloquante quand on y taille le passage. */
 export interface CarveCosts {

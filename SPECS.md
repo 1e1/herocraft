@@ -121,6 +121,12 @@ Les salles ne sont plus reliées par de simples lignes droites mais par des liai
 3. `CORRIDOR_GORGE` : Défilé de canyon étroit et encaissé flanqué de falaises verticales.
 4. `CORRIDOR_BRIDGE` : Pont rocheux naturel ou gué pavé de pierres permettant de franchir une faille ou une rivière.
 
+### `[SPEC-TOP-004]` Exported Topology (Rooms, Corridors, Mouths, Rims)
+* `GeneratedMap.corridors: Corridor[]` : `{ id, type, fromRoomId, toRoomId, width, cells, mouths }`. `width` = largeur nominale du tracé (3, ou 5 pour `CORRIDOR_PLAIN`). `cells` = tuiles gravées pour ce couloir hors tuiles de salle (deux couloirs peuvent partager des cellules). `mouths` = une embouchure par salle reliée (`[from, to]`), formée des cellules du couloir 4-voisines d'une tuile de cette salle.
+* `FunctionalRoom.cells` = tuiles portant ce `roomId` ; `FunctionalRoom.rim` = couronne, tuiles hors salle et hors couloir 8-voisines d'une tuile de la salle.
+* **Séparation des salles** : deux salles ne se recouvrent ni ne se touchent (4-voisinage). Après tirage, par id croissant, la salle en contact avec une salle antérieure rétrécit sur l'axe qui sépare les centres (rayon minimal 3), puis s'en éloigne d'une tuile, sans tirage PRNG. Conséquence : tout couloir a au moins une cellule et deux embouchures non vides.
+
+
 ---
 
 ## 3c. Props, Destructibles & Multi-Fluids (`SPEC-PRP` & `SPEC-FLU`)
@@ -223,6 +229,21 @@ Pour gérer les entités $2 \times 2$ unités sans ralentir l'algorithme A* :
   * Diagonale plate : $\sqrt{2} \approx 1.414$.
   * Eau peu profonde (gué) : coût $\times 2.0$.
   * Dénivelé montant ($\Delta h > 0$) : coût $+ 1.5 \cdot \Delta h$.
+
+### `[SPEC-NAV-004]` Guaranteed Objective, Exits & Rooms (Traced Repairs)
+* Après placement du spawn et de l'objectif, la garde vérifie dans l'ordre : l'objectif, la sortie `EAST`, la sortie `WEST`, puis chaque salle par id croissant. Accessibilité = parcours orthogonal des ancres $2 \times 2$ de clearance $\ge 2$ depuis le spawn.
+* **Sorties** : exactement une `EAST` et une `WEST`. `MapExit.anchor` = ancre $2 \times 2$ collée au bord ($x = 52$ à l'est, $x = 0$ à l'ouest) pour $y \in [1, 27]$. Règle : la plus petite rangée $y$ dont l'ancre est atteignable ; à défaut, un passage est taillé (`findCarvePath`, coût minimal) vers l'une de ces ancres, puis la règle est réappliquée.
+* **Salles** : une salle est atteinte si une ancre atteignable a sa tuile haut-gauche dans la salle ; à défaut, passage taillé vers la salle.
+* **Taille** : props solides abattus, lave figée en basalte, eau profonde changée en gué, falaise taillée en rampe. Aucun tirage PRNG.
+* **Traçabilité** : `GeneratedMap.navRepairs = { objective, exits, rooms }` liste les tuiles effectivement modifiées (vides si rien n'a été taillé) ; chaque tuile listée est marchable.
+* `GeneratedMap.genVersion` (`GEN_VERSION = 2`) : incrémenté quand une même graine peut produire une autre carte.
+
+### `[SPEC-NAV-005]` Protected Navigation Skeleton
+* `GeneratedMap.reserved[y][x]` : masque de bits (`RESERVED`, `nav-skeleton.ts`) des tuiles que l'habillage ne doit pas obstruer ; `0` = libre.
+  * `PATH` (1) : union des empreintes $2 \times 2$ des plus courts chemins orthogonaux spawn → objectif, spawn → ancre de chaque sortie, spawn → chaque salle. Égalités (but, puis prédécesseur) départagées par le plus petit indice de tuile $y \cdot 54 + x$.
+  * `SPAWN` (2) : empreinte $2 \times 2$ du spawn. `OBJECTIVE` (4) : empreinte de l'objectif et liseré d'une tuile.
+  * `BORDER` (8) : 3 colonnes de chaque bord est et ouest. `CORRIDOR_NARROW` (16) : cellules des couloirs de largeur $\le 3$.
+* **Invariant « pire habillage »** : si toutes les tuiles marchables avec `reserved = 0` deviennent infranchissables, le spawn atteint encore l'objectif, l'ancre de chaque sortie et chaque salle.
 
 ---
 

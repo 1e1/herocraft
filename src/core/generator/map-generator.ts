@@ -12,14 +12,18 @@ import { BiomeGenerator } from './biomes';
 import { PropsGenerator } from './props';
 import { NavigationAnalyzer } from '../navigation/clearance';
 import { ReachabilityGuard } from '../navigation/reachability';
+import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
 import { 
+  GEN_VERSION,
   GeneratedMap, 
   MapGenOptions, 
   MapObjective, 
   MapExit, 
   TileData, 
   MAP_CONFIG, 
-  ObjectiveType 
+  NavRepairs,
+  ObjectiveType,
+  Point
 } from '../types';
 
 export class MapGenerator {
@@ -165,11 +169,9 @@ export class MapGenerator {
 
     props[objective.y + 1][objective.x + 1] = 'CAMP_FIRE_SITE';
 
-    // 11b. [SPEC-NAV-004] Garantie d'accessibilité spawn → objectif pour le héros 2x2
-    walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
-    clearance = NavigationAnalyzer.computeClearanceField(walkable);
-    const approaches = ReachabilityGuard.objectiveApproaches(objective);
-    if (!ReachabilityGuard.isReachable(clearance, heroSpawn, approaches)) {
+    // [SPEC-NAV-004] Taille un passage 2x2 du spawn vers l'un des buts (Dijkstra le moins destructeur)
+    // et renvoie les tuiles effectivement modifiées.
+    const carveTowards = (goals: Point[]): Point[] => {
       const carvePath = ReachabilityGuard.findCarvePath(
         {
           solidProp: props.map(row => row.map(p => NavigationAnalyzer.isSolidObstacle(p))),
@@ -178,51 +180,87 @@ export class MapGenerator {
           cliff: cliffMap
         },
         heroSpawn,
-        approaches
+        goals
       );
+      const modified: Point[] = [];
       for (const { x, y } of ReachabilityGuard.footprintTiles(carvePath)) {
-        if (NavigationAnalyzer.isSolidObstacle(props[y][x])) props[y][x] = null; // Props abattus
+        let changed = false;
+        if (NavigationAnalyzer.isSolidObstacle(props[y][x])) { props[y][x] = null; changed = true; } // Props abattus
         if (fluidMap[y][x] === 'LAVA') {
           fluidMap[y][x] = 'NONE'; // Croûte de basalte
           fluidDepth[y][x] = 0;
           lithology[y][x] = 'LITHO_VOLCANIC';
+          changed = true;
         } else if (fluidMap[y][x] === 'WATER' && !shallowWaterMap[y][x]) {
           shallowWaterMap[y][x] = true; // Gué
           fluidDepth[y][x] = Math.min(fluidDepth[y][x], 0.05);
+          changed = true;
         }
-        cliffMap[y][x] = false; // Rampe taillée dans la falaise
+        if (cliffMap[y][x]) { cliffMap[y][x] = false; changed = true; } // Rampe taillée dans la falaise
+        if (changed) modified.push({ x, y });
       }
       impassableFluids = fluidMap.map((row, y) => row.map((f, x) => f === 'LAVA' || (f === 'WATER' && !shallowWaterMap[y][x])));
       walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
       clearance = NavigationAnalyzer.computeClearanceField(walkable);
+      dist = NavSkeletonBuilder.distances(clearance, heroSpawn);
+      return modified;
+    };
+
+    // 11b. [SPEC-NAV-004] Garantie d'accessibilité spawn → objectif pour le héros 2x2
+    walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
+    clearance = NavigationAnalyzer.computeClearanceField(walkable);
+    const navRepairs: NavRepairs = { objective: [], exits: [], rooms: [] };
+    // Distances BFS du spawn en ancres 2x2, tenues à jour après chaque passage taillé
+    let dist = NavSkeletonBuilder.distances(clearance, heroSpawn);
+    const approaches = ReachabilityGuard.objectiveApproaches(objective);
+    if (!ReachabilityGuard.isReachable(clearance, heroSpawn, approaches)) {
+      navRepairs.objective = carveTowards(approaches);
     }
 
-    // 12. Détection des sorties praticables
+    // 12. [SPEC-NAV-004] Sorties garanties : une EAST, une WEST.
+    // Ancre 2x2 collée au bord (x = largeur-2 à l'est, x = 0 à l'ouest), rangées y ∈ [1, hauteur-3].
+    // Règle : la plus petite rangée dont l'ancre est atteignable depuis le spawn ; à défaut,
+    // passage taillé vers l'ancre candidate la moins coûteuse (findCarvePath). Aucun tirage PRNG.
     const exits: MapExit[] = [];
-    for (let y = 1; y < height - 2; y++) {
-      if (clearance[y][width - 2] >= 2) {
-        exits.push({
-          direction: 'EAST',
-          x: width - 1,
-          y,
-          elevation: elevation[y][width - 2],
-          biome: dominantBiome[y][width - 2]
-        });
-        break;
+    const exitSides = [
+      { direction: 'EAST' as const, tileX: width - 1, anchorX: width - 2, sampleX: width - 2 },
+      { direction: 'WEST' as const, tileX: 0, anchorX: 0, sampleX: 1 }
+    ];
+    for (const side of exitSides) {
+      const candidates: Point[] = [];
+      for (let y = 1; y < height - 2; y++) candidates.push({ x: side.anchorX, y });
+      const firstReachable = () => candidates.find(c => dist[c.y * width + c.x] >= 0);
+      let anchor = firstReachable();
+      if (!anchor) {
+        navRepairs.exits.push(...carveTowards(candidates));
+        anchor = firstReachable();
+        if (!anchor) throw new Error(`[SPEC-NAV-004] Sortie ${side.direction} introuvable pour la graine ${seed}`);
       }
+      exits.push({
+        direction: side.direction,
+        x: side.tileX,
+        y: anchor.y,
+        elevation: elevation[anchor.y][side.sampleX],
+        biome: dominantBiome[anchor.y][side.sampleX],
+        anchor
+      });
     }
-    for (let y = 1; y < height - 2; y++) {
-      if (clearance[y][1] >= 2) {
-        exits.push({
-          direction: 'WEST',
-          x: 0,
-          y,
-          elevation: elevation[y][1],
-          biome: dominantBiome[y][1]
-        });
-        break;
-      }
+
+    // 12b. [SPEC-NAV-004] Chaque salle a une ancre atteignable (tuile haut-gauche dans la salle) ;
+    // sinon passage taillé, salles traitées par id croissant.
+    for (const room of topology.rooms) {
+      const goals = room.cells.filter(c => c.x <= width - 2 && c.y <= height - 2);
+      if (!goals.some(g => dist[g.y * width + g.x] >= 0)) navRepairs.rooms.push(...carveTowards(goals));
     }
+
+    // 12c. [SPEC-NAV-005] Squelette protégé
+    const { reserved } = NavSkeletonBuilder.build(clearance, {
+      heroSpawn,
+      objective,
+      exits,
+      rooms: topology.rooms,
+      corridors: topology.corridors
+    });
 
     // 13. Assemblage final
     const tiles: TileData[][] = [];
@@ -285,6 +323,10 @@ export class MapGenerator {
       objective,
       cataclysm,
       rooms: topology.rooms,
+      corridors: topology.corridors,
+      navRepairs,
+      reserved,
+      genVersion: GEN_VERSION,
       generationDurationMs: durationMs
     };
   }
