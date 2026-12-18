@@ -13,7 +13,10 @@
 | H3 — Moteur de pose | fait | 34 tests témoins ; [sonde](tools/probes/reports/h3/dressing-stress.md) : un habilleur aléatoire de 80 tentatives ne casse aucune carte sur 200, sa variante sans filet les casse toutes ; ≈ 3 à 4 ms par carte | `5f372c7` |
 | H4 — Kit et manifeste | fait | 20 tests témoins ; 29 maillages sources, 38 pièces, 0,44 Mo ; [captures et mesures](tools/probes/reports/h4/metrics.json) : 300 poses en 30 draw calls ; habillage type à 62 128 triangles pour 85 000 | `2f604db` |
 | H5 — Architecture v1 | fait, visuel à reprendre | 25 tests témoins ; [sonde](tools/probes/reports/h5/architecture-report.md) : solution jamais cassée sur 450 cartes, 0 raccord orphelin, 86,8 % des salles à thème habillées (60,3 % complètes), 64,9 poses par carte, 25 maillages et 17 116 triangles au plus, 30,8 ms par carte | `033aa10` |
-| Intégration | verte | 174 tests, typage, build | branche `habillage/integration` |
+| Semis en instances | fait | anciens props affichés par les pièces du kit ; [mesures](tools/probes/reports/v1-semis/metrics.md) : 158 à 219 draw calls avant, 27 à 32 après | `9ee9d5e` |
+| Kit v3 | fait | module d'une tuile, angle et poteau de porte à bannière par famille ; props à ×0,65 ; puits, étal, charrette, maison 2×2 ; 57 maillages, 71 pièces ; [maquette](tools/probes/reports/v1-kit/b-enclosures-3-families.png) | `d98cf0c` |
+| Architecture v1.1 | fait | [sonde avant / après](tools/probes/reports/v2/architecture-report.md) : poteaux ordinaires 72,2 % → 8,4 % des pièces d'enceinte, village habillé 48 % → 96 %, camp complet 41 % → 68 %, salles à thème habillées 86,8 % → 98,3 % ; types de salle tirés au sort (`GEN_VERSION` 3) | `1d357ed` |
+| Intégration | verte | 220 tests, typage, build ; scène à 26–35 draw calls | branche `habillage/integration` |
 
 Ce que ces trois jalons ont changé dans le plan :
 
@@ -66,6 +69,25 @@ Suite proposée, par ordre de gain visuel :
 2. **H5.2 — échelles et village** : ramener les props vers ×0,6 à ×0,7, ajouter une ancre de village sans liseré (puits, étal, charrette), remplacer la petite maison.
 3. **H7 avancé — semis en instances** : remplacer l'ancien semis d'arbres et de rochers par les pièces de nature du kit, pour passer sous 60 draw calls.
 4. **Variété** : attribution aléatoire des types de salle, deux ou trois variantes de gabarit par thème.
+
+**Bilan des quatre reprises visuelles (18/12/2026).**
+
+Méthode appliquée, tirée de [`docs/REX-habillage.md`](docs/REX-habillage.md) : maquette à la main d'abord, capture de la combinaison exacte, puis seulement le générateur.
+
+Ce que montrent les captures des six mêmes graines (`tools/probes/reports/v2/`) :
+
+- **Camp fermé** : palissade rectangulaire à vrais angles, porte à deux bannières, tente, abri, totem, feu — proche de la maquette.
+- **Village** : mur de pierre bas au nord fermé par deux poteaux à bannière, étal, puits, tonneaux autour de l'objectif. Presque jamais de maison : la maison 2×2 ne trouve pas de place une fois sur deux, à cause de la règle d'ombre.
+- **Écart restant avec la maquette** : la plupart des salles sont traversées par plusieurs couloirs, donc leurs enceintes portent de larges ouvertures (12,4 tuiles en moyenne). Elles se lisent comme des pans de mur droits autour d'une cour, pas comme des rectangles fermés à une seule porte.
+- **Budget à la limite** : semis et poses réunis atteignent 35 maillages sources sur la carte la plus chargée, pour un plafond de 35 ; les gabarits ont dû être allégés (plus de tour ni de maison 3×3).
+- **Sol volcanique** : il était peint en lave au-dessus d'une certaine altitude ; corrigé en basalte sombre (`fix(render)` qui suit `1d357ed`).
+
+Suite possible sur l'habillage, par gain visuel décroissant :
+
+1. Portes plus étroites : choisir le rectangle pour limiter les croisements avec le squelette, ou donner une variante sans mur aux salles-carrefours.
+2. Bâtiments du village : une maison basse, ou une pose derrière le mur nord qui passe la règle d'ombre.
+3. Dégager le semis à l'intérieur des enceintes complètes ; aligner la colonnade des ruines.
+4. Relever le budget de maillages par carte, ou fusionner des pièces, pour retrouver tour et grande maison.
 
 ## 1. But
 
