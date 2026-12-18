@@ -1,0 +1,3905 @@
+{
+  "renderer": "",
+  "shots": {
+    "s1-full-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 4,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "barrier": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "gravestone": 0,
+          "lantern_standing": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s1-h12-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": true,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 1.2,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s05-full-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "gravestone": 0,
+          "fence": 0,
+          "lantern_standing": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s05-h12-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": true,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 1.2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s1-low-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": true,
+        "atlas": true,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 11786,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 3088,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "barrier",
+        "moduleLength": 4,
+        "wallHeight": 1.100000023841858,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 0
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 0
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 8
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 4
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s05-low-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": "full",
+        "low": true,
+        "atlas": true,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 12236,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 3538,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "barrier",
+        "moduleLength": 2,
+        "wallHeight": 0.550000011920929,
+        "wallThickness": 0.25,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 0
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 0
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 13
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 4
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s05-h12-noatlas-canon": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": false,
+        "view": "canon",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 2,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 1.2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s1-full-close": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 4,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s1-h12-close": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 1.2,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "chest": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s05-full-close": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "pillar": 0,
+          "wall": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s05-h12-close": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 1.2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s1-low-close": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": true,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 11786,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 3088,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "barrier",
+        "moduleLength": 4,
+        "wallHeight": 1.100000023841858,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 0
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 0
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 8
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 4
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s05-low-close": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": "full",
+        "low": true,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 12236,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 3538,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "barrier",
+        "moduleLength": 2,
+        "wallHeight": 0.550000011920929,
+        "wallThickness": 0.25,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 0
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 0
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 13
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 4
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s1-full-back": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "back",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 4,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "box_small": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s05-h12-back": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": true,
+        "view": "back",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 1.2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s1-full-close-nocull": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": false,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 4,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "gravestone": 0,
+          "lantern_standing": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s1-full-close-nofix": {
+      "done": true,
+      "params": {
+        "fix": false,
+        "scale": 1,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 4,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 1,
+          "pillar": 1,
+          "barrier": 1,
+          "barrier_column": 1,
+          "barrel_small": 1,
+          "box_small": 1,
+          "chest": 1,
+          "torch_lit": 1,
+          "lantern_standing": 1,
+          "gravestone": 1,
+          "fence": 1
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    },
+    "s05-h12-close-noatlas": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": false,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 2,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 1.2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.595,
+        "height": 3.9341930425122986,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "pillar": 0,
+          "wall": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "torch_lit": 0,
+          "box_small": 0,
+          "chest": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s05-h12-close-char25": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 0.5,
+        "wallH": 1.2,
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 17592,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 23,
+      "kitTris": 8894,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 2,
+        "wallHeight": 1.2,
+        "wallThickness": 0.5,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.014,
+        "height": 2.5011108119796055,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "chest": 0,
+          "torch_lit": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            2,
+            2,
+            0.5
+          ],
+          "tris": 494,
+          "inst": 13
+        },
+        "pillar": {
+          "size": [
+            0.75,
+            2,
+            0.75
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "barrier": {
+          "size": [
+            2,
+            0.55,
+            0.25
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            2,
+            0.7,
+            0.35
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            0.501,
+            0.509,
+            0.501
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "chest": {
+          "size": [
+            0.85,
+            0.65,
+            0.723
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.275,
+            0.563,
+            0.275
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.32,
+            0.463,
+            0.32
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            0.7,
+            0.8,
+            0.2
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            2,
+            1.1,
+            0.25
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 13,
+        "maxStep": 1.0509560318026785,
+        "meanStep": 0.3979501384338545
+      }
+    },
+    "s1-full-close-char25": {
+      "done": true,
+      "params": {
+        "fix": true,
+        "scale": 1,
+        "wallH": "full",
+        "low": false,
+        "atlas": true,
+        "view": "close",
+        "cull": true,
+        "seed": "s0"
+      },
+      "drawCalls": 19,
+      "activeTris": 15122,
+      "activeMeshes": 20,
+      "kitSourceMeshes": 8,
+      "kitInstances": 18,
+      "kitTris": 6424,
+      "terrainTris": 3402,
+      "materials": 1,
+      "dress": {
+        "roomId": 2,
+        "bbox": {
+          "x0": 35,
+          "x1": 43,
+          "y0": 3,
+          "y1": 9
+        },
+        "gapSide": "W",
+        "wallId": "wall",
+        "moduleLength": 4,
+        "wallHeight": 4,
+        "wallThickness": 1,
+        "stretched": 2,
+        "center": {
+          "x": 12.5,
+          "z": 8.5
+        },
+        "southZ": 5.5,
+        "a": {
+          "x": 8.5,
+          "z": 11.5
+        },
+        "b": {
+          "x": 16.5,
+          "z": 5.5
+        }
+      },
+      "character": {
+        "restSize": {
+          "x": 2.4592899028516526,
+          "y": 2.466578710039059,
+          "z": 1.9849883697363382
+        },
+        "scale": 1.014,
+        "height": 2.5011108119796055,
+        "tris": 5296,
+        "animation": "2H_Melee_Idle",
+        "meshes": 10,
+        "names": [
+          "Round_Shield",
+          "1H_Sword",
+          "Knight_Helmet",
+          "Knight_Cape",
+          "Knight_ArmLeft",
+          "Knight_ArmRight",
+          "Knight_Body",
+          "Knight_Head",
+          "Knight_LegLeft",
+          "Knight_LegRight"
+        ]
+      },
+      "winding": {
+        "referenceBox": 0,
+        "pieces": {
+          "wall": 0,
+          "pillar": 0,
+          "chest": 0,
+          "barrier": 0,
+          "barrier_column": 0,
+          "barrel_small": 0,
+          "box_small": 0,
+          "torch_lit": 0,
+          "lantern_standing": 0,
+          "gravestone": 0,
+          "fence": 0
+        }
+      },
+      "pieces": {
+        "wall": {
+          "size": [
+            4,
+            4,
+            1
+          ],
+          "tris": 494,
+          "inst": 8
+        },
+        "pillar": {
+          "size": [
+            1.5,
+            4,
+            1.5
+          ],
+          "tris": 136,
+          "inst": 4
+        },
+        "chest": {
+          "size": [
+            1.7,
+            1.3,
+            1.446
+          ],
+          "tris": 728,
+          "inst": 1
+        },
+        "barrier": {
+          "size": [
+            4,
+            1.1,
+            0.5
+          ],
+          "tris": 90,
+          "inst": 0
+        },
+        "barrier_column": {
+          "size": [
+            4,
+            1.4,
+            0.7
+          ],
+          "tris": 110,
+          "inst": 0
+        },
+        "barrel_small": {
+          "size": [
+            1.001,
+            1.018,
+            1.001
+          ],
+          "tris": 207,
+          "inst": 1
+        },
+        "box_small": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "tris": 188,
+          "inst": 1
+        },
+        "torch_lit": {
+          "size": [
+            0.55,
+            1.126,
+            0.55
+          ],
+          "tris": 270,
+          "inst": 1
+        },
+        "lantern_standing": {
+          "size": [
+            0.64,
+            0.925,
+            0.64
+          ],
+          "tris": 264,
+          "inst": 1
+        },
+        "gravestone": {
+          "size": [
+            1.4,
+            1.6,
+            0.4
+          ],
+          "tris": 271,
+          "inst": 1
+        },
+        "fence": {
+          "size": [
+            4,
+            2.2,
+            0.5
+          ],
+          "tris": 380,
+          "inst": 0
+        }
+      },
+      "joints": {
+        "count": 8,
+        "maxStep": 1.0661586835530086,
+        "meanStep": 0.567081857798159
+      }
+    }
+  }
+}

@@ -1,0 +1,4389 @@
+{
+ "openings": [
+  {
+   "file": "wall_arched.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 724,
+   "meshes": [
+    "wall_arched"
+   ],
+   "leaf_nodes": [],
+   "thin_tris_removed": 312,
+   "raised_opening": null,
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 0.25,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 0.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 1,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 1.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 2,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 2.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 3,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_arched"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 0.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": null,
+   "blockers_low": [
+    "wall_arched"
+   ],
+   "free_height": 0.0,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.51,
+     "y_to": 2.74,
+     "min_width": 1.781
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_arched"
+      ]
+     },
+     {
+      "y": 0.25,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_arched"
+      ]
+     },
+     {
+      "y": 0.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_arched"
+      ]
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -1.345,
+       1.345
+      ],
+      "width": 2.689,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_arched"
+      ]
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_arched"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_arched"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 0.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": null,
+    "blockers_low": [
+     "wall_arched"
+    ],
+    "free_height": 0.0,
+    "open_to_top": false
+   },
+   "name": "wall_arched",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway_scaffold.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 1150,
+   "meshes": [
+    "wall_doorway_scaffold",
+    "wall_doorway_scaffold_door"
+   ],
+   "leaf_nodes": [
+    "wall_doorway_scaffold_door"
+   ],
+   "thin_tris_removed": 0,
+   "raised_opening": null,
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 0.25,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 0.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 1,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 1.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 2,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 2.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold_door"
+     ]
+    },
+    {
+     "y": 3,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold"
+     ]
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_scaffold"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 0.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": null,
+   "blockers_low": [
+    "wall_doorway_scaffold_door"
+   ],
+   "free_height": 0.0,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 2.71,
+     "min_width": 1.083
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -0.845,
+       0.845
+      ],
+      "width": 1.689,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_scaffold"
+      ]
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_scaffold"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_scaffold"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 2.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.0,
+     1.0
+    ],
+    "blockers_low": [],
+    "free_height": 2.71,
+    "open_to_top": false
+   },
+   "name": "wall_doorway_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway_sides.gltf.glb",
+   "bbox": [
+    -2.5,
+    0.0,
+    -2.0,
+    2.5,
+    4.0,
+    2.0
+   ],
+   "ntri": 1160,
+   "meshes": [
+    "wall_doorway_sides"
+   ],
+   "leaf_nodes": [],
+   "thin_tris_removed": 0,
+   "raised_opening": {
+    "y_from": 0.01,
+    "y_to": 2.71,
+    "min_width": 1.083
+   },
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 0.25,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 0.5,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 1,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -0.845,
+      0.845
+     ],
+     "width": 1.689,
+     "blockers": []
+    },
+    {
+     "y": 3,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_sides"
+     ]
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_sides"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_sides"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 2.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": [
+    -1.0,
+    1.0
+   ],
+   "blockers_low": [],
+   "free_height": 2.71,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 2.71,
+     "min_width": 1.083
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -0.845,
+       0.845
+      ],
+      "width": 1.689,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_sides"
+      ]
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_sides"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_sides"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 2.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.0,
+     1.0
+    ],
+    "blockers_low": [],
+    "free_height": 2.71,
+    "open_to_top": false
+   },
+   "name": "wall_doorway_sides",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway_Tsplit.gltf.glb",
+   "bbox": [
+    -4.0,
+    0.0,
+    -0.5,
+    4.0,
+    4.0,
+    2.0
+   ],
+   "ntri": 1096,
+   "meshes": [
+    "wall_doorway_Tsplit"
+   ],
+   "leaf_nodes": [],
+   "thin_tris_removed": 0,
+   "raised_opening": {
+    "y_from": 0.01,
+    "y_to": 2.71,
+    "min_width": 1.083
+   },
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 0.25,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 0.5,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 1,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -1.0,
+      1.0
+     ],
+     "width": 2.0,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -0.845,
+      0.845
+     ],
+     "width": 1.689,
+     "blockers": []
+    },
+    {
+     "y": 3,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_Tsplit"
+     ]
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_Tsplit"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_Tsplit"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 2.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": [
+    -1.0,
+    1.0
+   ],
+   "blockers_low": [],
+   "free_height": 2.71,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 2.71,
+     "min_width": 1.083
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -0.845,
+       0.845
+      ],
+      "width": 1.689,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_Tsplit"
+      ]
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_Tsplit"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway_Tsplit"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 2.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.0,
+     1.0
+    ],
+    "blockers_low": [],
+    "free_height": 2.71,
+    "open_to_top": false
+   },
+   "name": "wall_doorway_Tsplit",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 1068,
+   "meshes": [
+    "wall_doorway",
+    "wall_doorway_door"
+   ],
+   "leaf_nodes": [
+    "wall_doorway_door"
+   ],
+   "thin_tris_removed": 0,
+   "raised_opening": null,
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 0.25,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 0.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 1,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 1.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 2,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 2.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway_door"
+     ]
+    },
+    {
+     "y": 3,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway"
+     ]
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_doorway"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 0.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": null,
+   "blockers_low": [
+    "wall_doorway_door"
+   ],
+   "free_height": 0.0,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 2.71,
+     "min_width": 1.083
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.0,
+       1.0
+      ],
+      "width": 2.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -0.845,
+       0.845
+      ],
+      "width": 1.689,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway"
+      ]
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_doorway"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 2.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.0,
+     1.0
+    ],
+    "blockers_low": [],
+    "free_height": 2.71,
+    "open_to_top": false
+   },
+   "name": "wall_doorway",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_gated.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 449,
+   "meshes": [
+    "wall_gated"
+   ],
+   "leaf_nodes": [],
+   "thin_tris_removed": 163,
+   "raised_opening": null,
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_gated"
+     ]
+    },
+    {
+     "y": 0.25,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_gated"
+     ]
+    },
+    {
+     "y": 0.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_gated"
+     ]
+    },
+    {
+     "y": 1,
+     "free": [
+      -0.195,
+      0.195
+     ],
+     "width": 0.39,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -0.194,
+      0.194
+     ],
+     "width": 0.388,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -0.193,
+      0.193
+     ],
+     "width": 0.386,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -0.192,
+      0.192
+     ],
+     "width": 0.384,
+     "blockers": []
+    },
+    {
+     "y": 3,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_gated"
+     ]
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_gated"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_gated"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 0.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": null,
+   "blockers_low": [
+    "wall_gated"
+   ],
+   "free_height": 0.0,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.84,
+     "y_to": 2.93,
+     "min_width": 1.977
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_gated"
+      ]
+     },
+     {
+      "y": 0.25,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_gated"
+      ]
+     },
+     {
+      "y": 0.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_gated"
+      ]
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.577,
+       1.577
+      ],
+      "width": 3.153,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.577,
+       1.577
+      ],
+      "width": 3.153,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.577,
+       1.577
+      ],
+      "width": 3.153,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -1.577,
+       1.577
+      ],
+      "width": 3.153,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_gated"
+      ]
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_gated"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_gated"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 0.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": null,
+    "blockers_low": [
+     "wall_gated"
+    ],
+    "free_height": 0.0,
+    "open_to_top": false
+   },
+   "name": "wall_gated",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_open_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 196,
+   "meshes": [
+    "wall_open_scaffold"
+   ],
+   "leaf_nodes": [],
+   "thin_tris_removed": 32,
+   "raised_opening": {
+    "y_from": 0.01,
+    "y_to": 3.2,
+    "min_width": 1.709
+   },
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": [
+      -1.75,
+      1.75
+     ],
+     "width": 3.5,
+     "blockers": []
+    },
+    {
+     "y": 0.25,
+     "free": [
+      -1.75,
+      1.75
+     ],
+     "width": 3.5,
+     "blockers": []
+    },
+    {
+     "y": 0.5,
+     "free": [
+      -1.75,
+      1.75
+     ],
+     "width": 3.5,
+     "blockers": []
+    },
+    {
+     "y": 1,
+     "free": [
+      -1.75,
+      1.75
+     ],
+     "width": 3.5,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -1.75,
+      1.75
+     ],
+     "width": 3.5,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -1.75,
+      1.75
+     ],
+     "width": 3.5,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -1.554,
+      1.554
+     ],
+     "width": 3.109,
+     "blockers": []
+    },
+    {
+     "y": 3,
+     "free": [
+      -1.054,
+      1.054
+     ],
+     "width": 2.109,
+     "blockers": []
+    },
+    {
+     "y": 3.5,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_open_scaffold"
+     ]
+    },
+    {
+     "y": 3.95,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "wall_open_scaffold"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 3.5,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": [
+    -1.75,
+    1.75
+   ],
+   "blockers_low": [],
+   "free_height": 3.2,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 3.2,
+     "min_width": 3.5
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": [
+       -1.75,
+       1.75
+      ],
+      "width": 3.5,
+      "blockers": []
+     },
+     {
+      "y": 3.5,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_open_scaffold"
+      ]
+     },
+     {
+      "y": 3.95,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "wall_open_scaffold"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 3.5,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.75,
+     1.75
+    ],
+    "blockers_low": [],
+    "free_height": 3.2,
+    "open_to_top": false
+   },
+   "name": "wall_open_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "arch_gate.gltf",
+   "bbox": [
+    -2.109,
+    0.0,
+    -0.385,
+    2.109,
+    4.414,
+    0.385
+   ],
+   "ntri": 868,
+   "meshes": [
+    "arch_gate",
+    "arch_gate_left",
+    "arch_gate_right"
+   ],
+   "leaf_nodes": [
+    "arch_gate_left",
+    "arch_gate_right"
+   ],
+   "thin_tris_removed": 1,
+   "raised_opening": {
+    "y_from": 3.01,
+    "y_to": 3.65,
+    "min_width": 1.157
+   },
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 0.25,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 0.5,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 1,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 3,
+     "free": [
+      -0.15,
+      0.15
+     ],
+     "width": 0.3,
+     "blockers": []
+    },
+    {
+     "y": 3.5,
+     "free": [
+      -0.86,
+      0.867
+     ],
+     "width": 1.728,
+     "blockers": []
+    },
+    {
+     "y": 4.36,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "arch_gate"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 0.0,
+   "free_width_min_at_y": 0.36,
+   "free_width_interval": null,
+   "blockers_low": [
+    "arch_gate_left",
+    "arch_gate_right"
+   ],
+   "free_height": 0.0,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 3.65,
+     "min_width": 1.157
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": [
+       -1.309,
+       1.309
+      ],
+      "width": 2.618,
+      "blockers": []
+     },
+     {
+      "y": 3.5,
+      "free": [
+       -0.86,
+       0.867
+      ],
+      "width": 1.728,
+      "blockers": []
+     },
+     {
+      "y": 4.36,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "arch_gate"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 3.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.5,
+     1.5
+    ],
+    "blockers_low": [],
+    "free_height": 3.65,
+    "open_to_top": false
+   },
+   "name": "arch_gate",
+   "pack": "halloween"
+  },
+  {
+   "file": "arch.gltf",
+   "bbox": [
+    -2.109,
+    0.0,
+    -0.385,
+    2.109,
+    4.414,
+    0.385
+   ],
+   "ntri": 436,
+   "meshes": [
+    "arch"
+   ],
+   "leaf_nodes": [],
+   "thin_tris_removed": 1,
+   "raised_opening": {
+    "y_from": 0.01,
+    "y_to": 3.65,
+    "min_width": 1.157
+   },
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": [
+      -1.5,
+      1.5
+     ],
+     "width": 3.0,
+     "blockers": []
+    },
+    {
+     "y": 0.25,
+     "free": [
+      -1.55,
+      1.55
+     ],
+     "width": 3.1,
+     "blockers": []
+    },
+    {
+     "y": 0.5,
+     "free": [
+      -1.5,
+      1.5
+     ],
+     "width": 3.0,
+     "blockers": []
+    },
+    {
+     "y": 1,
+     "free": [
+      -1.55,
+      1.55
+     ],
+     "width": 3.1,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -1.55,
+      1.55
+     ],
+     "width": 3.1,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -1.5,
+      1.5
+     ],
+     "width": 3.0,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -1.5,
+      1.5
+     ],
+     "width": 3.0,
+     "blockers": []
+    },
+    {
+     "y": 3,
+     "free": [
+      -1.309,
+      1.309
+     ],
+     "width": 2.618,
+     "blockers": []
+    },
+    {
+     "y": 3.5,
+     "free": [
+      -0.86,
+      0.867
+     ],
+     "width": 1.728,
+     "blockers": []
+    },
+    {
+     "y": 4.36,
+     "free": null,
+     "width": 0.0,
+     "blockers": [
+      "arch"
+     ]
+    }
+   ],
+   "free_width_min_0_1p5": 3.0,
+   "free_width_min_at_y": 0.05,
+   "free_width_interval": [
+    -1.5,
+    1.5
+   ],
+   "blockers_low": [],
+   "free_height": 3.65,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 3.65,
+     "min_width": 1.157
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 3,
+      "free": [
+       -1.309,
+       1.309
+      ],
+      "width": 2.618,
+      "blockers": []
+     },
+     {
+      "y": 3.5,
+      "free": [
+       -0.86,
+       0.867
+      ],
+      "width": 1.728,
+      "blockers": []
+     },
+     {
+      "y": 4.36,
+      "free": null,
+      "width": 0.0,
+      "blockers": [
+       "arch"
+      ]
+     }
+    ],
+    "free_width_min_0_1p5": 3.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.5,
+     1.5
+    ],
+    "blockers_low": [],
+    "free_height": 3.65,
+    "open_to_top": false
+   },
+   "name": "arch",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_gate.gltf",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.25,
+    2.0,
+    3.0,
+    0.25
+   ],
+   "ntri": 620,
+   "meshes": [
+    "fence_gate",
+    "fence_gate_left",
+    "fence_gate_right"
+   ],
+   "leaf_nodes": [
+    "fence_gate_left",
+    "fence_gate_right"
+   ],
+   "thin_tris_removed": 0,
+   "raised_opening": null,
+   "cuts": [
+    {
+     "y": 0.05,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 0.25,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 0.5,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 1,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 1.5,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 2,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    },
+    {
+     "y": 2.5,
+     "free": [
+      -0.105,
+      0.105
+     ],
+     "width": 0.209,
+     "blockers": []
+    }
+   ],
+   "free_width_min_0_1p5": 0.0,
+   "free_width_min_at_y": 0.36,
+   "free_width_interval": null,
+   "blockers_low": [
+    "fence_gate_left",
+    "fence_gate_right"
+   ],
+   "free_height": 0.0,
+   "open_to_top": false,
+   "frame": {
+    "raised_opening": {
+     "y_from": 0.01,
+     "y_to": 2.99,
+     "min_width": 3.0
+    },
+    "cuts": [
+     {
+      "y": 0.05,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 0.25,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 0.5,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 1,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 1.5,
+      "free": [
+       -1.55,
+       1.55
+      ],
+      "width": 3.1,
+      "blockers": []
+     },
+     {
+      "y": 2,
+      "free": [
+       -1.5,
+       1.5
+      ],
+      "width": 3.0,
+      "blockers": []
+     },
+     {
+      "y": 2.5,
+      "free": [
+       -2.0,
+       2.0
+      ],
+      "width": 4.0,
+      "blockers": []
+     }
+    ],
+    "free_width_min_0_1p5": 3.0,
+    "free_width_min_at_y": 0.05,
+    "free_width_interval": [
+     -1.5,
+     1.5
+    ],
+    "blockers_low": [],
+    "free_height": 2.99,
+    "open_to_top": true
+   },
+   "name": "fence_gate",
+   "pack": "halloween"
+  }
+ ],
+ "characters": [
+  {
+   "file": "Barbarian.glb",
+   "ntri_file": 6543,
+   "ntri_character": 4777,
+   "body_meshes": [
+    "Barbarian_ArmLeft",
+    "Barbarian_ArmRight",
+    "Barbarian_Body",
+    "Barbarian_Head",
+    "Barbarian_LegLeft",
+    "Barbarian_LegRight"
+   ],
+   "costume_meshes": [
+    "Barbarian_Hat",
+    "Barbarian_Cape"
+   ],
+   "prop_meshes": [
+    "1H_Axe_Offhand",
+    "Barbarian_Round_Shield",
+    "1H_Axe",
+    "2H_Axe",
+    "Mug"
+   ],
+   "box_raw_positions_skinned_meshes": [
+    -0.9713,
+    -0.0,
+    -0.46,
+    0.9712,
+    2.1863,
+    0.5262
+   ],
+   "per_mesh_box": {
+    "Barbarian_ArmLeft": [
+     0.056,
+     0.975,
+     -0.153,
+     0.971,
+     1.305,
+     0.153
+    ],
+    "Barbarian_ArmRight": [
+     -0.971,
+     0.975,
+     -0.132,
+     -0.089,
+     1.243,
+     0.132
+    ],
+    "Barbarian_Body": [
+     -0.41,
+     0.376,
+     -0.353,
+     0.41,
+     1.341,
+     0.365
+    ],
+    "Barbarian_Head": [
+     -0.543,
+     1.135,
+     -0.46,
+     0.543,
+     2.186,
+     0.526
+    ],
+    "Barbarian_LegLeft": [
+     0.049,
+     -0.0,
+     -0.131,
+     0.288,
+     0.529,
+     0.264
+    ],
+    "Barbarian_LegRight": [
+     -0.288,
+     -0.0,
+     -0.131,
+     -0.049,
+     0.529,
+     0.264
+    ],
+    "1H_Axe_Offhand": [
+     0.758,
+     0.957,
+     -0.24,
+     1.472,
+     1.142,
+     1.005
+    ],
+    "Barbarian_Round_Shield": [
+     0.442,
+     1.06,
+     -0.424,
+     1.324,
+     1.392,
+     0.458
+    ],
+    "1H_Axe": [
+     -1.472,
+     0.957,
+     -0.24,
+     -0.758,
+     1.142,
+     1.005
+    ],
+    "2H_Axe": [
+     -1.503,
+     0.918,
+     -0.4,
+     -0.263,
+     1.18,
+     1.325
+    ],
+    "Mug": [
+     -1.382,
+     0.851,
+     -0.254,
+     -0.847,
+     1.247,
+     0.294
+    ],
+    "Barbarian_Hat": [
+     -0.555,
+     1.38,
+     -0.525,
+     0.555,
+     2.398,
+     0.739
+    ],
+    "Barbarian_Cape": [
+     -0.485,
+     0.091,
+     -0.386,
+     0.485,
+     1.236,
+     -0.044
+    ]
+   },
+   "box_node_transformed": [
+    -1.5029,
+    -0.0,
+    -0.5253,
+    1.472,
+    2.3978,
+    1.325
+   ],
+   "box_skinned_body": [
+    -0.9713,
+    -0.0,
+    -0.46,
+    0.9712,
+    2.1863,
+    0.5262
+   ],
+   "box_character": [
+    -0.9713,
+    -0.0,
+    -0.5253,
+    0.9712,
+    2.3978,
+    0.7386
+   ],
+   "box_props": [
+    -1.5029,
+    0.0912,
+    -0.5253,
+    1.472,
+    2.3978,
+    1.325
+   ],
+   "box_arms": [
+    -0.9713,
+    0.9746,
+    -0.1529,
+    0.9712,
+    1.3051,
+    0.1529
+   ],
+   "skin_info": [
+    {
+     "mesh": "Barbarian_ArmLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Barbarian_ArmRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Barbarian_Body",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Barbarian_Head",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Barbarian_LegLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Barbarian_LegRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    }
+   ],
+   "height": 2.3978,
+   "width_x": 1.9425,
+   "depth_z": 1.2639,
+   "band_y": [
+    0.7193,
+    1.4387
+   ],
+   "trunk_width_x": 0.9782,
+   "trunk_width_x_body_only": 0.9782,
+   "footprint_x_no_arms": 1.1091,
+   "footprint_z_no_arms": 1.2639,
+   "band_width_x_with_arms": 1.9425,
+   "name": "Barbarian"
+  },
+  {
+   "file": "Knight.glb",
+   "ntri_file": 6952,
+   "ntri_character": 4712,
+   "body_meshes": [
+    "Knight_ArmLeft",
+    "Knight_ArmRight",
+    "Knight_Body",
+    "Knight_Head",
+    "Knight_LegLeft",
+    "Knight_LegRight"
+   ],
+   "costume_meshes": [
+    "Knight_Helmet",
+    "Knight_Cape"
+   ],
+   "prop_meshes": [
+    "1H_Sword_Offhand",
+    "Badge_Shield",
+    "Rectangle_Shield",
+    "Round_Shield",
+    "Spike_Shield",
+    "1H_Sword",
+    "2H_Sword"
+   ],
+   "box_raw_positions_skinned_meshes": [
+    -0.9713,
+    -0.0,
+    -0.4852,
+    0.9713,
+    2.3145,
+    0.5318
+   ],
+   "per_mesh_box": {
+    "Knight_ArmLeft": [
+     0.052,
+     0.975,
+     -0.169,
+     0.971,
+     1.272,
+     0.142
+    ],
+    "Knight_ArmRight": [
+     -0.971,
+     0.975,
+     -0.169,
+     -0.052,
+     1.272,
+     0.142
+    ],
+    "Knight_Body": [
+     -0.402,
+     0.376,
+     -0.386,
+     0.402,
+     1.293,
+     0.366
+    ],
+    "Knight_Head": [
+     -0.543,
+     1.216,
+     -0.485,
+     0.543,
+     2.315,
+     0.532
+    ],
+    "Knight_LegLeft": [
+     0.049,
+     -0.0,
+     -0.131,
+     0.288,
+     0.529,
+     0.299
+    ],
+    "Knight_LegRight": [
+     -0.288,
+     -0.0,
+     -0.131,
+     -0.049,
+     0.529,
+     0.299
+    ],
+    "1H_Sword_Offhand": [
+     0.631,
+     0.984,
+     -0.349,
+     1.135,
+     1.115,
+     1.427
+    ],
+    "Badge_Shield": [
+     0.442,
+     1.06,
+     -0.523,
+     1.324,
+     1.306,
+     0.498
+    ],
+    "Rectangle_Shield": [
+     0.442,
+     1.06,
+     -0.579,
+     1.324,
+     1.361,
+     0.613
+    ],
+    "Round_Shield": [
+     0.442,
+     1.06,
+     -0.424,
+     1.324,
+     1.392,
+     0.458
+    ],
+    "Spike_Shield": [
+     0.38,
+     1.06,
+     -0.539,
+     1.387,
+     1.52,
+     0.498
+    ],
+    "1H_Sword": [
+     -1.135,
+     0.984,
+     -0.332,
+     -0.631,
+     1.115,
+     1.443
+    ],
+    "2H_Sword": [
+     -1.303,
+     0.925,
+     -0.368,
+     -0.464,
+     1.173,
+     1.998
+    ],
+    "Knight_Helmet": [
+     -0.569,
+     1.111,
+     -0.542,
+     0.569,
+     2.467,
+     0.711
+    ],
+    "Knight_Cape": [
+     -0.485,
+     0.094,
+     -0.386,
+     0.485,
+     1.236,
+     -0.044
+    ]
+   },
+   "box_node_transformed": [
+    -1.3026,
+    -0.0,
+    -0.5794,
+    1.3866,
+    2.4666,
+    1.9977
+   ],
+   "box_skinned_body": [
+    -0.9713,
+    -0.0,
+    -0.4852,
+    0.9713,
+    2.3145,
+    0.5318
+   ],
+   "box_character": [
+    -0.9713,
+    -0.0,
+    -0.5422,
+    0.9713,
+    2.4666,
+    0.7114
+   ],
+   "box_props": [
+    -1.3026,
+    0.094,
+    -0.5794,
+    1.3866,
+    2.4666,
+    1.9977
+   ],
+   "box_arms": [
+    -0.9713,
+    0.9753,
+    -0.1686,
+    0.9713,
+    1.2719,
+    0.1422
+   ],
+   "skin_info": [
+    {
+     "mesh": "Knight_ArmLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Knight_ArmRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Knight_Body",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Knight_Head",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Knight_LegLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Knight_LegRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    }
+   ],
+   "height": 2.4666,
+   "width_x": 1.9425,
+   "depth_z": 1.2536,
+   "band_y": [
+    0.7399,
+    1.4799
+   ],
+   "trunk_width_x": 1.0482,
+   "trunk_width_x_body_only": 1.0482,
+   "footprint_x_no_arms": 1.139,
+   "footprint_z_no_arms": 1.2536,
+   "band_width_x_with_arms": 1.9425,
+   "name": "Knight"
+  },
+  {
+   "file": "Mage.glb",
+   "ntri_file": 5683,
+   "ntri_character": 4509,
+   "body_meshes": [
+    "Mage_ArmLeft",
+    "Mage_ArmRight",
+    "Mage_Body",
+    "Mage_Head",
+    "Mage_LegLeft",
+    "Mage_LegRight"
+   ],
+   "costume_meshes": [
+    "Mage_Hat",
+    "Mage_Cape"
+   ],
+   "prop_meshes": [
+    "Spellbook",
+    "Spellbook_open",
+    "1H_Wand",
+    "2H_Staff"
+   ],
+   "box_raw_positions_skinned_meshes": [
+    -0.9713,
+    -0.0,
+    -0.7482,
+    0.9713,
+    2.2027,
+    0.5192
+   ],
+   "per_mesh_box": {
+    "Mage_ArmLeft": [
+     0.089,
+     0.957,
+     -0.136,
+     0.971,
+     1.252,
+     0.136
+    ],
+    "Mage_ArmRight": [
+     -0.971,
+     0.957,
+     -0.136,
+     -0.089,
+     1.252,
+     0.136
+    ],
+    "Mage_Body": [
+     -0.426,
+     0.354,
+     -0.376,
+     0.426,
+     1.309,
+     0.387
+    ],
+    "Mage_Head": [
+     -0.543,
+     1.068,
+     -0.748,
+     0.543,
+     2.203,
+     0.519
+    ],
+    "Mage_LegLeft": [
+     0.049,
+     -0.0,
+     -0.131,
+     0.288,
+     0.529,
+     0.264
+    ],
+    "Mage_LegRight": [
+     -0.288,
+     -0.0,
+     -0.131,
+     -0.049,
+     0.529,
+     0.264
+    ],
+    "Spellbook": [
+     0.737,
+     0.762,
+     0.054,
+     1.03,
+     1.337,
+     0.481
+    ],
+    "Spellbook_open": [
+     0.469,
+     0.765,
+     0.058,
+     1.297,
+     1.334,
+     0.28
+    ],
+    "1H_Wand": [
+     -0.963,
+     0.969,
+     -0.266,
+     -0.803,
+     1.13,
+     0.7
+    ],
+    "2H_Staff": [
+     -1.128,
+     0.903,
+     -0.9,
+     -0.552,
+     1.195,
+     1.254
+    ],
+    "Mage_Hat": [
+     -1.046,
+     1.379,
+     -1.017,
+     1.046,
+     2.716,
+     1.022
+    ],
+    "Mage_Cape": [
+     -0.485,
+     0.055,
+     -0.386,
+     0.485,
+     1.236,
+     -0.044
+    ]
+   },
+   "box_node_transformed": [
+    -1.1285,
+    -0.0,
+    -1.0172,
+    1.2972,
+    2.7156,
+    1.2543
+   ],
+   "box_skinned_body": [
+    -0.9713,
+    -0.0,
+    -0.7482,
+    0.9713,
+    2.2027,
+    0.5192
+   ],
+   "box_character": [
+    -1.0465,
+    -0.0,
+    -1.0172,
+    1.0465,
+    2.7156,
+    1.0225
+   ],
+   "box_props": [
+    -1.1285,
+    0.0551,
+    -1.0172,
+    1.2972,
+    2.7156,
+    1.2543
+   ],
+   "box_arms": [
+    -0.9713,
+    0.9573,
+    -0.1355,
+    0.9713,
+    1.2525,
+    0.1355
+   ],
+   "skin_info": [
+    {
+     "mesh": "Mage_ArmLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Mage_ArmRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Mage_Body",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Mage_Head",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Mage_LegLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Mage_LegRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    }
+   ],
+   "height": 2.7157,
+   "width_x": 2.0929,
+   "depth_z": 2.0396,
+   "band_y": [
+    0.8147,
+    1.6294
+   ],
+   "trunk_width_x": 2.0929,
+   "trunk_width_x_body_only": 1.0863,
+   "footprint_x_no_arms": 2.0929,
+   "footprint_z_no_arms": 2.0396,
+   "band_width_x_with_arms": 2.0929,
+   "name": "Mage"
+  },
+  {
+   "file": "Rogue_Hooded.glb",
+   "ntri_file": 6035,
+   "ntri_character": 4005,
+   "body_meshes": [
+    "Rogue_ArmLeft",
+    "Rogue_ArmRight",
+    "Rogue_Body",
+    "Rogue_Head_Hooded",
+    "Rogue_LegLeft",
+    "Rogue_LegRight"
+   ],
+   "costume_meshes": [
+    "Rogue_Cape"
+   ],
+   "prop_meshes": [
+    "Knife_Offhand",
+    "1H_Crossbow",
+    "2H_Crossbow",
+    "Knife",
+    "Throwable"
+   ],
+   "box_raw_positions_skinned_meshes": [
+    -0.9713,
+    -0.0,
+    -0.5675,
+    0.9713,
+    2.2512,
+    0.5891
+   ],
+   "per_mesh_box": {
+    "Rogue_ArmLeft": [
+     0.089,
+     0.963,
+     -0.143,
+     0.971,
+     1.246,
+     0.143
+    ],
+    "Rogue_ArmRight": [
+     -0.971,
+     0.963,
+     -0.143,
+     -0.089,
+     1.246,
+     0.143
+    ],
+    "Rogue_Body": [
+     -0.385,
+     0.376,
+     -0.327,
+     0.488,
+     1.248,
+     0.372
+    ],
+    "Rogue_Head_Hooded": [
+     -0.549,
+     1.199,
+     -0.567,
+     0.549,
+     2.251,
+     0.589
+    ],
+    "Rogue_LegLeft": [
+     0.049,
+     -0.0,
+     -0.131,
+     0.288,
+     0.529,
+     0.264
+    ],
+    "Rogue_LegRight": [
+     -0.288,
+     -0.0,
+     -0.131,
+     -0.049,
+     0.529,
+     0.264
+    ],
+    "Knife_Offhand": [
+     0.744,
+     0.973,
+     -0.225,
+     1.003,
+     1.125,
+     0.981
+    ],
+    "1H_Crossbow": [
+     -1.723,
+     0.592,
+     -0.182,
+     -0.501,
+     1.504,
+     0.224
+    ],
+    "2H_Crossbow": [
+     -1.942,
+     0.438,
+     -0.182,
+     -0.501,
+     1.661,
+     0.298
+    ],
+    "Knife": [
+     -1.003,
+     0.973,
+     -0.225,
+     -0.744,
+     1.125,
+     0.981
+    ],
+    "Throwable": [
+     -1.074,
+     0.867,
+     0.009,
+     -0.692,
+     1.231,
+     0.432
+    ],
+    "Rogue_Cape": [
+     -0.485,
+     0.094,
+     -0.386,
+     0.485,
+     1.236,
+     -0.044
+    ]
+   },
+   "box_node_transformed": [
+    -1.9417,
+    -0.0,
+    -0.5675,
+    1.0033,
+    2.2512,
+    0.9809
+   ],
+   "box_skinned_body": [
+    -0.9713,
+    -0.0,
+    -0.5675,
+    0.9713,
+    2.2512,
+    0.5891
+   ],
+   "box_character": [
+    -0.9713,
+    -0.0,
+    -0.5675,
+    0.9713,
+    2.2512,
+    0.5891
+   ],
+   "box_props": [
+    -1.9417,
+    0.094,
+    -0.3861,
+    1.0033,
+    1.6608,
+    0.9809
+   ],
+   "box_arms": [
+    -0.9713,
+    0.9632,
+    -0.1425,
+    0.9713,
+    1.2463,
+    0.1425
+   ],
+   "skin_info": [
+    {
+     "mesh": "Rogue_ArmLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_ArmRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_Body",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_Head_Hooded",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_LegLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_LegRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    }
+   ],
+   "height": 2.2513,
+   "width_x": 1.9425,
+   "depth_z": 1.1566,
+   "band_y": [
+    0.6754,
+    1.3507
+   ],
+   "trunk_width_x": 1.0319,
+   "trunk_width_x_body_only": 1.0319,
+   "footprint_x_no_arms": 1.0979,
+   "footprint_z_no_arms": 1.1566,
+   "band_width_x_with_arms": 1.9425,
+   "name": "Rogue_Hooded"
+  },
+  {
+   "file": "Rogue.glb",
+   "ntri_file": 6377,
+   "ntri_character": 4347,
+   "body_meshes": [
+    "Rogue_ArmLeft",
+    "Rogue_ArmRight",
+    "Rogue_Body",
+    "Rogue_Head",
+    "Rogue_LegLeft",
+    "Rogue_LegRight"
+   ],
+   "costume_meshes": [
+    "Rogue_Cape"
+   ],
+   "prop_meshes": [
+    "Knife_Offhand",
+    "1H_Crossbow",
+    "2H_Crossbow",
+    "Knife",
+    "Throwable"
+   ],
+   "box_raw_positions_skinned_meshes": [
+    -0.9713,
+    -0.0,
+    -0.4963,
+    0.9713,
+    2.187,
+    0.5192
+   ],
+   "per_mesh_box": {
+    "Rogue_ArmLeft": [
+     0.089,
+     0.963,
+     -0.143,
+     0.971,
+     1.246,
+     0.143
+    ],
+    "Rogue_ArmRight": [
+     -0.971,
+     0.963,
+     -0.143,
+     -0.089,
+     1.246,
+     0.143
+    ],
+    "Rogue_Body": [
+     -0.385,
+     0.376,
+     -0.327,
+     0.488,
+     1.248,
+     0.372
+    ],
+    "Rogue_Head": [
+     -0.543,
+     1.166,
+     -0.496,
+     0.559,
+     2.187,
+     0.519
+    ],
+    "Rogue_LegLeft": [
+     0.049,
+     -0.0,
+     -0.131,
+     0.288,
+     0.529,
+     0.264
+    ],
+    "Rogue_LegRight": [
+     -0.288,
+     -0.0,
+     -0.131,
+     -0.049,
+     0.529,
+     0.264
+    ],
+    "Knife_Offhand": [
+     0.744,
+     0.973,
+     -0.225,
+     1.003,
+     1.125,
+     0.981
+    ],
+    "1H_Crossbow": [
+     -1.723,
+     0.592,
+     -0.182,
+     -0.501,
+     1.504,
+     0.224
+    ],
+    "2H_Crossbow": [
+     -1.942,
+     0.438,
+     -0.182,
+     -0.501,
+     1.661,
+     0.298
+    ],
+    "Knife": [
+     -1.003,
+     0.973,
+     -0.225,
+     -0.744,
+     1.125,
+     0.981
+    ],
+    "Throwable": [
+     -1.074,
+     0.867,
+     0.009,
+     -0.692,
+     1.231,
+     0.432
+    ],
+    "Rogue_Cape": [
+     -0.485,
+     0.094,
+     -0.386,
+     0.485,
+     1.236,
+     -0.044
+    ]
+   },
+   "box_node_transformed": [
+    -1.9417,
+    -0.0,
+    -0.4963,
+    1.0033,
+    2.187,
+    0.9809
+   ],
+   "box_skinned_body": [
+    -0.9713,
+    -0.0,
+    -0.4963,
+    0.9713,
+    2.187,
+    0.5192
+   ],
+   "box_character": [
+    -0.9713,
+    -0.0,
+    -0.4963,
+    0.9713,
+    2.187,
+    0.5192
+   ],
+   "box_props": [
+    -1.9417,
+    0.094,
+    -0.3861,
+    1.0033,
+    1.6608,
+    0.9809
+   ],
+   "box_arms": [
+    -0.9713,
+    0.9632,
+    -0.1425,
+    0.9713,
+    1.2463,
+    0.1425
+   ],
+   "skin_info": [
+    {
+     "mesh": "Rogue_ArmLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_ArmRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_Body",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_Head",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_LegLeft",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    },
+    {
+     "mesh": "Rogue_LegRight",
+     "node_scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "joints": 41,
+     "ibm_scale_min": 1.0,
+     "ibm_scale_max": 1.0,
+     "joint_world_scale_min": 1.0,
+     "joint_world_scale_max": 1.0,
+     "skeleton_root_scale": null
+    }
+   ],
+   "height": 2.187,
+   "width_x": 1.9425,
+   "depth_z": 1.0155,
+   "band_y": [
+    0.6561,
+    1.3122
+   ],
+   "trunk_width_x": 0.9442,
+   "trunk_width_x_body_only": 0.8887,
+   "footprint_x_no_arms": 1.1023,
+   "footprint_z_no_arms": 1.0155,
+   "band_width_x_with_arms": 1.9425,
+   "name": "Rogue"
+  }
+ ],
+ "linear": [
+  {
+   "file": "barrier_colum_half.gltf.glb",
+   "bbox": [
+    -0.35,
+    0.0,
+    -0.35,
+    2.0,
+    1.4,
+    0.35
+   ],
+   "ntri": 86,
+   "name": "barrier_colum_half",
+   "pack": "dungeon"
+  },
+  {
+   "file": "barrier_column.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.35,
+    2.0,
+    1.4,
+    0.35
+   ],
+   "ntri": 110,
+   "name": "barrier_column",
+   "pack": "dungeon"
+  },
+  {
+   "file": "barrier_corner.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.395,
+    0.395,
+    1.4,
+    2.0
+   ],
+   "ntri": 128,
+   "name": "barrier_corner",
+   "pack": "dungeon"
+  },
+  {
+   "file": "barrier_half.gltf.glb",
+   "bbox": [
+    0.0,
+    0.0,
+    -0.25,
+    2.0,
+    1.1,
+    0.25
+   ],
+   "ntri": 42,
+   "name": "barrier_half",
+   "pack": "dungeon"
+  },
+  {
+   "file": "barrier.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.25,
+    2.0,
+    1.1,
+    0.25
+   ],
+   "ntri": 90,
+   "name": "barrier",
+   "pack": "dungeon"
+  },
+  {
+   "file": "column.gltf.glb",
+   "bbox": [
+    -0.35,
+    0.0,
+    -0.35,
+    0.35,
+    1.4,
+    0.35
+   ],
+   "ntri": 44,
+   "name": "column",
+   "pack": "dungeon"
+  },
+  {
+   "file": "pillar_decorated.gltf.glb",
+   "bbox": [
+    -1.116,
+    0.0,
+    -0.75,
+    1.116,
+    4.0,
+    0.96
+   ],
+   "ntri": 761,
+   "name": "pillar_decorated",
+   "pack": "dungeon"
+  },
+  {
+   "file": "pillar.gltf.glb",
+   "bbox": [
+    -0.75,
+    0.0,
+    -0.75,
+    0.75,
+    4.0,
+    0.75
+   ],
+   "ntri": 136,
+   "name": "pillar",
+   "pack": "dungeon"
+  },
+  {
+   "file": "rubble_half.gltf.glb",
+   "bbox": [
+    -0.0,
+    -0.0,
+    -1.516,
+    4.0,
+    3.5,
+    1.484
+   ],
+   "ntri": 390,
+   "name": "rubble_half",
+   "pack": "dungeon"
+  },
+  {
+   "file": "rubble_large.gltf.glb",
+   "bbox": [
+    -4.069,
+    0.0,
+    -1.586,
+    4.06,
+    3.496,
+    1.597
+   ],
+   "ntri": 788,
+   "name": "rubble_large",
+   "pack": "dungeon"
+  },
+  {
+   "file": "stairs_wall_left.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    5.1,
+    4.5
+   ],
+   "ntri": 574,
+   "name": "stairs_wall_left",
+   "pack": "dungeon"
+  },
+  {
+   "file": "stairs_wall_right.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    5.1,
+    4.5
+   ],
+   "ntri": 574,
+   "name": "stairs_wall_right",
+   "pack": "dungeon"
+  },
+  {
+   "file": "stairs_walled.gltf.glb",
+   "bbox": [
+    -2.5,
+    0.0,
+    -0.0,
+    2.5,
+    4.0,
+    4.0
+   ],
+   "ntri": 790,
+   "name": "stairs_walled",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_arched.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 724,
+   "name": "wall_arched",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_archedwindow_gated_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 674,
+   "name": "wall_archedwindow_gated_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_archedwindow_gated.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 732,
+   "name": "wall_archedwindow_gated",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_archedwindow_open.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 635,
+   "name": "wall_archedwindow_open",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_broken.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 784,
+   "name": "wall_broken",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_corner_gated.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    0.5,
+    4.0,
+    2.0
+   ],
+   "ntri": 557,
+   "name": "wall_corner_gated",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_corner_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    0.5,
+    4.0,
+    2.0
+   ],
+   "ntri": 515,
+   "name": "wall_corner_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_corner_small.gltf.glb",
+   "bbox": [
+    -1.0,
+    0.0,
+    -0.5,
+    0.5,
+    4.0,
+    1.0
+   ],
+   "ntri": 223,
+   "name": "wall_corner_small",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_corner.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    0.5,
+    4.0,
+    2.0
+   ],
+   "ntri": 443,
+   "name": "wall_corner",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_cracked.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.63,
+    2.0,
+    4.0,
+    0.63
+   ],
+   "ntri": 2010,
+   "name": "wall_cracked",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_crossing.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -2.0,
+    2.0,
+    4.0,
+    2.0
+   ],
+   "ntri": 698,
+   "name": "wall_crossing",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway_scaffold.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 1150,
+   "name": "wall_doorway_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway_sides.gltf.glb",
+   "bbox": [
+    -2.5,
+    0.0,
+    -2.0,
+    2.5,
+    4.0,
+    2.0
+   ],
+   "ntri": 1160,
+   "name": "wall_doorway_sides",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway_Tsplit.gltf.glb",
+   "bbox": [
+    -4.0,
+    0.0,
+    -0.5,
+    4.0,
+    4.0,
+    2.0
+   ],
+   "ntri": 1096,
+   "name": "wall_doorway_Tsplit",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_doorway.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 1068,
+   "name": "wall_doorway",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_endcap.gltf.glb",
+   "bbox": [
+    0.0,
+    0.0,
+    -0.5,
+    1.067,
+    4.0,
+    0.5
+   ],
+   "ntri": 222,
+   "name": "wall_endcap",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_gated.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 449,
+   "name": "wall_gated",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_half_endcap_sloped.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    0.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 230,
+   "name": "wall_half_endcap_sloped",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_half_endcap.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    0.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 268,
+   "name": "wall_half_endcap",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_half.gltf.glb",
+   "bbox": [
+    -0.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 272,
+   "name": "wall_half",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_open_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 196,
+   "name": "wall_open_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_pillar.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.75,
+    2.0,
+    4.0,
+    0.75
+   ],
+   "ntri": 540,
+   "name": "wall_pillar",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 584,
+   "name": "wall_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_shelves.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.868
+   ],
+   "ntri": 1582,
+   "name": "wall_shelves",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_sloped.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 257,
+   "name": "wall_sloped",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_Tsplit_sloped.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    2.0
+   ],
+   "ntri": 555,
+   "name": "wall_Tsplit_sloped",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_Tsplit.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    2.0
+   ],
+   "ntri": 596,
+   "name": "wall_Tsplit",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_window_closed_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 736,
+   "name": "wall_window_closed_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_window_closed.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 664,
+   "name": "wall_window_closed",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_window_open_scaffold.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 676,
+   "name": "wall_window_open_scaffold",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall_window_open.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 604,
+   "name": "wall_window_open",
+   "pack": "dungeon"
+  },
+  {
+   "file": "wall.gltf.glb",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.5,
+    2.0,
+    4.0,
+    0.5
+   ],
+   "ntri": 494,
+   "name": "wall",
+   "pack": "dungeon"
+  },
+  {
+   "file": "arch_gate.gltf",
+   "bbox": [
+    -2.109,
+    0.0,
+    -0.385,
+    2.109,
+    4.414,
+    0.385
+   ],
+   "ntri": 868,
+   "name": "arch_gate",
+   "pack": "halloween"
+  },
+  {
+   "file": "arch.gltf",
+   "bbox": [
+    -2.109,
+    0.0,
+    -0.385,
+    2.109,
+    4.414,
+    0.385
+   ],
+   "ntri": 436,
+   "name": "arch",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_broken.gltf",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.25,
+    2.0,
+    2.2,
+    0.25
+   ],
+   "ntri": 446,
+   "name": "fence_broken",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_gate.gltf",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.25,
+    2.0,
+    3.0,
+    0.25
+   ],
+   "ntri": 620,
+   "name": "fence_gate",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_pillar_broken.gltf",
+   "bbox": [
+    -0.25,
+    0.0,
+    -0.25,
+    0.25,
+    1.503,
+    0.25
+   ],
+   "ntri": 102,
+   "name": "fence_pillar_broken",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_pillar.gltf",
+   "bbox": [
+    -0.25,
+    0.0,
+    -0.25,
+    0.25,
+    2.2,
+    0.25
+   ],
+   "ntri": 94,
+   "name": "fence_pillar",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_seperate_broken.gltf",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.085,
+    2.0,
+    2.0,
+    0.085
+   ],
+   "ntri": 354,
+   "name": "fence_seperate_broken",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence_seperate.gltf",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.085,
+    2.0,
+    2.0,
+    0.085
+   ],
+   "ntri": 312,
+   "name": "fence_seperate",
+   "pack": "halloween"
+  },
+  {
+   "file": "fence.gltf",
+   "bbox": [
+    -2.0,
+    0.0,
+    -0.25,
+    2.0,
+    2.2,
+    0.25
+   ],
+   "ntri": 380,
+   "name": "fence",
+   "pack": "halloween"
+  },
+  {
+   "file": "pillar.gltf",
+   "bbox": [
+    -0.5,
+    0.0,
+    -0.5,
+    0.5,
+    4.4,
+    0.5
+   ],
+   "ntri": 94,
+   "name": "pillar",
+   "pack": "halloween"
+  },
+  {
+   "file": "post_lantern.gltf",
+   "bbox": [
+    -0.32,
+    0.0,
+    -0.216,
+    0.32,
+    3.3,
+    1.35
+   ],
+   "ntri": 568,
+   "name": "post_lantern",
+   "pack": "halloween"
+  },
+  {
+   "file": "post_skull.gltf",
+   "bbox": [
+    -0.405,
+    0.0,
+    -0.216,
+    0.404,
+    3.3,
+    1.35
+   ],
+   "ntri": 776,
+   "name": "post_skull",
+   "pack": "halloween"
+  },
+  {
+   "file": "post.gltf",
+   "bbox": [
+    -0.208,
+    0.0,
+    -0.216,
+    0.215,
+    3.3,
+    1.35
+   ],
+   "ntri": 96,
+   "name": "post",
+   "pack": "halloween"
+  }
+ ],
+ "errors": []
+}
