@@ -358,7 +358,6 @@
     "sanctuary",
     "ruin",
     "post",
-    "gate-post",
     "pack:dgn"
    ]
   },
@@ -390,7 +389,6 @@
     "sanctuary",
     "ruin",
     "post",
-    "gate-post",
     "tall",
     "pack:dgn"
    ]
@@ -548,7 +546,6 @@
     "village",
     "sanctuary",
     "post",
-    "gate-post",
     "pack:hlw"
    ]
   },
@@ -579,7 +576,6 @@
     "village",
     "sanctuary",
     "post",
-    "gate-post",
     "tall",
     "pack:hlw"
    ]
@@ -671,7 +667,6 @@
    "tags": [
     "camp",
     "post",
-    "gate-post",
     "generated"
    ]
   },
@@ -701,7 +696,6 @@
    "tags": [
     "camp",
     "post",
-    "gate-post",
     "tall",
     "generated"
    ]
@@ -1352,7 +1346,6 @@
    "tris": 1011,
    "tags": [
     "village",
-    "anchor",
     "building",
     "pack:hex"
    ]

@@ -187,7 +187,9 @@ describe('P3 — pièces ajoutées', () => {
     const b = KIT_PIECES.filter(p => p.tags.includes('building'));
     expect(b.map(p => p.id).sort()).toEqual(['gen.house.2', 'gen.house.3', 'gen.tower', 'hex.house.small']);
     for (const p of b) {
-      expect(p.tags, p.id).toContain('anchor');
+      // V1.1 : `hex.house.small` reste au manifeste mais n'est plus une ancre (`gen.house.2` la remplace).
+      if (p.id === 'hex.house.small') expect(p.tags, p.id).not.toContain('anchor');
+      else expect(p.tags, p.id).toContain('anchor');
       expect(p.tris, p.id).toBeLessThanOrEqual(1200);
       expect(p.pathMask.every(c => c === 1), p.id).toBe(true);
       expect(p.noBuildHalo, p.id).toBe(1);
@@ -335,6 +337,8 @@ describe('V1 — familles d’enceinte complètes', () => {
     expect(def(fam.wall1).tags).toContain('wall');
     expect(def(fam.corner).tags).toContain('corner');
     expect(def(fam.post).tags).toContain('post');
+    // V1.1 : seul le poteau de porte encadre une porte ; le poteau ordinaire n'a plus `gate-post`.
+    expect(def(fam.post).tags).not.toContain('gate-post');
     expect(def(fam.gate).tags).toEqual(expect.arrayContaining(['post', 'gate-post', 'mast']));
   });
 

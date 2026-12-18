@@ -1,5 +1,6 @@
 /**
- * Jalon H5 — générateur d'architecture v1 ([SPEC-DRS-003]). Témoins des critères A1 à A10.
+ * Jalon H5 — générateur d'architecture v1, puis v1.1 ([SPEC-DRS-003]). Témoins des critères A1 à A10 (v1) et
+ * B1 à B5 (v1.1 : enceintes rectangulaires, portes à poteaux de porte, couverture, variété, budget réuni).
  *
  * Graines : s0…s199 (mode terrasses, défaut) et s0…s49 pour chaque cataclysme forcé ; s0…s49 en mode
  * organique pour A1. Les mesures viennent de l'oracle `dressing/architecture/audit.ts`, qui ne lit que
@@ -13,15 +14,22 @@ import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
 import { ReachabilityGuard } from '../navigation/reachability';
 import { DressingGuard } from '../dressing';
 import { KIT_MAX_SOURCE_MESHES, KIT_TRIANGLE_BUDGET, kitSourceMeshCount, kitTriangleCount } from '../dressing/kit';
+import { legacyBudget } from '../dressing/legacy-props';
 import {
   OLD_THEMED_PROPS,
   STRONG_THEME_POIS,
   anchorsInRoom,
+  cornerCount,
   def,
   enclosureCoverage,
+  footprintOwner,
   gateChecks,
   hasEnclosure,
+  isGatePost,
+  isOrdinaryPost,
   isWallPiece,
+  offRectWalls,
+  straightRuns,
   occlusionViolations,
   oldPropsInRoom,
   orphanSockets,
@@ -65,6 +73,10 @@ beforeAll(async () => {
 
 const ENCLOSED: RoomPOIType[] = ['ROOM_MONSTER_LAIR', 'ROOM_TREASURE_VAULT', 'ROOM_ANCIENT_SANCTUARY', 'ROOM_WORKSHOP_CAMP'];
 const dressed = (level?: string) => level === 'full' || level === 'reduced';
+/** Nature de l'enceinte de la variante tirée pour la salle (compte rendu du générateur). */
+const enclosureKind = (m: GeneratedMap, roomId: number) => m.architecture!.rooms.find(r => r.id === roomId)!.enclosure;
+const variantOf = (m: GeneratedMap, roomId: number) => m.architecture!.rooms.find(r => r.id === roomId)!.variant;
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 /**
  * Atteignabilité depuis le spawn : objectif, ancre de chaque sortie, chaque salle (ancres 2×2) ; garde
@@ -95,20 +107,23 @@ async function mapHash(m: GeneratedMap): Promise<string> {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
 }
 
-/** Empreintes calculées sur la branche `habillage/integration` (44eb2f5), AVANT le générateur d'architecture. */
+/**
+ * Empreintes des cartes nues (`architecture: false`), recalculées à GEN_VERSION 3 (types de salle tirés par la graine)
+ * AVANT toute modification du générateur d'architecture v1.1 : l'option garde la carte d'avant l'habillage.
+ */
 const BASELINE_HASHES: Record<string, [MapGenOptions, string]> = {
-  s0: [{ seed: 's0' }, '903459ebf213bdba'],
-  s1: [{ seed: 's1' }, '0db014b0d6b15be0'],
-  s2: [{ seed: 's2' }, '083465402175075a'],
-  s3: [{ seed: 's3' }, '52419d06bc37fd4b'],
-  s7: [{ seed: 's7' }, 'bc5aea0915993ae9'],
-  s10: [{ seed: 's10' }, 'fb23cf8fcbc30ff7'],
-  s21: [{ seed: 's21' }, 'b8ecb5fcebb190e6'],
-  s42: [{ seed: 's42' }, '8bd02e9f973ecd76'],
-  's5 CRATER': [{ seed: 's5', cataclysm: 'CRATER' }, '2a32b9e3e7da3ab9'],
-  's5 VOLCANO': [{ seed: 's5', cataclysm: 'VOLCANO' }, '73e98cb38449d839'],
-  's5 RIFT': [{ seed: 's5', cataclysm: 'RIFT' }, 'a75f6f861e60f545'],
-  's3 organique': [{ seed: 's3', terraceMode: false }, '52419d06bc37fd4b']
+  s0: [{ seed: 's0' }, 'b6e305399265e08c'],
+  s1: [{ seed: 's1' }, 'f7636e10f3838e43'],
+  s2: [{ seed: 's2' }, 'e23c687e8cc3fe79'],
+  s3: [{ seed: 's3' }, '7ef1f938223ddaac'],
+  s7: [{ seed: 's7' }, '357b6f902facf6fd'],
+  s10: [{ seed: 's10' }, 'b10801508fc2b272'],
+  s21: [{ seed: 's21' }, 'bbee206b50bfdac6'],
+  s42: [{ seed: 's42' }, '066a0d8cb0e65ede'],
+  's5 CRATER': [{ seed: 's5', cataclysm: 'CRATER' }, 'fac23bc3c946153a'],
+  's5 VOLCANO': [{ seed: 's5', cataclysm: 'VOLCANO' }, '1be34711a68cf737'],
+  's5 RIFT': [{ seed: 's5', cataclysm: 'RIFT' }, 'a8b593f918878315'],
+  's3 organique': [{ seed: 's3', terraceMode: false }, '7ef1f938223ddaac']
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -192,17 +207,20 @@ describe('A3 — composition', () => {
     expect(mean).toBeGreaterThanOrEqual(3);
   });
 
-  it('salle complète d’un thème à enceinte : l’enceinte couvre ≥ 50 % de la couronne non réservée', () => {
+  // v1.1 : l'enceinte dépend de la variante tirée (camp ouvert, colonnade, cercle de stèles n'en ont pas) ; la
+  // couverture se mesure sur la ligne d'enceinte (pourtour du rectangle), plus sur la couronne elliptique.
+  it('salle complète à enceinte complète : l’enceinte couvre ≥ 50 % de la ligne couvrable ; partielle : des murs', () => {
     const low = all().flatMap(c => c.map.rooms
-      .filter(r => r.dressing === 'full' && ENCLOSED.includes(r.poi))
-      .map(r => ({ label: `${c.label} salle ${r.id}`, cov: enclosureCoverage(c.map, r), enclosed: hasEnclosure(c.map, r) }))
-      .filter(x => !x.enclosed || x.cov < 0.5));
+      .filter(r => r.dressing === 'full' && enclosureKind(c.map, r.id) !== 'none')
+      .map(r => ({ label: `${c.label} salle ${r.id} ${enclosureKind(c.map, r.id)}`, cov: enclosureCoverage(c.map, r), enclosed: hasEnclosure(c.map, r), kind: enclosureKind(c.map, r.id) }))
+      .filter(x => !x.enclosed || (x.kind === 'complete' && x.cov < 0.5)));
     expect(low).toEqual([]);
+    expect(all().some(c => c.map.rooms.some(r => r.dressing === 'full' && ENCLOSED.includes(r.poi) && enclosureKind(c.map, r.id) === 'complete'))).toBe(true);
   });
 
-  it('salle réduite ou thème sans enceinte : aucune pièce de mur', () => {
+  it('salle réduite ou variante sans enceinte : aucune pièce de mur', () => {
     const bad = all().flatMap(c => c.map.rooms
-      .filter(r => r.dressing !== 'full' || !ENCLOSED.includes(r.poi))
+      .filter(r => r.dressing !== 'full' || enclosureKind(c.map, r.id) === 'none')
       .filter(r => hasEnclosure(c.map, r)).map(r => `${c.label} salle ${r.id} ${r.poi} ${r.dressing}`));
     expect(bad).toEqual([]);
   });
@@ -379,6 +397,171 @@ describe('A9 — anciens props', () => {
     const bare = MapGenerator.generate({ seed: 's0', architecture: false });
     expect(bare.rooms.some(r => oldPropsInRoom(bare, r).length > 0)).toBe(true);
     expect(OLD_THEMED_PROPS).toContain('TREASURE_CHEST');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// v1.1 — critères B1 à B5
+// ---------------------------------------------------------------------------------------------
+
+describe('B1 — géométrie des enceintes (rectangles, maquette V1)', () => {
+  it('poteaux ordinaires ≤ 30 % des pièces d’enceinte ; tronçons droits ≥ 4 tuiles en moyenne', () => {
+    const walls = defaults().flatMap(c => c.map.placements.map(p => def(p)).filter(isWallPiece));
+    const posts = walls.filter(isOrdinaryPost).length;
+    const runs = defaults().flatMap(c => c.map.rooms.flatMap(r => straightRuns(c.map, r)));
+    console.log('B1 poteaux ordinaires', posts, '/', walls.length, 'tronçons', runs.length, 'longueur moyenne', mean(runs).toFixed(2));
+    expect(walls.length).toBeGreaterThan(1000);
+    expect(posts / walls.length).toBeLessThanOrEqual(0.3);
+    expect(mean(runs)).toBeGreaterThanOrEqual(4);
+  });
+
+  it('enceinte complète : ≥ 2 vrais angles en moyenne ; toute pièce de mur sur un côté du rectangle de sa salle', () => {
+    const complete = all().flatMap(c => c.map.rooms.filter(r => hasEnclosure(c.map, r) && enclosureKind(c.map, r.id) === 'complete').map(r => cornerCount(c.map, r.id)));
+    console.log('B1 enceintes complètes', complete.length, 'angles moyens', mean(complete).toFixed(2));
+    expect(complete.length).toBeGreaterThan(100);
+    expect(mean(complete)).toBeGreaterThanOrEqual(2);
+    const off = all().flatMap(c => c.map.rooms.flatMap(r => offRectWalls(c.map, r).map(p => `${c.label} salle ${r.id}: ${p.pieceId} (${p.x},${p.y})`)));
+    expect(off).toEqual([]);
+  });
+
+  it('mutation : un mur décalé d’une tuile vers l’intérieur sort du rectangle', () => {
+    const c = defaults().find(x => x.map.rooms.some(r => hasEnclosure(x.map, r)))!;
+    const room = c.map.rooms.find(r => hasEnclosure(c.map, r))!;
+    const m = structuredClone(c.map);
+    const wall = m.placements.find(p => p.roomId === room.id && def(p).tags.includes('wall'))!;
+    const horizontal = wall.rot % 2 === 0;
+    const r0 = offRectWalls(m, room).length;
+    const n = m.rooms.find(r => r.id === room.id)!;
+    // Vers le centre de la salle, perpendiculairement au mur.
+    if (horizontal) wall.y += wall.y < n.centerY ? 1 : -1; else wall.x += wall.x < n.centerX ? 1 : -1;
+    expect(r0).toBe(0);
+    expect(offRectWalls(m, room).length).toBe(1);
+  });
+});
+
+describe('B2 — portes visibles', () => {
+  const frameOk = (f: string) => f === 'gate-post' || f === 'terrain';
+  it('chaque porte jugée : encadrée de poteaux de porte (rotation 0) ou de terrain, jamais d’un poteau ordinaire', () => {
+    const checks = all().flatMap(c => gateChecks(c.map).map(g => ({ label: c.label, ...g })));
+    const judged = checks.filter(g => g.crossingWithoutDressing && !g.offEnclosure);
+    const frames = judged.flatMap(g => g.frame);
+    console.log('B2 portes jugées', judged.length, 'cadres', JSON.stringify(frames.reduce((a: Record<string, number>, f) => ((a[f] = (a[f] ?? 0) + 1), a), {})));
+    expect(judged.length).toBeGreaterThan(500);
+    expect(judged.filter(g => !g.frame.every(frameOk) || g.turnedPosts > 0).slice(0, 10)).toEqual([]);
+    expect(frames.filter(f => f === 'gate-post').length).toBeGreaterThan(frames.filter(f => f === 'terrain').length);
+    // Toute pose étiquetée `gate-post` est un vrai poteau de porte (pièce `mast`), posé à la rotation 0.
+    const gatePosts = all().flatMap(c => c.map.placements.filter(p => isGatePost(def(p))));
+    expect(gatePosts.every(p => def(p).tags.includes('mast') && p.rot === 0)).toBe(true);
+  });
+
+  it('mutation : remplacer un poteau de porte du cadre par le poteau ordinaire de sa famille, ou le tourner, fait échouer le témoin', () => {
+    const ordinary: Record<string, string> = {
+      'gen.gatepost.stone': 'dgn.pillar', 'gen.gatepost.palisade': 'gen.palisade.post', 'gen.gatepost.fence': 'hlw.fence.pillar'
+    };
+    let tried = 0;
+    let bittenSwap = 0;
+    let bittenTurn = 0;
+    for (const c of defaults().slice(0, 60)) {
+      const gate = gateChecks(c.map).find(g => g.ok && !g.offEnclosure && g.crossingWithoutDressing && g.frame.includes('gate-post'));
+      if (!gate) continue;
+      tried++;
+      const at = gate.frameAt[gate.frame.indexOf('gate-post')];
+      const j = footprintOwner(c.map)[at.y * W + at.x];
+      for (const mode of ['swap', 'turn'] as const) {
+        const m = structuredClone(c.map);
+        const p = m.placements[j];
+        if (mode === 'swap') p.pieceId = ordinary[p.pieceId]; else p.rot = 1;
+        const after = gateChecks(m).filter(g => g.roomId === gate.roomId && g.corridorId === gate.corridorId);
+        if (after.some(g => !g.ok)) { if (mode === 'swap') bittenSwap++; else bittenTurn++; }
+      }
+    }
+    expect(tried).toBeGreaterThan(20);
+    expect(bittenSwap).toBe(tried);
+    expect(bittenTurn).toBe(tried);
+  });
+});
+
+describe('B3 — couverture (terrasses, s0…s199)', () => {
+  it('thèmes forts habillés ≥ 92 %, complets ≥ 70 % ; village habillé ≥ 85 % ; camp complet ≥ 65 %', () => {
+    const rooms = defaults().flatMap(c => c.map.rooms);
+    const rate = (rs: typeof rooms, f: (l?: string) => boolean) => rs.filter(r => f(r.dressing)).length / rs.length;
+    const strong = rooms.filter(r => (STRONG_THEME_POIS as readonly string[]).includes(r.poi));
+    const village = rooms.filter(r => r.poi === 'ROOM_WORKSHOP_CAMP');
+    const camp = rooms.filter(r => r.poi === 'ROOM_MONSTER_LAIR');
+    const full = (l?: string) => l === 'full';
+    console.log('B3 forts habillés', rate(strong, dressed).toFixed(3), 'complets', rate(strong, full).toFixed(3), 'village habillé', rate(village, dressed).toFixed(3), 'camp complet', rate(camp, full).toFixed(3));
+    expect(rate(strong, dressed)).toBeGreaterThanOrEqual(0.92);
+    expect(rate(strong, full)).toBeGreaterThanOrEqual(0.7);
+    expect(rate(village, dressed)).toBeGreaterThanOrEqual(0.85);
+    expect(rate(camp, full)).toBeGreaterThanOrEqual(0.65);
+  });
+
+  it('village : plus de `hex.house.small` ; puits, étal ou charrette dans chaque village habillé', () => {
+    expect(all().some(c => c.map.placements.some(p => p.pieceId === 'hex.house.small'))).toBe(false);
+    const missing = all().flatMap(c => c.map.rooms.filter(r => r.poi === 'ROOM_WORKSHOP_CAMP' && dressed(r.dressing))
+      .filter(r => !c.map.placements.some(p => p.roomId === r.id && ['gen.well', 'gen.stall', 'gen.cart'].includes(p.pieceId)))
+      .map(r => `${c.label} salle ${r.id}`));
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('B4 — variété', () => {
+  it('chaque type de salle occupe chacune des six positions dans ≥ 8 % des cartes', () => {
+    const pois = ['ROOM_SPAWN', 'ROOM_TREASURE_VAULT', 'ROOM_WORKSHOP_CAMP', 'ROOM_MONSTER_LAIR', 'ROOM_CATACLYSM_EPICENTER', 'ROOM_ANCIENT_SANCTUARY'];
+    const share: string[] = [];
+    let min = 1;
+    for (const poi of pois) for (let pos = 0; pos < 6; pos++) {
+      const f = defaults().filter(c => c.map.rooms[pos].poi === poi).length / defaults().length;
+      min = Math.min(min, f);
+      if (f < 0.08) share.push(`${poi} en ${pos} : ${(100 * f).toFixed(1)} %`);
+    }
+    console.log('B4 part minimale type × position', (100 * min).toFixed(1), '%');
+    expect(share).toEqual([]);
+  });
+
+  it('chaque variante apparaît dans ≥ 15 % des salles de son thème, habillées comprises', () => {
+    const byTheme = new Map<string, Map<string, { n: number; dressed: number }>>();
+    for (const c of defaults()) for (const r of c.map.architecture!.rooms) {
+      const t = byTheme.get(r.theme) ?? new Map();
+      const v = t.get(r.variant) ?? { n: 0, dressed: 0 };
+      v.n++;
+      if (r.level !== 'bare') v.dressed++;
+      t.set(r.variant, v);
+      byTheme.set(r.theme, t);
+    }
+    const low: string[] = [];
+    for (const [theme, vs] of byTheme) {
+      const total = [...vs.values()].reduce((s, v) => s + v.n, 0);
+      const totalDressed = [...vs.values()].reduce((s, v) => s + v.dressed, 0);
+      for (const [id, v] of vs) {
+        console.log('B4', theme, id, `${v.n}/${total}`, `habillées ${v.dressed}/${totalDressed}`);
+        if (v.n / total < 0.15 || v.dressed / totalDressed < 0.15) low.push(id);
+      }
+    }
+    expect([...byTheme.get('camp')!.keys()].length).toBeGreaterThanOrEqual(2);
+    expect(low).toEqual([]);
+  });
+
+  it('les poses suivent la variante tirée (camp fermé ⇒ palissade, camp ouvert ⇒ aucun mur)', () => {
+    const bad: string[] = [];
+    for (const c of defaults()) for (const r of c.map.rooms.filter(rr => rr.dressing === 'full')) {
+      const v = variantOf(c.map, r.id);
+      const ids = c.map.placements.filter(p => p.roomId === r.id).map(p => p.pieceId);
+      if (v === 'camp.fort' && !ids.some(id => id.startsWith('gen.palisade'))) bad.push(`${c.label} ${v}`);
+      if (v === 'camp.open' && ids.some(id => isWallPiece(def({ pieceId: id })))) bad.push(`${c.label} ${v}`);
+      if (v === 'sanctuary.closed' && !ids.some(id => id.startsWith('hlw.fence'))) bad.push(`${c.label} ${v}`);
+      if (v === 'ruin.court' && !ids.some(id => id.startsWith('dgn.wall'))) bad.push(`${c.label} ${v}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('B5 — budget réuni (semis + poses)', () => {
+  it('chaque carte : ≤ 35 maillages sources et ≤ 85 000 triangles, semis compris', () => {
+    const b = all().map(c => ({ label: c.label, ...legacyBudget(c.map) }));
+    console.log('B5 maillages moy/max', mean(b.map(x => x.kitSourceMeshes)).toFixed(1), Math.max(...b.map(x => x.kitSourceMeshes)),
+      'triangles moy/max', Math.round(mean(b.map(x => x.triangles))), Math.max(...b.map(x => x.triangles)));
+    expect(b.filter(x => !x.ok).map(x => x.label)).toEqual([]);
   });
 });
 

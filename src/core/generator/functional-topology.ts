@@ -69,46 +69,15 @@ export class FunctionalTopologyGenerator {
         const rx = this.prng.rangeInt(3, 5);
         const ry = this.prng.rangeInt(3, 4);
 
-        const poi = poiPool[roomId] ?? 'ROOM_AMBUSH_GLADE';
-        let name = 'Clairière Sauvage';
-        let type: FunctionalRoom['type'] = 'WILD_CLEARING';
-
-        switch (poi) {
-          case 'ROOM_SPAWN':
-            name = 'Vallon d\'Incursion (Départ)';
-            type = 'SPAWN';
-            break;
-          case 'ROOM_TREASURE_VAULT':
-            name = 'Chambre des Trésors & Reliques';
-            type = 'SANCTUARY';
-            break;
-          case 'ROOM_WORKSHOP_CAMP':
-            name = 'Plateau du Camp & Chantier';
-            type = 'CAMP_SITE';
-            break;
-          case 'ROOM_MONSTER_LAIR':
-            name = 'Tanière du Clan Orque';
-            type = 'WILD_CLEARING';
-            break;
-          case 'ROOM_CATACLYSM_EPICENTER':
-            name = 'Épicentre du Cataclysme';
-            type = 'CATACLYSM_ZONE';
-            break;
-          case 'ROOM_ANCIENT_SANCTUARY':
-            name = 'Sanctuaire Monolithique';
-            type = 'SANCTUARY';
-            break;
-        }
-
         const room: FunctionalRoom = {
           id: roomId,
-          name,
-          poi,
+          name: '',
+          poi: 'ROOM_AMBUSH_GLADE',
           centerX: cx,
           centerY: cy,
           radiusX: rx,
           radiusY: ry,
-          type,
+          type: 'WILD_CLEARING',
           cells: [],
           rim: []
         };
@@ -116,6 +85,14 @@ export class FunctionalTopologyGenerator {
         roomId++;
       }
     }
+
+    // [SPEC-TOP-002] Types de salle tirés par la graine (GEN_VERSION 3) : chaque thème change de place
+    // d'une carte à l'autre. Tirage après la géométrie des salles, avant les couloirs.
+    this.prng.shuffle(poiPool);
+    rooms.forEach((room, i) => {
+      room.poi = poiPool[i] ?? 'ROOM_AMBUSH_GLADE';
+      Object.assign(room, FunctionalTopologyGenerator.describe(room.poi));
+    });
 
     // [SPEC-TOP-004] Séparation : deux salles ne se touchent jamais (ni recouvrement, ni 4-voisinage),
     // pour que chaque couloir ait au moins une cellule hors salle et une embouchure de chaque côté.
@@ -253,6 +230,19 @@ export class FunctionalTopologyGenerator {
       chokePoints,
       corridorTypes
     };
+  }
+
+  /** Nom et type fonctionnel d'une salle selon son POI. */
+  private static describe(poi: RoomPOIType): Pick<FunctionalRoom, 'name' | 'type'> {
+    switch (poi) {
+      case 'ROOM_SPAWN': return { name: 'Vallon d\'Incursion (Départ)', type: 'SPAWN' };
+      case 'ROOM_TREASURE_VAULT': return { name: 'Chambre des Trésors & Reliques', type: 'SANCTUARY' };
+      case 'ROOM_WORKSHOP_CAMP': return { name: 'Plateau du Camp & Chantier', type: 'CAMP_SITE' };
+      case 'ROOM_MONSTER_LAIR': return { name: 'Tanière du Clan Orque', type: 'WILD_CLEARING' };
+      case 'ROOM_CATACLYSM_EPICENTER': return { name: 'Épicentre du Cataclysme', type: 'CATACLYSM_ZONE' };
+      case 'ROOM_ANCIENT_SANCTUARY': return { name: 'Sanctuaire Monolithique', type: 'SANCTUARY' };
+      default: return { name: 'Clairière Sauvage', type: 'WILD_CLEARING' };
+    }
   }
 
   /** Tuiles d'une salle elliptique, bornées à [1, largeur-2] x [1, hauteur-2]. */

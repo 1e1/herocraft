@@ -202,8 +202,9 @@ describe('A4 — squelette protégé [SPEC-NAV-005]', () => {
         map.reserved[y][x] === 0 || (removed.has(`${x},${y}`) && (map.reserved[y][x] & keep) === 0));
       if (fails.length) broken++;
     }
-    // Mesuré : 197/200 cartes (98,5 %) ; seuil fixé à 95 % pour garder une marge sans perdre le mordant.
-    expect(broken / sample.length).toBeGreaterThanOrEqual(0.95);
+    // Mesuré : 197/200 cartes (98,5 %) à GEN_VERSION 2 ; 171/200 (85,5 %) à GEN_VERSION 3, où les types de salle
+    // sont tirés : quand le spawn et l'objectif sont voisins, un autre chemin réservé les relie. Seuil : 80 %.
+    expect(broken / sample.length).toBeGreaterThanOrEqual(0.8);
   });
 
   it('expose des chemins déterministes cohérents avec le masque PATH', () => {
@@ -221,7 +222,7 @@ describe('A4 — squelette protégé [SPEC-NAV-005]', () => {
 
 describe('A5/A6 — version et déterminisme', () => {
   it('porte la version du générateur', () => {
-    expect(GEN_VERSION).toBe(2);
+    expect(GEN_VERSION).toBe(3);
     expect(maps()[0].map.genVersion).toBe(GEN_VERSION);
   });
 

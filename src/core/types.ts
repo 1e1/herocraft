@@ -14,7 +14,7 @@ export const MAP_CONFIG = {
 } as const;
 
 /** [SPEC-NAV-004] Version du générateur : incrémentée quand une même graine peut donner une autre carte. */
-export const GEN_VERSION = 2;
+export const GEN_VERSION = 3;
 
 export interface Point { x: number; y: number; }
 
@@ -90,8 +90,12 @@ export interface ArchitectureReport {
   passes: number;
   /** Durée des étapes 9 à 15 (marchabilité, spawn, sorties, squelette, habillage), toutes passes, en ms. */
   durationMs: number;
-  /** Par salle (dernière passe) : thème, niveau atteint et étape qui a fait échouer chaque gabarit essayé. */
-  rooms: { id: number; theme: string; level: RoomDressingLevel; failures: string[] }[];
+  /**
+   * Par salle (dernière passe) : thème, variante de gabarit tirée par la sous-graine, nature de son enceinte
+   * (`complete` : quatre côtés ; `partial` : côtés choisis ; `none`), niveau atteint et étape qui a fait
+   * échouer chaque gabarit essayé.
+   */
+  rooms: { id: number; theme: string; variant: string; enclosure: 'complete' | 'partial' | 'none'; level: RoomDressingLevel; failures: string[] }[];
 }
 
 /** [SPEC-TOP-004] Embouchure : cellules du couloir 4-voisines d'une tuile de la salle. */

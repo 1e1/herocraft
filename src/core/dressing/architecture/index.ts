@@ -1,32 +1,34 @@
 /**
- * [SPEC-DRS-003] Générateur d'architecture v1 (jalon H5) : habille chaque salle selon son type.
+ * [SPEC-DRS-003] Générateur d'architecture v1.1 : habille chaque salle selon son type et la variante de
+ * gabarit tirée par sa sous-graine.
  *
  * Le générateur propose, le moteur (`DressingSession.tryPlace`) dispose : un refus est une information,
  * pas une erreur. Par salle, dans l'ordre des ids, une transaction de groupe :
- *   begin → ancre → dépendances → enceinte → props en amas → accents → ambiance → commit.
+ *   begin → ancre → dépendances → enceinte rectangulaire → props en amas → accents → ambiance → commit.
  * Chaîne de repli : gabarit complet → gabarit réduit (sans enceinte) → salle nue (rollback).
  * Sous-graines : `<graine>:<chunk>:<niveau>:room<id>:<passe>` ; candidats énumérés ligne par ligne,
  * départagés par score + bruit de la sous-graine, puis par indice de tuile et rotation.
+ * Budget VIS-2 (semis + poses ≤ 35 maillages sources) : la liste des maillages permis est fixée d'avance pour la
+ * carte (`MeshBudget`) ; une pièce hors de cette liste n'est pas tentée.
  */
-import type { PRNG } from '../../math/prng';
+import { PRNG } from '../../math/prng';
 import type { SurfaceOptions } from '../../terrain/surface';
 import type { FunctionalRoom, GeneratedMap, PropType, RoomDressingLevel } from '../../types';
 import { footprintCells, haloCells, rotatedSize, FootprintCell } from '../geometry';
 import { shadowTiles } from '../occlusion';
-import { KIT_MAX_SOURCE_MESHES, KIT_TRIANGLE_BUDGET, kitSourceMeshCount, kitTriangleCount, requireKitPiece } from '../kit';
+import { KIT_MAX_SOURCE_MESHES, kitSourceMeshOf, requireKitPiece } from '../kit';
+import { legacyBudget, legacyPropPieces } from '../legacy-props';
 import { OCCLUSION_PROTECTED, type DressingSession } from '../session';
 import type { PieceDef, Placement, Rot } from '../types';
-import { OLD_THEMED_PROPS, enclosureCoverage, gateChecks, isAnchorPiece, isBlockingProp, isWallPiece } from './audit';
+import { EnclosureKind, OLD_THEMED_PROPS, Rect, gateChecks, isAnchorPiece, isBlockingProp, isWallPiece } from './audit';
 import { PlaceStats, RoomContext } from './context';
-import { buildEnclosure } from './enclosure';
-import { AmbientSpec, ClusterSpec, StageSpec, THEMES, Theme, themeOf } from './themes';
+import { EnclosureBuilder, FAMILIES, sideMask } from './enclosure';
+import { AmbientSpec, ClusterSpec, StageSpec, THEMES, Variant, themeOf } from './themes';
 
-export { THEMES, themeOf, themePieces } from './themes';
-export type { ThemeId } from './themes';
+export { THEMES, themeOf, themePieces, variantPieces } from './themes';
+export type { ThemeId, Variant } from './themes';
 export { OLD_THEMED_PROPS } from './audit';
 
-/** Part minimale de la couronne couverte pour qu'une enceinte compte (gabarit complet). */
-export const MIN_ENCLOSURE_COVERAGE = 0.5;
 /** Part maximale des tuiles d'une salle bloquées par ses props et ancres (hors enceinte). */
 const MAX_BLOCKED_RATIO = 0.25;
 /** Tentatives du moteur par pièce recherchée. */
@@ -45,7 +47,7 @@ export interface ArchitectureOptions {
 export interface ArchitectureResult {
   levels: RoomDressingLevel[];
   stats: PlaceStats;
-  rooms: { id: number; theme: string; level: RoomDressingLevel; failures: string[] }[];
+  rooms: { id: number; theme: string; variant: string; enclosure: EnclosureKind; level: RoomDressingLevel; failures: string[] }[];
 }
 
 /**
@@ -67,10 +69,56 @@ export function stripOldProps(props: (PropType | null)[][], rooms: readonly Func
   return removed;
 }
 
+/** Variante de gabarit d'une salle (sous-graine `variant`). */
+export function variantOf(ctx: Pick<RoomContext, 'rng' | 'room'>): Variant {
+  const theme = THEMES[themeOf(ctx.room.poi)];
+  return theme.variants[ctx.rng('variant').rangeInt(0, theme.variants.length - 1)];
+}
+
+/**
+ * Maillages sources permis sur la carte (budget VIS-2, semis + poses ≤ 35), fixés AVANT l'habillage et
+ * indépendants de ce qui sera réellement posé : semis de la carte, puis, par paliers et salles dans l'ordre
+ * des ids, pièces qu'exige le gabarit complet (première ancre, famille d'enceinte, première pièce de chaque
+ * dépendance, premier prop d'une variante sans enceinte), ancres de repli, dépendances de repli, amas,
+ * accents, ambiance, tant que le total reste dans le budget. Désactiver une salle ne change donc pas ce qui
+ * est permis aux autres (DET-1).
+ */
+class MeshBudget {
+  private readonly allowed = new Set<string>();
+
+  constructor(map: GeneratedMap, variants: Variant[]) {
+    const mesh = (id: string) => kitSourceMeshOf(id) ?? id;
+    for (const id of legacyPropPieces(map)) this.allowed.add(mesh(id));
+    const tiers: ((v: Variant) => string[])[] = [
+      // Ce que le gabarit complet exige : ancre, famille d'enceinte, première pièce de chaque dépendance,
+      // premier prop d'une variante sans enceinte.
+      v => [v.anchors[0], ...(v.enclosure ? Object.values(v.enclosure.family) : []), ...v.deps.map(d => d.pieces[0]),
+        ...(!v.enclosure && v.minProps > 0 && v.clusters ? [v.clusters.pieces[0]] : [])],
+      v => v.anchors.slice(1),
+      v => v.deps.flatMap(d => d.pieces.slice(1)),
+      v => v.clusters?.pieces ?? [],
+      v => v.accents?.pieces ?? [],
+      v => v.ambient.flatMap(a => a.pieces)
+    ];
+    for (const tier of tiers) {
+      for (const v of variants) {
+        for (const id of tier(v)) {
+          const m = mesh(id);
+          if (!this.allowed.has(m) && this.allowed.size < KIT_MAX_SOURCE_MESHES) this.allowed.add(m);
+        }
+      }
+    }
+  }
+
+  public allows(id: string): boolean {
+    return this.allowed.has(kitSourceMeshOf(id) ?? id);
+  }
+}
+
 /**
  * Habille toutes les salles de la carte par la session ouverte ; écrit `room.dressing`.
  * Une salle est un groupe : validé au niveau atteint, ou annulé (salle nue) si l'ancre manque, si rien
- * d'autre ne passe ou si le budget VIS-2 de la carte serait dépassé.
+ * d'autre ne passe ou si le budget VIS-2 de la carte (semis + poses) serait dépassé.
  */
 export function dressArchitecture(map: GeneratedMap, session: DressingSession, opts: ArchitectureOptions): ArchitectureResult {
   const stats: PlaceStats = { attempts: 0, refusals: {} };
@@ -79,23 +127,45 @@ export function dressArchitecture(map: GeneratedMap, session: DressingSession, o
   const skip = new Set(opts.skipRooms ?? []);
   const kept = new Set(opts.oldPropRooms ?? []);
   const ordered = [...map.rooms].sort((a, b) => a.id - b.id);
-  // Allées et poteaux de porte de toutes les salles, sur la carte avant tout habillage : aucune salle
-  // ne pose de pièce bloquante sur la porte d'une voisine.
+  const W = map.width;
+  // Allées de porte, ouvertures et cadres de porte de toutes les salles, sur la carte avant tout habillage :
+  // aucune salle ne pose de pièce bloquante sur la porte d'une voisine, ni de mur dans son ouverture.
   const contexts = new Map(ordered.map(r => [r.id, new RoomContext(map, session, r, opts.surface, stats, opts.seed)]));
   const lanes = new Set([...contexts.values()].flatMap(c => [...c.lanes]));
-  const gateSlots = new Set([...contexts.values()].flatMap(c => [...c.gateSlots]));
-  for (const c of contexts.values()) { c.lanes = lanes; c.gateSlots = gateSlots; }
+  const cellsOfRooms = new Set(map.rooms.flatMap(r => r.cells.map(c => c.y * W + c.x)));
+  const cellsOfCorridors = new Set(map.corridors.flatMap(c => c.cells.map(p => p.y * W + p.x)));
+  for (const c of contexts.values()) { c.lanes = lanes; c.cellsOfRooms = cellsOfRooms; c.cellsOfCorridors = cellsOfCorridors; }
+  const planned = new Map<number, { open: number[]; frames: number[] }>();
+  for (const [id, c] of contexts) planned.set(id, new EnclosureBuilder(c, { family: FAMILIES.stone, kind: 'complete', sides: 'all', tallNorth: false, minCoverage: 0 }, c.line.map(() => true)).staticOpenings());
+  // Lignes d'enceinte de toutes les salles comprises : une pièce bloquante d'une salle voisine n'y va pas.
+  const doorTiles = new Set([...planned.values()].flatMap(p => [...p.open, ...p.frames]));
+  for (const c of contexts.values()) for (const t of c.line) doorTiles.add(t.k);
+  for (const [id, c] of contexts) {
+    for (const [other, p] of planned) {
+      if (other === id) continue;
+      p.open.forEach(k => c.foreignOpenings.add(k));
+      p.frames.forEach(k => c.foreignFrames.add(k));
+    }
+    c.doorTiles = doorTiles;
+  }
+  const variants = new Map(ordered.map(r => [r.id, variantOf(contexts.get(r.id)!)]));
+  const kinds = new Map<number, EnclosureKind>(ordered.map(r => [r.id, variants.get(r.id)!.enclosure?.kind ?? 'none']));
+  const budget = new MeshBudget(map, ordered.filter(r => !kept.has(r.id)).map(r => variants.get(r.id)!));
+
   for (const room of ordered) {
     let level: RoomDressingLevel = 'bare';
     let failures: string[] = [skip.has(room.id) ? 'skipped' : 'old-props'];
-    const theme = THEMES[themeOf(room.poi)];
+    const variant = variants.get(room.id)!;
     if (!skip.has(room.id) && !kept.has(room.id)) {
       const ctx = contexts.get(room.id)!;
       session.begin();
-      const planner = new RoomPlanner(ctx, theme);
-      const reached = planner.run();
+      const neighbours = new Set(ordered.filter(o => o.id === room.id || rectsNear(contexts.get(o.id)!.rect, ctx.rect, 2)).map(o => o.id));
+      const planner = new RoomPlanner(ctx, variant, budget, () => gateChecks(map, neighbours, id => kinds.get(id) ?? 'complete').every(g => g.ok));
+      let reached = planner.run();
       failures = planner.failures;
-      if (reached && withinBudget(map)) {
+      // Garde finale : la salle (dépendances comprises) ne ferme mal aucune porte, la sienne ou une voisine.
+      if (reached && !planner.gatesFinal()) { failures.push('gates-final'); reached = null; }
+      if (reached && legacyBudget(map).ok) {
         session.commit();
         level = reached;
       } else {
@@ -105,14 +175,12 @@ export function dressArchitecture(map: GeneratedMap, session: DressingSession, o
     }
     room.dressing = level;
     levels[room.id] = level;
-    rooms.push({ id: room.id, theme: theme.id, level, failures });
+    rooms.push({ id: room.id, theme: themeOf(room.poi), variant: variant.id, enclosure: variant.enclosure?.kind ?? 'none', level, failures });
   }
   return { levels, stats, rooms };
 }
 
-function withinBudget(map: GeneratedMap): boolean {
-  return kitSourceMeshCount(map.placements) <= KIT_MAX_SOURCE_MESHES && kitTriangleCount(map.placements) <= KIT_TRIANGLE_BUDGET;
-}
+const rectsNear = (a: Rect, b: Rect, d: number) => a.x0 - d <= b.x1 && b.x0 - d <= a.x1 && a.y0 - d <= b.y1 && b.y0 - d <= a.y1;
 
 // -------------------------------------------------------------------------------------------
 
@@ -122,27 +190,41 @@ class RoomPlanner {
   private anchor: Placement | null = null;
   private props = 0;
   private others = 0;
+  /** Tuiles de la ligne que l'enceinte de la variante bâtira (aucun liseré ni empreinte n'y va avant elle). */
+  private readonly builtLine = new Set<number>();
+  private readonly mask: boolean[];
   /** Ce qui a manqué au gabarit complet (ou fait échouer la salle). */
   public readonly failures: string[] = [];
 
-  constructor(private readonly ctx: RoomContext, private readonly theme: Theme) {
+  constructor(
+    private readonly ctx: RoomContext,
+    private readonly variant: Variant,
+    private readonly budget: MeshBudget,
+    private readonly gatesOk: () => boolean
+  ) {
     this.cx = ctx.room.centerX;
     this.cy = ctx.room.centerY;
+    const enc = variant.enclosure;
+    this.mask = enc ? sideMask(ctx.line, ctx.rect, enc, ctx.rng('sides')) : ctx.line.map(() => false);
+    ctx.line.forEach((t, i) => { if (this.mask[i]) this.builtLine.add(t.k); });
   }
 
   /**
-   * Du grossier au fin. Gabarit complet = ancre, dépendances (minimum du thème), enceinte couvrant au
-   * moins la moitié de la couronne (thèmes à enceinte) ou props (minimum du thème, autres thèmes).
-   * Repli sur place : si une dépendance manque, l'enceinte n'est pas tentée ; si l'enceinte ne couvre
-   * pas assez, son groupe est annulé ; la salle est alors « réduite » (ancre + dépendances + props).
+   * Du grossier au fin. Gabarit complet = ancre, dépendances (minimum de la variante), enceinte couvrant au
+   * moins `minCoverage` de ses côtés bâtis, portes conformes (variantes à enceinte) ou props (minimum de la
+   * variante, autres variantes). Repli sur place : si une dépendance manque, l'enceinte n'est pas tentée ;
+   * si l'enceinte ne couvre pas assez ou ferme mal une porte, son groupe est annulé ; la salle est alors
+   * « réduite » (ancre + dépendances + props).
    */
   public run(): RoomDressingLevel | null {
-    const { ctx, theme } = this;
+    const { ctx, variant } = this;
     // 1. Ancre (la première de la liste qui passe)
     const rngA = ctx.rng('anchor');
-    for (const id of theme.anchors) {
-      this.anchor = this.tryList(this.enumerate(id, rngA, (cells, d, p) => this.anchorOk(cells, d, p), (cells, d, p) => this.anchorScore(cells, d, p), 1.5, true));
+    for (const id of variant.anchors) {
+      if (!this.budget.allows(id)) continue;
+      this.anchor = this.tryList(this.enumerate(id, rngA, (cells, d, p) => this.anchorOk(cells, d, p), (cells, d) => this.anchorScore(cells, d), 1.5, true));
       if (this.anchor) break;
+      this.failures.push(`anchor/${id}/${ctx.lastRefusal || 'none'}`);
     }
     if (!this.anchor) { this.failures.push('anchor'); return null; }
     let full = true;
@@ -150,19 +232,23 @@ class RoomPlanner {
     // 2. Dépendances
     const rngD = ctx.rng('deps');
     let deps = 0;
-    for (const spec of theme.deps) {
+    for (const spec of variant.deps) {
       const n = rngD.rangeInt(spec.count[0], spec.count[1]);
-      // Liseré hors couronne exigé, sauf tant que le minimum du thème n'est pas atteint.
-      for (let i = 0; i < n; i++) if (this.placeRule(spec, rngD, deps >= theme.minDeps ? 'strict' : 'prefer')) deps++;
+      for (let i = 0; i < n; i++) if (this.placeRule(spec, rngD, true)) deps++;
     }
-    if (deps < theme.minDeps) { full = false; this.failures.push('deps'); }
+    if (deps < variant.minDeps) { full = false; this.failures.push('deps'); }
     this.others += deps;
 
     // 3. Enceinte, dans son propre groupe
-    if (theme.enclosure && full) {
+    if (variant.enclosure && full) {
       ctx.session.begin();
-      buildEnclosure(ctx, theme.enclosure, ctx.rng('enclosure'));
-      if (enclosureCoverage(ctx.map, ctx.room) < MIN_ENCLOSURE_COVERAGE) { ctx.session.rollback(); full = false; this.failures.push('enclosure'); }
+      const builder = new EnclosureBuilder(ctx, variant.enclosure, this.mask);
+      const placed = builder.build();
+      // Une enceinte compte si elle couvre assez de ses côtés ET si ses modules et angles font un vrai mur
+      // (au moins 6 tuiles pour une enceinte complète, 4 pour une partielle : des poteaux seuls n'en font pas).
+      const wallTiles = placed.filter(p => !requireKitPiece(p.placement.pieceId).tags.includes('post')).reduce((n, p) => n + p.idx.length, 0);
+      const minWall = variant.enclosure.kind === 'complete' ? 6 : 4;
+      if (wallTiles < minWall || builder.coverage() < variant.enclosure.minCoverage) { ctx.session.rollback(); full = false; this.failures.push('enclosure'); }
       else if (!this.gatesOk()) { ctx.session.rollback(); full = false; this.failures.push('gates'); }
       else ctx.session.commit();
     }
@@ -170,14 +256,14 @@ class RoomPlanner {
     // 4. Props en amas, puis accents ; 5. ambiance non bloquante. Groupe annulé s'il ferme une porte.
     ctx.session.begin();
     const before = { props: this.props, others: this.others };
-    if (theme.clusters) this.clusters(theme.clusters, ctx.rng('props'));
-    if (theme.accents) {
+    if (variant.clusters) this.clusters(variant.clusters, ctx.rng('props'));
+    if (variant.accents) {
       const rngP = ctx.rng('accents');
-      const n = rngP.rangeInt(theme.accents.count[0], theme.accents.count[1]);
-      for (let i = 0; i < n; i++) if (this.placeRule(theme.accents, rngP, 'free')) this.props++;
+      const n = rngP.rangeInt(variant.accents.count[0], variant.accents.count[1]);
+      for (let i = 0; i < n; i++) if (this.placeRule(variant.accents, rngP, false)) this.props++;
     }
     const rngM = ctx.rng('ambient');
-    for (const spec of theme.ambient) this.ambient(spec, rngM);
+    for (const spec of variant.ambient) this.ambient(spec, rngM);
     if (this.gatesOk()) ctx.session.commit();
     else {
       ctx.session.rollback();
@@ -186,16 +272,15 @@ class RoomPlanner {
       this.failures.push('props-gates');
     }
 
-    if (!theme.enclosure && this.props < theme.minProps) { full = false; this.failures.push('props'); }
+    if (!variant.enclosure && this.props < variant.minProps) { full = false; this.failures.push('props'); }
     if (full) return 'full';
     if (this.props + this.others >= 1) return 'reduced';
     this.failures.push('empty');
     return null;
   }
 
-  /** Les portes de l'enceinte de la salle restent conformes (oracle A5, NAV-9). */
-  private gatesOk(): boolean {
-    return gateChecks(this.ctx.map, this.ctx.room.id).every(g => g.ok);
+  public gatesFinal(): boolean {
+    return this.gatesOk();
   }
 
   // ----- énumération -----
@@ -222,13 +307,12 @@ class RoomPlanner {
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const k0 = y * ctx.W + x;
-        if (!ctx.cells.has(k0) && !ctx.rim.has(k0)) continue;
         for (const rot of rots) {
           const { w, h } = rotatedSize(d, rot);
           if (x + w > ctx.W || y + h > ctx.H) continue;
           const p: Placement = { pieceId: id, x, y, rot, variant: 0, roomId: ctx.room.id };
           const cells = footprintCells(d, p);
-          if (!accept(cells, d, p) || this.shadowed(cells, d)) continue;
+          if (!accept(cells, d, p) || this.shadowed(cells, d) || this.haloOnLine(d, p)) continue;
           const s = score(cells, d, p) + rng.next() * jitter;
           if (square) p.rot = face ? this.facing(cells) : (rng.rangeInt(0, 3) as Rot);
           else if (rng.next() < 0.5) p.rot = (rot + 2) as Rot;
@@ -241,7 +325,10 @@ class RoomPlanner {
   }
 
   private tryList(cands: Placement[], limit = TRIES): Placement | null {
-    for (const p of cands.slice(0, limit)) if (this.ctx.place(p)) return p;
+    for (const p of cands.slice(0, limit)) {
+      if (this.ctx.place(p)) return p;
+    }
+    if (cands.length === 0) this.ctx.lastRefusal = 'no-candidate';
     return null;
   }
 
@@ -255,7 +342,7 @@ class RoomPlanner {
     const t = map.tiles[c.y][c.x];
     if (map.reserved[c.y][c.x] !== 0 || map.dressingOccupancy[c.y][c.x] !== 0) return false;
     if (t.isWater || t.fluid !== 'NONE' || t.isCliff) return false;
-    if (blocking && (this.ctx.lanes.has(this.key(c)) || this.ctx.gateSlots.has(this.key(c)))) return false;
+    if (blocking && (this.ctx.lanes.has(this.key(c)) || this.ctx.doorTiles.has(this.key(c)))) return false;
     // Une pièce non bloquante ne dégage pas le semis (un raccourci changerait les coûts) : tuile nue.
     return blocking || (t.walkable && t.prop === null);
   }
@@ -267,29 +354,13 @@ class RoomPlanner {
     return shadowTiles(cells, d.height, map.width, map.height).some(t => (map.reserved[t.y][t.x] & OCCLUSION_PROTECTED) !== 0);
   }
 
-  /** Tuiles de couronne sous le liseré de la pièce (autant de tuiles perdues pour l'enceinte). */
-  private haloOnRim(d: PieceDef, p: Placement): number {
-    return haloCells(d, p, this.ctx.W, this.ctx.H).filter(c => this.ctx.rim.has(this.key(c))).length;
-  }
-
-  /**
-   * Tuile à distance de Tchebychev ≤ r d'une porte : embouchure de la salle, ou tuile de couronne
-   * marchable traversée par le squelette (une ouverture aussi).
-   */
-  private nearDoor(c: { x: number; y: number }, r: number): boolean {
-    const { map, W } = this.ctx;
-    for (let y = c.y - r; y <= c.y + r; y++) {
-      for (let x = c.x - r; x <= c.x + r; x++) {
-        const k = y * W + x;
-        if (this.ctx.mouths.has(k)) return true;
-        if (this.ctx.rim.has(k) && (map.reserved[y][x] & 3) !== 0 && map.tiles[y][x].walkable) return true;
-      }
-    }
-    return false;
+  /** Liseré sur une tuile que l'enceinte bâtira (elle viendrait après : ce serait autant de mur perdu). */
+  private haloOnLine(d: PieceDef, p: Placement): boolean {
+    return haloCells(d, p, this.ctx.W, this.ctx.H).some(c => this.builtLine.has(this.key(c)));
   }
 
   private inRoom = (c: { x: number; y: number }) => this.ctx.cells.has(this.key(c));
-  private inRoomOrRim = (c: { x: number; y: number }) => this.ctx.cells.has(this.key(c)) || this.ctx.rim.has(this.key(c));
+  private inside = (c: { x: number; y: number }) => this.ctx.inside(this.key(c));
   private tall = (d: PieceDef) => d.height > 1.2;
   private center(cells: { x: number; y: number }[]) {
     return { x: cells.reduce((s, c) => s + c.x, 0) / cells.length, y: cells.reduce((s, c) => s + c.y, 0) / cells.length };
@@ -306,20 +377,27 @@ class RoomPlanner {
 
   private blocks = (d: PieceDef) => d.pathMask.includes(1);
 
-  private anchorOk(cells: FootprintCell[], d: PieceDef, _p: Placement): boolean {
-    // L'ancre est dans la salle pour moitié au moins ; elle peut mordre la couronne (ligne de l'enceinte),
-    // mais pas près d'une porte, que seuls des poteaux encadrent.
-    if (!cells.every(this.inRoomOrRim) || cells.filter(this.inRoom).length * 2 < cells.length) return false;
-    if (cells.some(c => !this.inRoom(c) && this.nearDoor(c, 1))) return false;
-    if (!cells.every(c => this.free(c, this.blocks(d)))) return false;
-    // Ancre haute : moitié nord de la salle.
-    return !this.tall(d) || cells.every(c => c.y <= this.cy - 1);
+  /** Distance de Tchebychev entre une cellule et le bloc réservé de l'objectif (son liseré compris). */
+  private objectiveDist(c: { x: number; y: number }): number {
+    const o = this.ctx.map.objective;
+    return Math.max(o.x - 1 - c.x, 0, c.x - (o.x + o.width), o.y - 1 - c.y, 0, c.y - (o.y + o.height));
   }
 
-  private anchorScore(cells: FootprintCell[], d: PieceDef, p: Placement): number {
+  private anchorOk(cells: FootprintCell[], d: PieceDef, _p: Placement): boolean {
+    // L'ancre est dans la salle pour moitié au moins, le reste dans l'enceinte.
+    if (!cells.every(this.inside) || cells.filter(this.inRoom).length * 2 < cells.length) return false;
+    if (!cells.every(c => this.free(c, this.blocks(d)))) return false;
+    if (this.variant.anchorRule === 'objective') return cells.every(c => this.objectiveDist(c) <= 4);
+    return true;
+  }
+
+  private anchorScore(cells: FootprintCell[], d: PieceDef): number {
     const c = this.center(cells);
+    if (this.variant.anchorRule === 'objective') {
+      return Math.min(...cells.map(k => this.objectiveDist(k))) + (c.y > this.cy ? 0.5 : 0);
+    }
     const ty = this.tall(d) ? this.cy - this.ctx.room.radiusY / 2 : this.cy;
-    return Math.abs(c.x - this.cx) + 2 * Math.abs(c.y - ty) + 1.5 * cells.filter(k => !this.inRoom(k)).length + 1.5 * this.haloOnRim(d, p);
+    return Math.abs(c.x - this.cx) + 2 * Math.abs(c.y - ty) + 1.5 * cells.filter(k => !this.inRoom(k)).length;
   }
 
   /** Index de la pose qui couvre chaque tuile. */
@@ -356,51 +434,69 @@ class RoomPlanner {
   // ----- étapes -----
 
   /**
-   * Pose une pièce de la liste selon sa règle ; renvoie vrai si posée. Une dépendance garde son liseré
-   * hors de la couronne, pour laisser passer l'enceinte qui vient après elle : exigé (`strict`) ou
-   * seulement préféré (`prefer`, tant que le minimum du thème n'est pas atteint).
+   * Pose un exemplaire selon la règle de `spec` ; renvoie vrai si posé. Les pièces de la liste sont essayées
+   * dans un ordre mélangé par la sous-graine, la première qui passe compte (une dépendance ne dépend plus
+   * d'un seul tirage). Une pièce dont le maillage dépasserait le budget n'est pas tentée.
    */
-  private placeRule(spec: StageSpec, rng: PRNG, rim: 'strict' | 'prefer' | 'free'): boolean {
-    const dependency = rim !== 'free';
-    const id = rng.pick(spec.pieces);
-    const d = requireKitPiece(id);
-    if (this.blocks(d) && !this.blockedRatioOk(d.pathMask.filter(v => v === 1).length)) return false;
+  private placeRule(spec: StageSpec, rng: PRNG, dependency: boolean): boolean {
+    // Ordre mélangé, pièces déjà posées dans la salle en dernier (deux charrettes valent moins qu'un étal).
+    const here = new Set(this.ctx.map.placements.filter(p => p.roomId === this.ctx.room.id).map(p => p.pieceId));
+    const shuffled = rng.shuffle([...spec.pieces]);
+    const order = [...shuffled.filter(id => !here.has(id)), ...shuffled.filter(id => here.has(id))];
+    let first = true;
+    for (const id of order) {
+      if (!this.budget.allows(id)) continue;
+      const d = requireKitPiece(id);
+      if (this.blocks(d) && !this.blockedRatioOk(d.pathMask.filter(v => v === 1).length)) continue;
+      const cands = this.candidates(spec.rule, id, d, rng);
+      if (this.tryList(cands, first ? TRIES : 12)) return true;
+      if (dependency) this.failures.push(`dep/${id}/${this.ctx.lastRefusal || 'none'}`);
+      first = false;
+    }
+    return false;
+  }
+
+  private candidates(rule: StageSpec['rule'], id: string, d: PieceDef, rng: PRNG): Placement[] {
     const anchorCells = footprintCells(requireKitPiece(this.anchor!.pieceId), this.anchor!);
     const ac = this.center(anchorCells);
-    const base = (cells: FootprintCell[], p: Placement) => cells.every(this.inRoom) && cells.every(c => this.free(c, this.blocks(d))) &&
-      (rim !== 'strict' || this.haloOnRim(d, p) === 0);
-    const rimPenalty = (p: Placement) => (dependency ? 3 * this.haloOnRim(d, p) : 0);
-    const southPenalty = (cells: FootprintCell[], p: Placement) => (this.tall(d) && cells.some(c => c.y >= this.cy) ? 6 : 0) + rimPenalty(p);
-    let cands: Placement[];
-    switch (spec.rule) {
-      case 'north':
-        cands = this.enumerate(id, rng,
-          (cells, _d, p) => base(cells, p) && (!this.tall(d) || cells.every(c => c.y <= this.cy - 1)),
-          (cells, _d, p) => { const c = this.center(cells); return Math.abs(Math.max(Math.abs(c.x - ac.x), Math.abs(c.y - ac.y)) - 2.5) + rimPenalty(p); }, 2, true);
-        break;
+    const first = anchorCells[0];
+    const last = anchorCells[anchorCells.length - 1];
+    const dist = (c: { x: number; y: number }) => Math.max(first.x - c.x, 0, c.x - last.x, first.y - c.y, c.y - last.y);
+    const base = (cells: FootprintCell[]) => cells.every(this.inside) && cells.every(c => this.free(c, this.blocks(d)));
+    const southPenalty = (cells: FootprintCell[]) => (this.tall(d) && cells.some(c => c.y >= this.cy) ? 6 : 0);
+    switch (rule) {
+      case 'near':
+        return this.enumerate(id, rng,
+          cells => base(cells) && cells.every(c => dist(c) <= 5),
+          cells => { const c = this.center(cells); return Math.abs(Math.max(Math.abs(c.x - ac.x), Math.abs(c.y - ac.y)) - 2.5) + (c.y > ac.y ? 1.5 : 0); }, 2, true);
       case 'ring': {
-        const ring = this.ctx.map.placements.filter(p => p.roomId === this.ctx.room.id && spec.pieces.includes(p.pieceId))
+        const ring = this.ctx.map.placements.filter(p => p.roomId === this.ctx.room.id && p.pieceId === id)
           .map(p => this.center(footprintCells(requireKitPiece(p.pieceId), p)));
-        const first = anchorCells[0];
-        const last = anchorCells[anchorCells.length - 1];
-        const dist = (c: { x: number; y: number }) => Math.max(first.x - c.x, 0, c.x - last.x, first.y - c.y, c.y - last.y);
-        cands = this.enumerate(id, rng,
-          (cells, _d, p) => base(cells, p) && cells.every(c => dist(c) >= 2 && dist(c) <= 3),
-          (cells, _d, p) => { const c = this.center(cells); return -2 * Math.min(3, ...ring.map(r => Math.hypot(r.x - c.x, r.y - c.y))) + southPenalty(cells, p); }, 1);
-        break;
+        return this.enumerate(id, rng,
+          cells => base(cells) && cells.every(c => dist(c) >= 2 && dist(c) <= 4),
+          cells => { const c = this.center(cells); return -2 * Math.min(3, ...ring.map(r => Math.hypot(r.x - c.x, r.y - c.y))) + southPenalty(cells); }, 1);
+      }
+      case 'objective':
+        return this.enumerate(id, rng,
+          cells => base(cells) && cells.every(c => this.objectiveDist(c) <= 4),
+          cells => Math.min(...cells.map(k => this.objectiveDist(k))) + 0.5 * cells.filter(k => !this.inRoom(k)).length, 1.5, false);
+      case 'house': {
+        // Dans l'enceinte, ou derrière son côté nord (jusqu'à 4 rangées), hors salle et couloir voisins.
+        const r = this.ctx.rect;
+        const behind = (c: { x: number; y: number }) => c.y < r.y0 && c.x > r.x0 && c.x < r.x1 &&
+          !this.ctx.cellsOfRooms.has(this.key(c)) && !this.ctx.cellsOfCorridors.has(this.key(c));
+        return this.enumerate(id, rng,
+          cells => (cells.every(this.inside) || cells.every(behind)) && cells.every(c => this.free(c, true)),
+          cells => { const c = this.center(cells); return 0.6 * (c.y - r.y0) + 0.3 * Math.abs(c.x - this.cx); }, 1.5, true);
       }
       case 'wall': {
         const owner = this.owners();
-        cands = this.enumerate(id, rng,
-          (cells, _d, p) => base(cells, p),
-          (cells, _d, p) => (this.touchesStructure(cells, owner) ? 0 : 8) + southPenalty(cells, p), 2);
-        break;
+        return this.enumerate(id, rng, cells => base(cells), cells => (this.touchesStructure(cells, owner) ? 0 : 8) + southPenalty(cells), 2);
       }
       case 'any':
       default:
-        cands = this.enumerate(id, rng, (cells, _d, p) => base(cells, p), (cells, _d, p) => southPenalty(cells, p), 4);
+        return this.enumerate(id, rng, cells => base(cells), cells => southPenalty(cells), 4);
     }
-    return this.tryList(cands) !== null;
   }
 
   /** Amas de 2 à 4 props bloquants, collés à un mur ou à un prop, plutôt au sud. */
@@ -411,13 +507,14 @@ class RoomPlanner {
       const placed: Placement[] = [];
       for (let i = 0; i < size; i++) {
         const id = rng.pick(spec.pieces);
+        if (!this.budget.allows(id)) continue;
         const d = requireKitPiece(id);
         if (!this.blockedRatioOk(d.pathMask.filter(v => v === 1).length)) return;
         const owner = this.owners();
         const mine = new Set(placed.flatMap(p => footprintCells(requireKitPiece(p.pieceId), p).map(k => this.key(k))));
         const touchesMine = (cells: FootprintCell[]) => cells.some(k => this.ctx.neighbours4(this.key(k)).some(nb => mine.has(nb)));
         const cands = this.enumerate(id, rng,
-          cells => cells.every(this.inRoom) && cells.every(k => this.free(k, true)) && (placed.length === 0 || touchesMine(cells)),
+          cells => cells.every(this.inside) && cells.every(k => this.free(k, true)) && (placed.length === 0 || touchesMine(cells)),
           cells => (placed.length === 0 ? (this.touchesStructure(cells, owner) ? 0 : 6) : 0) + (cells.some(k => k.y < this.cy) && !this.tall(d) ? 2 : 0), 3);
         const p = this.tryList(cands, placed.length === 0 ? TRIES : 8);
         if (!p) break;
@@ -433,6 +530,7 @@ class RoomPlanner {
     const n = rng.rangeInt(spec.count[0], spec.count[1]);
     for (let i = 0; i < n; i++) {
       const id = rng.pick(spec.pieces);
+      if (!this.budget.allows(id)) continue;
       const d = requireKitPiece(id);
       if (isAnchorPiece(d) && map.placements.some(p => p.roomId === room.id && p.pieceId === id)) continue;
       const owner = this.owners();
@@ -447,7 +545,7 @@ class RoomPlanner {
         if (spec.rule === 'gate') return byGate(cells) ? 0 : 5;
         return 0;
       };
-      const cands = this.enumerate(id, rng, cells => cells.every(this.inRoom) && cells.every(c => this.free(c, this.blocks(d))) && spaced(cells), score, 2);
+      const cands = this.enumerate(id, rng, cells => cells.every(this.inside) && cells.every(c => this.free(c, this.blocks(d))) && spaced(cells), score, 2);
       if (this.tryList(cands, 12)) this.others++;
     }
   }

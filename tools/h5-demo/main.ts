@@ -1,6 +1,6 @@
 /**
- * H5 — démonstration du générateur d'architecture : VRAIES cartes générées (aucune pose écrite à la main),
- * rendues par la vraie `DioramaScene` de l'application.
+ * H5 / v1.1 — démonstration du générateur d'architecture : VRAIES cartes générées (aucune pose écrite à la
+ * main), rendues par la vraie `DioramaScene` de l'application.
  *
  * Paramètres d'URL :
  *   seed=s1                         graine
@@ -21,6 +21,7 @@ import { DioramaScene } from '../../src/renderer/diorama-scene';
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import { DEFAULT_SURFACE_OPTIONS, footprintBaseY, tileToWorld } from '../../src/core/terrain/surface';
 import { kitSourceMeshCount, kitTriangleCount } from '../../src/core/dressing/kit';
+import { legacyBudget } from '../../src/core/dressing/legacy-props';
 import type { CataclysmType, GeneratedMap } from '../../src/core/types';
 import type { Scene } from '@babylonjs/core/scene';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
@@ -39,7 +40,7 @@ async function main() {
   const surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
   const map = MapGenerator.generate({ seed: SEED, cataclysm, architecture: q.get('architecture') !== '0' });
   hud.textContent = `seed ${SEED}${cataclysm ? ' ' + cataclysm : ''} : ${map.placements.length} poses, ${map.generationDurationMs.toFixed(1)} ms`;
-  for (const r of map.architecture?.rooms ?? []) log(`salle ${r.id} ${r.theme} : ${r.level}${r.failures.length ? ' (' + r.failures.join(', ') + ')' : ''}`);
+  for (const r of map.architecture?.rooms ?? []) log(`salle ${r.id} ${r.variant} : ${r.level}${r.failures.length ? ' (' + r.failures.join(', ') + ')' : ''}`);
 
   const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
   const diorama = new DioramaScene(canvas);
@@ -79,6 +80,8 @@ async function main() {
     rooms: map.architecture?.rooms ?? [],
     sourceMeshes: map.placements.length ? kitSourceMeshCount(map.placements) : 0,
     kitTriangles: map.placements.length ? kitTriangleCount(map.placements) : 0,
+    /** Budget VIS-2 réuni, semis + poses (cœur). */
+    budget: legacyBudget(map),
     kitRender: stats,
     focus,
     drawCalls: instr.drawCallsCounter.current,

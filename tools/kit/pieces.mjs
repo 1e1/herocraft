@@ -56,15 +56,15 @@ export const PIECES = [
   // P3 — angle dédié : `wall_corner_small` (bras de 0,5 vers l'est et le nord à ×0,5, épaisseur 0,5 comme
   // `wall`) ; pivot du fichier = croisement des axes des deux murs, donc au centre de la tuile.
   { id: 'dgn.wall.corner', src: { pack: 'dgn', file: 'wall_corner_small.gltf.glb' }, scale: 0.5, linear: true, pivot: 'origin', footprint: { w: 1, h: 1 }, pathMask: [1], sockets: cornerSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'corner'] },
-  { id: 'dgn.pillar', src: { pack: 'dgn', file: 'pillar.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'post', 'gate-post'] },
+  { id: 'dgn.pillar', src: { pack: 'dgn', file: 'pillar.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'post'] },
   // ---------------------------------------------------------------- clôture fer forgé (Halloween, ×0,5)
   // Pleine hauteur naturelle à ×0,5 : 1,1 (déjà sous 1,2) ; `.tall` = ×1 en vertical (2,2).
   { id: 'hlw.fence.straight', src: { pack: 'hlw', file: 'fence.gltf' }, scale: 0.5, linear: true, tallScaleY: 2, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: wallSockets('fence'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'wall'] },
   { id: 'hlw.fence.broken', src: { pack: 'hlw', file: 'fence_broken.gltf' }, scale: 0.5, linear: true, tallScaleY: 2, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: wallSockets('fence'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['ruin', 'sanctuary', 'wall'] },
-  { id: 'hlw.fence.pillar', src: { pack: 'hlw', file: 'fence_pillar.gltf' }, scale: 0.5, linear: true, tallScaleY: 2, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('fence'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'post', 'gate-post'] },
+  { id: 'hlw.fence.pillar', src: { pack: 'hlw', file: 'fence_pillar.gltf' }, scale: 0.5, linear: true, tallScaleY: 2, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('fence'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'post'] },
   // ---------------------------------------------------------------- palissade (générée)
   { id: 'gen.palisade.2', src: { gen: 'palisade' }, scale: 1, linear: true, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: wallSockets('palisade'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['camp', 'wall'] },
-  { id: 'gen.palisade.post', src: { gen: 'palisadePost' }, scale: 1, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('palisade'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['camp', 'post', 'gate-post'] },
+  { id: 'gen.palisade.post', src: { gen: 'palisadePost' }, scale: 1, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('palisade'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['camp', 'post'] },
   // ---------------------------------------------------------------- camp
   { id: 'gen.tent', src: { gen: 'tent' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'anchor'] },
   { id: 'gen.campfire', src: { gen: 'campfire' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'anchor', 'ambient'] },
@@ -94,8 +94,8 @@ export const PIECES = [
   // Bâtiments (ancres de salle) : empreinte pleine bloquante, liseré non constructible de 1, à plat.
   // Échelle Warcraft III : héros à 2,5, bâtiments de 2 à 3,5, tour à 4,5.
   // Maison 2×2 : Medieval Hexagon `building_home_A` (variante rouge, 1 011 triangles) à ×2,3 → 1,82 × 2,14 × 1,96.
-  { id: 'hex.house.small', src: { pack: 'hex', file: 'buildings/red/building_home_A_red.gltf' }, scale: 2.3, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'anchor', 'building'] },
-  // V1 : `hex.house.small` (2,1 de haut, mal lue à côté du héros de 2,5) doit perdre `anchor` au profit de `gen.house.2` (voir TRANSITION en tête).
+  { id: 'hex.house.small', src: { pack: 'hex', file: 'buildings/red/building_home_A_red.gltf' }, scale: 2.3, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'building'] },
+  // V1.1 : `hex.house.small` (2,1 de haut, mal lue à côté du héros de 2,5) n'est plus une ancre : `gen.house.2` la remplace.
   // Maison 3×3 et tour 2×2 générées : les maisons B (1 393) et tours (2 138 à 2 864) d'Hexagon dépassent 1 200 triangles.
   { id: 'gen.house.3', src: { gen: 'house3' }, scale: 1, footprint: { w: 3, h: 3 }, pathMask: fill(3, 3, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'anchor', 'building'] },
   { id: 'gen.tower', src: { gen: 'tower' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'ruin', 'anchor', 'building'] },

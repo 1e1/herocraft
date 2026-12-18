@@ -5,7 +5,7 @@
  * (`architecture.test.ts`) et à la sonde (`tools/probes/architecture-report.ts`).
  */
 import { NavigationAnalyzer } from '../../navigation/clearance';
-import { RESERVED } from '../../navigation/nav-skeleton';
+import { BORDER_COLUMNS, RESERVED } from '../../navigation/nav-skeleton';
 import type { Corridor, FunctionalRoom, GeneratedMap, Point, PropType } from '../../types';
 import { footprintCells, rotatedSize } from '../geometry';
 import { isTerminalPiece, kitPiece, socketsMate } from '../kit';
@@ -137,21 +137,168 @@ export function wallChains(map: GeneratedMap): { roomId: number | undefined; til
   return [...chains.values()];
 }
 
-/** Tuiles de couronne comptées pour la couverture : non réservées et franchissables par le terrain. */
-export function coverableRim(map: GeneratedMap, room: FunctionalRoom): Point[] {
-  return room.rim.filter(p => map.reserved[p.y][p.x] === 0 && !terrainBlocked(map, p.x, p.y));
+// -------------------------------------------------------------------------------------------
+// Ligne d'enceinte (v1.1) : rectangle de la salle, partagé par le générateur et l'oracle
+// -------------------------------------------------------------------------------------------
+
+export interface Rect { x0: number; y0: number; x1: number; y1: number }
+
+/**
+ * Rectangle de l'enceinte : boîte englobante des cellules de la salle élargie d'une tuile (il entoure la
+ * salle), rognée à la carte et à la bande réservée des bords est et ouest (`BORDER_COLUMNS`). Chaque côté peut
+ * s'écarter d'une tuile de plus si cela libère des angles : un angle (ou sa voisine sur la ligne) sur un
+ * couloir, le squelette, une autre salle ou du terrain infranchissable ne fera pas un vrai angle. Le choix ne lit que des données que
+ * l'habillage ne modifie pas (cellules, réservations, terrain) : l'oracle le retrouve sur la carte habillée.
+ */
+export function enclosureRect(map: GeneratedMap, room: FunctionalRoom): Rect {
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+  for (const c of room.cells) {
+    if (c.x < bx0) bx0 = c.x;
+    if (c.x > bx1) bx1 = c.x;
+    if (c.y < by0) by0 = c.y;
+    if (c.y > by1) by1 = c.y;
+  }
+  const clip = (x0: number, y0: number, x1: number, y1: number): Rect => ({
+    x0: Math.max(BORDER_COLUMNS, x0),
+    y0: Math.max(0, y0),
+    x1: Math.min(map.width - 1 - BORDER_COLUMNS, x1),
+    y1: Math.min(map.height - 1, y1)
+  });
+  const W = map.width;
+  const cells = staticCells(map);
+  const buildable = (x: number, y: number) => {
+    const k = y * W + x;
+    return map.reserved[y][x] === 0 && !terrainBlocked(map, x, y) && !cells.rooms.has(k) && !cells.corridors.has(k);
+  };
+  let best: { r: Rect; score: number } | null = null;
+  for (let m = 0; m < 16; m++) {
+    const r = clip(bx0 - 1 - (m & 1), by0 - 1 - ((m >> 1) & 1), bx1 + 1 + ((m >> 2) & 1), by1 + 1 + ((m >> 3) & 1));
+    // Un angle compte s'il est constructible ainsi que ses deux voisines sur la ligne (sinon une porte le
+    // touche et il devient un poteau de porte).
+    const corners = [[r.x0, r.y0, 1, 1], [r.x1, r.y0, -1, 1], [r.x0, r.y1, 1, -1], [r.x1, r.y1, -1, -1]]
+      .filter(([x, y, dx, dy]) => buildable(x, y) && buildable(x + dx, y) && buildable(x, y + dy)).length;
+    const grown = (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1);
+    // Un angle libéré vaut plus qu'une tuile d'écart ; à égalité, le rectangle le plus serré (m croissant).
+    const score = 4 * corners - 1.5 * grown;
+    if (!best || score > best.score) best = { r, score };
+  }
+  return best!.r;
 }
 
-/** A3 : part de la couronne couverte par les pièces de mur de la salle. */
+/** Cellules de salles et de couloirs, mises en cache par carte (elles ne changent pas après la topologie). */
+const STATIC_CELLS = new WeakMap<object, { rooms: Set<number>; corridors: Set<number> }>();
+function staticCells(map: GeneratedMap): { rooms: Set<number>; corridors: Set<number> } {
+  let c = STATIC_CELLS.get(map.rooms);
+  if (!c) { c = roomAndCorridorCells(map); STATIC_CELLS.set(map.rooms, c); }
+  return c;
+}
+
+export interface LineTile extends Point {
+  /** Indice y·W + x. */
+  k: number;
+  /** Côtés du rectangle qui passent par la tuile (deux pour un angle). */
+  sides: Side[];
+  corner: boolean;
+}
+
+/** Tuiles du pourtour du rectangle, dans le sens horaire à partir de l'angle nord-ouest. */
+export function rectPerimeter(W: number, r: Rect): LineTile[] {
+  const out: LineTile[] = [];
+  const push = (x: number, y: number) => {
+    const sides: Side[] = [];
+    if (y === r.y0) sides.push('n');
+    if (x === r.x1) sides.push('e');
+    if (y === r.y1) sides.push('s');
+    if (x === r.x0) sides.push('w');
+    out.push({ x, y, k: y * W + x, sides, corner: sides.length === 2 });
+  };
+  for (let x = r.x0; x <= r.x1; x++) push(x, r.y0);
+  for (let y = r.y0 + 1; y <= r.y1; y++) push(r.x1, y);
+  for (let x = r.x1 - 1; x >= r.x0; x--) push(x, r.y1);
+  for (let y = r.y1 - 1; y > r.y0; y--) push(r.x0, y);
+  return out;
+}
+
+export const enclosureLine = (map: GeneratedMap, room: FunctionalRoom) => rectPerimeter(map.width, enclosureRect(map, room));
+
+/** Cellules de toutes les salles et de tous les couloirs (indices y·W + x). */
+export function roomAndCorridorCells(map: GeneratedMap): { rooms: Set<number>; corridors: Set<number> } {
+  const W = map.width;
+  return {
+    rooms: new Set(map.rooms.flatMap(r => r.cells.map(c => c.y * W + c.x))),
+    corridors: new Set(map.corridors.flatMap(c => c.cells.map(p => p.y * W + p.x)))
+  };
+}
+
+/**
+ * Tuiles de la ligne qui peuvent porter un mur : ni réservées, ni infranchissables par le terrain, ni
+ * cellule d'une salle ou d'un couloir (une embouchure ou un couloir qui croise la ligne est une porte).
+ */
+export function coverableLine(map: GeneratedMap, room: FunctionalRoom, cells = roomAndCorridorCells(map)): LineTile[] {
+  return enclosureLine(map, room).filter(t =>
+    map.reserved[t.y][t.x] === 0 && !terrainBlocked(map, t.x, t.y) && !cells.rooms.has(t.k) && !cells.corridors.has(t.k));
+}
+
+/** A3 : part de la ligne d'enceinte couvrable que couvrent les pièces de mur de la salle. */
 export function enclosureCoverage(map: GeneratedMap, room: FunctionalRoom): number {
-  const rim = coverableRim(map, room);
-  if (rim.length === 0) return 0;
+  const line = coverableLine(map, room);
+  if (line.length === 0) return 0;
   const covered = new Set<number>();
   for (const p of map.placements) {
     if (p.roomId !== room.id || !isWallPiece(def(p))) continue;
     for (const c of footprintCells(def(p), p)) covered.add(c.y * map.width + c.x);
   }
-  return rim.filter(p => covered.has(p.y * map.width + p.x)).length / rim.length;
+  return line.filter(t => covered.has(t.k)).length / line.length;
+}
+
+/** Pièces de mur d'une salle. */
+export const roomWalls = (map: GeneratedMap, roomId: number) => map.placements.filter(p => p.roomId === roomId && isWallPiece(def(p)));
+
+/**
+ * B1 : chaque pièce de mur de la salle est sur un côté du rectangle (toutes ses cellules ont le x d'un
+ * côté vertical ou le y d'un côté horizontal). Renvoie les poses hors ligne.
+ */
+export function offRectWalls(map: GeneratedMap, room: FunctionalRoom): Placement[] {
+  const r = enclosureRect(map, room);
+  return roomWalls(map, room.id).filter(p => !footprintCells(def(p), p).every(c => c.x === r.x0 || c.x === r.x1 || c.y === r.y0 || c.y === r.y1));
+}
+
+/** B1 : vrais angles d'une salle (pièces `corner`). */
+export const cornerCount = (map: GeneratedMap, roomId: number) => roomWalls(map, roomId).filter(p => def(p).tags.includes('corner')).length;
+
+/** B1 : poteaux ordinaires (rôle `post` sans `gate-post`). */
+export const isOrdinaryPost = (d: PieceDef) => d.tags.includes('post') && !d.tags.includes('gate-post');
+export const isGatePost = (d: PieceDef) => d.tags.includes('gate-post');
+
+/**
+ * B1 : tronçons droits — sur chaque côté du rectangle d'une salle, suites maximales de tuiles consécutives
+ * couvertes par les pièces de mur de la salle ; longueur en tuiles (un angle compte pour ses deux côtés).
+ * Un angle seul sur un côté n'est pas un tronçon de ce côté : c'est l'extrémité du tronçon perpendiculaire.
+ */
+export function straightRuns(map: GeneratedMap, room: FunctionalRoom): number[] {
+  const W = map.width;
+  const covered = new Set<number>();
+  for (const p of roomWalls(map, room.id)) for (const c of footprintCells(def(p), p)) covered.add(c.y * W + c.x);
+  if (covered.size === 0) return [];
+  const r = enclosureRect(map, room);
+  const sides: Point[][] = [
+    Array.from({ length: r.x1 - r.x0 + 1 }, (_, i) => ({ x: r.x0 + i, y: r.y0 })),
+    Array.from({ length: r.x1 - r.x0 + 1 }, (_, i) => ({ x: r.x0 + i, y: r.y1 })),
+    Array.from({ length: r.y1 - r.y0 + 1 }, (_, i) => ({ x: r.x0, y: r.y0 + i })),
+    Array.from({ length: r.y1 - r.y0 + 1 }, (_, i) => ({ x: r.x1, y: r.y0 + i }))
+  ];
+  const isCorner = (t: Point) => (t.x === r.x0 || t.x === r.x1) && (t.y === r.y0 || t.y === r.y1);
+  const runs: number[] = [];
+  for (const side of sides) {
+    let run: Point[] = [];
+    const flush = () => { if (run.length > 1 || (run.length === 1 && !isCorner(run[0]))) runs.push(run.length); run = []; };
+    for (const t of side) {
+      if (covered.has(t.y * W + t.x)) run.push(t);
+      else flush();
+    }
+    flush();
+  }
+  return runs;
 }
 
 export const hasEnclosure = (map: GeneratedMap, room: FunctionalRoom) =>
@@ -225,27 +372,33 @@ export function oldPropsInRoom(map: GeneratedMap, room: FunctionalRoom): PropTyp
 }
 
 // -------------------------------------------------------------------------------------------
-// A5 — portes
+// A5 / B2 — portes
 // -------------------------------------------------------------------------------------------
+
+export type FrameKind = 'gate-post' | 'terrain' | 'nature' | 'other';
+export type EnclosureKind = 'complete' | 'partial' | 'none';
 
 export interface GateCheck {
   roomId: number;
+  /** Couloir de la salle jugé ; −1 pour une traversée du squelette hors couloir de la salle. */
   corridorId: number;
-  /** Tuiles de l'ouverture : embouchure + couronne libre qui la prolonge. */
+  /** Tuiles de l'ouverture sur la ligne d'enceinte (la plus étroite si le couloir croise la ligne plusieurs fois). */
   width: number;
   /** Plus grand côté de la boîte englobante de l'ouverture (≥ 3 : pas une porte en coin). */
   span: number;
-  /** Tuiles de couronne qui bordent l'ouverture et ce qui les occupe. */
-  frame: ('gate-post' | 'terrain' | 'nature' | 'other')[];
+  /** Ce qui borde l'ouverture sur la ligne, de chaque côté. */
+  frame: FrameKind[];
   /** Tuiles correspondantes (même ordre que `frame`). */
   frameAt: Point[];
+  /** Poteaux de porte du cadre qui ne sont pas à la rotation 0 (bannière tournée). */
+  turnedPosts: number;
   /** Traversée 2×2 par cette porte, sur la carte habillée. */
   crossing: boolean;
   /** Traversée 2×2 par cette porte, poses retirées (la porte existe-t-elle sans habillage ?). */
   crossingWithoutDressing: boolean;
   /**
-   * L'ouverture ne touche aucune tuile de couronne : l'embouchure n'est pas sur la ligne de l'enceinte
-   * (couloir accolé à la salle sans couronne entre eux). Largeur et cadre n'y sont pas jugés, la traversée si.
+   * Le couloir ne croise pas la ligne d'enceinte (couloir tout entier dans le rectangle), ou seulement sur un
+   * côté non bâti d'une enceinte partielle : largeur et cadre n'y sont pas jugés, la traversée si.
    */
   offEnclosure: boolean;
   ok: boolean;
@@ -291,15 +444,57 @@ function crossingThrough(map: GeneratedMap, clearance: number[][], room: Functio
   return false;
 }
 
+/** Ouverture sur la ligne : indices des tuiles ouvertes reliées aux graines, et indices qui l'arrêtent. */
+export function lineStretch(n: number, seeds: number[], open: (i: number) => boolean): { opening: number[]; stops: number[] } {
+  const inOpening = new Set<number>();
+  const stops = new Set<number>();
+  const stack = seeds.filter(i => open(i));
+  stack.forEach(i => inOpening.add(i));
+  while (stack.length > 0) {
+    const i = stack.pop()!;
+    for (const j of [(i + 1) % n, (i - 1 + n) % n]) {
+      if (inOpening.has(j)) continue;
+      if (open(j)) { inOpening.add(j); stack.push(j); } else stops.add(j);
+    }
+  }
+  return { opening: [...inOpening].sort((a, b) => a - b), stops: [...stops].sort((a, b) => a - b) };
+}
+
+/** Composantes d'indices consécutifs (le pourtour est cyclique). */
+function cyclicComponents(n: number, idx: number[]): number[][] {
+  const set = new Set(idx);
+  const seen = new Set<number>();
+  const out: number[][] = [];
+  for (const i of idx) {
+    if (seen.has(i)) continue;
+    const comp: number[] = [];
+    const stack = [i];
+    seen.add(i);
+    while (stack.length > 0) {
+      const j = stack.pop()!;
+      comp.push(j);
+      for (const m of [(j + 1) % n, (j - 1 + n) % n]) if (set.has(m) && !seen.has(m)) { seen.add(m); stack.push(m); }
+    }
+    out.push(comp);
+  }
+  return out;
+}
+
 /**
- * A5 (NAV-9) : pour chaque salle à enceinte et chaque embouchure de couloir de la salle, l'ouverture
- * (cellules de l'embouchure + tuiles de couronne libres qui la prolongent) fait au moins 3 tuiles, s'étend
- * sur au moins 3 tuiles dans un axe (pas un coin), est bordée sur la couronne par des poteaux de porte, du
- * terrain infranchissable ou un obstacle du semis resté en place (`nature`, compté à part), et laisse passer
- * le héros 2×2 de la salle au couloir. Une embouchure que le héros ne franchit pas déjà sans aucune pose
- * (relief, eau) n'est pas une porte : elle est comptée, pas jugée.
+ * A5 (NAV-9) et B2, sur la ligne d'enceinte (pourtour du rectangle) de chaque salle qui a des murs.
+ * Une porte est l'ouverture de la ligne (tuiles marchables sans pose bloquante, reliées le long de la ligne)
+ * qui contient une cellule d'un couloir de la salle ; une traversée du squelette (tuile réservée chemin ou
+ * spawn) hors de ces ouvertures est jugée aussi (`corridorId` −1). Chaque ouverture fait au moins 3 tuiles,
+ * s'étend sur au moins 3 tuiles dans un axe (pas un coin), est bordée de chaque côté par un poteau de porte
+ * (`gate-post`, rotation 0) ou par du terrain infranchissable — un poteau ordinaire, un mur, un obstacle du
+ * semis ne comptent pas — et laisse passer le héros 2×2 de la salle au couloir. Un couloir que le héros ne
+ * franchit pas déjà sans aucune pose (relief, eau) n'est pas une porte : il est compté, pas jugé.
  */
-export function gateChecks(map: GeneratedMap, onlyRoom?: number): GateCheck[] {
+export function gateChecks(
+  map: GeneratedMap,
+  onlyRoom?: number | ReadonlySet<number>,
+  kindOf: (roomId: number) => EnclosureKind = id => map.architecture?.rooms.find(r => r.id === id)?.enclosure ?? 'complete'
+): GateCheck[] {
   const W = map.width;
   const owner = footprintOwner(map);
   const blockedByPose = (k: number) => {
@@ -309,68 +504,88 @@ export function gateChecks(map: GeneratedMap, onlyRoom?: number): GateCheck[] {
     return footprintCells(def(p), p).some(c => c.cell === 1 && c.y * W + c.x === k);
   };
   const out: GateCheck[] = [];
-  // Clearance réelle (tenue à jour par le moteur) et clearance « sans habillage » : une tuile bloquée par
-  // une pose redevient ce que dit le terrain (le semis n'y est plus). Calculée une fois, à la demande.
   const realClearance = map.tiles.map(r => r.map(t => t.clearance));
   let bareClearance: number[][] | null = null;
   const bare = () => (bareClearance ??= NavigationAnalyzer.computeClearanceField(map.tiles.map(r => r.map(t =>
     t.walkable || (blockedByPose(t.y * W + t.x) && !terrainBlocked(map, t.x, t.y))))));
+  const wanted = (id: number) => onlyRoom === undefined || (typeof onlyRoom === 'number' ? onlyRoom === id : onlyRoom.has(id));
   for (const room of map.rooms) {
-    if ((onlyRoom !== undefined && room.id !== onlyRoom) || !hasEnclosure(map, room)) continue;
-    const rim = new Set(room.rim.map(p => p.y * W + p.x));
+    if (!wanted(room.id) || !hasEnclosure(map, room)) continue;
+    const line = enclosureLine(map, room);
+    const n = line.length;
+    const open = (i: number) => map.tiles[line[i].y][line[i].x].walkable && !blockedByPose(line[i].k);
+    const frameOf = (i: number): FrameKind => {
+      const t = line[i];
+      if (terrainBlocked(map, t.x, t.y)) return 'terrain';
+      const j = owner[t.k];
+      if (j >= 0 && isGatePost(def(map.placements[j]))) return 'gate-post';
+      if (j < 0 && map.tiles[t.y][t.x].prop !== null && !map.tiles[t.y][t.x].walkable) return 'nature';
+      return 'other';
+    };
+    const partial = kindOf(room.id) === 'partial';
+    /**
+     * Juge chaque composante de l'ouverture. Une composante qu'aucune pose ne borde est un passage du terrain,
+     * pas une porte de mur. Enceinte partielle : une composante bordée d'un côté par le semis débouche sur un
+     * côté non bâti — c'est un côté ouvert, pas une porte.
+     */
+    const judge = (seeds: number[]) => {
+      const comps = cyclicComponents(n, lineStretch(n, seeds, open).opening);
+      let width = Infinity;
+      let span = Infinity;
+      let shaped = true;
+      let gates = 0;
+      const frameIdx: number[] = [];
+      for (const comp of comps) {
+        const { stops } = lineStretch(n, comp, open);
+        const kinds = stops.map(frameOf);
+        // Ouverture bordée d'aucune pose : passage du terrain (ou côté non bâti), pas une porte de mur.
+        if (!kinds.some(f => f === 'gate-post' || f === 'other')) continue;
+        if (partial && kinds.includes('nature')) continue;
+        gates++;
+        frameIdx.push(...stops);
+        const xs = comp.map(i => line[i].x);
+        const ys = comp.map(i => line[i].y);
+        const w = comp.length;
+        const sp = Math.max(Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1);
+        width = Math.min(width, w);
+        span = Math.min(span, sp);
+        const turned = stops.filter(i => frameOf(i) === 'gate-post' && map.placements[owner[line[i].k]].rot !== 0).length;
+        if (w < 3 || sp < 3 || turned > 0 || !kinds.every(f => f === 'gate-post' || f === 'terrain')) shaped = false;
+      }
+      const fi = [...new Set(frameIdx)].sort((a, b) => a - b);
+      const turnedPosts = fi.filter(i => frameOf(i) === 'gate-post' && map.placements[owner[line[i].k]].rot !== 0).length;
+      return { comps, gates, width: gates ? width : 0, span: gates ? span : 0, frame: fi.map(frameOf), frameAt: fi.map(i => ({ x: line[i].x, y: line[i].y })), turnedPosts, shaped };
+    };
+    const judged = new Set<number>();
     for (const corridor of map.corridors) {
       for (const mouth of corridor.mouths) {
         if (mouth.roomId !== room.id || mouth.cells.length === 0) continue;
-        const flood = (open: (x: number, y: number) => boolean) => {
-          const opening = new Set<number>();
-          const frameTiles = new Set<number>();
-          const stack: number[] = [];
-          for (const c of mouth.cells) {
-            const k = c.y * W + c.x;
-            if (!opening.has(k)) { opening.add(k); stack.push(k); }
-          }
-          while (stack.length > 0) {
-            const k = stack.pop()!;
-            const x = k % W;
-            const y = (k - x) / W;
-            for (const [dx, dy] of ORTHO) {
-              const nx = x + dx;
-              const ny = y + dy;
-              if (nx < 0 || ny < 0 || nx >= W || ny >= map.height) continue;
-              const nk = ny * W + nx;
-              if (!rim.has(nk) || opening.has(nk)) continue;
-              if (open(nx, ny)) { opening.add(nk); stack.push(nk); } else frameTiles.add(nk);
-            }
-          }
-          return { opening, frameTiles };
-        };
-        const { opening, frameTiles } = flood((x, y) => map.tiles[y][x].walkable && !blockedByPose(y * W + x));
-        const pts = [...opening].map(k => ({ x: k % W, y: Math.floor(k / W) }));
-        const span = Math.max(
-          Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x)) + 1,
-          Math.max(...pts.map(p => p.y)) - Math.min(...pts.map(p => p.y)) + 1
-        );
-        const frame = [...frameTiles].sort((a, b) => a - b).map(k => {
-          const x = k % W;
-          const y = (k - x) / W;
-          if (terrainBlocked(map, x, y)) return 'terrain' as const;
-          const j = owner[k];
-          if (j >= 0 && def(map.placements[j]).tags.includes('gate-post')) return 'gate-post' as const;
-          // Obstacle du semis (arbre, rocher, colonne) laissé en place hors de toute pose.
-          if (j < 0 && map.tiles[y][x].prop !== null && !map.tiles[y][x].walkable) return 'nature' as const;
-          return 'other' as const;
-        });
+        const corr = new Set(corridor.cells.map(c => c.y * W + c.x));
+        const seeds = line.map((t, i) => (corr.has(t.k) ? i : -1)).filter(i => i >= 0);
+        const j = judge(seeds);
+        j.comps.flat().forEach(i => judged.add(i));
         // Aucune pose sur l'embouchure (certaines de ses cellules peuvent être de l'eau ou une falaise :
         // c'est la traversée 2×2 qui juge le passage).
         const mouthOpen = mouth.cells.every(c => !blockedByPose(c.y * W + c.x));
         const crossing = mouthOpen && crossingThrough(map, realClearance, room, corridor);
         const crossingWithoutDressing = crossing || crossingThrough(map, bare(), room, corridor);
-        const frameAt = [...frameTiles].sort((a, b) => a - b).map(k => ({ x: k % W, y: Math.floor(k / W) }));
-        const offEnclosure = frameTiles.size === 0 && [...opening].every(k => !rim.has(k));
-        const shaped = offEnclosure || (opening.size >= 3 && span >= 3 && frame.every(f => f !== 'other'));
-        const ok = !crossingWithoutDressing || (crossing && shaped);
-        out.push({ roomId: room.id, corridorId: corridor.id, width: opening.size, span, frame, frameAt, crossing, crossingWithoutDressing, offEnclosure, ok });
+        // Une pose sur une cellule du couloir qui croise la ligne bouche la porte, quel que soit le reste.
+        const sealed = seeds.some(i => blockedByPose(line[i].k));
+        const offEnclosure = seeds.length === 0 || j.gates === 0;
+        const ok = !crossingWithoutDressing || (crossing && !sealed && (offEnclosure || j.shaped));
+        out.push({ roomId: room.id, corridorId: corridor.id, width: j.width, span: j.span, frame: j.frame, frameAt: j.frameAt, turnedPosts: j.turnedPosts, crossing, crossingWithoutDressing, offEnclosure, ok });
       }
+    }
+    // Traversées du squelette hors des ouvertures des couloirs de la salle.
+    const pathSeeds = line.map((t, i) => ((map.reserved[t.y][t.x] & (RESERVED.PATH | RESERVED.SPAWN)) !== 0 && !judged.has(i) ? i : -1)).filter(i => i >= 0);
+    for (const comp of cyclicComponents(n, lineStretch(n, pathSeeds, open).opening)) {
+      if (comp.some(i => judged.has(i))) continue;
+      comp.forEach(i => judged.add(i));
+      const j = judge(comp);
+      if (j.gates === 0) continue;
+      // Le moteur garde le squelette franchissable : la traversée est celle de ses tuiles, toutes ouvertes.
+      const crossing = comp.length > 0;
+      out.push({ roomId: room.id, corridorId: -1, width: j.width, span: j.span, frame: j.frame, frameAt: j.frameAt, turnedPosts: j.turnedPosts, crossing, crossingWithoutDressing: true, offEnclosure: false, ok: crossing && j.shaped });
     }
   }
   return out;

@@ -8,6 +8,7 @@ import type { SurfaceOptions } from '../../terrain/surface';
 import type { FunctionalRoom, GeneratedMap } from '../../types';
 import type { DressingSession } from '../session';
 import type { Placement } from '../types';
+import { LineTile, Rect, enclosureRect, rectPerimeter } from './audit';
 
 export interface PlaceStats {
   attempts: number;
@@ -20,7 +21,7 @@ export class RoomContext {
   /** Tuiles de la salle et de sa couronne (indices y·W + x). */
   public readonly cells: Set<number>;
   public readonly rim: Set<number>;
-  /** Boîte englobante de la salle et de sa couronne. */
+  /** Boîte d'énumération des candidats. */
   public readonly box: { x0: number; y0: number; x1: number; y1: number };
   /** Cellules des embouchures de couloir de la salle. */
   public readonly mouths: Set<number>;
@@ -32,8 +33,25 @@ export class RoomContext {
    * porte, pas seulement celle que le squelette emprunte.
    */
   public lanes: Set<number>;
-  /** Tuiles de couronne qui bordent une embouchure : réservées aux poteaux de porte. */
-  public gateSlots: Set<number>;
+  /** Rectangle de l'enceinte et son pourtour (ligne d'enceinte, sens horaire depuis le nord-ouest). */
+  public readonly rect: Rect;
+  public readonly line: LineTile[];
+  /** Cellules de toutes les salles, de tous les couloirs (partagées entre contextes). */
+  public cellsOfRooms: Set<number> = new Set();
+  public cellsOfCorridors: Set<number> = new Set();
+  /**
+   * Ouvertures et poteaux de porte prévus sur les lignes des AUTRES salles (carte d'origine) : la ligne de
+   * cette salle ne les bâtit pas.
+   */
+  public foreignOpenings: Set<number> = new Set();
+  public foreignFrames: Set<number> = new Set();
+  /**
+   * Ouvertures et cadres de porte prévus, et lignes d'enceinte de toutes les salles : aucune pièce bloquante
+   * autre qu'un mur n'y va.
+   */
+  public doorTiles: Set<number> = new Set();
+  /** Dernier refus du moteur (diagnostic). */
+  public lastRefusal = '';
 
   constructor(
     public readonly map: GeneratedMap,
@@ -65,14 +83,10 @@ export class RoomContext {
         for (const k of lane) this.lanes.add(k);
       }
     }
-    this.gateSlots = new Set([...this.rim].filter(k => this.neighbours4(k).some(n => this.mouths.has(n))));
-    const all = [...room.cells, ...room.rim];
-    this.box = {
-      x0: Math.min(...all.map(p => p.x)),
-      y0: Math.min(...all.map(p => p.y)),
-      x1: Math.max(...all.map(p => p.x)),
-      y1: Math.max(...all.map(p => p.y))
-    };
+    this.rect = enclosureRect(map, room);
+    this.line = rectPerimeter(this.W, this.rect);
+    // Boîte d'énumération : le rectangle, plus quatre rangées au nord (bâtiments derrière le côté nord).
+    this.box = { x0: this.rect.x0, y0: Math.max(0, this.rect.y0 - 4), x1: this.rect.x1, y1: this.rect.y1 };
   }
 
   /** Sous-graine propre à la salle et à la passe : changer une salle ne décale pas les tirages des autres. */
@@ -84,7 +98,10 @@ export class RoomContext {
   public place(p: Placement): boolean {
     this.stats.attempts++;
     const r = this.session.tryPlace(p);
-    if (!r.ok) this.stats.refusals[r.reason] = (this.stats.refusals[r.reason] ?? 0) + 1;
+    if (!r.ok) {
+      this.stats.refusals[r.reason] = (this.stats.refusals[r.reason] ?? 0) + 1;
+      this.lastRefusal = r.reason;
+    }
     return r.ok;
   }
 
@@ -124,6 +141,15 @@ export class RoomContext {
       }
     }
     return [];
+  }
+
+  /** Tuile strictement à l'intérieur du rectangle, hors autre salle et hors couloir. */
+  public inside(k: number): boolean {
+    const x = k % this.W;
+    const y = (k - x) / this.W;
+    const r = this.rect;
+    if (x <= r.x0 || x >= r.x1 || y <= r.y0 || y >= r.y1) return false;
+    return !this.cellsOfCorridors.has(k) && (this.cells.has(k) || !this.cellsOfRooms.has(k));
   }
 
   public neighbours4(k: number): number[] {

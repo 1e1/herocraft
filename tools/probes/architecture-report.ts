@@ -1,23 +1,31 @@
 /**
- * Sonde H5 — générateur d'architecture v1 ([SPEC-DRS-003]).
+ * Sonde v1.1 — générateur d'architecture ([SPEC-DRS-003]) : enceintes rectangulaires, portes à poteaux de porte,
+ * village sans liseré, variantes de gabarit, types de salle tirés.
  *
  * Usage (racine du dépôt) : npx vite-node tools/probes/architecture-report.ts [--quick]
- * Imprime un rapport Markdown et l'écrit dans tools/probes/reports/h5/architecture-report.md.
- * Mesures : couverture par thème, poses par carte, refus du moteur, étapes qui font échouer les gabarits,
- * composition (ancres, chaînes de mur, couverture d'enceinte, amas), raccords, portes, hauteurs, budget, coût.
+ * Imprime un rapport Markdown et l'écrit dans tools/probes/reports/v2/architecture-report.md, avec un tableau
+ * AVANT (v1, chiffres du rapport tools/probes/reports/h5/architecture-report.md) / APRÈS.
+ * Mesures : couverture par thème et par variante, poses par carte, refus du moteur, étapes qui font échouer les
+ * gabarits, géométrie des enceintes (poteaux, tronçons, angles, alignement), portes, composition, raccords,
+ * hauteurs, budget réuni semis + poses, variété, coût.
  * Graines : s0…s199 en terrasses (défaut), s0…s49 × 4 cataclysmes forcés, s0…s49 en mode organique.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import { kitSourceMeshCount, kitTriangleCount } from '../../src/core/dressing/kit';
+import { legacyBudget } from '../../src/core/dressing/legacy-props';
 import {
   STRONG_THEME_POIS,
   anchorsInRoom,
+  cornerCount,
   def,
   enclosureCoverage,
   gateChecks,
   hasEnclosure,
+  isOrdinaryPost,
   isWallPiece,
+  offRectWalls,
+  straightRuns,
   occlusionViolations,
   oldPropsInRoom,
   orphanSockets,
@@ -70,9 +78,62 @@ const cata = run(CATACLYSMS.flatMap(cataclysm => SEEDS.slice(0, 50).map(seed => 
 const organic = run(SEEDS.slice(0, 50).map(seed => ({ seed, terraceMode: false })));
 const all = [...terr, ...cata];
 
-say('# H5 — générateur d\'architecture v1 : rapport de sonde');
+say('# v1.1 — générateur d\'architecture : rapport de sonde');
 say();
 say(`> Généré par \`npx vite-node tools/probes/architecture-report.ts${QUICK ? ' --quick' : ''}\` le ${new Date().toISOString().slice(0, 10)}. Graines : s0…s${N - 1} en terrasses (défaut), s0…s49 × 4 cataclysmes forcés, s0…s49 en mode organique.`);
+say();
+// ----- Tableau AVANT / APRÈS -----
+const roomsOf = (maps: GeneratedMap[], poi?: string) => maps.flatMap(m => m.rooms.filter(r => !poi || r.poi === poi));
+const strongRooms = (maps: GeneratedMap[]) => maps.flatMap(m => m.rooms.filter(r => (STRONG_THEME_POIS as readonly string[]).includes(r.poi)));
+const share = (rs: { dressing?: string }[], f: (l?: string) => boolean) => rs.filter(r => f(r.dressing)).length / Math.max(1, rs.length);
+const isDressed = (l?: string) => l === 'full' || l === 'reduced';
+const isFull = (l?: string) => l === 'full';
+const wallDefs = terr.flatMap(m => m.placements.map(p => def(p)).filter(isWallPiece));
+const ordinaryPosts = wallDefs.filter(isOrdinaryPost).length;
+const runsAll = terr.flatMap(m => m.rooms.flatMap(r => straightRuns(m, r)));
+const completeCorners = all.flatMap(m => m.rooms.filter(r => hasEnclosure(m, r) && m.architecture!.rooms[r.id].enclosure === 'complete').map(r => cornerCount(m, r.id)));
+const offRect = all.reduce((s, m) => s + m.rooms.reduce((t, r) => t + offRectWalls(m, r).length, 0), 0);
+const gatesV2 = all.flatMap(m => gateChecks(m)).filter(g => g.crossingWithoutDressing && !g.offEnclosure);
+const framesV2 = gatesV2.flatMap(g => g.frame);
+const budgets = all.map(m => legacyBudget(m));
+const POIS6 = ['ROOM_SPAWN', 'ROOM_TREASURE_VAULT', 'ROOM_WORKSHOP_CAMP', 'ROOM_MONSTER_LAIR', 'ROOM_CATACLYSM_EPICENTER', 'ROOM_ANCIENT_SANCTUARY'];
+let minPos = 1;
+for (const poi of POIS6) for (let pos = 0; pos < 6; pos++) minPos = Math.min(minPos, terr.filter(m => m.rooms[pos].poi === poi).length / terr.length);
+const variantShare = new Map<string, { n: number; total: number }>();
+for (const m of terr) for (const r of m.architecture!.rooms) {
+  const v = variantShare.get(r.variant) ?? { n: 0, total: 0 };
+  v.n++;
+  variantShare.set(r.variant, v);
+}
+for (const [id, v] of variantShare) v.total = terr.flatMap(m => m.architecture!.rooms).filter(r => r.theme === id.split('.')[0]).length;
+const minVariant = Math.min(...[...variantShare].filter(([id]) => id.includes('.')).map(([, v]) => v.n / v.total));
+const genT = terr.map(m => m.generationDurationMs);
+const posesT = terr.map(m => m.placements.length);
+say('## 0. Avant / après (s0…s' + (N - 1) + ' en terrasses sauf mention)');
+say();
+say('AVANT = générateur v1 (jalon H5, `GEN_VERSION` 2), chiffres recopiés de [`reports/h5/architecture-report.md`](../h5/architecture-report.md) ; « — » : mesure absente du rapport v1. APRÈS = ce rapport.');
+say();
+say('| Mesure | AVANT (v1) | APRÈS (v1.1) | Cible |');
+say('|---|---|---|---|');
+say(`| Salles à thème fort habillées | 86,8 % | **${pct(share(strongRooms(terr), isDressed), 1)}** | ≥ 92 % |`);
+say(`| … complètes | 60,3 % | **${pct(share(strongRooms(terr), isFull), 1)}** | ≥ 70 % |`);
+say(`| Village habillé | 48,0 % | **${pct(share(roomsOf(terr, 'ROOM_WORKSHOP_CAMP'), isDressed), 1)}** | ≥ 85 % |`);
+say(`| Camp complet | 41,0 % | **${pct(share(roomsOf(terr, 'ROOM_MONSTER_LAIR'), isFull), 1)}** | ≥ 65 % |`);
+say(`| Ruine complète / sanctuaire complet | 89,0 % / 79,0 % | ${pct(share(roomsOf(terr, 'ROOM_TREASURE_VAULT'), isFull), 1)} / ${pct(share(roomsOf(terr, 'ROOM_ANCIENT_SANCTUARY'), isFull), 1)} | — |`);
+say(`| Poteaux ordinaires parmi les pièces d'enceinte | 72,2 % (poteaux de toute sorte) | **${pct(ordinaryPosts, wallDefs.length)}** (${ordinaryPosts} / ${wallDefs.length}) | ≤ 30 % |`);
+say(`| Tronçon droit (par côté du rectangle), longueur moyenne | — (chaînes en escalier : 4,9 tuiles de chaîne) | **${f1(mean(runsAll))}** tuiles (${runsAll.length} tronçons) | ≥ 4 |`);
+say(`| Vrais angles par enceinte complète (toutes graines) | — (5,8 angles par carte, tous thèmes) | **${mean(completeCorners).toFixed(2)}** (${completeCorners.length} enceintes) | ≥ 2 |`);
+say(`| Pièces de mur hors des côtés du rectangle de leur salle | — (pas de rectangle) | **${offRect}** | 0 |`);
+say(`| Portes jugées conformes | 2 590 / 2 590 (cadre « poteau » = tout poteau) | **${gatesV2.filter(g => g.ok).length} / ${gatesV2.length}** | 100 % |`);
+say(`| Cadres de porte : poteau de porte / terrain / semis / autre | 2 869 / 78 / 189 / 0 (poteaux ordinaires comptés « poteau de porte ») | ${framesV2.filter(f => f === 'gate-post').length} / ${framesV2.filter(f => f === 'terrain').length} / ${framesV2.filter(f => f === 'nature').length} / ${framesV2.filter(f => f === 'other').length} | semis et autre : 0 |`);
+say(`| Part minimale d'un type de salle à une position | 0 % (ordre fixe) | **${pct(minPos, 1)}** | ≥ 8 % |`);
+say(`| Part minimale d'une variante dans son thème | — (une variante par thème) | **${pct(minVariant, 1)}** | ≥ 15 % |`);
+say(`| Maillages sources SEMIS + POSES par carte, moyenne / max (toutes graines) | — (semis cloné hors kit à H5 ; poses seules : 19,2 / 25) | **${f1(mean(budgets.map(b => b.kitSourceMeshes)))} / ${Math.max(...budgets.map(b => b.kitSourceMeshes))}** | ≤ 35 |`);
+say(`| Triangles SEMIS + POSES par carte, moyenne / max | — (poses seules : 9 878 / 17 116) | **${Math.round(mean(budgets.map(b => b.triangles)))} / ${Math.max(...budgets.map(b => b.triangles))}** | ≤ 85 000 |`);
+say(`| Poses par carte | 64,9 | ${f1(mean(posesT))} | — |`);
+say(`| Génération complète, moyenne / p95 (ms) | 30,8 / 47,0 | **${f1(mean(genT))} / ${f1(quant(genT, 0.95))}** | ≤ 40 en moyenne |`);
+say();
+say('Le changement de `GEN_VERSION` (2 → 3, types de salle tirés) modifie toutes les cartes : AVANT et APRÈS ne portent pas sur les mêmes cartes, seulement sur les mêmes graines.');
 say();
 say('## 1. Couverture par thème (terrasses, s0…s' + (N - 1) + ')');
 say();
@@ -86,21 +147,37 @@ say('Mode organique (s0…s49, sans objectif de couverture) :');
 say();
 lines.push(...coverageTable(organic));
 say();
+say('Par variante de gabarit (terrasses ; variante tirée par la sous-graine de la salle) :');
+say();
+say('| Variante | enceinte | salles | complète | réduite | nue |');
+say('|---|---|---|---|---|---|');
+{
+  const vs = new Map<string, { kind: string; n: number; full: number; red: number }>();
+  for (const m of terr) for (const r of m.architecture!.rooms) {
+    const v = vs.get(r.variant) ?? { kind: r.enclosure, n: 0, full: 0, red: 0 };
+    v.n++;
+    if (r.level === 'full') v.full++;
+    if (r.level === 'reduced') v.red++;
+    vs.set(r.variant, v);
+  }
+  for (const [id, v] of [...vs].sort()) say(`| ${id} | ${v.kind} | ${v.n} | ${pct(v.full, v.n)} | ${pct(v.red, v.n)} | ${pct(v.n - v.full - v.red, v.n)} |`);
+}
+say();
 
 // Étapes qui font échouer les gabarits
 say('### Pourquoi un gabarit échoue (terrasses)');
 say();
-say('Étape où le gabarit complet puis le réduit ont échoué, par thème (une salle peut échouer au complet puis réussir au réduit).');
+say('Étape où le gabarit complet puis le réduit ont échoué, par variante (une salle peut échouer au complet puis réussir au réduit). `dep/<pièce>/<raison>` et `anchor/<pièce>/<raison>` : pièce essayée sans succès et dernier refus du moteur (`no-candidate` : aucun emplacement candidat après filtres).');
 say();
 const failRows = new Map<string, Map<string, number>>();
-for (const m of terr) for (const r of m.architecture!.rooms) for (const f of r.failures) {
-  const row = failRows.get(r.theme) ?? new Map();
+for (const m of terr) for (const r of m.architecture!.rooms) for (const f of new Set(r.failures)) {
+  const row = failRows.get(r.variant) ?? new Map();
   row.set(f, (row.get(f) ?? 0) + 1);
-  failRows.set(r.theme, row);
+  failRows.set(r.variant, row);
 }
-say('| Thème | échecs (étape : nombre de salles) |');
+say('| Variante | échecs (étape : nombre de salles) |');
 say('|---|---|');
-for (const [theme, row] of [...failRows].sort()) say(`| ${theme} | ${[...row].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} : ${v}`).join(' ; ')} |`);
+for (const [theme, row] of [...failRows].sort()) say(`| ${theme} | ${[...row].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} : ${v}`).join(' ; ')} |`);
 say();
 
 // Poses
@@ -139,13 +216,13 @@ const dressedRooms = all.flatMap(m => m.rooms.filter(r => r.dressing === 'full' 
 const noAnchor = dressedRooms.filter(({ m, r }) => anchorsInRoom(m, r) === 0).length;
 const chains = terr.flatMap(m => wallChains(m));
 const chainLen = chains.map(c => c.tiles);
-const fullEnclosed = all.flatMap(m => m.rooms.filter(r => r.dressing === 'full' && hasEnclosure(m, r)).map(r => enclosureCoverage(m, r)));
+const fullEnclosed = all.flatMap(m => m.rooms.filter(r => r.dressing === 'full' && hasEnclosure(m, r) && m.architecture!.rooms[r.id].enclosure === 'complete').map(r => enclosureCoverage(m, r)));
 const clus = terr.map(m => propClustering(m)).reduce((a, b) => ({ blocking: a.blocking + b.blocking, touching: a.touching + b.touching }));
 say('| Mesure | Valeur | Objectif |');
 say('|---|---|---|');
 say(`| Salles habillées sans ancre dans la salle (toutes graines) | ${noAnchor} / ${dressedRooms.length} | 0 |`);
 say(`| Chaînes de mur (terrasses) : nombre, longueur moyenne en tuiles | ${chains.length}, **${f1(mean(chainLen))}** (médiane ${quant(chainLen, 0.5)}, max ${Math.max(...chainLen)}) | ≥ 3 (état de départ : 1) |`);
-say(`| Couverture de la couronne non réservée, salles complètes à enceinte | moyenne **${pct(mean(fullEnclosed), 1)}**, min ${pct(Math.min(...fullEnclosed), 1)} (${fullEnclosed.length} salles) | ≥ 50 % |`);
+say(`| Couverture de la ligne d'enceinte couvrable, salles complètes à enceinte complète | moyenne **${pct(mean(fullEnclosed), 1)}**, min ${pct(Math.min(...fullEnclosed), 1)} (${fullEnclosed.length} salles) | ≥ 50 % |`);
 say(`| Props bloquants en amas (touchent mur, ancre ou prop) | ${clus.touching} / ${clus.blocking} = **${pct(clus.touching, clus.blocking)}** | ≥ 60 % |`);
 say();
 
@@ -160,19 +237,21 @@ const frames = appl.flatMap(g => g.frame);
 const tallSouth = all.reduce((s, m) => s + tallSouthViolations(m).length, 0);
 const occl = all.reduce((s, m) => s + occlusionViolations(m).length, 0);
 const resv = all.reduce((s, m) => s + reservedViolations(m).length, 0);
-const posts = terr.reduce((s, m) => s + m.placements.filter(p => def(p).tags.includes('post')).length, 0);
+const posts = terr.reduce((s, m) => s + m.placements.filter(p => isOrdinaryPost(def(p))).length, 0);
+const gposts = terr.reduce((s, m) => s + m.placements.filter(p => def(p).tags.includes('gate-post')).length, 0);
 const modules = terr.reduce((s, m) => s + m.placements.filter(p => isWallPiece(def(p)) && !def(p).tags.includes('post')).length, 0);
 const tallWalls = terr.reduce((s, m) => s + m.placements.filter(p => def(p).tags.includes('tall') && isWallPiece(def(p))).length, 0);
 const audit = all.filter(m => DressingGuard.audit(m).length > 0 || m.navRepairs.afterDressing.length > 0).length;
 say('| Mesure (s0…s' + (N - 1) + ' + cataclysmes) | Valeur |');
 say('|---|---|');
 say(`| Sockets orphelins | **${orphans}** |`);
-say(`| Pièces d'enceinte (terrasses) : poteaux / modules et angles | ${posts} / ${modules} (${pct(posts, posts + modules)} de poteaux) |`);
-say(`| Embouchures de salles à enceinte | ${gates.length}, dont ${appl.length} franchissables sans habillage |`);
-say(`| … conformes (≥ 3 tuiles, pas en coin, encadrées, franchissables 2×2) | **${gateOk} / ${appl.length}** |`);
-say(`| … largeur d'ouverture : moyenne, min | ${f1(mean(appl.map(g => g.width)))}, ${Math.min(...appl.map(g => g.width))} |`);
-say(`| … tuiles de couronne qui bordent l'ouverture : poteau de porte / terrain / obstacle du semis / autre | ${frames.filter(f => f === 'gate-post').length} / ${frames.filter(f => f === 'terrain').length} / ${frames.filter(f => f === 'nature').length} / ${frames.filter(f => f === 'other').length} |`);
-say(`| … embouchures hors de la ligne d'enceinte (aucune tuile de couronne autour) | ${appl.filter(g => g.offEnclosure).length} |`);
+say(`| Pièces d'enceinte (terrasses) : poteaux ordinaires / poteaux de porte / modules et angles | ${posts} / ${gposts} / ${modules} (${pct(posts, posts + gposts + modules)} de poteaux ordinaires) |`);
+say(`| Portes (couloirs de la salle et traversées du squelette) des salles à enceinte | ${gates.length}, dont ${appl.length} franchissables sans habillage |`);
+say(`| … conformes (≥ 3 tuiles, pas en coin, poteaux de porte à la rotation 0 ou terrain, franchissables 2×2) | **${gateOk} / ${appl.length}** |`);
+const judgedG = appl.filter(g => !g.offEnclosure);
+say(`| … dont jugées sur la ligne d'enceinte ; largeur d'ouverture moyenne, min | ${judgedG.length} ; ${f1(mean(judgedG.map(g => g.width)))}, ${Math.min(...judgedG.map(g => g.width))} |`);
+say(`| … tuiles de la ligne qui bordent l'ouverture : poteau de porte / terrain / semis / autre | ${frames.filter(f => f === 'gate-post').length} / ${frames.filter(f => f === 'terrain').length} / ${frames.filter(f => f === 'nature').length} / ${frames.filter(f => f === 'other').length} |`);
+say(`| … couloirs qui ne croisent pas une partie bâtie de la ligne (couloir intérieur, côté non bâti d'une enceinte partielle) | ${appl.filter(g => g.offEnclosure).length} |`);
 say(`| Pièces de mur \`.tall\` posées (terrasses) ; au sud du centre | ${tallWalls} ; **${tallSouth}** |`);
 say(`| Pièces > 1,2 avec une tuile protégée dans l'ombre | **${occl}** |`);
 say(`| Cellules bloquées sur tuile réservée (NAV-10) | **${resv}** |`);
@@ -181,11 +260,13 @@ say(`| Anciens props thématiques dans une salle habillée | ${all.reduce((s, m)
 say();
 
 // Budget
-say('## 6. Budget (A7)');
+say('## 6. Budget (A7, B5)');
 say();
 const meshes = all.map(m => kitSourceMeshCount(m.placements));
 const tris = all.map(m => kitTriangleCount(m.placements));
-say(`Maillages sources par carte : moyenne ${f1(mean(meshes))}, max **${Math.max(...meshes)}** (plafond 35). Triangles du kit par carte : moyenne ${Math.round(mean(tris))}, max **${Math.max(...tris)}** (plafond 85 000).`);
+say(`Poses seules — maillages sources par carte : moyenne ${f1(mean(meshes))}, max ${Math.max(...meshes)} ; triangles : moyenne ${Math.round(mean(tris))}, max ${Math.max(...tris)}.`);
+say();
+say(`**Semis + poses (\`legacyBudget\`)** — maillages sources : moyenne **${f1(mean(budgets.map(b => b.kitSourceMeshes)))}**, max **${Math.max(...budgets.map(b => b.kitSourceMeshes))}** (plafond 35) ; triangles : moyenne **${Math.round(mean(budgets.map(b => b.triangles)))}**, max **${Math.max(...budgets.map(b => b.triangles))}** (plafond 85 000) ; cartes hors budget : ${budgets.filter(b => !b.ok).length}. Instances du semis : moyenne ${Math.round(mean(budgets.map(b => b.semisInstances)))}.`);
 say();
 
 // Coût
@@ -204,5 +285,5 @@ say(`Machine : Node ${process.version}, ${process.platform}/${process.arch} ; me
 
 const md = lines.join('\n') + '\n';
 console.log(md);
-mkdirSync('tools/probes/reports/h5', { recursive: true });
-writeFileSync('tools/probes/reports/h5/architecture-report.md', md);
+mkdirSync('tools/probes/reports/v2', { recursive: true });
+writeFileSync('tools/probes/reports/v2/architecture-report.md', md);
