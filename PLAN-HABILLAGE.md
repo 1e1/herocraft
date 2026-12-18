@@ -21,7 +21,9 @@ Ce que ces trois jalons ont changé dans le plan :
 - **Graines** : `genVersion` vaut 2 ; 68 graines par défaut sur 200 donnent une carte différente (salles qui se recouvraient, désormais séparées).
 - **Garde** : elle garantit aussi chaque salle et trace ce qu'elle taille dans `navRepairs`.
 
-Reste ouvert : la décision D1/D2 sur captures (§ 7), et l'aspect du mode organique après H2, non vu à l'écran.
+**Décision de l'utilisateur, le 18/12/2026, sur captures : murs ×0,5 plafonnés à 1,2 unité, héros affiché à 2,5 de haut** (capture `tools/probes/reports/h0/captures/s05-h12-close-char25.png`). D1 et D2 sont donc tranchées (§ 7).
+
+Reste ouvert : l'aspect du mode organique après H2, non vu à l'écran.
 
 ## 1. But
 
@@ -186,8 +188,8 @@ H1, H2 et H4 n'ont aucun fichier en commun et peuvent avancer en parallèle apr�
 
 | # | Décision | Option recommandée | Autre option | Coût de l'autre option |
 |---|---|---|---|---|
-| D1 | Échelle du kit | **×0,5 en plan pour les pièces linéaires** (un module = 2 tuiles), portes par module absent, personnages vers 2,5 de haut, props à ×1. Captures H0 : lisible, avec un effet « maquette » (le héros dépasse les murs). Le mélange murs ×0,5 + props ×1 n'a pas été capturé. | ×1 : mur de 4 tuiles | Ne divise pas les salles de 7 à 11 tuiles ; le héros passe les portes sans aucune marge ; un mur plein le cache entièrement (capture H0) |
-| D2 | Occultation | **Plafond de 1,2 devant du sol jouable** ; la caméra est fixe depuis H2. Captures H0 : à 1,2 le héros est entièrement visible, à 2 il l'est à partir du torse, à 4 il disparaît. | Murs hauts rendus transparents près du héros | Un shader et un draw call de plus, lisibilité moindre sur téléviseur |
+| D1 | Échelle du kit — **tranchée par l'utilisateur** | **×0,5 en plan pour les pièces linéaires** (un module = 2 tuiles), portes par module absent, **héros affiché à 2,5 de haut** (empreinte de collision 2×2 inchangée), props à ×1. Le mélange murs ×0,5 + props ×1 n'a pas été capturé. | ×1 : mur de 4 tuiles | Ne divise pas les salles de 7 à 11 tuiles ; le héros passe les portes sans aucune marge ; un mur plein le cache entièrement (capture H0) |
+| D2 | Occultation — **tranchée par l'utilisateur** | **Murs plafonnés à 1,2** ; la caméra est fixe depuis H2. Captures H0 : à 1,2 le héros est entièrement visible, à 2 il l'est à partir du torse, à 4 il disparaît. | Murs hauts rendus transparents près du héros | Un shader et un draw call de plus, lisibilité moindre sur téléviseur |
 | D3 | Compatibilité des graines | **Engagée par H1** : `genVersion` = 2, 68 graines par défaut sur 200 changent déjà | — | — |
 | D4 | Budget de triangles | **Rester à 100 000**, dont 85 000 pour le kit, en décimant les pièces de plus de 1 000 triangles | Monter à 120 000 | Risque sur Smart TV, non mesuré |
 | D5 | Trous du kit | **Générer en code** palissades, tentes, quais, ponts | Télécharger d'autres packs (Kenney, KayKit Forest Nature) | Demande une autorisation de téléchargement ; un atlas de plus à fusionner |
