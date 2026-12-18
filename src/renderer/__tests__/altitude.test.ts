@@ -14,6 +14,7 @@ import { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { MapGenerator } from '../../core/generator/map-generator';
 import { STRUCTURE_CATALOG } from '../../core/construction/building-system';
 import { GeneratedMap, PlacedBuilding, StructureType } from '../../core/types';
@@ -26,7 +27,7 @@ import {
   tileToWorld
 } from '../../core/terrain/surface';
 import { TerrainMeshBuilder } from '../terrain-mesh';
-import { PATH_RIBBON_LIFT, PATH_RIBBON_TESSELLATION, PROP_SINK_DEPTH, PropMeshMetadata, PropsRenderer } from '../props-mesh';
+import { PATH_RIBBON_LIFT, PATH_RIBBON_TESSELLATION, PROP_SINK_DEPTH, PropsRenderer } from '../props-mesh';
 import { BuildingRenderer } from '../building-renderer';
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => `s${i}`);
@@ -112,6 +113,16 @@ function minY(mesh: AbstractMesh): number {
   return mesh.getHierarchyBoundingVectors(true).min.y;
 }
 
+/** Thin instance n° `index` : centre (x, z) de sa matrice et bas de sa boîte monde (sommets transformés). */
+function instanceAt(mesh: Mesh, index: number): { x: number; z: number; minY: number } {
+  const wm = mesh.thinInstanceGetWorldMatrices()[index];
+  const p = mesh.getVerticesData(VertexBuffer.PositionKind)!;
+  let lo = Infinity;
+  const v = new Vector3();
+  for (let i = 0; i < p.length; i += 3) lo = Math.min(lo, Vector3.TransformCoordinatesFromFloatsToRef(p[i], p[i + 1], p[i + 2], wm, v).y);
+  return { x: wm.m[12], z: wm.m[14], minY: lo };
+}
+
 const isDeep = (m: GeneratedMap, x: number, y: number) => m.tiles[y][x].isWater && !m.tiles[y][x].isShallowWater;
 
 describe.each(MODES)('B2 — le mesh du terrain EST surfaceY (%s)', { timeout: SLOW }, (_name, opts) => {
@@ -191,23 +202,24 @@ describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW 
       const props = new PropsRenderer(scene);
       props.setSurfaceOptions(opts);
       props.renderProps(m);
-      const meshes = props.getPropMeshes();
+      const meshes = props.getPropInstances();
       let expectedCount = 0;
-      for (const row of m.tiles) for (const t of row) if (t.prop && t.prop !== 'FLOWER_CLUSTER' && t.prop !== 'REEDS') expectedCount++;
+      for (const row of m.tiles) for (const t of row) if (t.prop) expectedCount++;
       expect(meshes.length).toBe(expectedCount);
-      for (const mesh of meshes) {
-        const meta = mesh.metadata as PropMeshMetadata;
+      for (const meta of meshes) {
         const c = tileToWorld(m, meta.tileX, meta.tileY);
-        expect(mesh.position.x).toBeCloseTo(c.x, 9);
-        expect(mesh.position.z).toBeCloseTo(c.z, 9);
-        const bottom = minY(mesh);
+        const at = instanceAt(meta.mesh, meta.index);
+        expect(at.x).toBeCloseTo(c.x, 5);
+        expect(at.z).toBeCloseTo(c.z, 5);
+        const bottom = at.minY;
         if (meta.footprint) {
           // marqueur d'objectif : multi-tuiles
           const f = meta.footprint;
           expect(bottom - footprintBaseY(m, f.x, f.y, f.w, f.h, opts), `${m.seed} ${meta.prop}`).toBeGreaterThanOrEqual(-BASE_TOL);
           expect(bottom - footprintBaseY(m, f.x, f.y, f.w, f.h, opts), `${m.seed} ${meta.prop}`).toBeLessThanOrEqual(BASE_TOL);
         } else {
-          const sink = PROP_SINK_DEPTH[meta.prop] ?? 0;
+          const sink = meta.sink;
+          expect(sink).toBeGreaterThanOrEqual(PROP_SINK_DEPTH[meta.prop] ?? 0);
           const d = bottom - surfaceY(m, c.x, c.z, opts) + sink;
           expect(Math.abs(d), `${m.seed} ${meta.prop} (${meta.tileX}, ${meta.tileY}) écart ${d}`).toBeLessThanOrEqual(BASE_TOL);
         }
@@ -231,11 +243,11 @@ describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW 
       expect(pawn.position.z).toBeCloseTo(c.z, 9);
 
       props.renderProps(m);
-      const marker = props.getPropMeshes().find(p => (p.metadata as PropMeshMetadata).prop === 'CAMP_FIRE_SITE');
+      const marker = props.getPropInstances().find(p => p.prop === 'CAMP_FIRE_SITE');
       expect(marker, m.seed).toBeDefined();
       const o = m.objective;
-      expect((marker!.metadata as PropMeshMetadata).footprint).toEqual({ x: o.x, y: o.y, w: o.width, h: o.height });
-      expect(Math.abs(minY(marker!) - footprintBaseY(m, o.x, o.y, o.width, o.height, opts)), m.seed).toBeLessThanOrEqual(BASE_TOL);
+      expect(marker!.footprint).toEqual({ x: o.x, y: o.y, w: o.width, h: o.height });
+      expect(Math.abs(instanceAt(marker!.mesh, marker!.index).minY - footprintBaseY(m, o.x, o.y, o.width, o.height, opts)), m.seed).toBeLessThanOrEqual(BASE_TOL);
       scene.dispose();
     }
   });

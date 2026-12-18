@@ -5,6 +5,12 @@
  * Chaque instance est posée par sa base : bas de la pièce = `footprintBaseY` − `sink`, centrée sur
  * son empreinte (après rotation), tournée par quarts de tour horaires vus de dessus.
  * Repli : kit absent, ou pièce absente du kit → boîte de même empreinte et même hauteur, sans erreur.
+ *
+ * [V1-semis] Le même rendu affiche aussi des instances « libres » (l'ancien semis de `tile.prop`) :
+ * position monde déjà calculée, échelle uniforme. Elles partagent les maillages sources des poses,
+ * donc une pièce déjà utilisée par l'habillage ne coûte aucun draw call de plus.
+ * Les maillages sources sont réutilisés d'un affichage à l'autre (seul leur tampon d'instances change) ;
+ * ceux qui ne servent plus sont détruits.
  */
 import { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -25,17 +31,39 @@ export interface KitSourceMetadata {
   kitSource: string;
   /** true = boîte de repli */
   fallback: boolean;
-  /** Une entrée par thin instance, dans l'ordre des matrices. */
+  /** Une entrée par pose, dans l'ordre des matrices (les poses d'abord). */
   instances: { pieceId: string; placement: Placement }[];
+  /** Instances libres, à la suite des poses dans le tampon de matrices. */
+  loose: KitLooseInstance[];
+}
+
+/** Instance libre : pièce posée par sa base au point monde (x, baseY, z). */
+export interface KitLooseInstance {
+  pieceId: string;
+  x: number;
+  z: number;
+  /** Cote monde du bas de la pièce (enfoncement déjà déduit). */
+  baseY: number;
+  /** Quarts de tour horaires vus de dessus. */
+  rot: number;
+  /** Échelle uniforme (multipliée par l'échelle verticale de variante du kit). */
+  scale: number;
+  /** Donnée de l'appelant (ex. tuile et type de prop). */
+  tag?: unknown;
 }
 
 export interface KitRenderStats {
   sources: number;
+  /** Instances de poses. */
   instances: number;
+  /** Instances libres (semis). */
+  looseInstances: number;
   fallbackSources: number;
   skipped: number;
   triangles: number;
 }
+
+const emptyStats = (): KitRenderStats => ({ sources: 0, instances: 0, looseInstances: 0, fallbackSources: 0, skipped: 0, triangles: 0 });
 
 type Lookup = (id: string) => PieceDef | undefined;
 
@@ -44,11 +72,15 @@ export class KitRenderer {
   private kit: KitData | null = null;
   private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
   private sources: Mesh[] = [];
+  /** Maillages sources par clé de regroupement, réutilisés d'un affichage à l'autre. */
+  private pool = new Map<string, Mesh>();
   private material: StandardMaterial | null = null;
   private fallbackMaterial: StandardMaterial | null = null;
   private meshById = new Map<string, KitMeshEntry>();
-  private last: { map: SurfaceMap; placements: readonly Placement[] } | null = null;
-  private stats: KitRenderStats = { sources: 0, instances: 0, fallbackSources: 0, skipped: 0, triangles: 0 };
+  private map: SurfaceMap | null = null;
+  private placements: readonly Placement[] = [];
+  private loose: readonly KitLooseInstance[] = [];
+  private stats: KitRenderStats = emptyStats();
   private readonly lookup: Lookup;
 
   constructor(scene: Scene, lookup: Lookup = kitPiece) {
@@ -64,9 +96,11 @@ export class KitRenderer {
   public setKit(kit: KitData | null): void {
     this.kit = kit;
     this.meshById = new Map((kit?.index.meshes ?? []).map(m => [m.id, m]));
+    // les sources portent l'ancien matériau ou l'ancienne géométrie : on les refait toutes
+    this.disposeSources();
     this.material?.dispose(false, true);
     this.material = null;
-    if (this.last) this.renderPlacements(this.last.map, this.last.placements);
+    if (this.placements.length > 0 || this.loose.length > 0) this.rebuild();
   }
 
   public getSourceMeshes(): readonly Mesh[] {
@@ -77,58 +111,111 @@ export class KitRenderer {
     return this.stats;
   }
 
+  /** Efface tout : poses, instances libres et maillages sources. */
   public clear(): void {
-    for (const m of this.sources) m.dispose(false, false);
-    this.sources = [];
-    this.last = null;
-    this.stats = { sources: 0, instances: 0, fallbackSources: 0, skipped: 0, triangles: 0 };
+    this.disposeSources();
+    this.map = null;
+    this.placements = [];
+    this.loose = [];
+    this.stats = emptyStats();
   }
 
   /**
-   * Affiche les poses. Remplace l'affichage précédent. Une pose dont la pièce est inconnue du
-   * manifeste est ignorée (comptée dans `stats.skipped`) : sans empreinte, rien à dessiner.
+   * Affiche les poses. Remplace les poses précédentes (les instances libres restent). Une pose dont la
+   * pièce est inconnue du manifeste est ignorée (comptée dans `stats.skipped`) : sans empreinte, rien à dessiner.
    */
   public renderPlacements(map: SurfaceMap, placements: readonly Placement[]): void {
-    this.clear();
-    this.last = { map, placements };
-    // regroupement par maillage source (variantes basse et haute ensemble)
-    const groups = new Map<string, { fallback: boolean; items: { def: PieceDef; p: Placement; scaleY: number }[] }>();
-    for (const p of placements) {
-      const def = this.lookup(p.pieceId);
+    this.map = map;
+    this.placements = placements;
+    this.rebuild();
+  }
+
+  /** Affiche les instances libres. Remplace les précédentes (les poses restent). */
+  public renderLoose(items: readonly KitLooseInstance[]): void {
+    if (items.length === 0 && this.loose.length === 0) return;
+    this.loose = items;
+    this.rebuild();
+  }
+
+  private disposeSources(): void {
+    for (const m of this.pool.values()) m.dispose(false, false);
+    this.pool.clear();
+    this.sources = [];
+  }
+
+  /** Clé de regroupement (maillage source du kit, ou boîte de repli) et échelle verticale de variante. */
+  private sourceOf(def: PieceDef): { key: string; fallback: boolean; scaleY: number } {
+    const r = this.kit?.index.pieces[def.id];
+    const entry = r ? this.meshById.get(r.mesh) : undefined;
+    return entry
+      ? { key: entry.id, fallback: false, scaleY: r!.scaleY }
+      : { key: `fallback:${kitSourceMeshOf(def.id) ?? def.id}`, fallback: true, scaleY: 1 };
+  }
+
+  private rebuild(): void {
+    this.stats = emptyStats();
+    // regroupement par maillage source (variantes basse et haute ensemble), poses puis instances libres
+    type Item = { def: PieceDef; scaleY: number; p?: Placement; l?: KitLooseInstance };
+    const groups = new Map<string, { fallback: boolean; items: Item[] }>();
+    const add = (pieceId: string, item: Omit<Item, 'def' | 'scaleY'>) => {
+      const def = this.lookup(pieceId);
       if (!def) {
         this.stats.skipped++;
-        continue;
+        return;
       }
-      const r = this.kit?.index.pieces[p.pieceId];
-      const entry = r ? this.meshById.get(r.mesh) : undefined;
-      const key = entry ? entry.id : `fallback:${kitSourceMeshOf(def.id) ?? def.id}`;
-      let g = groups.get(key);
-      if (!g) groups.set(key, (g = { fallback: !entry, items: [] }));
-      g.items.push({ def, p, scaleY: entry ? r!.scaleY : 1 });
-    }
+      const src = this.sourceOf(def);
+      let g = groups.get(src.key);
+      if (!g) groups.set(src.key, (g = { fallback: src.fallback, items: [] }));
+      g.items.push({ def, scaleY: src.scaleY, ...item });
+    };
+    for (const p of this.placements) add(p.pieceId, { p });
+    for (const l of this.loose) add(l.pieceId, { l });
 
+    for (const [key, mesh] of this.pool) {
+      if (!groups.has(key)) {
+        mesh.dispose(false, false);
+        this.pool.delete(key);
+      }
+    }
+    this.sources = [];
     const scale = new Vector3();
     const t = new Vector3();
     for (const [key, g] of groups) {
-      const mesh = g.fallback ? this.createFallbackSource(key) : this.createSource(this.meshById.get(key)!);
-      const meta: KitSourceMetadata = { kitSource: key, fallback: g.fallback, instances: [] };
+      let mesh = this.pool.get(key);
+      if (!mesh) {
+        mesh = g.fallback ? this.createFallbackSource(key) : this.createSource(this.meshById.get(key)!);
+        this.pool.set(key, mesh);
+      }
+      const meta: KitSourceMetadata = { kitSource: key, fallback: g.fallback, instances: [], loose: [] };
       const buf = new Float32Array(16 * g.items.length);
-      g.items.forEach(({ def, p, scaleY }, i) => {
-        const fp = rotatedFootprint(def, p.rot);
-        const c = footprintCenterWorld(map, p.x, p.y, fp.w, fp.h);
-        const base = footprintBaseY(map, p.x, p.y, fp.w, fp.h, this.surface) - def.sink;
-        if (g.fallback) scale.set(def.footprint.w, def.height + def.sink, def.footprint.h);
-        else scale.set(1, scaleY, 1);
-        t.set(c.x, base, c.z);
+      g.items.forEach(({ def, p, l, scaleY }, i) => {
+        let rot: number;
+        if (p) {
+          const fp = rotatedFootprint(def, p.rot);
+          const c = footprintCenterWorld(this.map!, p.x, p.y, fp.w, fp.h);
+          const base = footprintBaseY(this.map!, p.x, p.y, fp.w, fp.h, this.surface) - def.sink;
+          if (g.fallback) scale.set(def.footprint.w, def.height + def.sink, def.footprint.h);
+          else scale.set(1, scaleY, 1);
+          t.set(c.x, base, c.z);
+          rot = p.rot;
+          meta.instances.push({ pieceId: p.pieceId, placement: p });
+        } else {
+          const s = l!.scale;
+          if (g.fallback) scale.set(def.footprint.w * s, (def.height + def.sink) * s, def.footprint.h * s);
+          else scale.set(s, s * scaleY, s);
+          t.set(l!.x, l!.baseY, l!.z);
+          rot = l!.rot;
+          meta.loose.push(l!);
+        }
         // quart de tour horaire vu de dessus = +π/2 autour de y dans le repère main gauche de Babylon
-        Matrix.ComposeToRef(scale, Quaternion.RotationYawPitchRoll((p.rot * Math.PI) / 2, 0, 0), t, TMP).copyToArray(buf, i * 16);
-        meta.instances.push({ pieceId: p.pieceId, placement: p });
+        Matrix.ComposeToRef(scale, Quaternion.RotationYawPitchRoll((rot * Math.PI) / 2, 0, 0), t, TMP).copyToArray(buf, i * 16);
       });
       mesh.thinInstanceSetBuffer('matrix', buf, 16, true);
       mesh.thinInstanceRefreshBoundingInfo(false);
       mesh.metadata = meta;
       this.sources.push(mesh);
-      this.stats.instances += g.items.length;
+      this.stats.instances += meta.instances.length;
+      this.stats.looseInstances += meta.loose.length;
       this.stats.triangles += (mesh.getTotalIndices() / 3) * g.items.length;
       if (g.fallback) this.stats.fallbackSources++;
     }

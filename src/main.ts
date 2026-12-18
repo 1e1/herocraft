@@ -290,6 +290,8 @@ canvas.addEventListener('pointerdown', (evt) => {
     const placed = BuildingSystem.placeBuilding(state.selectedStructure, clickedCoord.x, clickedCoord.y, currentMap);
     if (placed) {
       dioramaScene.getBuildingRenderer().renderBuilding(placed, currentMap);
+      // la pose peut changer tile.prop (palissade) : le semis se met à jour, sans rien recréer
+      dioramaScene.refreshProps();
 
       const hudPath = document.getElementById('hud-path-time');
       if (hudPath) {

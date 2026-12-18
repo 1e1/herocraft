@@ -18,6 +18,7 @@ import { BuildingRenderer } from './building-renderer';
 import { KitRenderer } from './kit/kit-renderer';
 import { fetchKit } from './kit/kit-data';
 import { HERO_CHARACTER_PATH, loadHeroCharacter } from './hero-character';
+import { MapObjectRenderers, loadMapObjects, refreshMapProps } from './map-objects';
 
 export class DioramaScene {
   private engine: Engine;
@@ -29,6 +30,7 @@ export class DioramaScene {
   private kitRenderer: KitRenderer;
   private kitRequested = false;
   private currentMap: GeneratedMap | null = null;
+  private currentMode: DisplayMode = 'BOTW_DIORAMA';
   private canvas: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -57,9 +59,10 @@ export class DioramaScene {
     this.camera = createDioramaCamera(this.scene);
     this.setFreeCamera(DEBUG_FREE_CAMERA_DEFAULT);
 
-    this.propsRenderer = new PropsRenderer(this.scene);
-    this.buildingRenderer = new BuildingRenderer(this.scene);
     this.kitRenderer = new KitRenderer(this.scene);
+    // [V1-semis] le semis passe par le même rendu du kit que les poses : maillages sources partagés
+    this.propsRenderer = new PropsRenderer(this.scene, this.kitRenderer);
+    this.buildingRenderer = new BuildingRenderer(this.scene);
 
     // Personnage du héros, chargé une fois ; en cas d'échec le pion procédural reste affiché.
     loadHeroCharacter(this.scene, new URL(HERO_CHARACTER_PATH, document.baseURI).href)
@@ -90,37 +93,35 @@ export class DioramaScene {
     surface: SurfaceOptions = DEFAULT_SURFACE_OPTIONS
   ): void {
     this.currentMap = mapData;
-    // Une seule source de mode et de paliers pour le terrain et tous les objets.
-    this.propsRenderer.setSurfaceOptions(surface);
-    this.buildingRenderer.setSurfaceOptions(surface);
-    this.kitRenderer.setSurfaceOptions(surface);
+    this.currentMode = mode;
 
     // Nettoyage ancien maillage
     if (this.currentTerrainMesh) {
       this.currentTerrainMesh.dispose();
       this.currentTerrainMesh = null;
     }
-    this.propsRenderer.clear();
-    this.buildingRenderer.clear();
-    this.kitRenderer.clear();
-
     // Construction du nouveau diorama
     this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(this.scene, mapData, mode, surface);
+    loadMapObjects(this.objects(), mapData, mode, surface);
 
-    // Si on est en mode BotW standard, on affiche la végétation et les accessoires
-    if (mode === 'BOTW_DIORAMA') {
-      this.propsRenderer.renderProps(mapData);
-    }
-
-    // [H4] Habillage du kit : boîtes de repli tant que le kit n'est pas chargé (chargé à la première pose)
-    this.kitRenderer.renderPlacements(mapData, mapData.placements);
-    if (mapData.placements.length > 0 && !this.kitRequested) {
+    // Kit chargé une fois, au premier affichage : poses et semis passent en boîtes de repli d'ici là
+    if (!this.kitRequested) {
       this.kitRequested = true;
       void fetchKit(new URL('kit/', document.baseURI).href).then(kit => this.kitRenderer.setKit(kit));
     }
+  }
 
-    // Affichage du héros 2x2 à sa position de spawn
-    this.propsRenderer.renderHeroPawn(mapData.heroSpawn.x, mapData.heroSpawn.y, mapData);
+  /**
+   * [V1-semis] Réaffiche le semis de la carte courante après un changement de `tile.prop` en jeu
+   * (pose d'un bâtiment par le joueur…), sans recréer ni maillage source encore utile ni matériau.
+   */
+  public refreshProps(): void {
+    if (!this.currentMap || this.currentMode !== 'BOTW_DIORAMA') return;
+    refreshMapProps(this.objects(), this.currentMap);
+  }
+
+  private objects(): MapObjectRenderers {
+    return { props: this.propsRenderer, kit: this.kitRenderer, buildings: this.buildingRenderer };
   }
 
   public getPropsRenderer(): PropsRenderer {

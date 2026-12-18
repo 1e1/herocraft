@@ -5,8 +5,9 @@ import { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { Color3 } from '@babylonjs/core/Maths/math.color';
+import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import '@babylonjs/core/Meshes/thinInstanceMesh';
 import { GeneratedMap, PropType } from '../core/types';
 import {
   DEFAULT_SURFACE_OPTIONS,
@@ -16,18 +17,26 @@ import {
   tileToWorld,
   tileTopY
 } from '../core/terrain/surface';
+import { LEGACY_PROP_SINK, LegacyProcedural, legacyPropPoses } from '../core/dressing/legacy-props';
 import { COMMON_COLORS } from './palette';
 import type { HeroCharacter } from './hero-character';
+import { KitLooseInstance, KitRenderer, KitSourceMetadata } from './kit/kit-renderer';
+
+const WHITE = new Color4(1, 1, 1, 1);
+
+/** Remplace les thin instances d'un maillage ; sans instance, le maillage est masqué (sinon Babylon dessinerait l'original). */
+function setThinMatrices(mesh: Mesh, matrices: Float32Array, colors?: Float32Array): void {
+  mesh.thinInstanceSetBuffer('matrix', matrices.length ? matrices : null, 16, true);
+  if (colors) mesh.thinInstanceSetBuffer('color', colors.length ? colors : null, 4, true);
+  mesh.setEnabled(matrices.length > 0);
+  if (matrices.length) mesh.thinInstanceRefreshBoundingInfo(false);
+}
 
 /**
  * Pièces volontairement enfoncées sous la surface (profondeur en unités monde, mesurée à la base).
- * Les rochers et filons sont des octaèdres : posés sur leur pointe, ils paraîtraient en équilibre.
+ * Source : la table du semis (`LEGACY_PROP_SINK`) ; une pièce du kit peut s'enfoncer davantage (son `sink`).
  */
-export const PROP_SINK_DEPTH: Partial<Record<PropType, number>> = {
-  BOULDER: 0.1,
-  ORE_VEIN_IRON: 0.15,
-  ORE_VEIN_GOLD: 0.15
-};
+export const PROP_SINK_DEPTH: Partial<Record<PropType, number>> = LEGACY_PROP_SINK;
 
 /** Hauteur de l'axe du ruban de chemin au-dessus de la base du héros 2×2. */
 export const PATH_RIBBON_LIFT = 0.22;
@@ -45,6 +54,27 @@ export interface PropMeshMetadata {
   footprint?: { x: number; y: number; w: number; h: number };
 }
 
+/** Une instance du semis : quel maillage source la porte, à quel rang de son tampon de matrices. */
+export interface PropInstanceInfo extends PropMeshMetadata {
+  mesh: Mesh;
+  index: number;
+  /** Pièce du kit, ou null pour un gabarit procédural. */
+  pieceId: string | null;
+  /** Profondeur de la base sous la cote de pose (surface, ou empreinte de l'objectif). */
+  sink: number;
+}
+
+/** Métadonnées d'un maillage source procédural du semis. */
+export interface PropProceduralMetadata {
+  procedural: LegacyProcedural;
+  instances: PropMeshMetadata[];
+}
+
+const ORE_COLORS: Partial<Record<PropType, Color4>> = {
+  ORE_VEIN_IRON: Color4.FromHexString('#94a3b8ff'),
+  ORE_VEIN_GOLD: Color4.FromHexString('#facc15ff')
+};
+
 /** Recale la géométrie pour que le pivot soit au bas de la boîte englobante (Y local = 0). */
 export function sitOnBase(mesh: Mesh): Mesh {
   mesh.refreshBoundingInfo();
@@ -56,7 +86,13 @@ export function sitOnBase(mesh: Mesh): Mesh {
 
 export class PropsRenderer {
   private scene: Scene;
-  private spawnedMeshes: Mesh[] = [];
+  /** Rendu du kit qui porte le semis (partagé avec les poses d'habillage dans DioramaScene). */
+  private kitRenderer: KitRenderer;
+  /** Gabarits procéduraux (filons, balise d'objectif) : créés une fois, puis seul leur tampon change. */
+  private procedural = new Map<LegacyProcedural, Mesh>();
+  private proceduralMaterials: StandardMaterial[] = [];
+  /** Props affichés, dans l'ordre des tuiles (tag des instances libres, ou rang procédural). */
+  private shown: { info: Omit<PropInstanceInfo, 'mesh' | 'index'>; tag?: object; kind?: LegacyProcedural; rank?: number }[] = [];
   /** Héros affiché : le personnage s'il est chargé, sinon le pion procédural. Créé une fois, déplacé ensuite. */
   private heroPawn: Mesh | null = null;
   private proceduralPawn: Mesh | null = null;
@@ -65,8 +101,10 @@ export class PropsRenderer {
   private pathMesh: Mesh | null = null;
   private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
 
-  constructor(scene: Scene) {
+  /** Sans `kitRenderer`, le semis a son propre rendu du kit (kit absent : boîtes de repli). */
+  constructor(scene: Scene, kitRenderer?: KitRenderer) {
     this.scene = scene;
+    this.kitRenderer = kitRenderer ?? new KitRenderer(scene);
   }
 
   /** Mode et paliers du terrain courant (fournis par DioramaScene). */
@@ -74,8 +112,34 @@ export class PropsRenderer {
     this.surface = { ...opts };
   }
 
+  public getKitRenderer(): KitRenderer {
+    return this.kitRenderer;
+  }
+
+  /** Maillages sources qui portent au moins une instance du semis (kit et gabarits procéduraux). */
   public getPropMeshes(): readonly Mesh[] {
-    return this.spawnedMeshes;
+    return [...new Set(this.getPropInstances().map(i => i.mesh))];
+  }
+
+  /**
+   * Une entrée par prop affiché, dans l'ordre des tuiles. Résolue à l'appel : le rendu du kit refait
+   * ses tampons quand les poses changent ou que le kit arrive (rang et maillage peuvent changer).
+   */
+  public getPropInstances(): PropInstanceInfo[] {
+    const looseAt = new Map<unknown, { mesh: Mesh; index: number }>();
+    for (const src of this.kitRenderer.getSourceMeshes()) {
+      const meta = src.metadata as KitSourceMetadata;
+      meta.loose.forEach((l, i) => looseAt.set(l.tag, { mesh: src, index: meta.instances.length + i }));
+    }
+    const out: PropInstanceInfo[] = [];
+    for (const s of this.shown) {
+      if (s.kind) out.push({ ...s.info, mesh: this.procedural.get(s.kind)!, index: s.rank! });
+      else {
+        const at = looseAt.get(s.tag);
+        if (at) out.push({ ...s.info, ...at }); // absent seulement si la pièce est inconnue du manifeste
+      }
+    }
+    return out;
   }
 
   public getHeroPawn(): Mesh | null {
@@ -87,10 +151,9 @@ export class PropsRenderer {
   }
 
   public clear(): void {
-    for (const m of this.spawnedMeshes) {
-      m.dispose();
-    }
-    this.spawnedMeshes = [];
+    this.shown = [];
+    this.kitRenderer.renderLoose([]);
+    for (const m of this.procedural.values()) setThinMatrices(m, new Float32Array(0));
     // Le héros n'est pas détruit : il est replacé par le prochain renderHeroPawn.
     if (this.pathMesh) {
       this.pathMesh.dispose();
@@ -99,204 +162,79 @@ export class PropsRenderer {
   }
 
   /**
-   * Crée et instancie les modèles 3D pour la végétation, rochers et ruines
+   * [V1-semis] Affiche l'ancien semis (`tile.prop`, vérité du jeu) par les pièces du kit en thin
+   * instances (table `LEGACY_PROP_VISUALS`), et les filons et la balise d'objectif par deux gabarits
+   * procéduraux, eux aussi en thin instances. Remplace l'affichage précédent ; aucun maillage n'est
+   * cloné, aucun matériau recréé. `hidden` masque des tuiles (empreintes de bâtiments posés).
    */
-  public renderProps(mapData: GeneratedMap): void {
-    const width = mapData.width;
-    const height = mapData.height;
+  public renderProps(mapData: GeneratedMap, hidden?: (x: number, y: number) => boolean): void {
+    const poses = legacyPropPoses(mapData, hidden);
+    const loose: KitLooseInstance[] = [];
+    const proc = new Map<LegacyProcedural, { matrices: number[]; colors: number[]; meta: PropMeshMetadata[] }>();
+    const o = mapData.objective;
+    this.shown = [];
 
-    // Matériaux partagés
-    const trunkMat = new StandardMaterial('trunkMat', this.scene);
-    trunkMat.diffuseColor = Color3.FromHexString('#5c3a21');
-
-    const foliageGreenMat = new StandardMaterial('foliageGreen', this.scene);
-    foliageGreenMat.diffuseColor = Color3.FromHexString('#4a8f29');
-
-    const foliageAutumnMat = new StandardMaterial('foliageAutumn', this.scene);
-    foliageAutumnMat.diffuseColor = Color3.FromHexString('#d9531e');
-
-    const foliagePineMat = new StandardMaterial('foliagePine', this.scene);
-    foliagePineMat.diffuseColor = Color3.FromHexString('#255431');
-
-    const rockMat = new StandardMaterial('rockMat', this.scene);
-    rockMat.diffuseColor = Color3.FromHexString('#6b6770');
-
-    const ruinMat = new StandardMaterial('ruinMat', this.scene);
-    ruinMat.diffuseColor = Color3.FromHexString('#c2b8a3');
-
-    // Modèles de base (gabarits)
-    // Gabarits : pivot à la base (sitOnBase), enfants placés depuis la base.
-    const baseDeciduous = sitOnBase(MeshBuilder.CreateCylinder('base_deciduous_trunk', { height: 0.6, diameter: 0.2 }, this.scene));
-    baseDeciduous.material = trunkMat;
-    const foliageSphere = MeshBuilder.CreateSphere('foliage_sphere', { diameter: 0.85, segments: 4 }, this.scene);
-    foliageSphere.position.y = 0.85;
-    foliageSphere.parent = baseDeciduous;
-    foliageSphere.material = foliageGreenMat;
-    baseDeciduous.setEnabled(false);
-
-    const basePine = sitOnBase(MeshBuilder.CreateCylinder('base_pine_trunk', { height: 0.5, diameter: 0.16 }, this.scene));
-    basePine.material = trunkMat;
-    const pineCone = MeshBuilder.CreateCylinder('pine_cone', { height: 1.1, diameterTop: 0.05, diameterBottom: 0.8, tessellation: 5 }, this.scene);
-    pineCone.position.y = 0.9;
-    pineCone.parent = basePine;
-    pineCone.material = foliagePineMat;
-    basePine.setEnabled(false);
-
-    const baseRock = sitOnBase(MeshBuilder.CreatePolyhedron('base_rock', { type: 1, size: 0.35 }, this.scene));
-    baseRock.material = rockMat;
-    baseRock.setEnabled(false);
-
-    const baseRuin = sitOnBase(MeshBuilder.CreateCylinder('base_ruin', { height: 1.0, diameter: 0.35, tessellation: 6 }, this.scene));
-    baseRuin.material = ruinMat;
-    baseRuin.setEnabled(false);
-
-    // [SPEC-PRP-001] Nouveaux gabarits interactifs et destructibles
-    const barrelMat = new StandardMaterial('barrelMat', this.scene);
-    barrelMat.diffuseColor = Color3.FromHexString('#78350f');
-    const baseBarrel = sitOnBase(MeshBuilder.CreateCylinder('base_barrel', { height: 0.5, diameter: 0.38, tessellation: 8 }, this.scene));
-    baseBarrel.material = barrelMat;
-    baseBarrel.setEnabled(false);
-
-    const crateMat = new StandardMaterial('crateMat', this.scene);
-    crateMat.diffuseColor = Color3.FromHexString('#92400e');
-    const baseCrate = sitOnBase(MeshBuilder.CreateBox('base_crate', { size: 0.42 }, this.scene));
-    baseCrate.material = crateMat;
-    baseCrate.setEnabled(false);
-
-    const chestMat = new StandardMaterial('chestMat', this.scene);
-    chestMat.diffuseColor = Color3.FromHexString('#d97706');
-    chestMat.emissiveColor = new Color3(0.2, 0.15, 0.05);
-    const baseChest = sitOnBase(MeshBuilder.CreateBox('base_chest', { width: 0.6, height: 0.4, depth: 0.4 }, this.scene));
-    baseChest.material = chestMat;
-    baseChest.setEnabled(false);
-
-    const altarMat = new StandardMaterial('altarMat', this.scene);
-    altarMat.diffuseColor = Color3.FromHexString('#64748b');
-    const baseAltar = sitOnBase(MeshBuilder.CreateCylinder('base_altar', { height: 0.5, diameter: 0.7, tessellation: 8 }, this.scene));
-    baseAltar.material = altarMat;
-    const altarGem = MeshBuilder.CreateSphere('altar_gem', { diameter: 0.3, segments: 6 }, this.scene);
-    altarGem.position.y = 0.7;
-    altarGem.parent = baseAltar;
-    const gemMat = new StandardMaterial('gemMat', this.scene);
-    gemMat.diffuseColor = Color3.FromHexString('#06b6d4');
-    gemMat.emissiveColor = new Color3(0.1, 0.5, 0.8);
-    altarGem.material = gemMat;
-    baseAltar.setEnabled(false);
-
-    const totemMat = new StandardMaterial('totemMat', this.scene);
-    totemMat.diffuseColor = Color3.FromHexString('#b91c1c');
-    totemMat.emissiveColor = new Color3(0.3, 0.05, 0.05);
-    const baseTotem = sitOnBase(MeshBuilder.CreateCylinder('base_totem', { height: 1.2, diameter: 0.18 }, this.scene));
-    baseTotem.material = totemMat;
-    const skull = MeshBuilder.CreateSphere('totem_skull', { diameter: 0.35, segments: 6 }, this.scene);
-    skull.position.y = 1.3;
-    skull.parent = baseTotem;
-    baseTotem.setEnabled(false);
-
-    const barricadeMat = new StandardMaterial('barricadeMat', this.scene);
-    barricadeMat.diffuseColor = Color3.FromHexString('#451a03');
-    const baseBarricade = sitOnBase(MeshBuilder.CreateBox('base_barricade', { width: 0.85, height: 0.6, depth: 0.25 }, this.scene));
-    baseBarricade.material = barricadeMat;
-    baseBarricade.setEnabled(false);
-
-    const ironMat = new StandardMaterial('ironMat', this.scene);
-    ironMat.diffuseColor = Color3.FromHexString('#94a3b8');
-    ironMat.specularColor = new Color3(0.4, 0.4, 0.4);
-    const baseIron = sitOnBase(MeshBuilder.CreatePolyhedron('base_iron', { type: 1, size: 0.38 }, this.scene));
-    baseIron.material = ironMat;
-    baseIron.setEnabled(false);
-
-    const goldMat = new StandardMaterial('goldOreMat', this.scene);
-    goldMat.diffuseColor = Color3.FromHexString('#facc15');
-    goldMat.emissiveColor = new Color3(0.25, 0.2, 0.02);
-    const baseGold = sitOnBase(MeshBuilder.CreatePolyhedron('base_gold', { type: 1, size: 0.38 }, this.scene));
-    baseGold.material = goldMat;
-    baseGold.setEnabled(false);
-
-    // Parcours des tuiles
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const tile = mapData.tiles[y][x];
-        const prop = tile.prop;
-        if (!prop || prop === 'FLOWER_CLUSTER' || prop === 'REEDS') continue;
-
-        const center = tileToWorld(mapData, x, y);
-        // Objet d'une tuile : base à la surface au centre de la tuile, moins l'enfoncement déclaré.
-        let posY = tileTopY(mapData, x, y, this.surface) - (PROP_SINK_DEPTH[prop] ?? 0);
-        const metadata: PropMeshMetadata = { tileX: x, tileY: y, prop };
-
-        let instance: Mesh | null = null;
-
-        if (prop === 'TREE_DECIDUOUS') {
-          instance = baseDeciduous.clone(`tree_${x}_${y}`);
-          const s = 0.8 + (x * 7 + y * 13) % 5 * 0.1;
-          instance.scaling.set(s, s, s);
-        } else if (prop === 'TREE_AUTUMN') {
-          instance = baseDeciduous.clone(`tree_aut_${x}_${y}`);
-          const child = instance.getChildren()[0] as Mesh;
-          if (child) child.material = foliageAutumnMat;
-          const s = 0.85 + (x * 3 + y * 11) % 4 * 0.1;
-          instance.scaling.set(s, s, s);
-        } else if (prop === 'TREE_PINE') {
-          instance = basePine.clone(`pine_${x}_${y}`);
-          const s = 0.75 + (x * 5 + y * 17) % 6 * 0.1;
-          instance.scaling.set(s, s, s);
-        } else if (prop === 'BOULDER') {
-          instance = baseRock.clone(`rock_${x}_${y}`);
-          const s = 0.7 + (x * 9 + y * 23) % 5 * 0.15;
-          instance.scaling.set(s * 1.2, s * 0.8, s);
-        } else if (prop === 'RUIN_COLUMN') {
-          instance = baseRuin.clone(`ruin_${x}_${y}`);
-        } else if (prop === 'BARREL') {
-          instance = baseBarrel.clone(`barrel_${x}_${y}`);
-        } else if (prop === 'CRATE') {
-          instance = baseCrate.clone(`crate_${x}_${y}`);
-        } else if (prop === 'TREASURE_CHEST') {
-          instance = baseChest.clone(`chest_${x}_${y}`);
-        } else if (prop === 'RUNIC_ALTAR') {
-          instance = baseAltar.clone(`altar_${x}_${y}`);
-        } else if (prop === 'MONSTER_TOTEM') {
-          instance = baseTotem.clone(`totem_${x}_${y}`);
-        } else if (prop === 'MONSTER_BARRICADE') {
-          instance = baseBarricade.clone(`barricade_${x}_${y}`);
-        } else if (prop === 'ORE_VEIN_IRON') {
-          instance = baseIron.clone(`iron_${x}_${y}`);
-        } else if (prop === 'ORE_VEIN_GOLD') {
-          instance = baseGold.clone(`gold_${x}_${y}`);
-        } else if (prop === 'CAMP_FIRE_SITE') {
-          // Balise visuelle de l'objectif de mission
-          instance = sitOnBase(MeshBuilder.CreateCylinder(`camp_${x}_${y}`, { height: 0.3, diameter: 1.8, tessellation: 8 }, this.scene));
-          // Objet multi-tuiles : base = la plus haute tuile de l'empreinte de l'objectif.
-          const o = mapData.objective;
-          metadata.footprint = { x: o.x, y: o.y, w: o.width, h: o.height };
-          posY = footprintBaseY(mapData, o.x, o.y, o.width, o.height, this.surface);
-          const campMat = new StandardMaterial('campMat', this.scene);
-          campMat.diffuseColor = COMMON_COLORS.OBJECTIVE_COLOR;
-          campMat.emissiveColor = new Color3(0.4, 0.1, 0.1);
-          instance.material = campMat;
-        }
-
-        if (instance) {
-          instance.setEnabled(true);
-          instance.metadata = metadata;
-          instance.position.set(center.x, posY, center.z);
-          this.spawnedMeshes.push(instance);
-        }
+    for (const p of poses) {
+      const c = tileToWorld(mapData, p.x, p.y);
+      const meta: PropMeshMetadata = { tileX: p.x, tileY: p.y, prop: p.prop };
+      if (p.pieceId) {
+        const baseY = tileTopY(mapData, p.x, p.y, this.surface) - p.sink;
+        const tag = { tileX: p.x, tileY: p.y };
+        loose.push({ pieceId: p.pieceId, x: c.x, z: c.z, baseY, rot: p.rot, scale: p.scale, tag });
+        this.shown.push({ info: { ...meta, pieceId: p.pieceId, sink: p.sink }, tag });
+        continue;
       }
+      const kind = p.procedural!;
+      let baseY: number;
+      if (kind === 'objective') {
+        // Objet multi-tuiles : base = la plus haute tuile de l'empreinte de l'objectif.
+        meta.footprint = { x: o.x, y: o.y, w: o.width, h: o.height };
+        baseY = footprintBaseY(mapData, o.x, o.y, o.width, o.height, this.surface) - p.sink;
+      } else {
+        baseY = tileTopY(mapData, p.x, p.y, this.surface) - p.sink;
+      }
+      let g = proc.get(kind);
+      if (!g) proc.set(kind, (g = { matrices: [], colors: [], meta: [] }));
+      Matrix.Translation(c.x, baseY, c.z).copyToArray(g.matrices, g.matrices.length);
+      const col = ORE_COLORS[p.prop] ?? WHITE;
+      g.colors.push(col.r, col.g, col.b, col.a);
+      this.shown.push({ info: { ...meta, pieceId: null, sink: p.sink }, kind, rank: g.meta.length });
+      g.meta.push(meta);
     }
 
-    baseDeciduous.dispose();
-    basePine.dispose();
-    baseRock.dispose();
-    baseRuin.dispose();
-    baseBarrel.dispose();
-    baseCrate.dispose();
-    baseChest.dispose();
-    baseAltar.dispose();
-    baseTotem.dispose();
-    baseBarricade.dispose();
-    baseIron.dispose();
-    baseGold.dispose();
+    this.kitRenderer.renderLoose(loose);
+
+    for (const kind of ['ore', 'objective'] as LegacyProcedural[]) {
+      const g = proc.get(kind);
+      if (!g && !this.procedural.has(kind)) continue;
+      const mesh = this.proceduralSource(kind);
+      setThinMatrices(mesh, new Float32Array(g?.matrices ?? []), g ? new Float32Array(g.colors) : undefined);
+      mesh.metadata = { procedural: kind, instances: g?.meta ?? [] } satisfies PropProceduralMetadata;
+    }
+  }
+
+  /** Gabarit procédural, créé à la première demande avec son matériau, puis réutilisé. */
+  private proceduralSource(kind: LegacyProcedural): Mesh {
+    const existing = this.procedural.get(kind);
+    if (existing) return existing;
+    const mat = new StandardMaterial(`semis_${kind}_mat`, this.scene);
+    let mesh: Mesh;
+    if (kind === 'ore') {
+      // octaèdre ; la couleur (fer, or) vient du tampon de couleurs par instance
+      mesh = sitOnBase(MeshBuilder.CreatePolyhedron('semis_ore', { type: 1, size: 0.38 }, this.scene));
+      mat.diffuseColor = Color3.White();
+      mat.specularColor = new Color3(0.3, 0.3, 0.3);
+    } else {
+      // Balise visuelle de l'objectif de mission
+      mesh = sitOnBase(MeshBuilder.CreateCylinder('semis_objective', { height: 0.3, diameter: 1.8, tessellation: 8 }, this.scene));
+      mat.diffuseColor = COMMON_COLORS.OBJECTIVE_COLOR;
+      mat.emissiveColor = new Color3(0.4, 0.1, 0.1);
+    }
+    mesh.material = mat;
+    mesh.isPickable = false;
+    this.proceduralMaterials.push(mat);
+    this.procedural.set(kind, mesh);
+    return mesh;
   }
 
   /**

@@ -17,6 +17,8 @@ export class BuildingRenderer {
   private ghostMatValid: StandardMaterial;
   private ghostMatInvalid: StandardMaterial;
   private placedMeshes: Mesh[] = [];
+  private placed: PlacedBuilding[] = [];
+  private mapWidth = 0;
   private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
 
   constructor(scene: Scene) {
@@ -50,9 +52,20 @@ export class BuildingRenderer {
       this.ghostMesh = null;
     }
     for (const m of this.placedMeshes) {
-      m.dispose();
+      // chaque bâtiment a ses propres matériaux : on les libère avec lui
+      m.dispose(false, true);
     }
     this.placedMeshes = [];
+    this.placed = [];
+  }
+
+  /** Tuiles couvertes par les bâtiments posés, en index `y × largeur + x`. */
+  public coveredTiles(): Set<number> {
+    const out = new Set<number>();
+    for (const b of this.placed) {
+      for (let dy = 0; dy < b.height; dy++) for (let dx = 0; dx < b.width; dx++) out.add((b.y + dy) * this.mapWidth + b.x + dx);
+    }
+    return out;
   }
 
   public hideGhost(): void {
@@ -178,6 +191,8 @@ export class BuildingRenderer {
 
     rootMesh.position.set(center.x, baseY, center.z);
     this.placedMeshes.push(rootMesh);
+    this.placed.push(building);
+    this.mapWidth = mapData.width;
     return rootMesh;
   }
 }

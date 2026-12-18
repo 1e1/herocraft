@@ -1,0 +1,444 @@
+{
+  "viewport": "1600x900",
+  "mode": "terrasses, habillage activé, héros présent, vue canonique",
+  "before": {
+    "source": "git archive HEAD 596df92, même page tools/h5-demo",
+    "shots": {
+      "canon-s1": {
+        "drawCalls": 168,
+        "activeTriangles": 33879,
+        "poses": 79
+      },
+      "canon-s3": {
+        "drawCalls": 189,
+        "activeTriangles": 31082,
+        "poses": 53
+      },
+      "canon-s7": {
+        "drawCalls": 158,
+        "activeTriangles": 36482,
+        "poses": 111
+      },
+      "canon-s10": {
+        "drawCalls": 219,
+        "activeTriangles": 34784,
+        "poses": 43
+      },
+      "canon-s21": {
+        "drawCalls": 166,
+        "activeTriangles": 33197,
+        "poses": 82
+      },
+      "canon-s42": {
+        "drawCalls": 173,
+        "activeTriangles": 28582,
+        "poses": 50
+      },
+      "close-forest-s10": {
+        "drawCalls": 110,
+        "activeTriangles": 23104,
+        "poses": 43
+      },
+      "close-ruin-s1": {
+        "drawCalls": 78,
+        "activeTriangles": 27273,
+        "poses": 79
+      }
+    }
+  },
+  "after": {
+    "shots": {
+      "canon-s1": {
+        "drawCalls": 28,
+        "activeTriangles": 31545,
+        "poses": 79,
+        "kitRender": {
+          "sources": 24,
+          "instances": 79,
+          "looseInstances": 108,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 21493
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×7 (1 dc, 1449 tri)",
+          "kit_dgn.box.small ×15 (1 dc, 2820 tri)",
+          "kit_dgn.chest ×2 (1 dc, 1456 tri)",
+          "kit_dgn.pillar ×13 (1 dc, 1768 tri)",
+          "kit_dgn.torch.lit ×1 (1 dc, 270 tri)",
+          "kit_dgn.wall.corner ×9 (1 dc, 2007 tri)",
+          "kit_dgn.wall.half ×3 (1 dc, 816 tri)",
+          "kit_gen.banner ×2 (1 dc, 128 tri)",
+          "kit_gen.bush ×26 (1 dc, 832 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×7 (1 dc, 532 tri)",
+          "kit_gen.column.full ×2 (1 dc, 128 tri)",
+          "kit_gen.rock ×4 (1 dc, 32 tri)",
+          "kit_gen.rock.large ×3 (1 dc, 78 tri)",
+          "kit_gen.rock.medium ×6 (1 dc, 156 tri)",
+          "kit_gen.stele ×3 (1 dc, 192 tri)",
+          "kit_gen.tree.leafy ×21 (1 dc, 714 tri)",
+          "kit_gen.tree.pine ×23 (1 dc, 1058 tri)",
+          "kit_hlw.bench ×2 (1 dc, 344 tri)",
+          "kit_hlw.fence.pillar ×17 (1 dc, 1598 tri)",
+          "kit_hlw.gravestone ×1 (1 dc, 271 tri)",
+          "kit_hlw.lantern.standing ×4 (1 dc, 1056 tri)",
+          "kit_hlw.shrine ×1 (1 dc, 94 tri)",
+          "kit_hlw.tree.pine ×13 (1 dc, 3380 tri)",
+          "semis_objective ×1 (1 dc, 32 tri)",
+          "semis_ore ×7 (1 dc, 56 tri)",
+          "terrain_diorama (1 dc, 4668 tri)"
+        ]
+      },
+      "canon-s3": {
+        "drawCalls": 27,
+        "activeTriangles": 26993,
+        "poses": 53,
+        "kitRender": {
+          "sources": 23,
+          "instances": 53,
+          "looseInstances": 124,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 16931
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×8 (1 dc, 1656 tri)",
+          "kit_dgn.box.small ×9 (1 dc, 1692 tri)",
+          "kit_dgn.chest ×1 (1 dc, 728 tri)",
+          "kit_dgn.pillar ×6 (1 dc, 816 tri)",
+          "kit_dgn.torch.lit ×3 (1 dc, 810 tri)",
+          "kit_dgn.wall.corner ×3 (1 dc, 669 tri)",
+          "kit_dgn.wall.half ×1 (1 dc, 272 tri)",
+          "kit_gen.bush ×29 (1 dc, 928 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×12 (1 dc, 912 tri)",
+          "kit_gen.column.full ×4 (1 dc, 256 tri)",
+          "kit_gen.rock ×2 (1 dc, 16 tri)",
+          "kit_gen.rock.large ×3 (1 dc, 78 tri)",
+          "kit_gen.rock.medium ×5 (1 dc, 130 tri)",
+          "kit_gen.stele ×4 (1 dc, 256 tri)",
+          "kit_gen.tent.large ×1 (1 dc, 108 tri)",
+          "kit_gen.totem ×1 (1 dc, 116 tri)",
+          "kit_gen.tree.leafy ×31 (1 dc, 1054 tri)",
+          "kit_gen.tree.pine ×23 (1 dc, 1058 tri)",
+          "kit_hlw.fence.pillar ×14 (1 dc, 1316 tri)",
+          "kit_hlw.lantern.standing ×3 (1 dc, 792 tri)",
+          "kit_hlw.shrine ×1 (1 dc, 94 tri)",
+          "kit_hlw.tree.pine ×11 (1 dc, 2860 tri)",
+          "semis_objective ×1 (1 dc, 32 tri)",
+          "semis_ore ×9 (1 dc, 72 tri)",
+          "terrain_diorama (1 dc, 4662 tri)"
+        ]
+      },
+      "canon-s7": {
+        "drawCalls": 32,
+        "activeTriangles": 33859,
+        "poses": 111,
+        "kitRender": {
+          "sources": 28,
+          "instances": 111,
+          "looseInstances": 89,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 24119
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×12 (1 dc, 2484 tri)",
+          "kit_dgn.box.small ×6 (1 dc, 1128 tri)",
+          "kit_dgn.chest ×2 (1 dc, 1456 tri)",
+          "kit_dgn.pillar ×10 (1 dc, 1360 tri)",
+          "kit_dgn.torch.lit ×2 (1 dc, 540 tri)",
+          "kit_dgn.wall.corner ×14 (1 dc, 3122 tri)",
+          "kit_dgn.wall.half ×6 (1 dc, 1632 tri)",
+          "kit_dgn.wall.straight ×1 (1 dc, 494 tri)",
+          "kit_gen.banner ×1 (1 dc, 64 tri)",
+          "kit_gen.bush ×14 (1 dc, 448 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×11 (1 dc, 836 tri)",
+          "kit_gen.column.full ×6 (1 dc, 384 tri)",
+          "kit_gen.palisade.2 ×2 (1 dc, 336 tri)",
+          "kit_gen.palisade.post ×9 (1 dc, 576 tri)",
+          "kit_gen.rock ×7 (1 dc, 56 tri)",
+          "kit_gen.rock.large ×2 (1 dc, 52 tri)",
+          "kit_gen.rock.medium ×7 (1 dc, 182 tri)",
+          "kit_gen.stele ×5 (1 dc, 320 tri)",
+          "kit_gen.totem ×1 (1 dc, 116 tri)",
+          "kit_gen.tree.leafy ×19 (1 dc, 646 tri)",
+          "kit_gen.tree.pine ×20 (1 dc, 920 tri)",
+          "kit_hlw.fence.pillar ×24 (1 dc, 2256 tri)",
+          "kit_hlw.fence.straight ×1 (1 dc, 380 tri)",
+          "kit_hlw.gravestone ×1 (1 dc, 271 tri)",
+          "kit_hlw.lantern.standing ×3 (1 dc, 792 tri)",
+          "kit_hlw.shrine ×1 (1 dc, 94 tri)",
+          "kit_hlw.tree.pine ×11 (1 dc, 2860 tri)",
+          "semis_objective ×1 (1 dc, 32 tri)",
+          "semis_ore ×6 (1 dc, 48 tri)",
+          "terrain_diorama (1 dc, 4364 tri)"
+        ]
+      },
+      "canon-s10": {
+        "drawCalls": 27,
+        "activeTriangles": 29886,
+        "poses": 43,
+        "kitRender": {
+          "sources": 23,
+          "instances": 43,
+          "looseInstances": 126,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 19946
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×10 (1 dc, 2070 tri)",
+          "kit_dgn.box.small ×6 (1 dc, 1128 tri)",
+          "kit_dgn.chest ×1 (1 dc, 728 tri)",
+          "kit_dgn.pillar ×4 (1 dc, 544 tri)",
+          "kit_dgn.torch.lit ×1 (1 dc, 270 tri)",
+          "kit_dgn.wall.broken ×1 (1 dc, 784 tri)",
+          "kit_dgn.wall.corner ×4 (1 dc, 892 tri)",
+          "kit_dgn.wall.half ×2 (1 dc, 544 tri)",
+          "kit_gen.altar ×1 (1 dc, 76 tri)",
+          "kit_gen.banner ×1 (1 dc, 64 tri)",
+          "kit_gen.bush ×18 (1 dc, 576 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×9 (1 dc, 684 tri)",
+          "kit_gen.column.full ×5 (1 dc, 320 tri)",
+          "kit_gen.rock ×6 (1 dc, 48 tri)",
+          "kit_gen.rock.large ×4 (1 dc, 104 tri)",
+          "kit_gen.rock.medium ×5 (1 dc, 130 tri)",
+          "kit_gen.stele ×3 (1 dc, 192 tri)",
+          "kit_gen.tent.large ×1 (1 dc, 108 tri)",
+          "kit_gen.tree.leafy ×33 (1 dc, 1122 tri)",
+          "kit_gen.tree.pine ×20 (1 dc, 920 tri)",
+          "kit_hlw.lantern.standing ×2 (1 dc, 528 tri)",
+          "kit_hlw.tree.pine ×30 (1 dc, 7800 tri)",
+          "semis_objective ×1 (1 dc, 32 tri)",
+          "semis_ore ×6 (1 dc, 48 tri)",
+          "terrain_diorama (1 dc, 4564 tri)"
+        ]
+      },
+      "canon-s21": {
+        "drawCalls": 29,
+        "activeTriangles": 29491,
+        "poses": 82,
+        "kitRender": {
+          "sources": 25,
+          "instances": 82,
+          "looseInstances": 107,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 19651
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×7 (1 dc, 1449 tri)",
+          "kit_dgn.box.small ×9 (1 dc, 1692 tri)",
+          "kit_dgn.chest ×1 (1 dc, 728 tri)",
+          "kit_dgn.pillar ×8 (1 dc, 1088 tri)",
+          "kit_dgn.torch.lit ×2 (1 dc, 540 tri)",
+          "kit_dgn.wall.corner ×6 (1 dc, 1338 tri)",
+          "kit_dgn.wall.half ×3 (1 dc, 816 tri)",
+          "kit_gen.banner ×1 (1 dc, 64 tri)",
+          "kit_gen.bush ×27 (1 dc, 864 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×9 (1 dc, 684 tri)",
+          "kit_gen.column.full ×5 (1 dc, 320 tri)",
+          "kit_gen.palisade.post ×7 (1 dc, 448 tri)",
+          "kit_gen.rock ×3 (1 dc, 24 tri)",
+          "kit_gen.rock.large ×2 (1 dc, 52 tri)",
+          "kit_gen.rock.medium ×10 (1 dc, 260 tri)",
+          "kit_gen.stele ×3 (1 dc, 192 tri)",
+          "kit_gen.totem ×1 (1 dc, 116 tri)",
+          "kit_gen.tree.leafy ×26 (1 dc, 884 tri)",
+          "kit_gen.tree.pine ×16 (1 dc, 736 tri)",
+          "kit_hlw.fence.pillar ×21 (1 dc, 1974 tri)",
+          "kit_hlw.gravestone ×2 (1 dc, 542 tri)",
+          "kit_hlw.lantern.standing ×3 (1 dc, 792 tri)",
+          "kit_hlw.shrine ×1 (1 dc, 94 tri)",
+          "kit_hlw.tree.pine ×14 (1 dc, 3640 tri)",
+          "semis_objective ×1 (1 dc, 32 tri)",
+          "semis_ore ×7 (1 dc, 56 tri)",
+          "terrain_diorama (1 dc, 4456 tri)"
+        ]
+      },
+      "canon-s42": {
+        "drawCalls": 28,
+        "activeTriangles": 26737,
+        "poses": 50,
+        "kitRender": {
+          "sources": 24,
+          "instances": 50,
+          "looseInstances": 115,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 16651
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×10 (1 dc, 2070 tri)",
+          "kit_dgn.box.small ×8 (1 dc, 1504 tri)",
+          "kit_dgn.chest ×1 (1 dc, 728 tri)",
+          "kit_dgn.pillar ×2 (1 dc, 272 tri)",
+          "kit_dgn.torch.lit ×2 (1 dc, 540 tri)",
+          "kit_dgn.wall.broken ×1 (1 dc, 784 tri)",
+          "kit_dgn.wall.corner ×1 (1 dc, 223 tri)",
+          "kit_gen.altar ×1 (1 dc, 76 tri)",
+          "kit_gen.banner ×1 (1 dc, 64 tri)",
+          "kit_gen.bush ×31 (1 dc, 992 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×7 (1 dc, 532 tri)",
+          "kit_gen.column.full ×3 (1 dc, 192 tri)",
+          "kit_gen.palisade.2 ×1 (1 dc, 168 tri)",
+          "kit_gen.palisade.post ×15 (1 dc, 960 tri)",
+          "kit_gen.rock ×4 (1 dc, 32 tri)",
+          "kit_gen.rock.large ×2 (1 dc, 52 tri)",
+          "kit_gen.rock.medium ×9 (1 dc, 234 tri)",
+          "kit_gen.stele ×3 (1 dc, 192 tri)",
+          "kit_gen.totem ×1 (1 dc, 116 tri)",
+          "kit_gen.tree.leafy ×19 (1 dc, 646 tri)",
+          "kit_gen.tree.pine ×22 (1 dc, 1012 tri)",
+          "kit_hlw.lantern.standing ×2 (1 dc, 528 tri)",
+          "kit_hlw.tree.pine ×17 (1 dc, 4420 tri)",
+          "semis_objective ×1 (1 dc, 32 tri)",
+          "semis_ore ×9 (1 dc, 72 tri)",
+          "terrain_diorama (1 dc, 4686 tri)"
+        ]
+      },
+      "close-forest-s10": {
+        "drawCalls": 16,
+        "activeTriangles": 25454,
+        "poses": 43,
+        "kitRender": {
+          "sources": 23,
+          "instances": 43,
+          "looseInstances": 126,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 19946
+        },
+        "activeMeshes": [
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×10 (1 dc, 2070 tri)",
+          "kit_dgn.box.small ×6 (1 dc, 1128 tri)",
+          "kit_dgn.torch.lit ×1 (1 dc, 270 tri)",
+          "kit_gen.bush ×18 (1 dc, 576 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×9 (1 dc, 684 tri)",
+          "kit_gen.column.full ×5 (1 dc, 320 tri)",
+          "kit_gen.rock.large ×4 (1 dc, 104 tri)",
+          "kit_gen.rock.medium ×5 (1 dc, 130 tri)",
+          "kit_gen.tent.large ×1 (1 dc, 108 tri)",
+          "kit_gen.tree.leafy ×33 (1 dc, 1122 tri)",
+          "kit_gen.tree.pine ×20 (1 dc, 920 tri)",
+          "kit_hlw.tree.pine ×30 (1 dc, 7800 tri)",
+          "semis_ore ×6 (1 dc, 48 tri)",
+          "terrain_diorama (1 dc, 4564 tri)"
+        ]
+      },
+      "close-ruin-s1": {
+        "drawCalls": 22,
+        "activeTriangles": 30406,
+        "poses": 79,
+        "kitRender": {
+          "sources": 24,
+          "instances": 79,
+          "looseInstances": 108,
+          "fallbackSources": 0,
+          "skipped": 0,
+          "triangles": 21493
+        },
+        "activeMeshes": [
+          "__root__ (0 dc, 0 tri)",
+          "hero_character (0 dc, 0 tri)",
+          "hero_character_mesh (1 dc, 5296 tri)",
+          "kit_dgn.barrel.small ×7 (1 dc, 1449 tri)",
+          "kit_dgn.box.small ×15 (1 dc, 2820 tri)",
+          "kit_dgn.chest ×2 (1 dc, 1456 tri)",
+          "kit_dgn.pillar ×13 (1 dc, 1768 tri)",
+          "kit_dgn.wall.corner ×9 (1 dc, 2007 tri)",
+          "kit_dgn.wall.half ×3 (1 dc, 816 tri)",
+          "kit_gen.banner ×2 (1 dc, 128 tri)",
+          "kit_gen.bush ×26 (1 dc, 832 tri)",
+          "kit_gen.campfire ×2 (1 dc, 314 tri)",
+          "kit_gen.column.broken ×7 (1 dc, 532 tri)",
+          "kit_gen.rock ×4 (1 dc, 32 tri)",
+          "kit_gen.rock.large ×3 (1 dc, 78 tri)",
+          "kit_gen.rock.medium ×6 (1 dc, 156 tri)",
+          "kit_gen.stele ×3 (1 dc, 192 tri)",
+          "kit_gen.tree.leafy ×21 (1 dc, 714 tri)",
+          "kit_gen.tree.pine ×23 (1 dc, 1058 tri)",
+          "kit_hlw.fence.pillar ×17 (1 dc, 1598 tri)",
+          "kit_hlw.lantern.standing ×4 (1 dc, 1056 tri)",
+          "kit_hlw.tree.pine ×13 (1 dc, 3380 tri)",
+          "semis_ore ×7 (1 dc, 56 tri)",
+          "terrain_diorama (1 dc, 4668 tri)"
+        ]
+      }
+    }
+  },
+  "summary": [
+    {
+      "seed": "s1",
+      "beforeDrawCalls": 168,
+      "afterDrawCalls": 28,
+      "beforeTriangles": 33879,
+      "afterTriangles": 31545
+    },
+    {
+      "seed": "s3",
+      "beforeDrawCalls": 189,
+      "afterDrawCalls": 27,
+      "beforeTriangles": 31082,
+      "afterTriangles": 26993
+    },
+    {
+      "seed": "s7",
+      "beforeDrawCalls": 158,
+      "afterDrawCalls": 32,
+      "beforeTriangles": 36482,
+      "afterTriangles": 33859
+    },
+    {
+      "seed": "s10",
+      "beforeDrawCalls": 219,
+      "afterDrawCalls": 27,
+      "beforeTriangles": 34784,
+      "afterTriangles": 29886
+    },
+    {
+      "seed": "s21",
+      "beforeDrawCalls": 166,
+      "afterDrawCalls": 29,
+      "beforeTriangles": 33197,
+      "afterTriangles": 29491
+    },
+    {
+      "seed": "s42",
+      "beforeDrawCalls": 173,
+      "afterDrawCalls": 28,
+      "beforeTriangles": 28582,
+      "afterTriangles": 26737
+    }
+  ],
+  "target": {
+    "maxDrawCalls": 60,
+    "met": true
+  }
+}
