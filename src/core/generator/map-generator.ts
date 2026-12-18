@@ -13,6 +13,9 @@ import { PropsGenerator } from './props';
 import { NavigationAnalyzer } from '../navigation/clearance';
 import { ReachabilityGuard } from '../navigation/reachability';
 import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
+import { DressingGuard } from '../dressing/guard';
+import { DressingSession } from '../dressing/session';
+import { DEFAULT_SURFACE_OPTIONS } from '../terrain/surface';
 import { 
   GEN_VERSION,
   GeneratedMap, 
@@ -209,7 +212,7 @@ export class MapGenerator {
     // 11b. [SPEC-NAV-004] Garantie d'accessibilité spawn → objectif pour le héros 2x2
     walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
     clearance = NavigationAnalyzer.computeClearanceField(walkable);
-    const navRepairs: NavRepairs = { objective: [], exits: [], rooms: [] };
+    const navRepairs: NavRepairs = { objective: [], exits: [], rooms: [], afterDressing: [] };
     // Distances BFS du spawn en ancres 2x2, tenues à jour après chaque passage taillé
     let dist = NavSkeletonBuilder.distances(clearance, heroSpawn);
     const approaches = ReachabilityGuard.objectiveApproaches(objective);
@@ -309,9 +312,7 @@ export class MapGenerator {
       tiles.push(row);
     }
 
-    const durationMs = performance.now() - tStart;
-
-    return {
+    const map: GeneratedMap = {
       seed,
       chunkX,
       chunkY,
@@ -328,7 +329,24 @@ export class MapGenerator {
       reserved,
       genVersion: GEN_VERSION,
       placements: [],
-      generationDurationMs: durationMs
+      dressingOccupancy: Array.from({ length: height }, () => new Array(width).fill(0)),
+      generationDurationMs: 0
     };
+
+    // 14. [SPEC-DRS-002] Habillage : toute pose passe par une session transactionnelle, après le squelette.
+    // Aucune pièce n'est posée tant que le générateur d'architecture (jalon H5) n'existe pas.
+    const dressing = new DressingSession(map, [], {
+      surface: {
+        terraceMode: options.terraceMode ?? DEFAULT_SURFACE_OPTIONS.terraceMode,
+        terraceSteps: options.terraceSteps ?? DEFAULT_SURFACE_OPTIONS.terraceSteps
+      }
+    });
+    dressing.close();
+
+    // 15. [SPEC-DRS-002] NAV-5 : la garde ne taille plus, elle audite (liste attendue vide).
+    navRepairs.afterDressing = DressingGuard.audit(map);
+
+    map.generationDurationMs = performance.now() - tStart;
+    return map;
   }
 }

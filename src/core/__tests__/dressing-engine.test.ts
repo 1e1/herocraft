@@ -1,0 +1,712 @@
+/**
+ * Jalon H3 — Moteur de pose transactionnel. Témoins des critères C1 à C8 ([SPEC-DRS-002]).
+ *
+ * - Règles locales et filet : sur une carte synthétique construite ici (plate, un lac, une tuile de lave,
+ *   une falaise, une barrière percée d'un goulot, un réduit fermé par une ouverture de 2 tuiles).
+ * - Invariants globaux : « habilleur aléatoire » (80 tentatives) sur s0…s199 et s0…s49 par cataclysme forcé.
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { MapGenerator } from '../generator/map-generator';
+import { BuildingSystem, OBJECTIVE_STRUCTURE } from '../construction/building-system';
+import { NavigationAnalyzer } from '../navigation/clearance';
+import { NavSkeletonBuilder, RESERVED } from '../navigation/nav-skeleton';
+import { ReachabilityGuard } from '../navigation/reachability';
+import {
+  DEFAULT_SHADOW_DIRECTION,
+  DressingGuard,
+  DressingSession,
+  OCCUPANCY,
+  PlaceResult,
+  REFUSAL_REASONS,
+  blockedCells,
+  footprintCells,
+  haloCells,
+  passageCells,
+  rotatedMask,
+  rotatedSize,
+  shadowTiles
+} from '../dressing';
+import type { PieceDef, Placement, Rot } from '../dressing/types';
+import { GeneratedMap, MAP_CONFIG, MapGenOptions, Point, TileData } from '../types';
+import {
+  ANYWHERE,
+  BLOCK,
+  BUILDING,
+  DRESSER_ATTEMPTS,
+  HIGH,
+  LOW,
+  PORTAL3,
+  PORTAL5,
+  RUG,
+  SHORE,
+  TEST_CATALOGUE,
+  WALL,
+  dresserDraws
+} from './dressing-fixtures';
+
+vi.setConfig({ testTimeout: 120_000 });
+
+const W = MAP_CONFIG.WIDTH;
+const H = MAP_CONFIG.HEIGHT;
+const DEFS = new Map(TEST_CATALOGUE.map(d => [d.id, d]));
+const at = (def: PieceDef, x: number, y: number, rot: Rot = 0): Placement => ({ pieceId: def.id, x, y, rot, variant: 0 });
+const refused = (reason: string) => ({ ok: false, reason });
+const OK = { ok: true };
+
+// ---------------------------------------------------------------------------------------------
+// Carte synthétique
+// ---------------------------------------------------------------------------------------------
+
+const LAKE = { x0: 20, x1: 25, y0: 2, y1: 6 };
+const LAVA_TILE = { x: 30, y: 4 };
+const CLIFF_TILE = { x: 32, y: 4 };
+const RELIEF_TILE = { x: 10, y: 24 };
+/** Barrière de falaise en x = 35, percée sur les rangées 14 et 15 (le goulot). */
+const BARRIER_X = 35;
+/** Réduit : anneau de falaise x 43..48, y 21..26, ouvert en (44,21) et (45,21). */
+const NOOK = { x0: 43, x1: 48, y0: 21, y1: 26 };
+
+function syntheticMap(): GeneratedMap {
+  const tiles: TileData[][] = [];
+  for (let y = 0; y < H; y++) {
+    const row: TileData[] = [];
+    for (let x = 0; x < W; x++) {
+      row.push({
+        x, y, elevation: 0.5, stepLevel: 4, temperature: 0.5, moisture: 0.5, biome: 'PLAINS',
+        biomeWeights: { PLAINS: 1, FOREST: 0, HIGHLANDS: 0, SWAMP: 0 }, lithology: 'LITHO_GRANITE',
+        fluid: 'NONE', fluidDepth: 0, isWater: false, isShallowWater: false, isRiver: false, slope: 0,
+        isCliff: false, prop: null, walkable: true, clearance: 0, buildable: true
+      });
+    }
+    tiles.push(row);
+  }
+  const block = (t: TileData) => { t.walkable = false; t.buildable = false; };
+  for (let y = LAKE.y0; y <= LAKE.y1; y++) {
+    for (let x = LAKE.x0; x <= LAKE.x1; x++) Object.assign(tiles[y][x], { isWater: true, fluid: 'WATER', fluidDepth: 0.3 }), block(tiles[y][x]);
+  }
+  Object.assign(tiles[LAVA_TILE.y][LAVA_TILE.x], { fluid: 'LAVA', fluidDepth: 0.2 }); block(tiles[LAVA_TILE.y][LAVA_TILE.x]);
+  tiles[CLIFF_TILE.y][CLIFF_TILE.x].isCliff = true; block(tiles[CLIFF_TILE.y][CLIFF_TILE.x]);
+  tiles[RELIEF_TILE.y][RELIEF_TILE.x].elevation = 0.7;
+  for (let y = 0; y < H; y++) if (y !== 14 && y !== 15) { tiles[y][BARRIER_X].isCliff = true; block(tiles[y][BARRIER_X]); }
+  for (let y = NOOK.y0; y <= NOOK.y1; y++) {
+    for (let x = NOOK.x0; x <= NOOK.x1; x++) {
+      const ring = x === NOOK.x0 || x === NOOK.x1 || y === NOOK.y0 || y === NOOK.y1;
+      const opening = y === NOOK.y0 && (x === 44 || x === 45);
+      if (ring && !opening) { tiles[y][x].isCliff = true; block(tiles[y][x]); }
+    }
+  }
+  const clearance = NavigationAnalyzer.computeClearanceField(tiles.map(r => r.map(t => t.walkable)));
+  for (const t of tiles.flat()) t.clearance = clearance[t.y][t.x];
+
+  const reserved = Array.from({ length: H }, () => new Array(W).fill(0));
+  for (let y = 0; y < H; y++) for (const x of [0, 1, 2, W - 3, W - 2, W - 1]) reserved[y][x] |= RESERVED.BORDER;
+  for (const y of [14, 15]) for (let x = 0; x < W; x++) reserved[y][x] |= RESERVED.PATH;
+  const heroSpawn = { x: 5, y: 14 };
+  for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) reserved[heroSpawn.y + dy][heroSpawn.x + dx] |= RESERVED.SPAWN;
+  const objective = { type: 'CAMP' as const, x: 40, y: 8, width: 3, height: 3, label: 'test' };
+  for (let y = objective.y - 1; y <= objective.y + objective.height; y++) {
+    for (let x = objective.x - 1; x <= objective.x + objective.width; x++) reserved[y][x] |= RESERVED.OBJECTIVE;
+  }
+
+  return {
+    seed: 'synthetic', chunkX: 0, chunkY: 0, width: W, height: H, tiles,
+    exits: [
+      { direction: 'EAST', x: W - 1, y: 14, elevation: 0.5, biome: 'PLAINS', anchor: { x: W - 2, y: 14 } },
+      { direction: 'WEST', x: 0, y: 14, elevation: 0.5, biome: 'PLAINS', anchor: { x: 0, y: 14 } }
+    ],
+    heroSpawn, objective,
+    cataclysm: { type: 'NONE', centerX: 0, centerY: 0, radius: 0, intensity: 0 },
+    rooms: [], corridors: [],
+    navRepairs: { objective: [], exits: [], rooms: [], afterDressing: [] },
+    reserved,
+    dressingOccupancy: Array.from({ length: H }, () => new Array(W).fill(0)),
+    genVersion: 2, placements: [], generationDurationMs: 0
+  };
+}
+
+/**
+ * Variante « porte » : la barrière est percée sur 5 rangées (12 à 16) ; un portail 5×1 vertical
+ * posé dans la brèche en est le seul passage (ses poteaux ferment les rangées 12 et 16).
+ */
+function gateMap(): GeneratedMap {
+  const m = syntheticMap();
+  for (const y of [12, 13, 16]) Object.assign(m.tiles[y][BARRIER_X], { isCliff: false, walkable: true, buildable: true });
+  const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+  for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+  return m;
+}
+
+/** Même carte, sans aucune réservation : seul le filet (revalidation) protège encore les buts. */
+function withoutReserved(m: GeneratedMap): GeneratedMap {
+  return { ...m, reserved: m.reserved.map(r => r.map(() => 0)) };
+}
+
+const session = (m: GeneratedMap, opts?: ConstructorParameters<typeof DressingSession>[2]) => new DressingSession(m, TEST_CATALOGUE, opts);
+
+// ---------------------------------------------------------------------------------------------
+// Oracle indépendant des invariants (n'utilise pas le moteur, seulement la géométrie des pièces)
+// ---------------------------------------------------------------------------------------------
+
+interface NavState { dist: Int32Array; objective: number; exits: number[]; rooms: boolean[] }
+
+function navState(m: GeneratedMap): NavState {
+  const clearance = m.tiles.map(r => r.map(t => t.clearance));
+  const dist = NavSkeletonBuilder.distances(clearance, m.heroSpawn);
+  const costOf = (goals: Point[]) => goals.reduce((best, g) => {
+    const d = dist[g.y * W + g.x];
+    return d >= 0 && (best < 0 || d < best) ? d : best;
+  }, -1);
+  return {
+    dist,
+    objective: costOf(ReachabilityGuard.objectiveApproaches(m.objective)),
+    exits: m.exits.map(e => dist[e.anchor.y * W + e.anchor.x]),
+    rooms: m.rooms.map(r => r.cells.some(c => c.x <= W - 2 && c.y <= H - 2 && dist[c.y * W + c.x] >= 0))
+  };
+}
+
+const tileKey = (p: Point) => p.y * W + p.x;
+
+/** Invariants de C4 rompus par la carte habillée, comparée à la carte nue. */
+function brokenInvariants(bare: GeneratedMap, dressed: GeneratedMap, opts: { audit?: boolean } = {}): string[] {
+  const broken = new Set<string>();
+  const a = navState(bare);
+  const b = navState(dressed);
+  if (b.objective < 0) broken.add('NAV-1');
+  if (b.exits.some(d => d < 0)) broken.add('NAV-2');
+  if (b.rooms.some((r, i) => a.rooms[i] && !r)) broken.add('NAV-3');
+  if (b.objective !== a.objective || b.exits.some((d, i) => d !== a.exits[i])) broken.add('NAV-6');
+
+  const covered = new Set<number>();
+  const feet = new Map<number, number>();
+  dressed.placements.forEach((p, i) => {
+    const def = DEFS.get(p.pieceId)!;
+    for (const c of footprintCells(def, p)) {
+      covered.add(tileKey(c));
+      if (feet.has(tileKey(c))) broken.add('OBJ-1');
+      feet.set(tileKey(c), i);
+    }
+    for (const c of haloCells(def, p, W, H)) covered.add(tileKey(c));
+  });
+  dressed.placements.forEach((p, i) => {
+    for (const c of haloCells(DEFS.get(p.pieceId)!, p, W, H)) {
+      const owner = feet.get(tileKey(c));
+      if (owner !== undefined && owner !== i) broken.add('OBJ-1');
+    }
+  });
+  for (let k = 0; k < W * H; k++) {
+    if (a.dist[k] < 0 || b.dist[k] >= 0) continue;
+    const x = k % W;
+    const y = (k - x) / W;
+    const excused = [[0, 0], [1, 0], [0, 1], [1, 1]].some(([dx, dy]) => covered.has((y + dy) * W + x + dx));
+    if (!excused) { broken.add('NAV-7'); break; }
+  }
+
+  const structure = OBJECTIVE_STRUCTURE[bare.objective.type];
+  if (BuildingSystem.canBuild(structure, bare.objective.x, bare.objective.y, bare).valid &&
+      !BuildingSystem.canBuild(structure, dressed.objective.x, dressed.objective.y, dressed).valid) broken.add('NAV-8');
+
+  for (const p of dressed.placements) {
+    for (const c of blockedCells(DEFS.get(p.pieceId)!, p)) {
+      if (dressed.tiles[c.y][c.x].walkable) broken.add('COH-walkable');
+    }
+  }
+  const recomputed = NavigationAnalyzer.computeClearanceField(dressed.tiles.map(r => r.map(t => t.walkable)));
+  if (dressed.tiles.some(r => r.some(t => t.clearance !== recomputed[t.y][t.x]))) broken.add('COH-clearance');
+  if (opts.audit !== false && DressingGuard.audit(dressed).length > 0) broken.add('NAV-5');
+  return [...broken].sort();
+}
+
+/** Pose directe, sans aucune règle ni revalidation (mutation « sans filet »). */
+function directPose(m: GeneratedMap, p: Placement): void {
+  const def = DEFS.get(p.pieceId)!;
+  // Une empreinte hors carte ne peut pas exister : seul ce cas est écarté.
+  if (footprintCells(def, p).some(c => c.x < 0 || c.y < 0 || c.x >= W || c.y >= H)) return;
+  for (const c of blockedCells(def, p)) m.tiles[c.y][c.x].walkable = false;
+  const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+  for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+  m.placements.push(p);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Jeux de cartes partagés
+// ---------------------------------------------------------------------------------------------
+
+const SEEDS = Array.from({ length: 200 }, (_, i) => `s${i}`);
+const CATACLYSMS = ['CRATER', 'VOLCANO', 'RIFT', 'NONE'] as const;
+const CASES: { label: string; opts: MapGenOptions }[] = [
+  ...SEEDS.map(seed => ({ label: seed, opts: { seed } })),
+  ...CATACLYSMS.flatMap(cataclysm => SEEDS.slice(0, 50).map(seed => ({ label: `${seed} ${cataclysm}`, opts: { seed, cataclysm } })))
+];
+
+interface Run { label: string; bare: GeneratedMap; dressed: GeneratedMap; draws: Placement[]; results: PlaceResult[] }
+let runsCache: Run[] | null = null;
+function runs(): Run[] {
+  return (runsCache ??= CASES.map(({ label, opts }) => {
+    const bare = MapGenerator.generate(opts);
+    const dressed = structuredClone(bare);
+    const draws = dresserDraws(label);
+    const s = session(dressed);
+    const results = draws.map(d => s.tryPlace(d));
+    return { label, bare, dressed, draws, results };
+  }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// C1 — API
+// ---------------------------------------------------------------------------------------------
+
+describe('C1 — géométrie des pièces', () => {
+  const L: PieceDef = { ...BLOCK, id: 'test.L', footprint: { w: 3, h: 2 }, pathMask: [1, 2, 0, 0, 0, 1], noBuildHalo: 1 };
+
+  it('tourne empreinte et masque par quarts de tour horaires', () => {
+    expect(rotatedSize(L, 0)).toEqual({ w: 3, h: 2 });
+    expect(rotatedSize(L, 1)).toEqual({ w: 2, h: 3 });
+    expect(rotatedSize(L, 2)).toEqual({ w: 3, h: 2 });
+    expect(rotatedSize(L, 3)).toEqual({ w: 2, h: 3 });
+    expect(rotatedMask(L, 0)).toEqual([1, 2, 0, 0, 0, 1]);
+    expect(rotatedMask(L, 1)).toEqual([0, 1, 0, 2, 1, 0]);
+    expect(rotatedMask(L, 2)).toEqual([1, 0, 0, 0, 2, 1]);
+    expect(rotatedMask(L, 3)).toEqual([0, 1, 2, 0, 1, 0]);
+  });
+
+  it('donne cellules bloquées, passages et liseré d’une pose', () => {
+    const p = { pieceId: L.id, x: 10, y: 5, rot: 1 as Rot, variant: 0 };
+    expect(footprintCells(L, p).map(c => [c.x, c.y, c.cell])).toEqual([[10, 5, 0], [11, 5, 1], [10, 6, 0], [11, 6, 2], [10, 7, 1], [11, 7, 0]]);
+    expect(blockedCells(L, p)).toEqual([{ x: 11, y: 5 }, { x: 10, y: 7 }]);
+    expect(passageCells(L, p)).toEqual([{ x: 11, y: 6 }]);
+    expect(haloCells(L, p, W, H)).toHaveLength(4 * 5 - 6);
+    // Liseré rogné au bord de la carte.
+    expect(haloCells(BUILDING, at(BUILDING, 0, 0), W, H)).toHaveLength(4 * 4 - 9);
+  });
+});
+
+describe('C1 — session de pose', () => {
+  it('énumère les raisons de refus', () => {
+    expect([...REFUSAL_REASONS].sort()).toEqual(
+      ['detour', 'objective', 'occlusion', 'out_of_bounds', 'overlap', 'passage', 'pocket', 'relief', 'reserved', 'support', 'unknown_piece', 'unreachable'].sort()
+    );
+    expect(session(syntheticMap()).tryPlace({ pieceId: 'nope', x: 10, y: 10, rot: 0, variant: 0 })).toEqual(refused('unknown_piece'));
+  });
+
+  it('mute walkable, clearance, buildable, occupation et placements de façon cohérente', () => {
+    const m = syntheticMap();
+    const s = session(m);
+    expect(s.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
+    for (let y = 18; y <= 20; y++) for (let x = 12; x <= 14; x++) {
+      expect(m.tiles[y][x].walkable).toBe(false);
+      expect(m.tiles[y][x].buildable).toBe(false);
+      expect(m.dressingOccupancy[y][x] & OCCUPANCY.FOOTPRINT).toBeTruthy();
+    }
+    expect(m.tiles[17][11].walkable).toBe(true);
+    expect(m.tiles[17][11].buildable).toBe(false);
+    expect(m.dressingOccupancy[17][11]).toBe(OCCUPANCY.HALO);
+    const recomputed = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+    expect(m.tiles.map(r => r.map(t => t.clearance))).toEqual(recomputed);
+    expect(m.placements).toEqual([at(BUILDING, 12, 18)]);
+    expect(s.placements).toEqual(m.placements);
+  });
+
+  it('rollback rend une carte strictement identique (graines réelles et carte synthétique)', () => {
+    for (const m of [syntheticMap(), ...['s0', 's1', 's2', 's3', 's4'].map(seed => MapGenerator.generate({ seed }))]) {
+      const before = structuredClone(m);
+      const s = session(m);
+      s.begin();
+      let accepted = 0;
+      for (const d of dresserDraws(`rollback:${m.seed}`)) if (s.tryPlace(d).ok) accepted++;
+      expect(accepted, m.seed).toBeGreaterThan(0);
+      s.rollback();
+      expect(m.tiles, m.seed).toEqual(before.tiles);
+      expect(m.dressingOccupancy, m.seed).toEqual(before.dressingOccupancy);
+      expect(m.placements, m.seed).toEqual([]);
+    }
+  });
+
+  it('un refus laisse la carte intacte', () => {
+    const m = MapGenerator.generate({ seed: 's7' });
+    const s = session(m);
+    let refusals = 0;
+    for (const d of dresserDraws('refusal:s7')) {
+      const before = structuredClone({ tiles: m.tiles, occ: m.dressingOccupancy, placements: m.placements });
+      if (!s.tryPlace(d).ok) {
+        refusals++;
+        expect({ tiles: m.tiles, occ: m.dressingOccupancy, placements: m.placements }).toEqual(before);
+      }
+    }
+    expect(refusals).toBeGreaterThan(0);
+  });
+
+  it('gère des groupes imbriqués : commit garde, rollback n’annule que le groupe courant', () => {
+    const m = syntheticMap();
+    const s = session(m);
+    s.begin();
+    expect(s.tryPlace(at(BLOCK, 10, 20))).toEqual(OK);
+    s.begin();
+    expect(s.tryPlace(at(BLOCK, 12, 20))).toEqual(OK);
+    s.rollback();
+    expect(m.tiles[20][12].walkable).toBe(true);
+    s.commit();
+    expect(m.placements).toEqual([at(BLOCK, 10, 20)]);
+    expect(() => s.commit()).toThrow();
+    expect(() => s.rollback()).toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C2 — règles de refus locales (témoins positif et négatif)
+// ---------------------------------------------------------------------------------------------
+
+describe('C2 — règles de refus', () => {
+  it('hors carte', () => {
+    expect(session(syntheticMap()).tryPlace(at(BLOCK, -1, 10))).toEqual(refused('out_of_bounds'));
+    expect(session(syntheticMap()).tryPlace(at(BUILDING, W - 2, 20))).toEqual(refused('out_of_bounds'));
+    expect(session(syntheticMap()).tryPlace(at(WALL, 10, H - 1, 1))).toEqual(refused('out_of_bounds'));
+    expect(session(syntheticMap()).tryPlace(at(WALL, 10, H - 2, 1))).toEqual(OK);
+  });
+
+  it('chevauchement d’une pose ou de son liseré, dans les deux sens', () => {
+    const s = session(syntheticMap());
+    expect(s.tryPlace(at(BLOCK, 10, 20))).toEqual(OK);
+    expect(s.tryPlace(at(BLOCK, 10, 20))).toEqual(refused('overlap'));
+    expect(s.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
+    expect(s.tryPlace(at(BLOCK, 15, 19))).toEqual(refused('overlap')); // dans le liseré
+    expect(s.tryPlace(at(BLOCK, 16, 19))).toEqual(OK);
+    expect(s.tryPlace(at(BLOCK, 30, 25))).toEqual(OK);
+    expect(s.tryPlace(at(BUILDING, 31, 24))).toEqual(refused('overlap')); // son liseré couvrirait le bloc
+    expect(s.tryPlace(at(BUILDING, 32, 24))).toEqual(OK);
+  });
+
+  it('objectif et son liseré : ni empreinte ni liseré de pièce', () => {
+    const s = session(syntheticMap());
+    expect(s.tryPlace(at(RUG, 40, 8))).toEqual(refused('objective'));
+    expect(s.tryPlace(at(RUG, 39, 7))).toEqual(refused('objective'));
+    expect(s.tryPlace(at(BUILDING, 44, 11))).toEqual(refused('objective'));
+    expect(s.tryPlace(at(BUILDING, 45, 11))).toEqual(OK);
+  });
+
+  it('cellule bloquée interdite sur une tuile réservée ; cellules libre et passage y sont permises', () => {
+    expect(session(syntheticMap()).tryPlace(at(WALL, 15, 14))).toEqual(refused('reserved'));
+    expect(session(syntheticMap()).tryPlace(at(BLOCK, 1, 5))).toEqual(refused('reserved'));
+    expect(session(syntheticMap()).tryPlace(at(RUG, 15, 14))).toEqual(OK);
+    expect(session(syntheticMap()).tryPlace(at(PORTAL5, 15, 12, 1))).toEqual(OK); // passages en (15,13..15)
+  });
+
+  it('support : sec, rive, eau ; lave et falaise toujours refusées', () => {
+    expect(session(syntheticMap()).tryPlace(at(BLOCK, 22, 4))).toEqual(refused('support'));
+    expect(session(syntheticMap()).tryPlace(at(SHORE, 10, 10))).toEqual(refused('support'));
+    expect(session(syntheticMap()).tryPlace(at(SHORE, 20, 7))).toEqual(OK);
+    expect(session(syntheticMap()).tryPlace(at(ANYWHERE, 22, 4))).toEqual(OK);
+    expect(session(syntheticMap()).tryPlace(at(ANYWHERE, LAVA_TILE.x, LAVA_TILE.y))).toEqual(refused('support'));
+    expect(session(syntheticMap()).tryPlace(at(ANYWHERE, CLIFF_TILE.x, CLIFF_TILE.y))).toEqual(refused('support'));
+  });
+
+  it('dénivelé sous l’empreinte, en unités monde', () => {
+    // Terrasses : 0,5 → 1,9 et 0,7 → 2,375, soit 0,475 > 0,2.
+    expect(session(syntheticMap()).tryPlace(at(WALL, 10, 24))).toEqual(refused('relief'));
+    expect(session(syntheticMap()).tryPlace(at(WALL, 9, 24))).toEqual(refused('relief'));
+    expect(session(syntheticMap()).tryPlace(at(WALL, 12, 24))).toEqual(OK);
+    // Organique : 0,2 × 3,8 = 0,76.
+    expect(session(syntheticMap(), { surface: { terraceMode: false, terraceSteps: 8 } }).tryPlace(at(WALL, 10, 24))).toEqual(refused('relief'));
+    // Même mur avec une tolérance de 0,5 : passe sur la marche.
+    const loose: PieceDef = { ...WALL, id: 'test.wall.loose', maxRelief: 0.5 };
+    expect(new DressingSession(syntheticMap(), [loose]).tryPlace(at(loose, 10, 24))).toEqual(OK);
+  });
+
+  it('passage obligé : la porte doit laisser passer le héros 2×2', () => {
+    expect(session(syntheticMap()).tryPlace(at(PORTAL3, 8, 20))).toEqual(refused('passage'));
+    expect(session(syntheticMap()).tryPlace(at(PORTAL5, 8, 20))).toEqual(OK);
+    expect(session(syntheticMap()).tryPlace(at(PORTAL5, 8, 20, 1))).toEqual(OK);
+    // Contre le lac (rangée 2 en eau) : pas de parvis au sud.
+    expect(session(syntheticMap()).tryPlace(at(PORTAL5, 20, 1))).toEqual(refused('passage'));
+  });
+
+  it('occultation : rien de plus haut que le plafond devant du sol marchable', () => {
+    expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 8))).toEqual(refused('occlusion'));
+    expect(session(syntheticMap()).tryPlace(at(LOW, 10, 8))).toEqual(OK);
+    expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 0))).toEqual(OK); // ombre hors carte
+    expect(session(syntheticMap(), { occlusion: { enabled: false } }).tryPlace(at(HIGH, 10, 8))).toEqual(OK);
+    expect(session(syntheticMap(), { occlusion: { maxHeightInFrontOfWalkable: 3 } }).tryPlace(at(HIGH, 10, 8))).toEqual(OK);
+  });
+
+  it('ombre de caméra : vers le nord (dérive ouest), longueur 1,5 × hauteur', () => {
+    expect(DEFAULT_SHADOW_DIRECTION.dy).toBeLessThan(0);
+    expect(Math.abs(DEFAULT_SHADOW_DIRECTION.dx)).toBeLessThan(Math.abs(DEFAULT_SHADOW_DIRECTION.dy));
+    const keys = (pts: Point[]) => new Set(pts.map(p => `${p.x},${p.y}`));
+    const shadow = keys(shadowTiles([{ x: 10, y: 10 }], 2, W, H));
+    expect(shadow.has('10,9')).toBe(true);
+    expect(shadow.has('10,11')).toBe(false);
+    expect(shadow.has('10,10')).toBe(false);
+    expect([...shadow].every(k => Number(k.split(',')[1]) >= 10 - 3)).toBe(true);
+    expect(keys(shadowTiles([{ x: 10, y: 10 }], 4, W, H)).size).toBeGreaterThan(shadow.size);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C3 — revalidation après application (le filet)
+// ---------------------------------------------------------------------------------------------
+
+describe('C3 — revalidation', () => {
+  it('(a) refuse une pose qui coupe un but, même hors squelette réservé', () => {
+    // Mur vertical dans le goulot de la barrière : l'objectif et la sortie est deviennent inatteignables.
+    expect(session(syntheticMap()).tryPlace(at(WALL, BARRIER_X, 14, 1))).toEqual(refused('reserved'));
+    expect(session(withoutReserved(syntheticMap())).tryPlace(at(WALL, BARRIER_X, 14, 1))).toEqual(refused('unreachable'));
+  });
+
+  it('(b) refuse une poche, mais pas la perte des ancres sous l’empreinte', () => {
+    expect(session(syntheticMap()).tryPlace(at(WALL, 44, 21))).toEqual(refused('pocket'));
+    expect(session(syntheticMap()).tryPlace(at(BLOCK, 46, 23))).toEqual(OK);
+  });
+
+  it('(c) refuse un détour sur spawn→objectif ou spawn→sortie', () => {
+    expect(session(withoutReserved(syntheticMap())).tryPlace(at(BLOCK, 15, 14))).toEqual(refused('detour'));
+    expect(session(withoutReserved(syntheticMap())).tryPlace(at(BLOCK, 15, 20))).toEqual(OK);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C4 — habilleur aléatoire
+// ---------------------------------------------------------------------------------------------
+
+describe('C4 — habilleur aléatoire (s0…s199 + s0…s49 × 4 cataclysmes)', () => {
+  it('pose réellement : au moins 15 poses acceptées en moyenne sur 80', () => {
+    const accepted = runs().map(r => r.results.filter(x => x.ok).length);
+    const mean = accepted.reduce((s, v) => s + v, 0) / accepted.length;
+    expect(runs()[0].draws).toHaveLength(DRESSER_ATTEMPTS);
+    expect(mean).toBeGreaterThanOrEqual(15);
+  });
+
+  it('ne casse aucun invariant : NAV-1…4, NAV-5 (garde), NAV-6, NAV-7, NAV-8, OBJ-1, cohérence carte ↔ poses', () => {
+    const bad: string[] = [];
+    for (const r of runs()) {
+      const broken = brokenInvariants(r.bare, r.dressed);
+      if (broken.length) bad.push(`${r.label}: ${broken.join(', ')}`);
+      expect(r.dressed.placements, r.label).toEqual(r.draws.filter((_, i) => r.results[i].ok));
+      for (const p of r.dressed.placements) {
+        for (const c of blockedCells(DEFS.get(p.pieceId)!, p)) if (r.bare.reserved[c.y][c.x] !== 0) bad.push(`${r.label}: bloqué sur réservé`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('NAV-5 : la garde ne taille rien après l’habillage (navRepairs.afterDressing vide)', () => {
+    for (const r of runs()) {
+      expect(r.bare.navRepairs.afterDressing, r.label).toEqual([]);
+      expect(DressingGuard.audit(r.dressed), r.label).toEqual([]);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C5 — mutations
+// ---------------------------------------------------------------------------------------------
+
+describe('C5 — tests de mutation', () => {
+  it('sans filet : les mêmes tirages posés directement cassent un invariant sur une part substantielle des cartes', () => {
+    let brokenNav = 0;
+    let brokenAny = 0;
+    let auditBites = 0;
+    for (const r of runs()) {
+      const m = structuredClone(r.bare);
+      for (const d of r.draws) directPose(m, d);
+      const broken = brokenInvariants(r.bare, m, { audit: false });
+      if (broken.length) brokenAny++;
+      if (broken.some(b => b.startsWith('NAV'))) brokenNav++;
+      if (DressingGuard.audit(m).length > 0) auditBites++;
+    }
+    const n = runs().length;
+    // Mesuré par la sonde dressing-stress (s0…s199) : 100 % des cartes cassent NAV-1/2, 6 ou 7
+    // (84 % ont un objectif ou une sortie coupés), audit de la garde non vide sur 86 %. Seuils avec marge.
+    expect(brokenAny / n).toBeGreaterThanOrEqual(0.95);
+    expect(brokenNav / n).toBeGreaterThanOrEqual(0.95);
+    expect(auditBites / n).toBeGreaterThanOrEqual(0.75);
+  });
+
+  it('fermer le portail qui est le seul passage coupe objectif et sortie est (NAV-1, NAV-2)', () => {
+    const m = gateMap();
+    const bare = structuredClone(m);
+    const gate = at(PORTAL5, BARRIER_X, 12, 1);
+    expect(session(m).tryPlace(gate)).toEqual(OK);
+    expect(brokenInvariants(bare, m)).toEqual([]);
+    for (const c of passageCells(PORTAL5, gate)) m.tiles[c.y][c.x].walkable = false;
+    const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+    for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+    const broken = brokenInvariants(bare, m);
+    expect(broken).toContain('NAV-1');
+    expect(broken).toContain('NAV-2');
+    expect(broken).toContain('NAV-5');
+  });
+
+  it('fermer le passage d’un portail en plein squelette impose un détour (NAV-6)', () => {
+    const m = syntheticMap();
+    const bare = structuredClone(m);
+    expect(session(m).tryPlace(at(PORTAL5, 15, 12, 1))).toEqual(OK);
+    expect(brokenInvariants(bare, m)).toEqual([]);
+    for (const c of passageCells(PORTAL5, at(PORTAL5, 15, 12, 1))) m.tiles[c.y][c.x].walkable = false;
+    const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+    for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+    expect(brokenInvariants(bare, m, { audit: false })).toContain('NAV-6');
+  });
+
+  it('fermer le passage d’un portail ancré posé sur le squelette casse un invariant NAV (graines réelles, part mesurée)', () => {
+    let posed = 0;
+    let broken = 0;
+    for (const seed of SEEDS.slice(0, 50)) {
+      const bare = MapGenerator.generate({ seed });
+      const m = structuredClone(bare);
+      const s = session(m);
+      let portal: Placement | null = null;
+      search: for (const rot of [0, 1] as Rot[]) {
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const p = at(PORTAL5, x, y, rot);
+            const cells = footprintCells(PORTAL5, p);
+            if (cells.some(c => c.x < 0 || c.y < 0 || c.x >= W || c.y >= H)) continue;
+            if (cells.some(c => c.cell === 1 && bare.reserved[c.y][c.x] !== 0)) continue;
+            if (!cells.some(c => c.cell === 2 && bare.reserved[c.y][c.x] & RESERVED.PATH)) continue;
+            // Portail ancré : chaque poteau est sur, ou contre, une tuile infranchissable (il ferme une brèche).
+            const [dx, dy] = rot === 0 ? [1, 0] : [0, 1];
+            const blockedAt = (tx: number, ty: number) => tx < 0 || ty < 0 || tx >= W || ty >= H || !bare.tiles[ty][tx].walkable;
+            const first = cells[0];
+            const last = cells[cells.length - 1];
+            if (!(blockedAt(first.x, first.y) || blockedAt(first.x - dx, first.y - dy))) continue;
+            if (!(blockedAt(last.x, last.y) || blockedAt(last.x + dx, last.y + dy))) continue;
+            if (s.tryPlace(p).ok) { portal = p; break search; }
+          }
+        }
+      }
+      if (!portal) continue;
+      posed++;
+      expect(brokenInvariants(bare, m), seed).toEqual([]);
+      for (const c of passageCells(PORTAL5, portal)) m.tiles[c.y][c.x].walkable = false;
+      const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+      for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+      if (brokenInvariants(bare, m, { audit: false }).some(b => b.startsWith('NAV'))) broken++;
+    }
+    // Mesuré : 45 portails ancrés posés sur 50 cartes, fermeture détectée sur 16 (36 %). Les autres
+    // brèches se contournent à coût égal : fermer une porte non dominante ne doit rien casser.
+    expect(posed).toBeGreaterThanOrEqual(40);
+    expect(broken / posed).toBeGreaterThanOrEqual(0.25);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C6 — déterminisme
+// ---------------------------------------------------------------------------------------------
+
+describe('C6 — déterminisme (DET-1)', () => {
+  it('mêmes graine et tirages → mêmes placements et mêmes tuiles', () => {
+    for (const seed of SEEDS.slice(0, 50)) {
+      const [a, b] = [0, 1].map(() => {
+        const m = MapGenerator.generate({ seed });
+        const s = session(m);
+        for (const d of dresserDraws(seed)) s.tryPlace(d);
+        return m;
+      });
+      expect(a.placements, seed).toEqual(b.placements);
+      expect(a.tiles, seed).toEqual(b.tiles);
+    }
+  });
+
+  it('un groupe annulé ne laisse aucune trace sur les groupes suivants', () => {
+    for (const seed of SEEDS.slice(0, 50)) {
+      const draws = dresserDraws(seed);
+      const m1 = MapGenerator.generate({ seed });
+      const s1 = session(m1);
+      s1.begin();
+      for (const d of draws.slice(0, 40)) s1.tryPlace(d);
+      s1.rollback();
+      const r1 = draws.slice(40).map(d => s1.tryPlace(d));
+      const m2 = MapGenerator.generate({ seed });
+      const s2 = session(m2);
+      const r2 = draws.slice(40).map(d => s2.tryPlace(d));
+      expect(r1, seed).toEqual(r2);
+      expect(m1.tiles, seed).toEqual(m2.tiles);
+    }
+  });
+
+  it('l’ordre des poses d’un groupe n’influence les groupes suivants que par l’occupation', () => {
+    let compared = 0;
+    for (const seed of SEEDS.slice(0, 50)) {
+      const draws = dresserDraws(seed);
+      const m1 = MapGenerator.generate({ seed });
+      const s1 = session(m1);
+      s1.begin();
+      const group1 = draws.slice(0, 40).filter(d => s1.tryPlace(d).ok);
+      s1.commit();
+      const r1 = draws.slice(40).map(d => s1.tryPlace(d));
+
+      const m2 = MapGenerator.generate({ seed });
+      const s2 = session(m2);
+      s2.begin();
+      if (![...group1].reverse().every(d => s2.tryPlace(d).ok)) { s2.rollback(); continue; }
+      s2.commit();
+      compared++;
+      const r2 = draws.slice(40).map(d => s2.tryPlace(d));
+      expect(r2, seed).toEqual(r1);
+      expect(m2.tiles, seed).toEqual(m1.tiles);
+      expect(m2.dressingOccupancy, seed).toEqual(m1.dressingOccupancy);
+    }
+    expect(compared).toBeGreaterThanOrEqual(40);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C7 — pipeline et garde
+// ---------------------------------------------------------------------------------------------
+
+describe('C7 — pipeline et garde en assertion', () => {
+  it('generate ouvre une session sans pose et expose un compteur de taille post-habillage vide', () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const m = MapGenerator.generate({ seed });
+      expect(m.placements).toEqual([]);
+      expect(m.navRepairs.afterDressing).toEqual([]);
+      expect(m.dressingOccupancy.flat().every(v => v === 0)).toBe(true);
+    }
+  });
+
+  it('l’audit de la garde mord : une carte coupée y apparaît', () => {
+    const m = withoutReserved(syntheticMap());
+    directPose(m, at(WALL, BARRIER_X, 14, 1));
+    expect(DressingGuard.audit(m).length).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// C8 — construction par le joueur
+// ---------------------------------------------------------------------------------------------
+
+describe('C8 — BuildingSystem et habillage', () => {
+  it('refuse une structure sur une pose (empreinte, cellule libre, liseré) ; accepte à côté', () => {
+    const m = syntheticMap();
+    const s = session(m);
+    expect(s.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
+    expect(s.tryPlace(at(RUG, 20, 20))).toEqual(OK);
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 13, 19, m).valid).toBe(false);
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 11, 19, m).valid).toBe(false);
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 20, 20, m).valid).toBe(false);
+    expect(BuildingSystem.canBuild('STRUCTURE_CAMP', 19, 19, m).valid).toBe(false);
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 16, 19, m).valid).toBe(true);
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 21, 21, m).valid).toBe(true);
+  });
+
+  it('accepte toujours le bâtiment d’objectif sur l’objectif après habillage', () => {
+    const m = syntheticMap();
+    const s = session(m);
+    expect(s.tryPlace(at(BUILDING, 45, 11))).toEqual(OK);
+    expect(BuildingSystem.canBuild(OBJECTIVE_STRUCTURE[m.objective.type], m.objective.x, m.objective.y, m).valid).toBe(true);
+    let checked = 0;
+    for (const r of runs()) {
+      const st = OBJECTIVE_STRUCTURE[r.bare.objective.type];
+      if (!BuildingSystem.canBuild(st, r.bare.objective.x, r.bare.objective.y, r.bare).valid) continue;
+      checked++;
+      expect(BuildingSystem.canBuild(st, r.dressed.objective.x, r.dressed.objective.y, r.dressed).valid, r.label).toBe(true);
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('le joueur n’est pas soumis au masque reserved (barricader un goulot est du jeu)', () => {
+    const m = syntheticMap();
+    expect(m.reserved[14][15] & RESERVED.PATH).toBeTruthy();
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 15, 14, m).valid).toBe(true);
+    expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', BARRIER_X, 14, m).valid).toBe(true);
+  });
+});

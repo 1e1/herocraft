@@ -149,6 +149,11 @@ export interface NavRepairs {
   exits: Point[];
   /** Extension H1 : passages taillés vers une salle sans ancre atteignable. */
   rooms: Point[];
+  /**
+   * [SPEC-DRS-002] NAV-5 : tuiles que la garde aurait à tailler APRÈS l'habillage. Depuis H3, la garde
+   * n'y taille plus rien : elle audite (`DressingGuard.audit`) et cette liste doit rester vide.
+   */
+  afterDressing: Point[];
 }
 
 export type ObjectiveType = 'CAMP' | 'PIROGUE' | 'AIRSHIP' | 'SHELTER';
@@ -207,6 +212,11 @@ export interface GeneratedMap {
   genVersion: number;
   /** [SPEC-DRS-001] Pièces d'habillage posées, dans l'ordre de pose. */
   placements: Placement[];
+  /**
+   * [SPEC-DRS-002] Couche d'occupation de l'habillage, par tuile : bits `OCCUPANCY` (`dressing/session.ts`),
+   * FOOTPRINT (1) sous une empreinte posée, HALO (2) dans un liseré non constructible. 0 = libre.
+   */
+  dressingOccupancy: number[][];
   generationDurationMs: number;
 }
 

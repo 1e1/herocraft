@@ -2,7 +2,7 @@
  * [SPEC-BLD-003], [SPEC-BLD-004] Moteur de Construction et Validation de Gabarit
  * Valide en temps réel la constructibilité et mute la NavGrid dynamiquement.
  */
-import { GeneratedMap, PlacedBuilding, StructureDefinition, StructureType } from '../types';
+import { GeneratedMap, ObjectiveType, PlacedBuilding, StructureDefinition, StructureType } from '../types';
 import { NavigationAnalyzer } from '../navigation/clearance';
 
 export const STRUCTURE_CATALOG: Record<StructureType, StructureDefinition> = {
@@ -32,6 +32,14 @@ export const STRUCTURE_CATALOG: Record<StructureType, StructureDefinition> = {
     width: 1,
     height: 1
   }
+};
+
+/** [SPEC-DRS-002] NAV-8 : structure que le joueur bâtit sur l'objectif, ancrée en (objective.x, objective.y). */
+export const OBJECTIVE_STRUCTURE: Record<ObjectiveType, StructureType> = {
+  CAMP: 'STRUCTURE_CAMP',
+  SHELTER: 'STRUCTURE_CAMP',
+  PIROGUE: 'STRUCTURE_PIROGUE',
+  AIRSHIP: 'STRUCTURE_AIRSHIP'
 };
 
 export interface BuildValidationResult {
@@ -88,6 +96,18 @@ export class BuildingSystem {
           return {
             valid: false,
             reason: 'Emplacement obstrué par un arbre ou un rocher',
+            waterTileCount: waterCount,
+            landTileCount: landCount,
+            avgElevation: totalElev / (dx + 1 + dy * def.width)
+          };
+        }
+
+        // [SPEC-DRS-002] Habillage : ni sur une empreinte (même ses cellules libres) ni dans un liseré.
+        // Le joueur n'est PAS soumis au masque `reserved` : barricader un goulot est du jeu.
+        if (mapData.dressingOccupancy?.[ty]?.[tx]) {
+          return {
+            valid: false,
+            reason: 'Emplacement occupé par le décor',
             waterTileCount: waterCount,
             landTileCount: landCount,
             avgElevation: totalElev / (dx + 1 + dy * def.width)
