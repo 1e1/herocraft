@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 import type { Placement } from '../dressing/types';
 import {
   KIT_LOW_HEIGHT_CAP,
+  KIT_MANIFEST_MAX_SOURCE_MESHES,
   KIT_MAX_SOURCE_MESHES,
+  KIT_TERRACE_STEP,
   KIT_PIECES,
   KIT_TRIANGLE_BUDGET,
   isTerminalPiece,
@@ -17,7 +19,7 @@ import {
   tallVariantOf
 } from '../dressing/kit';
 
-const ID_RE = /^(dgn|hlw|gen)\.[a-z0-9]+(\.[a-z0-9]+)*$/;
+const ID_RE = /^(dgn|hlw|hex|gen)\.[a-z0-9]+(\.[a-z0-9]+)*$/;
 const SIDES = ['n', 'e', 's', 'w'] as const;
 const OPPOSITE = { n: 's', e: 'w', s: 'n', w: 'e' } as const;
 const THEMES = ['village', 'camp', 'ruin', 'sanctuary', 'nature'];
@@ -94,9 +96,9 @@ describe('K4 — manifeste du kit', () => {
     }
   });
 
-  it('≤ 35 maillages sources', () => {
+  it('≤ 48 maillages sources dans le manifeste (le budget de 35 est par carte)', () => {
     const n = kitSourceMeshCount();
-    expect(n).toBeLessThanOrEqual(KIT_MAX_SOURCE_MESHES);
+    expect(n).toBeLessThanOrEqual(KIT_MANIFEST_MAX_SOURCE_MESHES);
     expect(n).toBeGreaterThanOrEqual(20);
   });
 
@@ -156,5 +158,142 @@ describe('K4 — budget VIS-2 (triangles du kit par carte)', () => {
     expect(kitTriangleCount([])).toBe(0);
     const w = kitPiece('dgn.wall.straight')!;
     expect(kitTriangleCount([{ pieceId: w.id }, { pieceId: `${w.id}.tall` }])).toBe(2 * w.tris);
+  });
+});
+
+// ---------------------------------------------------------------- P3 : compléments du kit
+
+describe('P3 — pièces ajoutées', () => {
+  const def = (id: string) => {
+    const p = kitPiece(id);
+    expect(p, id).toBeDefined();
+    return p!;
+  };
+
+  it('angle de pierre : basse ≤ 1,2 et `.tall` sur le même maillage, raccord « wall » sur deux arêtes adjacentes', () => {
+    const c = def('dgn.wall.corner'), t = def('dgn.wall.corner.tall');
+    expect(c.tags).toContain('corner');
+    expect(c.height).toBeLessThanOrEqual(KIT_LOW_HEIGHT_CAP + 1e-9);
+    expect(t.height).toBeCloseTo(def('dgn.wall.straight.tall').height, 6);
+    expect(c.height).toBeCloseTo(def('dgn.wall.straight').height, 6);
+    expect(kitSourceMeshOf(t.id)).toBe(kitSourceMeshOf(c.id));
+    expect(c.pathMask).toEqual([1]);
+    const open = SIDES.filter(s => c.sockets[s] !== 'none');
+    expect(open).toEqual(['n', 'e']); // adjacentes
+    for (const s of open) expect(socketsMate(c.sockets[s], def('dgn.wall.straight').sockets.e)).toBe(true);
+  });
+
+  it('bâtiments : 3 ancres (2×2, 3×3, tour 2×2), 2 à 3,5 de haut (tour ≤ 4,5), ≤ 1 200 triangles, pleines, liseré 1', () => {
+    const b = KIT_PIECES.filter(p => p.tags.includes('building'));
+    expect(b.map(p => p.id).sort()).toEqual(['gen.house.3', 'gen.tower', 'hex.house.small']);
+    for (const p of b) {
+      expect(p.tags, p.id).toContain('anchor');
+      expect(p.tris, p.id).toBeLessThanOrEqual(1200);
+      expect(p.pathMask.every(c => c === 1), p.id).toBe(true);
+      expect(p.noBuildHalo, p.id).toBe(1);
+      expect(p.height, p.id).toBeGreaterThanOrEqual(2);
+      expect(p.height, p.id).toBeLessThanOrEqual(p.id === 'gen.tower' ? 4.5 : 3.5);
+    }
+    expect(def('gen.house.3').footprint).toEqual({ w: 3, h: 3 });
+    expect(def('hex.house.small').footprint).toEqual({ w: 2, h: 2 });
+    expect(def('gen.tower').footprint).toEqual({ w: 2, h: 2 });
+    expect(def('gen.tower').height).toBeGreaterThan(def('gen.house.3').height);
+  });
+
+  it('nature verte : feuillu, sapin, buisson, rocher moyen et gros, arbres ≤ 60 triangles', () => {
+    for (const id of ['gen.tree.leafy', 'gen.tree.pine', 'gen.bush', 'gen.rock.medium', 'gen.rock.large']) expect(def(id).tags).toContain('nature');
+    for (const id of ['gen.tree.leafy', 'gen.tree.pine']) expect(def(id).tris, id).toBeLessThanOrEqual(60);
+    expect(def('gen.rock.large').height).toBeGreaterThan(def('gen.rock.medium').height);
+    expect(def('gen.rock.large').footprint).toEqual({ w: 2, h: 2 });
+  });
+
+  it('camp, trésor, sanctuaire : grande tente 3×2, abri, totem 1×1 ~2, coffre, stèle, autel bas ≤ 1,2', () => {
+    expect(def('gen.tent.large').footprint).toEqual({ w: 3, h: 2 });
+    expect(def('gen.shelter').tags).toContain('dependency');
+    const totem = def('gen.totem');
+    expect(totem.footprint).toEqual({ w: 1, h: 1 });
+    expect(totem.height).toBeGreaterThan(1.8);
+    expect(totem.height).toBeLessThan(2.4);
+    expect(def('dgn.chest').tags).toContain('treasure');
+    expect(def('gen.stele').tags).toContain('anchor');
+    expect(def('gen.altar').height).toBeLessThanOrEqual(KIT_LOW_HEIGHT_CAP);
+  });
+
+  it('marches : rachètent exactement un palier, 2 tuiles de large, passage obligé', () => {
+    const s = def('gen.stairs.1');
+    expect(s.tags).toContain('stairs');
+    expect(s.footprint).toEqual({ w: 2, h: 1 });
+    expect(s.pathMask).toEqual([2, 2]);
+    expect(s.sink).toBe(0);
+    expect(Math.abs(s.height - KIT_TERRACE_STEP)).toBeLessThanOrEqual(1e-6);
+  });
+
+  it('socles 2×2 et 3×3 : hauteur visible multiple d’un palier', () => {
+    for (const [id, w] of [['gen.plinth.2', 2], ['gen.plinth.3', 3]] as const) {
+      const p = def(id);
+      expect(p.tags).toContain('plinth');
+      expect(p.footprint).toEqual({ w, h: w });
+      const k = p.height / KIT_TERRACE_STEP;
+      expect(k, id).toBeGreaterThanOrEqual(1);
+      expect(Math.abs(k - Math.round(k)), id).toBeLessThanOrEqual(1e-5);
+    }
+  });
+
+  it('dalle de chemin : plate et non bloquante', () => {
+    const p = def('dgn.floor.path');
+    expect(p.pathMask).toEqual([0]);
+    expect(p.height).toBeLessThanOrEqual(0.05);
+  });
+});
+
+/** Habillage type d'une carte pour un thème dominant, écrit à la main (pessimiste en nombre de types). */
+function themedDressing(theme: 'village' | 'camp' | 'ruin' | 'sanctuary'): Placement[] {
+  const out: Placement[] = [];
+  const add = (pieceId: string, n: number) => {
+    for (let i = 0; i < n; i++) out.push({ pieceId, x: i % 50, y: Math.floor(i / 50), rot: 0, variant: 0 });
+  };
+  // fond commun à toutes les cartes : nature verte, chemin, marches et socles du relief
+  add('gen.tree.leafy', 60); add('gen.tree.pine', 60); add('gen.bush', 40); add('gen.rock', 20);
+  add('gen.rock.medium', 15); add('gen.rock.large', 5); add('hlw.tree.dead', 5);
+  add('dgn.floor.path', 30); add('gen.stairs.1', 4); add('gen.plinth.2', 2); add('gen.plinth.3', 1);
+  if (theme === 'village') {
+    add('dgn.wall.straight', 20); add('dgn.wall.straight.tall', 6); add('dgn.wall.half', 4); add('dgn.wall.corner', 4); add('dgn.wall.corner.tall', 2);
+    add('dgn.pillar', 6); add('hex.house.small', 3); add('gen.house.3', 2); add('gen.tower', 1);
+    add('dgn.barrel.small', 15); add('dgn.box.small', 15); add('hlw.bench', 6); add('hlw.lantern.standing', 8); add('dgn.chest', 1);
+    add('gen.palisade.2', 6); add('gen.palisade.post', 4); add('gen.campfire', 1); add('gen.banner', 3);
+  } else if (theme === 'camp') {
+    add('gen.palisade.2', 25); add('gen.palisade.2.tall', 6); add('gen.palisade.post', 12); add('gen.tent', 4); add('gen.tent.large', 2);
+    add('gen.shelter', 2); add('gen.totem', 1); add('gen.campfire', 3); add('gen.banner', 8); add('dgn.barrel.small', 15);
+    add('dgn.box.small', 15); add('dgn.torch.lit', 6); add('dgn.chest', 1); add('gen.tower', 1);
+  } else if (theme === 'ruin') {
+    add('dgn.wall.broken', 12); add('dgn.wall.broken.tall', 4); add('dgn.wall.half', 6); add('dgn.wall.corner', 4); add('dgn.pillar', 6);
+    add('gen.column.full', 10); add('gen.column.broken', 10); add('dgn.rubble', 4); add('hlw.gravestone', 8); add('hlw.fence.broken', 4);
+    add('hlw.fence.pillar', 4); add('gen.stele', 2); add('dgn.chest', 1); add('gen.tower', 1); add('dgn.torch.lit', 6);
+  } else {
+    add('hlw.fence.straight', 16); add('hlw.fence.straight.tall', 4); add('hlw.fence.pillar', 10); add('dgn.wall.straight', 10); add('dgn.wall.corner', 4);
+    add('dgn.pillar', 8); add('hlw.shrine', 1); add('gen.altar', 2); add('gen.stele', 4); add('dgn.chest', 1); add('gen.column.full', 8);
+    add('hlw.lantern.standing', 10); add('dgn.torch.lit', 6); add('hlw.bench', 4); add('hlw.gravestone', 4);
+  }
+  return out;
+}
+
+describe('P3 — budget VIS-2 par carte : ≤ 35 maillages sources et ≤ 85 000 triangles', () => {
+  it.each(['village', 'camp', 'ruin', 'sanctuary'] as const)('habillage type « %s »', theme => {
+    const d = themedDressing(theme);
+    const meshes = kitSourceMeshCount(d), tris = kitTriangleCount(d);
+    console.log(`[P3] ${theme} : ${d.length} poses, ${meshes} maillages sources, ${tris} triangles`);
+    expect(meshes).toBeLessThanOrEqual(KIT_MAX_SOURCE_MESHES);
+    expect(tris).toBeLessThanOrEqual(KIT_TRIANGLE_BUDGET);
+  });
+
+  it('kitSourceMeshCount est pur : variantes basse et haute = un maillage ; doublons comptés une fois ; inconnue = erreur', () => {
+    expect(kitSourceMeshCount([])).toBe(0);
+    expect(kitSourceMeshCount([{ pieceId: 'dgn.wall.corner' }, { pieceId: 'dgn.wall.corner.tall' }, { pieceId: 'dgn.wall.corner' }])).toBe(1);
+    expect(kitSourceMeshCount([{ pieceId: 'dgn.wall.corner' }, { pieceId: 'dgn.wall.straight' }])).toBe(2);
+    expect(() => kitSourceMeshCount([{ pieceId: 'dgn.nope' }])).toThrow(/inconnue/);
+  });
+
+  it('mutation : tout le manifeste posé sur une carte dépasse 35 maillages', () => {
+    expect(kitSourceMeshCount(KIT_PIECES.map(p => ({ pieceId: p.id })))).toBeGreaterThan(KIT_MAX_SOURCE_MESHES);
   });
 });

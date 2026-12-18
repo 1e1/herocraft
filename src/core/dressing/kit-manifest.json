@@ -1,6 +1,6 @@
 {
  "format": "herocraft-kit-manifest/1",
- "sourceMeshes": 29,
+ "sourceMeshes": 46,
  "meshOf": {
   "dgn.wall.straight": "dgn.wall.straight",
   "dgn.wall.straight.tall": "dgn.wall.straight",
@@ -8,6 +8,8 @@
   "dgn.wall.half.tall": "dgn.wall.half",
   "dgn.wall.broken": "dgn.wall.broken",
   "dgn.wall.broken.tall": "dgn.wall.broken",
+  "dgn.wall.corner": "dgn.wall.corner",
+  "dgn.wall.corner.tall": "dgn.wall.corner",
   "dgn.pillar": "dgn.pillar",
   "dgn.pillar.tall": "dgn.pillar",
   "hlw.fence.straight": "hlw.fence.straight",
@@ -39,7 +41,23 @@
   "hlw.tree.pine": "hlw.tree.pine",
   "gen.tree.pine": "gen.tree.pine",
   "gen.rock": "gen.rock",
-  "gen.bush": "gen.bush"
+  "gen.bush": "gen.bush",
+  "hex.house.small": "hex.house.small",
+  "gen.house.3": "gen.house.3",
+  "gen.tower": "gen.tower",
+  "gen.tree.leafy": "gen.tree.leafy",
+  "gen.rock.medium": "gen.rock.medium",
+  "gen.rock.large": "gen.rock.large",
+  "gen.tent.large": "gen.tent.large",
+  "gen.shelter": "gen.shelter",
+  "gen.totem": "gen.totem",
+  "dgn.chest": "dgn.chest",
+  "gen.stele": "gen.stele",
+  "gen.altar": "gen.altar",
+  "gen.stairs.1": "gen.stairs.1",
+  "gen.plinth.2": "gen.plinth.2",
+  "gen.plinth.3": "gen.plinth.3",
+  "dgn.floor.path": "dgn.floor.path"
  },
  "pieces": [
   {
@@ -225,6 +243,69 @@
    "tags": [
     "ruin",
     "wall",
+    "tall",
+    "pack:dgn"
+   ]
+  },
+  {
+   "id": "dgn.wall.corner",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.2,
+   "sink": 0,
+   "sockets": {
+    "n": "wall",
+    "e": "wall",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 223,
+   "tags": [
+    "village",
+    "sanctuary",
+    "ruin",
+    "corner",
+    "pack:dgn"
+   ]
+  },
+  {
+   "id": "dgn.wall.corner.tall",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2,
+   "sink": 0,
+   "sockets": {
+    "n": "wall",
+    "e": "wall",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 223,
+   "tags": [
+    "village",
+    "sanctuary",
+    "ruin",
+    "corner",
     "tall",
     "pack:dgn"
    ]
@@ -1225,6 +1306,530 @@
     "nature",
     "ambient",
     "generated"
+   ]
+  },
+  {
+   "id": "hex.house.small",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 2.139,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 1011,
+   "tags": [
+    "village",
+    "anchor",
+    "building",
+    "pack:hex"
+   ]
+  },
+  {
+   "id": "gen.house.3",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 3.1,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 152,
+   "tags": [
+    "village",
+    "anchor",
+    "building",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.tower",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 4.5,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 118,
+   "tags": [
+    "village",
+    "ruin",
+    "anchor",
+    "building",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.tree.leafy",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 2.7,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry",
+    "shore"
+   ],
+   "maxRelief": 0.6,
+   "tris": 34,
+   "tags": [
+    "nature",
+    "village",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.rock.medium",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 0.58,
+   "sink": 0.04,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry",
+    "shore"
+   ],
+   "maxRelief": 0.6,
+   "tris": 26,
+   "tags": [
+    "nature",
+    "ruin",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.rock.large",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 1.12,
+   "sink": 0.08,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry",
+    "shore"
+   ],
+   "maxRelief": 0.6,
+   "tris": 26,
+   "tags": [
+    "nature",
+    "ruin",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.tent.large",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 2.2,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 108,
+   "tags": [
+    "camp",
+    "anchor",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.shelter",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 1.98,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 128,
+   "tags": [
+    "camp",
+    "dependency",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.totem",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 2.074509,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.3,
+   "tris": 116,
+   "tags": [
+    "camp",
+    "anchor",
+    "generated"
+   ]
+  },
+  {
+   "id": "dgn.chest",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "pathMask": [
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 0.845,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 728,
+   "tags": [
+    "sanctuary",
+    "ruin",
+    "village",
+    "anchor",
+    "treasure",
+    "pack:dgn"
+   ]
+  },
+  {
+   "id": "gen.stele",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 2.05,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 64,
+   "tags": [
+    "sanctuary",
+    "ruin",
+    "anchor",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.altar",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "pathMask": [
+    1,
+    1
+   ],
+   "noBuildHalo": 1,
+   "height": 1.15,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 76,
+   "tags": [
+    "sanctuary",
+    "anchor",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.stairs.1",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "pathMask": [
+    2,
+    2
+   ],
+   "noBuildHalo": 1,
+   "height": 0.475,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 36,
+   "tags": [
+    "village",
+    "camp",
+    "ruin",
+    "sanctuary",
+    "stairs",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.plinth.2",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 0.475,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 36,
+   "tags": [
+    "village",
+    "sanctuary",
+    "ruin",
+    "plinth",
+    "generated"
+   ]
+  },
+  {
+   "id": "gen.plinth.3",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "pathMask": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "noBuildHalo": 0,
+   "height": 0.475,
+   "sink": 0,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 36,
+   "tags": [
+    "village",
+    "sanctuary",
+    "ruin",
+    "plinth",
+    "generated"
+   ]
+  },
+  {
+   "id": "dgn.floor.path",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "pathMask": [
+    0
+   ],
+   "noBuildHalo": 0,
+   "height": 0.025,
+   "sink": 0.05,
+   "sockets": {
+    "n": "none",
+    "e": "none",
+    "s": "none",
+    "w": "none"
+   },
+   "support": [
+    "dry"
+   ],
+   "maxRelief": 0.15,
+   "tris": 66,
+   "tags": [
+    "village",
+    "sanctuary",
+    "ruin",
+    "ambient",
+    "path",
+    "pack:dgn"
    ]
   }
  ]

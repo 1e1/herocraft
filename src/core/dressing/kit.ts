@@ -12,7 +12,11 @@
  *   Les pièces de rôle `post` (poteaux, piliers) sont terminales : leurs arêtes non appariées
  *   ferment la chaîne et n'ont pas à être appariées (`isTerminalPiece`).
  * - `meshOf` : maillage source de chaque pièce ; deux pièces de même maillage coûtent un seul
- *   draw call (budget VIS-2 : ≤ 35 maillages sources).
+ *   draw call. Budget VIS-2 : ≤ 35 maillages sources distincts **par carte** (`kitSourceMeshCount`
+ *   sur les poses) ; le manifeste peut en contenir jusqu'à 48 (P3).
+ * - Rôles (étiquettes) : `anchor`, `dependency`, `building`, `wall`, `corner`, `post`, `prop`,
+ *   `ambient`, `nature`, `stairs`, `plinth`, `path`, `treasure`. Un angle (`corner`) se raccorde sur
+ *   deux arêtes adjacentes (nord et est à la rotation 0).
  */
 import type { PieceDef, Placement, SocketKind } from './types';
 import manifest from './kit-manifest.json';
@@ -28,8 +32,12 @@ const FILE = manifest as unknown as KitManifestFile;
 
 /** Budget VIS-2 : triangles du kit par carte. */
 export const KIT_TRIANGLE_BUDGET = 85_000;
-/** Budget VIS-2 : maillages sources distincts (un draw call chacun). */
+/** Budget VIS-2 : maillages sources distincts par carte (un draw call chacun). */
 export const KIT_MAX_SOURCE_MESHES = 35;
+/** Plafond de maillages sources du manifeste entier (P3). */
+export const KIT_MANIFEST_MAX_SOURCE_MESHES = 48;
+/** Hauteur d'un palier du mode terrasses (HEIGHT_SCALE / DEFAULT_TERRACE_STEPS = 3,8 / 8). */
+export const KIT_TERRACE_STEP = 0.475;
 /** Plafond de hauteur des variantes basses (décision D2). */
 export const KIT_LOW_HEIGHT_CAP = 1.2;
 
@@ -54,9 +62,19 @@ export function kitSourceMeshOf(id: string): string | undefined {
   return FILE.meshOf[id];
 }
 
-/** Nombre de maillages sources distincts du kit. */
-export function kitSourceMeshCount(pieces: readonly PieceDef[] = KIT_PIECES): number {
-  return new Set(pieces.map(p => FILE.meshOf[p.id] ?? p.id)).size;
+/**
+ * Nombre de maillages sources distincts (donc de draw calls du kit) utilisés par une liste de poses
+ * ou de pièces ; sans argument, par le manifeste entier. Pur. Une pièce inconnue lève une erreur.
+ */
+export function kitSourceMeshCount(items: readonly (Pick<Placement, 'pieceId'> | Pick<PieceDef, 'id'>)[] = KIT_PIECES): number {
+  const meshes = new Set<string>();
+  for (const it of items) {
+    const id = 'pieceId' in it ? it.pieceId : it.id;
+    const mesh = FILE.meshOf[id];
+    if (mesh === undefined) throw new Error(`pièce de kit inconnue : ${id}`);
+    meshes.add(mesh);
+  }
+  return meshes.size;
 }
 
 /** Empreinte après rotation (quarts de tour). */

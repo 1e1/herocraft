@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // H4 — lance la page de démonstration (Vite) et Chromium headless, écrit les captures et metrics.json
-// dans tools/probes/reports/h4/. Sans dépendance (WebSocket global de Node ≥ 22).
-// Usage (racine du dépôt) : node tools/kit/demo/capture.mjs <cache des packs> [--chrome <chemin>]
+// dans tools/probes/reports/<lot>/ (h4 par défaut, p3 avec --set p3). Sans dépendance (WebSocket global de Node ≥ 22).
+// Usage (racine du dépôt) : node tools/kit/demo/capture.mjs <cache des packs> [--set h4|p3] [--chrome <chemin>]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,14 +10,25 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../../..');
-const out = join(repo, 'tools/probes/reports/h4');
+const seti = process.argv.indexOf('--set');
+const SET = seti > 0 ? process.argv[seti + 1] : 'h4';
+const out = join(repo, 'tools/probes/reports', SET);
 mkdirSync(out, { recursive: true });
 const cache = process.argv[2] && !process.argv[2].startsWith('--') ? resolve(process.argv[2]) : resolve(repo, 'tools/spikes/h0/.cache');
 const argi = process.argv.indexOf('--chrome');
 const CHROME = argi > 0 ? process.argv[argi + 1] : '/Applications/Chromium.app/Contents/MacOS/Chromium';
 const PORT = 5175, DBG = 9334, W = 1600, H = 900;
 
-const SHOTS = [
+const SHOTS_P3 = [
+  ['p3-village', 'view=village&char=1'],
+  ['p3-camp', 'view=camp&char=1'],
+  ['p3-sanctuary', 'view=sanctuary&char=1'],
+  ['p3-terrace', 'view=terrace'],
+  ['p3-terrace-close', 'view=terrace&radius=7'],
+  ['p3-corner-close', 'view=corner&radius=6'],
+  ['p3-canon', 'view=canon'],
+];
+const SHOTS_H4 = [
   ['canon', 'view=canon&char=1'],
   ['enclosure', 'view=enclosure&char=1'],
   ['generated-camp', 'view=gen'],
@@ -26,6 +37,7 @@ const SHOTS = [
   ['canon-fallback', 'view=canon&kit=0'],
   ['enclosure-merged-char', 'view=enclosure&char=merged'],
 ];
+const SHOTS = SET === 'p3' ? SHOTS_P3 : SHOTS_H4;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function waitHttp(url, tries = 150) {

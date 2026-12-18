@@ -16,12 +16,14 @@
 
 const LOW_CAP = 1.2;
 
-/** @typedef {{ pack: 'dgn' | 'hlw', file: string } | { gen: string }} Src */
+/** @typedef {{ pack: 'dgn' | 'hlw' | 'hex', file: string } | { gen: string }} Src */
 
 const wallSockets = fam => ({ n: 'none', e: fam, s: 'none', w: fam });
 const postSockets = fam => ({ n: fam, e: fam, s: fam, w: fam });
 const NONE = { n: 'none', e: 'none', s: 'none', w: 'none' };
 const fill = (w, h, v) => Array(w * h).fill(v);
+/** Angle : raccords sur deux arêtes adjacentes (nord et est à la rotation 0). */
+const cornerSockets = fam => ({ n: fam, e: fam, s: 'none', w: 'none' });
 
 /**
  * linear : true → variante basse par défaut + `.tall`.
@@ -34,6 +36,9 @@ export const PIECES = [
   { id: 'dgn.wall.straight', src: { pack: 'dgn', file: 'wall.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: wallSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'wall'] },
   { id: 'dgn.wall.half', src: { pack: 'dgn', file: 'wall_half.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: wallSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'wall'] },
   { id: 'dgn.wall.broken', src: { pack: 'dgn', file: 'wall_broken.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: wallSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['ruin', 'wall'] },
+  // P3 — angle dédié : `wall_corner_small` (bras de 0,5 vers l'est et le nord à ×0,5, épaisseur 0,5 comme
+  // `wall`) ; pivot du fichier = croisement des axes des deux murs, donc au centre de la tuile.
+  { id: 'dgn.wall.corner', src: { pack: 'dgn', file: 'wall_corner_small.gltf.glb' }, scale: 0.5, linear: true, pivot: 'origin', footprint: { w: 1, h: 1 }, pathMask: [1], sockets: cornerSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'corner'] },
   { id: 'dgn.pillar', src: { pack: 'dgn', file: 'pillar.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'post', 'gate-post'] },
   // ---------------------------------------------------------------- clôture fer forgé (Halloween, ×0,5)
   // Pleine hauteur naturelle à ×0,5 : 1,1 (déjà sous 1,2) ; `.tall` = ×1 en vertical (2,2).
@@ -67,6 +72,34 @@ export const PIECES = [
   { id: 'gen.tree.pine', src: { gen: 'pine' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.6, noBuildHalo: 0, tags: ['nature'] },
   { id: 'gen.rock', src: { gen: 'rock' }, scale: 1, sink: 0.05, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.6, noBuildHalo: 0, tags: ['nature', 'ruin', 'ambient'] },
   { id: 'gen.bush', src: { gen: 'bush' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.6, noBuildHalo: 0, tags: ['nature', 'ambient'] },
+  // ================================================================ P3
+  // Bâtiments (ancres de salle) : empreinte pleine bloquante, liseré non constructible de 1, à plat.
+  // Échelle Warcraft III : héros à 2,5, bâtiments de 2 à 3,5, tour à 4,5.
+  // Maison 2×2 : Medieval Hexagon `building_home_A` (variante rouge, 1 011 triangles) à ×2,3 → 1,82 × 2,14 × 1,96.
+  { id: 'hex.house.small', src: { pack: 'hex', file: 'buildings/red/building_home_A_red.gltf' }, scale: 2.3, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'anchor', 'building'] },
+  // Maison 3×3 et tour 2×2 générées : les maisons B (1 393) et tours (2 138 à 2 864) d'Hexagon dépassent 1 200 triangles.
+  { id: 'gen.house.3', src: { gen: 'house3' }, scale: 1, footprint: { w: 3, h: 3 }, pathMask: fill(3, 3, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'anchor', 'building'] },
+  { id: 'gen.tower', src: { gen: 'tower' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'ruin', 'anchor', 'building'] },
+  // Nature verte (une seule famille de verts, case Hexagon) : feuillu et rochers générés, ≤ 60 triangles.
+  // Feuillu et rochers bloquent leur tuile (ce ne sont pas des pièces d'ambiance) ; le houppier déborde de 0,25.
+  { id: 'gen.tree.leafy', src: { gen: 'leafy' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.6, noBuildHalo: 0, tags: ['nature', 'village'] },
+  { id: 'gen.rock.medium', src: { gen: 'rockMedium' }, scale: 1, sink: 0.04, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.6, noBuildHalo: 0, tags: ['nature', 'ruin'] },
+  { id: 'gen.rock.large', src: { gen: 'rockLarge' }, scale: 1, sink: 0.08, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.6, noBuildHalo: 0, tags: ['nature', 'ruin'] },
+  // Camp : grande tente (ancre), abri ouvert (dépendance), totem de camp de monstres (ancre).
+  { id: 'gen.tent.large', src: { gen: 'tentLarge' }, scale: 1, footprint: { w: 3, h: 2 }, pathMask: fill(3, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'anchor'] },
+  { id: 'gen.shelter', src: { gen: 'shelter' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'dependency'] },
+  { id: 'gen.totem', src: { gen: 'totem' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 1, tags: ['camp', 'anchor'] },
+  // Trésor et sanctuaire : coffre Dungeon à ×0,65 (1,11 × 0,85 × 0,94, 728 triangles), stèle et autel bas générés.
+  { id: 'dgn.chest', src: { pack: 'dgn', file: 'chest.glb' }, scale: 0.65, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['sanctuary', 'ruin', 'village', 'anchor', 'treasure'] },
+  { id: 'gen.stele', src: { gen: 'stele' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['sanctuary', 'ruin', 'anchor'] },
+  { id: 'gen.altar', src: { gen: 'altar' }, scale: 1, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['sanctuary', 'anchor'] },
+  // Relief en terrasses (pour H6) : marches qui rachètent exactement un palier (0,475) sur 2 tuiles de large
+  // et une de profondeur, montée vers le nord, passage obligé ; socles de hauteur visible = 1 palier.
+  { id: 'gen.stairs.1', src: { gen: 'stairs' }, scale: 1, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 2), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'camp', 'ruin', 'sanctuary', 'stairs'] },
+  { id: 'gen.plinth.2', src: { gen: 'plinth2' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'plinth'] },
+  { id: 'gen.plinth.3', src: { gen: 'plinth3' }, scale: 1, footprint: { w: 3, h: 3 }, pathMask: fill(3, 3, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'plinth'] },
+  // Sol : dalle de chemin Dungeon `floor_tile_small` à ×0,5 (1 × 1, dessus à +0,025), non bloquante.
+  { id: 'dgn.floor.path', src: { pack: 'dgn', file: 'floor_tile_small.gltf.glb' }, scale: 0.5, sinkFromFile: true, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'ambient', 'path'] },
 ];
 
 export { LOW_CAP };

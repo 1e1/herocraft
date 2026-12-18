@@ -1,23 +1,41 @@
 // Pièces générées en code pour les trous du kit (palissade, tente, feu, bannière, quai, pont,
 // colonnes, nature bon marché). Repère Babylon : x est, y haut, z nord ; unités monde.
-// Facettes plates (une normale par face), UV pris dans des cases de la texture Dungeon
-// (coordonnées en pixels de l'image 1024², origine en haut à gauche, comme les UV glTF) :
-// le build les recale ensuite dans l'atlas fusionné comme n'importe quelle pièce Dungeon.
+// Facettes plates (une normale par face), UV pris dans des cases de couleur des textures Dungeon
+// ou Medieval Hexagon (coordonnées en pixels de l'image 1024², origine en haut à gauche, comme les
+// UV glTF), écrits directement dans l'espace de l'atlas fusionné (`ATLAS`) : le build ne les recale pas.
 // Chaque solide est convexe : l'orientation extérieure d'une face se déduit du centre du solide.
 
-/** Cases de couleur (x en pixels, y0 = haut clair, y1 = bas sombre). */
+/**
+ * Atlas fusionné 2048 × 2048 : décalage (u, v) de chaque texture de pack, chacune occupant un quart
+ * (u' = u·0,5 + u0, v' = v·0,5 + v0). Le quart bas-droit est vide.
+ */
+export const ATLAS = { size: 2048, dgn: { u: 0, v: 0 }, hlw: { u: 0.5, v: 0 }, hex: { u: 0, v: 0.5 } };
+
+/** Cases de couleur (tex = texture source, x en pixels, y0 = haut clair, y1 = bas sombre). */
 export const SWATCH = {
-  wood: { x: 576, y0: 30, y1: 230 },
-  bark: { x: 940, y0: 40, y1: 230 },
-  stoneLight: { x: 690, y0: 20, y1: 200 },
-  stoneDark: { x: 50, y0: 40, y1: 230 },
-  marble: { x: 60, y0: 270, y1: 470 },
-  canvas: { x: 190, y0: 275, y1: 495 },
-  red: { x: 448, y0: 530, y1: 750 },
-  green: { x: 190, y0: 530, y1: 740 },
-  greenDark: { x: 30, y0: 560, y1: 740 },
-  fire: { x: 576, y0: 525, y1: 760 },
-  ember: { x: 960, y0: 560, y1: 760 },
+  wood: { tex: 'dgn', x: 576, y0: 30, y1: 230 },
+  bark: { tex: 'dgn', x: 940, y0: 40, y1: 230 },
+  stoneLight: { tex: 'dgn', x: 690, y0: 20, y1: 200 },
+  stoneDark: { tex: 'dgn', x: 50, y0: 40, y1: 230 },
+  marble: { tex: 'dgn', x: 60, y0: 270, y1: 470 },
+  canvas: { tex: 'dgn', x: 190, y0: 275, y1: 495 },
+  red: { tex: 'dgn', x: 448, y0: 530, y1: 750 },
+  green: { tex: 'dgn', x: 190, y0: 530, y1: 740 },
+  greenDark: { tex: 'dgn', x: 30, y0: 560, y1: 740 },
+  fire: { tex: 'dgn', x: 576, y0: 525, y1: 760 },
+  ember: { tex: 'dgn', x: 960, y0: 560, y1: 760 },
+  rune: { tex: 'dgn', x: 704, y0: 280, y1: 420 },
+  // Medieval Hexagon (P3) : verts de feuillage, pierre, toits, enduit, rouge de camp
+  leaf: { tex: 'hex', x: 576, y0: 275, y1: 470 },
+  leafDark: { tex: 'hex', x: 576, y0: 380, y1: 505 },
+  pine: { tex: 'hex', x: 576, y0: 420, y1: 505 },
+  rock: { tex: 'hex', x: 832, y0: 285, y1: 500 },
+  hexStone: { tex: 'hex', x: 320, y0: 40, y1: 235 },
+  hexStoneDark: { tex: 'hex', x: 448, y0: 30, y1: 220 },
+  roof: { tex: 'hex', x: 832, y0: 20, y1: 240 },
+  plaster: { tex: 'hex', x: 704, y0: 275, y1: 500 },
+  hexWood: { tex: 'hex', x: 960, y0: 280, y1: 500 },
+  hexRed: { tex: 'hex', x: 192, y0: 790, y1: 1010 },
 };
 
 /** Mulberry32 : aléa déterministe pour les petites irrégularités (hauteur des pieux, rochers). */
@@ -63,7 +81,8 @@ export class Builder {
       const t = yhi > ylo ? Math.min(1, Math.max(0, (yhi - p[1]) / (yhi - ylo))) : 0.5;
       this.positions.push(p[0], p[1], p[2]);
       this.normals.push(n[0], n[1], n[2]);
-      this.uvs.push(sw.x / 1024, (sw.y0 + t * (sw.y1 - sw.y0)) / 1024);
+      const o = ATLAS[sw.tex];
+      this.uvs.push((sw.x / 1024) * 0.5 + o.u, ((sw.y0 + t * (sw.y1 - sw.y0)) / 1024) * 0.5 + o.v);
     }
     for (let i = 1; i + 1 < pts.length; i++) {
       const a = pts[0], b = pts[i], cc = pts[i + 1];
@@ -245,9 +264,10 @@ function brokenShaft() {
 export function pine() {
   const b = new Builder();
   b.frustum({ sides: 5, r0: 0.1, r1: 0.08, y0: 0, y1: 0.5, sw: SWATCH.bark, caps: false });
-  b.frustum({ sides: 7, r0: 0.48, r1: 0, y0: 0.35, y1: 1.3, sw: SWATCH.greenDark });
-  b.frustum({ sides: 7, r0: 0.38, r1: 0, y0: 0.85, y1: 1.8, sw: SWATCH.green, phase: 0.45 });
-  b.frustum({ sides: 7, r0: 0.26, r1: 0, y0: 1.35, y1: 2.3, sw: SWATCH.green, phase: 0.9 });
+  // P3 : les trois étages dans la même case verte (l'étage bas était bleu-vert, case `greenDark`)
+  b.frustum({ sides: 7, r0: 0.48, r1: 0, y0: 0.35, y1: 1.3, sw: SWATCH.pine });
+  b.frustum({ sides: 7, r0: 0.38, r1: 0, y0: 0.85, y1: 1.8, sw: SWATCH.pine, phase: 0.45 });
+  b.frustum({ sides: 7, r0: 0.26, r1: 0, y0: 1.35, y1: 2.3, sw: SWATCH.pine, phase: 0.9 });
   return b;
 }
 
@@ -264,10 +284,194 @@ export function rock() {
 export function bush() {
   const b = new Builder();
   for (const [x, z, s] of [[-0.1, 0.05, 1], [0.15, -0.08, 0.75]]) {
-    b.frustum({ sides: 6, r0: 0.28 * s, r1: 0, y0: 0.18 * s, y1: 0.55 * s, sw: SWATCH.green, xf: T.translate(x, 0, z) });
-    b.frustum({ sides: 6, r0: 0.28 * s, r1: 0, y0: 0.18 * s, y1: 0, sw: SWATCH.greenDark, caps: false, xf: T.translate(x, 0, z) });
+    // P3 : mêmes verts que le feuillu (l'ancien dessous était bleu-vert)
+    b.frustum({ sides: 6, r0: 0.28 * s, r1: 0, y0: 0.18 * s, y1: 0.55 * s, sw: SWATCH.leaf, xf: T.translate(x, 0, z) });
+    b.frustum({ sides: 6, r0: 0.28 * s, r1: 0, y0: 0.18 * s, y1: 0, sw: SWATCH.leafDark, caps: false, xf: T.translate(x, 0, z) });
   }
   return b;
 }
 
-export const GENERATORS = { palisade, palisadePost, tent, campfire, banner, dock, bridge, columnFull, columnBroken, pine, rock, bush };
+
+// ------------------------------------------------------------------ pièces P3
+
+/** Prisme à pignon : base rectangulaire (±L en x, ±W en z) à y0, faîtage selon x à y1. 5 faces. */
+function gable(b, L, W, y0, y1, sw, xf = p => p) {
+  const p = [[-L, y0, -W], [L, y0, -W], [L, y0, W], [-L, y0, W], [-L, y1, 0], [L, y1, 0]];
+  b.solid([[p[0], p[1], p[5], p[4]], [p[3], p[2], p[5], p[4]], [p[0], p[3], p[4]], [p[1], p[2], p[5]], [p[0], p[1], p[2], p[3]]], sw, xf);
+}
+
+/** Solide à 8 sommets donnés (boîte déformée : 0-3 bas, 4-7 haut, même ordre que `Builder.box`). */
+function hexahedron(b, c, sw) {
+  const F = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
+  b.solid(F.map(f => f.map(i => c[i])), sw);
+}
+
+/** Maison 3×3 : soubassement de pierre, murs enduits, poteaux d'angle, toit à deux pans (faîtage x), cheminée, porte au sud. Hauteur 3,1. */
+export function house3() {
+  const b = new Builder();
+  b.box(0, 0.175, 0, 2.5, 0.35, 2.5, SWATCH.hexStone);
+  b.box(0, 0.35 + 0.625, 0, 2.3, 1.25, 2.3, SWATCH.plaster);
+  for (const x of [-1.15, 1.15]) for (const z of [-1.15, 1.15]) b.box(x, 0.975, z, 0.16, 1.25, 0.16, SWATCH.hexWood);
+  b.box(0, 1.55, -1.16, 2.4, 0.12, 0.06, SWATCH.hexWood); // sablière sud
+  gable(b, 1.32, 1.4, 1.55, 2.85, SWATCH.roof);
+  b.box(0.65, 2.6, 0.55, 0.32, 1.0, 0.32, SWATCH.hexStoneDark);
+  b.box(-0.45, 0.8, -1.17, 0.55, 0.9, 0.06, SWATCH.wood); // porte
+  for (const x of [0.5]) b.box(x, 1.05, -1.17, 0.4, 0.35, 0.05, SWATCH.hexStoneDark); // fenêtre sud
+  for (const z of [-0.4, 0.5]) b.box(1.17, 1.05, z, 0.05, 0.35, 0.4, SWATCH.hexStoneDark); // fenêtres est
+  return b;
+}
+
+/** Tour étroite 2×2 : fût octogonal de pierre légèrement fuselé, bandeau, toit conique, porte et meurtrières. Hauteur 4,5. */
+export function tower() {
+  const b = new Builder();
+  const ph = Math.PI / 8;
+  b.frustum({ sides: 8, r0: 0.86, r1: 0.74, y0: 0, y1: 3.0, sw: SWATCH.hexStone, phase: ph });
+  b.frustum({ sides: 8, r0: 0.88, r1: 0.88, y0: 2.95, y1: 3.25, sw: SWATCH.hexStoneDark, phase: ph });
+  b.frustum({ sides: 8, r0: 0.97, r1: 0, y0: 3.25, y1: 4.5, sw: SWATCH.roof, phase: ph });
+  b.box(0, 0.55, -0.83, 0.5, 1.1, 0.08, SWATCH.wood, 0); // porte sud
+  for (const [y, a] of [[1.9, -Math.PI / 2], [2.4, 0], [2.4, Math.PI]]) {
+    const r = 0.79 - (y / 3) * 0.1;
+    b.box(Math.sin(a) * r, y, -Math.cos(a) * r, 0.12, 0.42, 0.08, SWATCH.hexStoneDark, -a);
+  }
+  return b;
+}
+
+/** Feuillu bon marché : tronc à 5 pans, deux houppiers en double cône aplati à 6 pans (silhouette ronde). Hauteur 2,7. 34 triangles. */
+export function leafy() {
+  const b = new Builder();
+  b.frustum({ sides: 5, r0: 0.12, r1: 0.08, y0: 0, y1: 1.15, sw: SWATCH.bark, caps: false });
+  for (const [x, z, yc, r, up, down, ph] of [[0, 0, 1.75, 0.78, 0.62, 0.62, 0], [0.22, -0.14, 2.2, 0.52, 0.5, 0.42, 0.5]]) {
+    b.frustum({ sides: 6, r0: r, r1: 0, y0: yc, y1: yc + up, sw: SWATCH.leaf, phase: ph, caps: false, xf: T.translate(x, 0, z) });
+    b.frustum({ sides: 6, r0: r, r1: 0, y0: yc, y1: yc - down, sw: SWATCH.leafDark, phase: ph, caps: false, xf: T.translate(x, 0, z) });
+  }
+  return b;
+}
+
+/** Rocher irrégulier : couronne basse de 7 points, couronne haute de 7, sommet. 26 triangles. */
+function boulder(seed, r, h) {
+  const b = new Builder(), q = rng(seed);
+  const n = 7, lo = [], hi = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const k = 0.8 + q() * 0.2;
+    lo.push([Math.cos(a) * r * k, 0, Math.sin(a) * r * k * 0.85]);
+    const a2 = a + Math.PI / n, k2 = 0.55 + q() * 0.2;
+    hi.push([Math.cos(a2) * r * k2, h * (0.55 + q() * 0.15), Math.sin(a2) * r * k2 * 0.85]);
+  }
+  const top = [r * 0.1, h, -r * 0.05];
+  const faces = [lo.slice().reverse()];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    faces.push([lo[i], lo[j], hi[i]], [lo[j], hi[j], hi[i]], [hi[i], hi[j], top]);
+  }
+  b.solid(faces, SWATCH.rock);
+  return b;
+}
+export const rockMedium = () => boulder(21, 0.48, 0.62);
+export const rockLarge = () => boulder(33, 0.98, 1.2);
+
+/** Grande tente 3×2 : prisme en A de 2,7 × 1,84, faîtière rouge, ouverture sombre à l'est, mâts, piquets. Hauteur ≈ 2,15. */
+export function tentLarge() {
+  const b = new Builder();
+  const L = 1.35, W = 0.92, H = 1.95;
+  gable(b, L, W, 0, H, SWATCH.canvas);
+  gable(b, L + 0.03, 0.22, H - 0.33, H + 0.05, SWATCH.hexRed); // bande de faîtage
+  // ouverture sombre sur le pignon est (x = L), comme la petite tente
+  const o = (x, z, y) => [x, y, z];
+  b.solid([[o(L + 0.01, -0.45, 0), o(L + 0.01, 0.45, 0), o(L + 0.01, 0, 1.15)], [o(L - 0.02, -0.45, 0), o(L - 0.02, 0.45, 0), o(L - 0.02, 0, 1.15)],
+    [o(L + 0.01, -0.45, 0), o(L - 0.02, -0.45, 0), o(L - 0.02, 0, 1.15), o(L + 0.01, 0, 1.15)], [o(L + 0.01, 0.45, 0), o(L - 0.02, 0.45, 0), o(L - 0.02, 0, 1.15), o(L + 0.01, 0, 1.15)],
+    [o(L + 0.01, -0.45, 0), o(L - 0.02, -0.45, 0), o(L - 0.02, 0.45, 0), o(L + 0.01, 0.45, 0)]], SWATCH.bark);
+  for (const x of [-L - 0.03, L + 0.03]) b.frustum({ sides: 4, r0: 0.05, r1: 0.05, y0: 0, y1: H + 0.25, sw: SWATCH.wood, xf: T.translate(x, 0, 0) });
+  b.box(0, H + 0.06, 0, 2 * L + 0.14, 0.07, 0.07, SWATCH.wood);
+  for (const x of [-1.42, 1.42]) for (const z of [-0.95, 0.95]) b.box(x, 0.06, z, 0.06, 0.12, 0.06, SWATCH.wood);
+  return b;
+}
+
+/** Abri ouvert 2×2 : 4 poteaux, toit en appentis (haut au nord), lisse arrière, banc de rondins. Hauteur 1,95. */
+export function shelter() {
+  const b = new Builder();
+  const yN = 1.9, yS = 1.4, t = 0.08, X = 0.98, Z = 0.95;
+  const roofY = z => yS + ((z + Z) / (2 * Z)) * (yN - yS);
+  hexahedron(b, [[-X, roofY(-Z), -Z], [X, roofY(-Z), -Z], [X, roofY(Z), Z], [-X, roofY(Z), Z], [-X, roofY(-Z) + t, -Z], [X, roofY(-Z) + t, -Z], [X, roofY(Z) + t, Z], [-X, roofY(Z) + t, Z]], SWATCH.hexWood);
+  for (const x of [-0.82, 0.82]) for (const z of [-0.78, 0.78]) b.frustum({ sides: 5, r0: 0.07, r1: 0.06, y0: 0, y1: roofY(z), sw: SWATCH.bark, xf: T.translate(x, 0, z) });
+  for (const y of [0.45, 0.9]) b.box(0, y, 0.8, 1.7, 0.1, 0.08, SWATCH.wood);
+  b.frustum({ sides: 5, r0: 0.11, r1: 0.11, y0: -0.6, y1: 0.6, sw: SWATCH.bark, xf: T.chain(T.lieAlongX(0), T.translate(0, 0.11, 0.25)) });
+  b.box(0.45, 0.2, -0.35, 0.4, 0.4, 0.4, SWATCH.wood); // caisse
+  return b;
+}
+
+/** Totem de camp de monstres 1×1 : socle de pierres, mât, deux blocs sculptés peints, crâne à cornes, yeux de braise. Hauteur ≈ 2,15. */
+export function totem() {
+  const b = new Builder();
+  b.frustum({ sides: 6, r0: 0.42, r1: 0.34, y0: 0, y1: 0.22, sw: SWATCH.stoneDark });
+  b.frustum({ sides: 6, r0: 0.13, r1: 0.11, y0: 0.22, y1: 1.6, sw: SWATCH.bark, caps: false });
+  b.box(0, 0.75, 0, 0.36, 0.34, 0.36, SWATCH.hexRed, 0.3);
+  b.box(0, 1.2, 0, 0.3, 0.3, 0.3, SWATCH.wood, -0.2);
+  b.box(0, 1.75, 0, 0.42, 0.4, 0.38, SWATCH.marble); // crâne
+  b.box(0, 1.52, -0.08, 0.3, 0.12, 0.3, SWATCH.marble); // mâchoire
+  for (const s of [-1, 1]) {
+    b.frustum({ sides: 4, r0: 0.08, r1: 0, y0: 0, y1: 0.36, sw: SWATCH.stoneLight, xf: T.chain(T.tilt(0, -s * 1.0), T.translate(s * 0.2, 1.88, 0)) });
+    b.box(s * 0.1, 1.8, -0.2, 0.08, 0.08, 0.03, SWATCH.ember);
+  }
+  return b;
+}
+
+/** Stèle runique (obélisque) 1×1 : socle, fût carré fuselé, pyramidion, trois runes lumineuses au sud. Hauteur 2,05. */
+export function stele() {
+  const b = new Builder();
+  const ph = Math.PI / 4;
+  b.box(0, 0.1, 0, 0.8, 0.2, 0.8, SWATCH.stoneDark);
+  b.frustum({ sides: 4, r0: 0.36, r1: 0.25, y0: 0.2, y1: 1.72, sw: SWATCH.hexStone, phase: ph });
+  b.frustum({ sides: 4, r0: 0.25, r1: 0, y0: 1.72, y1: 2.05, sw: SWATCH.hexStoneDark, phase: ph, caps: false });
+  for (const y of [0.6, 0.95, 1.3]) {
+    const d = (0.36 - ((y - 0.2) / 1.52) * 0.11) * Math.SQRT1_2;
+    b.box(0, y, -d, 0.16, 0.08, 0.03, SWATCH.rune);
+  }
+  return b;
+}
+
+/** Autel bas 2×1 : deux marches, bloc, table de pierre, vasque de braise. Hauteur ≈ 1,15. */
+export function altar() {
+  const b = new Builder();
+  b.box(0, 0.1, 0, 1.94, 0.2, 0.94, SWATCH.hexStoneDark);
+  b.box(0, 0.25, 0, 1.7, 0.1, 0.76, SWATCH.hexStone);
+  b.box(0, 0.6, 0, 1.3, 0.6, 0.5, SWATCH.marble);
+  b.box(0, 0.96, 0, 1.6, 0.12, 0.7, SWATCH.stoneLight);
+  b.frustum({ sides: 6, r0: 0.12, r1: 0.18, y0: 1.02, y1: 1.1, sw: SWATCH.stoneDark });
+  b.frustum({ sides: 5, r0: 0.1, r1: 0, y0: 1.1, y1: 1.15, sw: SWATCH.ember, caps: true });
+  return b;
+}
+
+/** Hauteur d'un palier du mode terrasses : HEIGHT_SCALE / DEFAULT_TERRACE_STEPS = 3,8 / 8 (src/core/terrain/surface.ts). */
+export const TERRACE_STEP = 3.8 / 8;
+
+/**
+ * Marches 2×1 : rachètent exactement un palier (0,475) sur la profondeur d'une tuile, en 3 marches
+ * de 0,158 montant vers le nord (+z). Posées sur la terrasse basse, bord nord contre la terrasse haute.
+ */
+export function stairs() {
+  const b = new Builder();
+  const n = 3, h = TERRACE_STEP / n;
+  for (let i = 0; i < n; i++) {
+    const z0 = -0.5 + i / n, z1 = -0.5 + (i + 1) / n, top = (i + 1) * h;
+    b.box(0, top / 2, (z0 + z1) / 2, 2.0, top, z1 - z0, SWATCH.hexStone);
+  }
+  return b;
+}
+
+/** Socle de pierre w×w (dalle de fondation) : semelle, corps en retrait, dalle de couronnement. Hauteur visible = 1 palier. */
+function plinth(w) {
+  const b = new Builder();
+  const s = TERRACE_STEP;
+  b.box(0, 0.05, 0, w, 0.1, w, SWATCH.hexStoneDark);
+  b.box(0, 0.1 + (s - 0.18) / 2, 0, w - 0.1, s - 0.18, w - 0.1, SWATCH.hexStone);
+  b.box(0, s - 0.04, 0, w - 0.02, 0.08, w - 0.02, SWATCH.stoneLight);
+  return b;
+}
+export const plinth2 = () => plinth(2);
+export const plinth3 = () => plinth(3);
+
+export const GENERATORS = {
+  palisade, palisadePost, tent, campfire, banner, dock, bridge, columnFull, columnBroken, pine, rock, bush,
+  house3, tower, leafy, rockMedium, rockLarge, tentLarge, shelter, totem, stele, altar, stairs, plinth2, plinth3,
+};

@@ -4,7 +4,8 @@
  *
  * Paramètres d'URL :
  *   seed=s10                 graine de la carte
- *   view=canon|enclosure|gen|ruin|crossing   caméra canonique ou gros plans
+ *   view=canon|enclosure|village|gen|camp|ruin|sanctuary|crossing|terrace   caméra canonique ou gros plans
+ *   radius=17                rayon de la caméra des gros plans
  *   kit=1|0                  0 = repli procédural (kit absent)
  *   char=0|1|merged          personnage KayKit (Knight) à 2,5 de haut ; merged = sous-maillages skinnés fusionnés
  *   hud=0                    masque le texte
@@ -70,7 +71,7 @@ async function settle(frames = 10) {
 }
 
 /** Personnage KayKit à 2,5 de haut (pas étiré à l'empreinte 2×2), posé dans l'enceinte. */
-async function loadCharacter(merge: boolean) {
+async function loadCharacter(merge: boolean, at: { x: number; y: number } | null) {
   const base = `/@fs${__ASSET_CACHE__}/adventurers/addons/kaykit_character_pack_adventures/Characters/gltf`;
   const c = await LoadAssetContainerAsync(`${base}/Knight.glb`, scene);
   c.addAllToScene();
@@ -90,7 +91,7 @@ async function loadCharacter(merge: boolean) {
   }
   const k = 2.5 / (mx.y - mn.y);
   root.scaling.scaleInPlace(k);
-  const f = dressing.focus.enclosure ?? { x: map.width / 2, y: map.height / 2 };
+  const f = at ?? dressing.focus.enclosure ?? { x: map.width / 2, y: map.height / 2 };
   const tx = Math.round(f.x) - 1, ty = Math.round(f.y) + 1;
   const w = tileToWorld(map, tx + 0.5, ty + 0.5);
   root.position.set(w.x, footprintBaseY(map, tx, ty, 2, 2, surface) - mn.y * k, w.z);
@@ -137,17 +138,20 @@ async function main() {
   const stats = { ...kr.getStats() };
   log(`seed ${SEED} : ${dressing.placements.length} poses, ${new Set(dressing.placements.map(p => p.pieceId)).size} ids, ${stats.sources} sources, ${stats.instances} instances, repli ${stats.fallbackSources}`);
 
-  const focus = VIEW === 'enclosure' ? dressing.focus.enclosure : VIEW === 'gen' ? dressing.focus.camp : VIEW === 'ruin' ? dressing.focus.ruin : VIEW === 'crossing' ? dressing.focus.crossing : null;
+  const FOCUS: Record<string, keyof typeof dressing.focus> = { enclosure: 'enclosure', village: 'enclosure', gen: 'camp', camp: 'camp', ruin: 'ruin', crossing: 'crossing', sanctuary: 'sanctuary', terrace: 'terrace', corner: 'corner' };
+  const focus = FOCUS[VIEW] ? dressing.focus[FOCUS[VIEW]] : null;
   if (focus) {
     const w = tileToWorld(map, focus.x, focus.y);
     camera.target = new Vector3(w.x, footprintBaseY(map, Math.round(focus.x), Math.round(focus.y), 1, 1, surface), w.z);
-    camera.radius = 17;
+    const radius = Number(q.get('radius') ?? (VIEW === 'terrace' ? 12 : 17));
+    camera.lowerRadiusLimit = Math.min(camera.lowerRadiusLimit ?? radius, radius); // gros plans de mesure seulement
+    camera.radius = radius;
   }
 
   const sceneOnly = await settle();
   let character = null, withChar = null;
   if (CHAR !== '0') {
-    character = await loadCharacter(CHAR === 'merged');
+    character = await loadCharacter(CHAR === 'merged', focus);
     withChar = await settle();
   }
   const res = {

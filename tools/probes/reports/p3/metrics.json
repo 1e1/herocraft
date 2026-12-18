@@ -1,0 +1,738 @@
+{
+  "renderer": "",
+  "viewport": "1600x900",
+  "shots": {
+    "p3-village": {
+      "done": true,
+      "seed": "s10",
+      "view": "village",
+      "kit": true,
+      "char": "1",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 32,
+        "activeTris": 35732,
+        "activeMeshes": 32
+      },
+      "withCharacter": {
+        "drawCalls": 42,
+        "activeTris": 41028,
+        "activeMeshes": 43
+      },
+      "characterDrawCalls": 10,
+      "character": {
+        "height": 2.5,
+        "scale": 1.0135496547606266,
+        "before": [
+          {
+            "name": "Round_Shield",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "chest"
+          },
+          {
+            "name": "Knight_ArmLeft",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_ArmRight",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_Body",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_Head",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_LegLeft",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_LegRight",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          }
+        ],
+        "after": [
+          {
+            "name": "Round_Shield",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "1H_Sword",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Helmet",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Cape",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_ArmLeft",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_ArmRight",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Body",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Head",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_LegLeft",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_LegRight",
+            "skinned": true,
+            "material": "knight_texture"
+          }
+        ],
+        "merge": null,
+        "materials": [
+          "knight_texture"
+        ]
+      },
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    },
+    "p3-camp": {
+      "done": true,
+      "seed": "s10",
+      "view": "camp",
+      "kit": true,
+      "char": "1",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 32,
+        "activeTris": 33301,
+        "activeMeshes": 32
+      },
+      "withCharacter": {
+        "drawCalls": 42,
+        "activeTris": 38597,
+        "activeMeshes": 43
+      },
+      "characterDrawCalls": 10,
+      "character": {
+        "height": 2.5,
+        "scale": 1.0135496547606266,
+        "before": [
+          {
+            "name": "Round_Shield",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "chest"
+          },
+          {
+            "name": "Knight_ArmLeft",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_ArmRight",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_Body",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_Head",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_LegLeft",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_LegRight",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          }
+        ],
+        "after": [
+          {
+            "name": "Round_Shield",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "1H_Sword",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Helmet",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Cape",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_ArmLeft",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_ArmRight",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Body",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Head",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_LegLeft",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_LegRight",
+            "skinned": true,
+            "material": "knight_texture"
+          }
+        ],
+        "merge": null,
+        "materials": [
+          "knight_texture"
+        ]
+      },
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    },
+    "p3-sanctuary": {
+      "done": true,
+      "seed": "s10",
+      "view": "sanctuary",
+      "kit": true,
+      "char": "1",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 20,
+        "activeTris": 21566,
+        "activeMeshes": 20
+      },
+      "withCharacter": {
+        "drawCalls": 30,
+        "activeTris": 26862,
+        "activeMeshes": 31
+      },
+      "characterDrawCalls": 10,
+      "character": {
+        "height": 2.5,
+        "scale": 1.0135496547606266,
+        "before": [
+          {
+            "name": "Round_Shield",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "handslot.l"
+          },
+          {
+            "name": "1H_Sword",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "handslot.r"
+          },
+          {
+            "name": "Knight_Helmet",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "head"
+          },
+          {
+            "name": "Knight_Cape",
+            "skinned": false,
+            "material": "knight_texture",
+            "parent": "chest"
+          },
+          {
+            "name": "Knight_ArmLeft",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_ArmRight",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_Body",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_Head",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_LegLeft",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          },
+          {
+            "name": "Knight_LegRight",
+            "skinned": true,
+            "material": "knight_texture",
+            "parent": "Rig"
+          }
+        ],
+        "after": [
+          {
+            "name": "Round_Shield",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "1H_Sword",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Helmet",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Cape",
+            "skinned": false,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_ArmLeft",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_ArmRight",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Body",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_Head",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_LegLeft",
+            "skinned": true,
+            "material": "knight_texture"
+          },
+          {
+            "name": "Knight_LegRight",
+            "skinned": true,
+            "material": "knight_texture"
+          }
+        ],
+        "merge": null,
+        "materials": [
+          "knight_texture"
+        ]
+      },
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    },
+    "p3-terrace": {
+      "done": true,
+      "seed": "s10",
+      "view": "terrace",
+      "kit": true,
+      "char": "0",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 33,
+        "activeTris": 39017,
+        "activeMeshes": 33
+      },
+      "withCharacter": null,
+      "characterDrawCalls": null,
+      "character": null,
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    },
+    "p3-terrace-close": {
+      "done": true,
+      "seed": "s10",
+      "view": "terrace",
+      "kit": true,
+      "char": "0",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 26,
+        "activeTris": 35191,
+        "activeMeshes": 26
+      },
+      "withCharacter": null,
+      "characterDrawCalls": null,
+      "character": null,
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    },
+    "p3-corner-close": {
+      "done": true,
+      "seed": "s10",
+      "view": "corner",
+      "kit": true,
+      "char": "0",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 27,
+        "activeTris": 32598,
+        "activeMeshes": 27
+      },
+      "withCharacter": null,
+      "characterDrawCalls": null,
+      "character": null,
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    },
+    "p3-canon": {
+      "done": true,
+      "seed": "s10",
+      "view": "canon",
+      "kit": true,
+      "char": "0",
+      "poses": 300,
+      "pieceIds": 53,
+      "kitSources": 45,
+      "kitInstances": 300,
+      "kitFallbackSources": 0,
+      "kitTriangles": 39047,
+      "sceneWithoutCharacter": {
+        "drawCalls": 46,
+        "activeTris": 43611,
+        "activeMeshes": 46
+      },
+      "withCharacter": null,
+      "characterDrawCalls": null,
+      "character": null,
+      "focus": {
+        "enclosure": {
+          "x": 24,
+          "y": 9
+        },
+        "camp": {
+          "x": 10,
+          "y": 21
+        },
+        "ruin": {
+          "x": 13,
+          "y": 7
+        },
+        "sanctuary": {
+          "x": 47,
+          "y": 24
+        },
+        "crossing": {
+          "x": 36,
+          "y": 9
+        },
+        "terrace": {
+          "x": 35,
+          "y": 24
+        },
+        "corner": {
+          "x": 18.5,
+          "y": 13.5
+        }
+      }
+    }
+  }
+}

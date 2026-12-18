@@ -226,3 +226,69 @@ describe('K6 — variantes, sens des faces, repli partiel', () => {
     scene.dispose();
   });
 });
+
+describe('P3 — raccords géométriques des pièces ajoutées', () => {
+  /** Boîtes monde des instances, dans l'ordre des poses (une pose par source ici). */
+  const boxesOf = (placements: Placement[], opts?: SurfaceOptions) => {
+    const scene = new Scene(engine);
+    const r = new KitRenderer(scene);
+    if (opts) r.setSurfaceOptions(opts);
+    r.setKit(kit);
+    r.renderPlacements(maps[0], placements);
+    const out = new Map<string, { min: Vector3; max: Vector3 }[]>();
+    for (const s of r.getSourceMeshes()) {
+      const meta = s.metadata as KitSourceMetadata;
+      instanceBoxes(s).forEach((b, i) => {
+        const k = meta.instances[i].pieceId;
+        out.set(k, [...(out.get(k) ?? []), b]);
+      });
+    }
+    scene.dispose();
+    return out;
+  };
+
+  it('angle de pierre : ses deux bras touchent les murs droits voisins, même épaisseur, même hauteur', () => {
+    // coin sud-ouest (bras nord + est, rot 0) en (10, 12) ; mur est en (11, 12) ; mur nord vertical en (10, 10)
+    const b = boxesOf([
+      { pieceId: 'dgn.wall.corner', x: 10, y: 12, rot: 0, variant: 0 },
+      { pieceId: 'dgn.wall.straight', x: 11, y: 12, rot: 0, variant: 0 },
+      { pieceId: 'dgn.wall.half', x: 10, y: 11, rot: 1, variant: 0 }
+    ]);
+    const c = b.get('dgn.wall.corner')![0], e = b.get('dgn.wall.straight')![0], n = b.get('dgn.wall.half')![0];
+    expect(Math.abs(c.max.x - e.min.x), 'bras est contre le mur est').toBeLessThanOrEqual(0.01);
+    expect(Math.abs(c.max.z - n.min.z), 'bras nord contre le mur nord').toBeLessThanOrEqual(0.01);
+    expect(Math.abs(c.min.z - e.min.z) + Math.abs(c.min.x - n.min.x), 'faces extérieures alignées').toBeLessThanOrEqual(0.02);
+    expect(Math.abs(c.max.y - c.min.y - (e.max.y - e.min.y)), 'même hauteur basse').toBeLessThanOrEqual(0.01);
+  });
+
+  it('marches posées sur un vrai bord de terrasse : le haut rejoint exactement la terrasse supérieure', () => {
+    const opts: SurfaceOptions = { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS };
+    const STEP = 0.475;
+    let tested = 0;
+    for (const m of maps) {
+      const top = (x: number, y: number) => footprintBaseY(m, x, y, 1, 1, opts);
+      // montée vers le nord : tuiles basses (x, y) et (x+1, y), hautes (x, y−1) et (x+1, y−1)
+      let found: { x: number; y: number } | null = null;
+      for (let y = 2; y < m.height - 1 && !found; y++) for (let x = 1; x < m.width - 2 && !found; x++) {
+        const l = top(x, y);
+        if (m.tiles[y][x].isWater || m.tiles[y][x + 1].isWater) continue;
+        if (Math.abs(top(x + 1, y) - l) < 1e-6 && Math.abs(top(x, y - 1) - l - STEP) < 1e-6 && Math.abs(top(x + 1, y - 1) - l - STEP) < 1e-6) found = { x, y };
+      }
+      if (!found) continue;
+      const scene = new Scene(engine);
+      const r = new KitRenderer(scene);
+      r.setSurfaceOptions(opts);
+      r.setKit(kit);
+      r.renderPlacements(m, [{ pieceId: 'gen.stairs.1', x: found.x, y: found.y, rot: 0, variant: 0 }]);
+      const [box] = instanceBoxes(r.getSourceMeshes()[0]);
+      expect(Math.abs(box.min.y - top(found.x, found.y)), `${m.seed} pied`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(box.max.y - top(found.x, found.y - 1)), `${m.seed} haut = terrasse supérieure`).toBeLessThanOrEqual(0.01);
+      // le bord nord des marches est sur l'arête entre les deux paliers
+      const edgeZ = footprintCenterWorld(m, found.x, found.y, 2, 1).z + 0.5;
+      expect(Math.abs(box.max.z - edgeZ), `${m.seed} bord nord`).toBeLessThanOrEqual(0.01);
+      scene.dispose();
+      tested++;
+    }
+    expect(tested, 'au moins une graine offre un bord de terrasse').toBeGreaterThan(0);
+  });
+});

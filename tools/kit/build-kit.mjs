@@ -4,12 +4,14 @@
 // Usage (depuis la racine du dépôt) :
 //   node tools/kit/build-kit.mjs <cache des packs>      ex. tools/spikes/h0/.cache
 //
-// Entrée : packs KayKit CC0 déjà téléchargés (tools/spikes/h0/fetch-assets.sh), lus comme données
+// Entrée : packs KayKit CC0 déjà téléchargés (tools/spikes/h0/fetch-assets.sh, puis
+// tools/kit/fetch-packs.sh pour Medieval Hexagon), lus comme données
 // non fiables (seuls des nombres sont extraits ; rien n'est exécuté).
 // Sorties :
 //   public/kit/kit.bin                 géométrie de tous les maillages sources (float32 / uint16)
 //   public/kit/kit.json                index du binaire + infos de rendu par pièce (maillage, échelle verticale)
-//   public/kit/atlas.png               atlas fusionné 2048 × 1024 (Dungeon à gauche, Halloween à droite)
+//   public/kit/atlas.png               atlas fusionné 2048 × 2048 (Dungeon en haut à gauche, Halloween en haut
+//                                      à droite, Medieval Hexagon en bas à gauche, bas-droit vide)
 //   src/core/dressing/kit-manifest.json  PieceDef[] lisibles par le cœur
 //
 // Repère de sortie : celui de Babylon après le chargeur glTF (x' = −x, main gauche), pivot au centre
@@ -20,7 +22,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGltf } from './lib/gltf.mjs';
 import { decodePng, encodePng } from './lib/png.mjs';
-import { GENERATORS } from './lib/procgen.mjs';
+import { ATLAS, GENERATORS } from './lib/procgen.mjs';
 import { PIECES, LOW_CAP } from './pieces.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -34,13 +36,15 @@ const cache = resolve(cacheArg);
 const PACK_DIR = {
   dgn: join(cache, 'dungeon/addons/kaykit_dungeon_remastered/Assets/gltf'),
   hlw: join(cache, 'halloween/addons/kaykit_halloween_bits/Assets/gltf'),
+  hex: join(cache, 'hexagon/addons/kaykit_medieval_hexagon_pack/Assets/gltf'),
 };
 const PACK_TEX = {
   dgn: join(cache, 'dungeon/addons/kaykit_dungeon_remastered/Assets/texture/dungeon_texture.png'),
   hlw: join(cache, 'halloween/addons/kaykit_halloween_bits/Assets/textures/halloweenbits_texture.png'),
+  hex: join(cache, 'hexagon/addons/kaykit_medieval_hexagon_pack/Textures/hexagons_medieval.png'),
 };
-/** Recalage des UV dans l'atlas 2048 × 1024 : u' = u·0,5 + décalage, v inchangé. */
-const PACK_U = { dgn: 0, hlw: 0.5 };
+/** Recalage des UV dans l'atlas 2048² : u' = u·0,5 + ATLAS[pack].u, v' = v·0,5 + ATLAS[pack].v (procgen.mjs). */
+const PACKS = ['dgn', 'hlw', 'hex'];
 
 const OUT = join(repo, 'public/kit');
 const MANIFEST = join(repo, 'src/core/dressing/kit-manifest.json');
@@ -50,13 +54,12 @@ const fail = (id, msg) => errors.push(`${id} : ${msg}`);
 
 // ------------------------------------------------------------------ atlas
 function buildAtlas() {
-  const a = decodePng(readFileSync(PACK_TEX.dgn));
-  const b = decodePng(readFileSync(PACK_TEX.hlw));
-  if (a.width !== 1024 || a.height !== 1024 || b.width !== 1024 || b.height !== 1024) throw new Error('textures attendues en 1024²');
-  const W = 2048, H = 1024, data = Buffer.alloc(W * H * 4);
-  for (let y = 0; y < H; y++) {
-    a.data.copy(data, y * W * 4, y * 1024 * 4, (y + 1) * 1024 * 4);
-    b.data.copy(data, y * W * 4 + 1024 * 4, y * 1024 * 4, (y + 1) * 1024 * 4);
+  const W = ATLAS.size, H = ATLAS.size, data = Buffer.alloc(W * H * 4);
+  for (const pack of PACKS) {
+    const t = decodePng(readFileSync(PACK_TEX[pack]));
+    if (t.width !== 1024 || t.height !== 1024) throw new Error(`texture ${pack} attendue en 1024²`);
+    const ox = ATLAS[pack].u * W, oy = ATLAS[pack].v * H;
+    for (let y = 0; y < 1024; y++) t.data.copy(data, ((oy + y) * W + ox) * 4, y * 1024 * 4, (y + 1) * 1024 * 4);
   }
   return encodePng({ width: W, height: H, data });
 }
@@ -67,7 +70,8 @@ function loadSource(p) {
     const g = GENERATORS[p.src.gen];
     if (!g) throw new Error(`générateur inconnu ${p.src.gen}`);
     const b = g();
-    return { pack: 'dgn', positions: b.positions.slice(), normals: b.normals.slice(), uvs: b.uvs.slice(), indices: b.indices.slice(), mirror: false };
+    // UV déjà dans l'espace de l'atlas (procgen.mjs) : pas de recalage
+    return { pack: null, positions: b.positions.slice(), normals: b.normals.slice(), uvs: b.uvs.slice(), indices: b.indices.slice(), mirror: false };
   }
   const g = readGltf(join(PACK_DIR[p.src.pack], p.src.file));
   return { pack: p.src.pack, ...g, mirror: true };
@@ -123,7 +127,7 @@ function bake(p) {
   const cz = p.pivot === 'origin' ? 0 : (b0.min[2] + b0.max[2]) / 2;
   for (let i = 0; i < pos.length; i += 3) { pos[i] -= cx; pos[i + 1] -= b0.min[1]; pos[i + 2] -= cz; }
   // 3. UV dans l'atlas fusionné
-  for (let i = 0; i < uv.length; i += 2) uv[i] = uv[i] * 0.5 + PACK_U[s.pack];
+  if (s.pack) for (let i = 0; i < uv.length; i += 2) { uv[i] = uv[i] * 0.5 + ATLAS[s.pack].u; uv[i + 1] = uv[i + 1] * 0.5 + ATLAS[s.pack].v; }
   const bb = bbox(pos);
 
   // ---------------- contrôles K1
@@ -137,9 +141,10 @@ function bake(p) {
   if (!(vol > 0)) fail(p.id, `volume signé ${vol} ≤ 0 (faces retournées)`);
   const wind = windingOk(pos, nor, idx);
   if (wind < 0.9) fail(p.id, `ordre des indices conforme pour ${(wind * 100).toFixed(1)} % des triangles seulement`);
-  const [ulo, uhi] = [PACK_U[s.pack], PACK_U[s.pack] + 0.5];
+  // chaque UV tombe dans le quart de sa texture (pièce de pack) ou d'une texture connue (pièce générée)
+  const cells = (s.pack ? [s.pack] : PACKS).map(k => ATLAS[k]);
   for (let i = 0; i < uv.length; i += 2) {
-    if (uv[i] < ulo || uv[i] > uhi || uv[i + 1] < 0 || uv[i + 1] > 1) { fail(p.id, `UV (${uv[i]}, ${uv[i + 1]}) hors de sa case d'atlas`); break; }
+    if (!cells.some(c => uv[i] >= c.u && uv[i] <= c.u + 0.5 && uv[i + 1] >= c.v && uv[i + 1] <= c.v + 0.5)) { fail(p.id, `UV (${uv[i]}, ${uv[i + 1]}) hors de sa case d'atlas`); break; }
   }
   const halfW = p.footprint.w / 2, halfH = p.footprint.h / 2;
   const over = Math.max(0, -bb.min[0] - halfW, bb.max[0] - halfW, -bb.min[2] - halfH, bb.max[2] - halfH);

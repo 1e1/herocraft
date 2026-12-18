@@ -6,11 +6,12 @@
 import type { GeneratedMap } from '../../../src/core/types';
 import type { Placement, Rot } from '../../../src/core/dressing/types';
 import { requireKitPiece, rotatedFootprint } from '../../../src/core/dressing/kit';
+import { DEFAULT_SURFACE_OPTIONS, tileTopY } from '../../../src/core/terrain/surface';
 
 export interface DemoDressing {
   placements: Placement[];
   /** Cadres utiles aux caméras de gros plan (en tuiles). */
-  focus: Record<'enclosure' | 'camp' | 'ruin' | 'sanctuary' | 'crossing', { x: number; y: number } | null>;
+  focus: Record<'enclosure' | 'camp' | 'ruin' | 'sanctuary' | 'crossing' | 'terrace' | 'corner', { x: number; y: number } | null>;
 }
 
 function rng(seed: number): () => number {
@@ -50,8 +51,11 @@ export function buildDemoDressing(map: GeneratedMap): DemoDressing {
    * demi-module si la longueur est impaire, porte de 3 tuiles au milieu du côté `gate` (poteaux de porte).
    * Le côté nord prend la variante haute (`.tall`), les autres la variante basse par défaut.
    */
-  const enclosure = (x0: number, y0: number, x1: number, y1: number, wall: string, half: string | null, post: string, gate: 'n' | 's' | 'e' | 'w') => {
-    for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) put(post, cx, cy);
+  const enclosure = (x0: number, y0: number, x1: number, y1: number, wall: string, half: string | null, post: string, gate: 'n' | 's' | 'e' | 'w', corner: string | null = null) => {
+    if (corner) {
+      // angle dédié : bras nord + est à rot 0 (coin sud-ouest), tourné d'un quart par coin, horaire
+      for (const [cx, cy, rot] of [[x0, y1, 0], [x0, y0, 1], [x1, y0, 2], [x1, y1, 3]] as [number, number, Rot][]) put(cy === y0 ? `${corner}.tall` : corner, cx, cy, rot);
+    } else for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) put(post, cx, cy);
     const run = (side: 'n' | 's' | 'e' | 'w') => {
       const horiz = side === 'n' || side === 's';
       const a = horiz ? x0 + 1 : y0 + 1, b = horiz ? x1 - 1 : y1 - 1; // tuiles intérieures du côté
@@ -75,23 +79,32 @@ export function buildDemoDressing(map: GeneratedMap): DemoDressing {
   };
 
   const rooms = map.rooms.filter(r => r.type !== 'CATACLYSM_ZONE').slice().sort((a, b) => b.radiusX * b.radiusY - a.radiusX * a.radiusY);
-  const focus: DemoDressing['focus'] = { enclosure: null, camp: null, ruin: null, sanctuary: null, crossing: null };
+  const focus: DemoDressing['focus'] = { enclosure: null, camp: null, ruin: null, sanctuary: null, crossing: null, terrace: null, corner: null };
   const clampRect = (cx: number, cy: number, hw: number, hh: number) => {
     const x0 = Math.max(1, Math.min(W - 2 - 2 * hw, cx - hw)), y0 = Math.max(1, Math.min(H - 2 - 2 * hh, cy - hh));
     return { x0, y0, x1: x0 + 2 * hw, y1: y0 + 2 * hh };
   };
 
-  // 1. Enceinte de pierre avec porte de 3 tuiles au sud, intérieur de village
+  // 1. Village : enceinte de pierre à angles dédiés, porte de 3 tuiles au sud, maisons et tour au nord
   if (rooms[0]) {
-    const r = clampRect(Math.round(rooms[0].centerX), Math.round(rooms[0].centerY), 5, 4);
+    const r = clampRect(Math.round(rooms[0].centerX), Math.round(rooms[0].centerY), 6, 5);
     focus.enclosure = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
-    enclosure(r.x0, r.y0, r.x1, r.y1, 'dgn.wall.straight', 'dgn.wall.half', 'dgn.pillar', 's');
-    put('hlw.bench', r.x0 + 2, r.y0 + 2);
-    put('hlw.bench', r.x1 - 3, r.y0 + 2);
-    for (let i = 0; i < 3; i++) put('dgn.barrel.small', r.x0 + 1, r.y0 + 4 + i);
-    for (let i = 0; i < 2; i++) put('dgn.box.small', r.x1 - 1, r.y0 + 4 + i);
-    put('hlw.lantern.standing', r.x0 + 4, r.y1 - 2);
-    put('hlw.lantern.standing', r.x1 - 4, r.y1 - 2);
+    focus.corner = { x: r.x0 + 0.5, y: r.y1 - 0.5 };
+    enclosure(r.x0, r.y0, r.x1, r.y1, 'dgn.wall.straight', 'dgn.wall.half', 'dgn.pillar', 's', 'dgn.wall.corner');
+    put('gen.house.3', r.x0 + 1, r.y0 + 1);
+    put('hex.house.small', r.x0 + 5, r.y0 + 1);
+    put('gen.tower', r.x1 - 2, r.y0 + 1);
+    put('hex.house.small', r.x1 - 3, r.y0 + 5, 3);
+    const mid = Math.floor((r.x0 + r.x1) / 2);
+    for (let y = r.y1 - 1; y >= r.y0 + 4; y--) put('dgn.floor.path', mid, y);
+    put('gen.bush', r.x0 + 3, r.y1 - 1);
+    put('gen.tree.leafy', r.x1 - 1, r.y1 - 1);
+    for (let i = 0; i < 2; i++) put('dgn.barrel.small', r.x0 + 1, r.y0 + 5 + i);
+    put('dgn.box.small', r.x0 + 2, r.y0 + 5);
+    put('hlw.bench', r.x0 + 3, r.y0 + 7);
+    put('hlw.lantern.standing', mid - 1, r.y1 - 2);
+    put('hlw.lantern.standing', mid + 1, r.y1 - 2);
+    put('dgn.chest', mid + 2, r.y0 + 4);
   }
   // 2. Camp en palissade, porte à l'ouest : tentes, feu, tonneaux, caisses, bannières
   if (rooms[1]) {
@@ -100,10 +113,11 @@ export function buildDemoDressing(map: GeneratedMap): DemoDressing {
     enclosure(r.x0, r.y0, r.x1, r.y1, 'gen.palisade.2', null, 'gen.palisade.post', 'w');
     const cx = Math.round((r.x0 + r.x1) / 2), cy = Math.round((r.y0 + r.y1) / 2);
     put('gen.campfire', cx, cy);
-    put('gen.tent', r.x0 + 2, r.y0 + 1);
+    put('gen.tent.large', r.x0 + 1, r.y0 + 1);
     put('gen.tent', r.x0 + 5, r.y0 + 1);
+    put('gen.totem', r.x1 - 3, r.y0 + 2);
     put('gen.tent', r.x1 - 2, r.y0 + 1, 1);
-    put('gen.tent', r.x1 - 2, r.y1 - 2, 1);
+    put('gen.shelter', r.x1 - 2, r.y1 - 3);
     for (let i = 0; i < 3; i++) put('dgn.barrel.small', r.x0 + 3 + i, r.y1 - 1);
     for (let i = 0; i < 2; i++) put('dgn.box.small', r.x1 - 4 + i, r.y1 - 1);
     put('gen.banner', r.x0 - 1, cy - 2);
@@ -132,12 +146,17 @@ export function buildDemoDressing(map: GeneratedMap): DemoDressing {
   }
   // 4. Sanctuaire : autel, piliers, clôture basse avec porte, lanternes
   if (rooms[3]) {
-    const r = clampRect(Math.round(rooms[3].centerX), Math.round(rooms[3].centerY), 4, 3);
+    const r = clampRect(Math.round(rooms[3].centerX), Math.round(rooms[3].centerY), 5, 4);
     focus.sanctuary = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
     enclosure(r.x0, r.y0, r.x1, r.y1, 'hlw.fence.straight', null, 'hlw.fence.pillar', 'e');
     const cx = Math.round((r.x0 + r.x1) / 2) - 1, cy = Math.round((r.y0 + r.y1) / 2) - 1;
-    put('hlw.shrine', cx, cy);
-    for (const [dx, dy] of [[-2, -1], [3, -1], [-2, 2], [3, 2]]) put('dgn.pillar', cx + dx, cy + dy);
+    put('hlw.shrine', cx, cy - 1);
+    put('gen.stele', cx - 2, cy - 1);
+    put('gen.stele', cx + 3, cy - 1);
+    put('gen.altar', cx, cy + 2);
+    put('dgn.chest', cx - 3, cy + 2);
+    put('dgn.chest', cx + 3, cy + 2);
+    for (const [dx, dy] of [[-2, 1], [3, 1]]) put('dgn.pillar', cx + dx, cy + dy);
     put('hlw.lantern.standing', cx - 1, cy + 1);
     put('hlw.lantern.standing', cx + 2, cy + 1);
   }
@@ -173,9 +192,49 @@ export function buildDemoDressing(map: GeneratedMap): DemoDressing {
     }
   }
 
+  // 5 bis. Relief en terrasses : marches posées sur la terrasse basse, bord haut contre la terrasse
+  // d'un palier au-dessus (rotation = sens de la montée : 0 nord, 1 est, 2 sud, 3 ouest), puis socles
+  // sur des dalles plates voisines. Choix : le groupe de marches le plus dense de la carte.
+  {
+    const STEP = 0.475, top = (x: number, y: number) => tileTopY(map, x, y, { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true });
+    const inMap = (x: number, y: number) => x >= 1 && y >= 1 && x < W - 1 && y < H - 1;
+    const ok = (x: number, y: number) => inMap(x, y) && dry(x, y) && !map.tiles[y][x].isCliff && !occ[y][x];
+    // montée vers (dx, dy) ; la marche occupe deux tuiles basses côte à côte perpendiculairement
+    const DIRS: [Rot, number, number][] = [[0, 0, -1], [1, 1, 0], [2, 0, 1], [3, -1, 0]];
+    const cands: { x: number; y: number; rot: Rot }[] = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) for (const [rot, dx, dy] of DIRS) {
+      const px = dy !== 0 ? 1 : 0, py = dx !== 0 ? 1 : 0; // seconde tuile de la marche
+      const lo = [[x, y], [x + px, y + py]], hi = lo.map(([a, b]) => [a + dx, b + dy]);
+      if (![...lo, ...hi].every(([a, b]) => ok(a, b))) continue;
+      const l = top(x, y);
+      if (lo.some(([a, b]) => Math.abs(top(a, b) - l) > 1e-6) || hi.some(([a, b]) => Math.abs(top(a, b) - l - STEP) > 1e-6)) continue;
+      cands.push({ x: Math.min(x, x + px), y: Math.min(y, y + py), rot });
+    }
+    let best: { x: number; y: number } | null = null, bestN = 0;
+    for (const c of cands) {
+      const n = cands.filter(d => Math.abs(d.x - c.x) <= 6 && Math.abs(d.y - c.y) <= 5).length;
+      if (n > bestN) { bestN = n; best = c; }
+    }
+    if (best) {
+      focus.terrace = { x: best.x + 1, y: best.y };
+      let placed = 0;
+      for (const c of cands) if (Math.abs(c.x - best.x) <= 6 && Math.abs(c.y - best.y) <= 5 && placed < 4 && put('gen.stairs.1', c.x, c.y, c.rot)) placed++;
+      // socles sur des dalles plates proches (toutes les tuiles au même palier)
+      const flat = (x: number, y: number, w: number) => {
+        for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) if (!ok(x + i, y + j) || Math.abs(top(x + i, y + j) - top(x, y)) > 1e-6) return false;
+        return true;
+      };
+      let p2 = 0, p3 = 0;
+      for (let r = 2; r <= 8 && (p2 < 2 || p3 < 1); r++) for (let y = best.y - r; y <= best.y + r; y++) for (let x = best.x - r; x <= best.x + r; x++) {
+        if (p3 < 1 && flat(x, y, 3) && put('gen.plinth.3', x, y)) p3++;
+        else if (p2 < 2 && flat(x, y, 2) && put('gen.plinth.2', x, y)) p2++;
+      }
+    }
+  }
+
   // 6. Nature : semis déterministe sur le sol sec restant, sans eau ni falaise
   const r = rng(1234);
-  const nature: [string, number][] = [['gen.tree.pine', 0.38], ['hlw.tree.pine', 0.12], ['hlw.tree.dead', 0.05], ['gen.rock', 0.2], ['gen.bush', 0.25]];
+  const nature: [string, number][] = [['gen.tree.leafy', 0.3], ['gen.tree.pine', 0.25], ['gen.bush', 0.2], ['gen.rock.medium', 0.1], ['gen.rock.large', 0.05], ['gen.rock', 0.07], ['hlw.tree.dead', 0.03]];
   const TARGET = 300;
   for (let pass = 0; pass < 4 && out.length < TARGET; pass++) {
     for (let y = 1; y < H - 1 && out.length < TARGET; y++) for (let x = 1; x < W - 1 && out.length < TARGET; x++) {

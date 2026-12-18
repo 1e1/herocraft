@@ -2,7 +2,7 @@
  "format": "herocraft-kit/1",
  "atlas": "atlas.png",
  "bin": "kit.bin",
- "byteLength": 379412,
+ "byteLength": 566632,
  "meshes": [
   {
    "id": "dgn.wall.straight",
@@ -62,13 +62,32 @@
    ]
   },
   {
+   "id": "dgn.wall.corner",
+   "vertexCount": 477,
+   "indexCount": 669,
+   "positions": 108212,
+   "normals": 113936,
+   "uvs": 119660,
+   "indices": 123476,
+   "min": [
+    -0.25,
+    0,
+    -0.25
+   ],
+   "max": [
+    0.500001,
+    2,
+    0.500031
+   ]
+  },
+  {
    "id": "dgn.pillar",
    "vertexCount": 241,
    "indexCount": 408,
-   "positions": 108212,
-   "normals": 111104,
-   "uvs": 113996,
-   "indices": 115924,
+   "positions": 124816,
+   "normals": 127708,
+   "uvs": 130600,
+   "indices": 132528,
    "min": [
     -0.375,
     0,
@@ -84,10 +103,10 @@
    "id": "hlw.fence.straight",
    "vertexCount": 764,
    "indexCount": 1140,
-   "positions": 116740,
-   "normals": 125908,
-   "uvs": 135076,
-   "indices": 141188,
+   "positions": 133344,
+   "normals": 142512,
+   "uvs": 151680,
+   "indices": 157792,
    "min": [
     -1,
     0,
@@ -103,10 +122,10 @@
    "id": "hlw.fence.broken",
    "vertexCount": 825,
    "indexCount": 1338,
-   "positions": 143468,
-   "normals": 153368,
-   "uvs": 163268,
-   "indices": 169868,
+   "positions": 160072,
+   "normals": 169972,
+   "uvs": 179872,
+   "indices": 186472,
    "min": [
     -1,
     0,
@@ -122,10 +141,10 @@
    "id": "hlw.fence.pillar",
    "vertexCount": 180,
    "indexCount": 282,
-   "positions": 172544,
-   "normals": 174704,
-   "uvs": 176864,
-   "indices": 178304,
+   "positions": 189148,
+   "normals": 191308,
+   "uvs": 193468,
+   "indices": 194908,
    "min": [
     -0.125,
     0,
@@ -141,10 +160,10 @@
    "id": "gen.palisade.2",
    "vertexCount": 384,
    "indexCount": 504,
-   "positions": 178868,
-   "normals": 183476,
-   "uvs": 188084,
-   "indices": 191156,
+   "positions": 195472,
+   "normals": 200080,
+   "uvs": 204688,
+   "indices": 207760,
    "min": [
     -1,
     0,
@@ -160,10 +179,10 @@
    "id": "gen.palisade.post",
    "vertexCount": 120,
    "indexCount": 192,
-   "positions": 192164,
-   "normals": 193604,
-   "uvs": 195044,
-   "indices": 196004,
+   "positions": 208768,
+   "normals": 210208,
+   "uvs": 211648,
+   "indices": 212608,
    "min": [
     -0.23,
     0,
@@ -179,10 +198,10 @@
    "id": "gen.tent",
    "vertexCount": 108,
    "indexCount": 156,
-   "positions": 196388,
-   "normals": 197684,
-   "uvs": 198980,
-   "indices": 199844,
+   "positions": 212992,
+   "normals": 214288,
+   "uvs": 215584,
+   "indices": 216448,
    "min": [
     -0.96,
     0,
@@ -198,10 +217,10 @@
    "id": "gen.campfire",
    "vertexCount": 317,
    "indexCount": 471,
-   "positions": 200156,
-   "normals": 203960,
-   "uvs": 207764,
-   "indices": 210300,
+   "positions": 216760,
+   "normals": 220564,
+   "uvs": 224368,
+   "indices": 226904,
    "min": [
     -0.45703,
     0,
@@ -217,10 +236,10 @@
    "id": "gen.banner",
    "vertexCount": 120,
    "indexCount": 192,
-   "positions": 211244,
-   "normals": 212684,
-   "uvs": 214124,
-   "indices": 215084,
+   "positions": 227848,
+   "normals": 229288,
+   "uvs": 230728,
+   "indices": 231688,
    "min": [
     -0.365,
     0,
@@ -236,10 +255,10 @@
    "id": "dgn.barrel.small",
    "vertexCount": 429,
    "indexCount": 621,
-   "positions": 215468,
-   "normals": 220616,
-   "uvs": 225764,
-   "indices": 229196,
+   "positions": 232072,
+   "normals": 237220,
+   "uvs": 242368,
+   "indices": 245800,
    "min": [
     -0.500682,
     0,
@@ -255,10 +274,10 @@
    "id": "dgn.box.small",
    "vertexCount": 330,
    "indexCount": 564,
-   "positions": 230440,
-   "normals": 234400,
-   "uvs": 238360,
-   "indices": 241000,
+   "positions": 247044,
+   "normals": 251004,
+   "uvs": 254964,
+   "indices": 257604,
    "min": [
     -0.5,
     0,
@@ -274,10 +293,10 @@
    "id": "dgn.torch.lit",
    "vertexCount": 392,
    "indexCount": 810,
-   "positions": 242128,
-   "normals": 246832,
-   "uvs": 251536,
-   "indices": 254672,
+   "positions": 258732,
+   "normals": 263436,
+   "uvs": 268140,
+   "indices": 271276,
    "min": [
     -0.275142,
     0,
@@ -293,10 +312,10 @@
    "id": "hlw.lantern.standing",
    "vertexCount": 338,
    "indexCount": 792,
-   "positions": 256292,
-   "normals": 260348,
-   "uvs": 264404,
-   "indices": 267108,
+   "positions": 272896,
+   "normals": 276952,
+   "uvs": 281008,
+   "indices": 283712,
    "min": [
     -0.32001,
     0,
@@ -312,10 +331,10 @@
    "id": "hlw.bench",
    "vertexCount": 308,
    "indexCount": 516,
-   "positions": 268692,
-   "normals": 272388,
-   "uvs": 276084,
-   "indices": 278548,
+   "positions": 285296,
+   "normals": 288992,
+   "uvs": 292688,
+   "indices": 295152,
    "min": [
     -1.000006,
     0,
@@ -331,10 +350,10 @@
    "id": "hlw.shrine",
    "vertexCount": 176,
    "indexCount": 282,
-   "positions": 279580,
-   "normals": 281692,
-   "uvs": 283804,
-   "indices": 285212,
+   "positions": 296184,
+   "normals": 298296,
+   "uvs": 300408,
+   "indices": 301816,
    "min": [
     -0.549547,
     0,
@@ -350,10 +369,10 @@
    "id": "hlw.gravestone",
    "vertexCount": 334,
    "indexCount": 813,
-   "positions": 285776,
-   "normals": 289784,
-   "uvs": 293792,
-   "indices": 296464,
+   "positions": 302380,
+   "normals": 306388,
+   "uvs": 310396,
+   "indices": 313068,
    "min": [
     -0.7,
     0,
@@ -369,10 +388,10 @@
    "id": "gen.column.full",
    "vertexCount": 128,
    "indexCount": 192,
-   "positions": 298092,
-   "normals": 299628,
-   "uvs": 301164,
-   "indices": 302188,
+   "positions": 314696,
+   "normals": 316232,
+   "uvs": 317768,
+   "indices": 318792,
    "min": [
     -0.4,
     0,
@@ -388,10 +407,10 @@
    "id": "gen.column.broken",
    "vertexCount": 134,
    "indexCount": 228,
-   "positions": 302572,
-   "normals": 304180,
-   "uvs": 305788,
-   "indices": 306860,
+   "positions": 319176,
+   "normals": 320784,
+   "uvs": 322392,
+   "indices": 323464,
    "min": [
     -0.4,
     0,
@@ -407,10 +426,10 @@
    "id": "dgn.rubble",
    "vertexCount": 607,
    "indexCount": 1170,
-   "positions": 307316,
-   "normals": 314600,
-   "uvs": 321884,
-   "indices": 326740,
+   "positions": 323920,
+   "normals": 331204,
+   "uvs": 338488,
+   "indices": 343344,
    "min": [
     -0.999913,
     0,
@@ -426,10 +445,10 @@
    "id": "gen.bridge.2",
    "vertexCount": 360,
    "indexCount": 540,
-   "positions": 329080,
-   "normals": 333400,
-   "uvs": 337720,
-   "indices": 340600,
+   "positions": 345684,
+   "normals": 350004,
+   "uvs": 354324,
+   "indices": 357204,
    "min": [
     -1,
     0,
@@ -445,10 +464,10 @@
    "id": "gen.dock.2",
    "vertexCount": 312,
    "indexCount": 492,
-   "positions": 341680,
-   "normals": 345424,
-   "uvs": 349168,
-   "indices": 351664,
+   "positions": 358284,
+   "normals": 362028,
+   "uvs": 365772,
+   "indices": 368268,
    "min": [
     -1,
     0,
@@ -464,10 +483,10 @@
    "id": "hlw.tree.dead",
    "vertexCount": 134,
    "indexCount": 648,
-   "positions": 352648,
-   "normals": 354256,
-   "uvs": 355864,
-   "indices": 356936,
+   "positions": 369252,
+   "normals": 370860,
+   "uvs": 372468,
+   "indices": 373540,
    "min": [
     -1.323162,
     0,
@@ -483,10 +502,10 @@
    "id": "hlw.tree.pine",
    "vertexCount": 385,
    "indexCount": 780,
-   "positions": 358232,
-   "normals": 362852,
-   "uvs": 367472,
-   "indices": 370552,
+   "positions": 374836,
+   "normals": 379456,
+   "uvs": 384076,
+   "indices": 387156,
    "min": [
     -1.215922,
     0,
@@ -502,10 +521,10 @@
    "id": "gen.tree.pine",
    "vertexCount": 104,
    "indexCount": 138,
-   "positions": 372112,
-   "normals": 373360,
-   "uvs": 374608,
-   "indices": 375440,
+   "positions": 388716,
+   "normals": 389964,
+   "uvs": 391212,
+   "indices": 392044,
    "min": [
     -0.456233,
     0,
@@ -521,10 +540,10 @@
    "id": "gen.rock",
    "vertexCount": 24,
    "indexCount": 24,
-   "positions": 375716,
-   "normals": 376004,
-   "uvs": 376292,
-   "indices": 376484,
+   "positions": 392320,
+   "normals": 392608,
+   "uvs": 392896,
+   "indices": 393088,
    "min": [
     -0.27,
     0,
@@ -540,10 +559,10 @@
    "id": "gen.bush",
    "vertexCount": 84,
    "indexCount": 96,
-   "positions": 376532,
-   "normals": 377540,
-   "uvs": 378548,
-   "indices": 379220,
+   "positions": 393136,
+   "normals": 394144,
+   "uvs": 395152,
+   "indices": 395824,
    "min": [
     -0.37,
     0,
@@ -553,6 +572,310 @@
     0.37,
     0.55,
     0.277176
+   ]
+  },
+  {
+   "id": "hex.house.small",
+   "vertexCount": 1540,
+   "indexCount": 3033,
+   "positions": 396016,
+   "normals": 414496,
+   "uvs": 432976,
+   "indices": 445296,
+   "min": [
+    -0.910754,
+    0,
+    -0.981699
+   ],
+   "max": [
+    0.910754,
+    2.139,
+    0.981699
+   ]
+  },
+  {
+   "id": "gen.house.3",
+   "vertexCount": 306,
+   "indexCount": 456,
+   "positions": 451364,
+   "normals": 455036,
+   "uvs": 458708,
+   "indices": 461156,
+   "min": [
+    -1.32,
+    0,
+    -1.4
+   ],
+   "max": [
+    1.32,
+    3.1,
+    1.4
+   ]
+  },
+  {
+   "id": "gen.tower",
+   "vertexCount": 224,
+   "indexCount": 354,
+   "positions": 462068,
+   "normals": 464756,
+   "uvs": 467444,
+   "indices": 469236,
+   "min": [
+    -0.896163,
+    0,
+    -0.896163
+   ],
+   "max": [
+    0.896163,
+    4.5,
+    0.896163
+   ]
+  },
+  {
+   "id": "gen.tree.leafy",
+   "vertexCount": 92,
+   "indexCount": 102,
+   "positions": 469944,
+   "normals": 471048,
+   "uvs": 472152,
+   "indices": 472888,
+   "min": [
+    -0.78,
+    0,
+    -0.6755
+   ],
+   "max": [
+    0.78,
+    2.7,
+    0.6755
+   ]
+  },
+  {
+   "id": "gen.rock.medium",
+   "vertexCount": 70,
+   "indexCount": 78,
+   "positions": 473092,
+   "normals": 473932,
+   "uvs": 474772,
+   "indices": 475332,
+   "min": [
+    -0.419309,
+    0,
+    -0.389264
+   ],
+   "max": [
+    0.419309,
+    0.62,
+    0.389264
+   ]
+  },
+  {
+   "id": "gen.rock.large",
+   "vertexCount": 70,
+   "indexCount": 78,
+   "positions": 475488,
+   "normals": 476328,
+   "uvs": 477168,
+   "indices": 477728,
+   "min": [
+    -0.88416,
+    0,
+    -0.722326
+   ],
+   "max": [
+    0.88416,
+    1.2,
+    0.722326
+   ]
+  },
+  {
+   "id": "gen.tent.large",
+   "vertexCount": 222,
+   "indexCount": 324,
+   "positions": 477884,
+   "normals": 480548,
+   "uvs": 483212,
+   "indices": 484988,
+   "min": [
+    -1.45,
+    0,
+    -0.98
+   ],
+   "max": [
+    1.45,
+    2.2,
+    0.98
+   ]
+  },
+  {
+   "id": "gen.shelter",
+   "vertexCount": 246,
+   "indexCount": 384,
+   "positions": 485636,
+   "normals": 488588,
+   "uvs": 491540,
+   "indices": 493508,
+   "min": [
+    -0.98,
+    0,
+    -0.95
+   ],
+   "max": [
+    0.98,
+    1.98,
+    0.95
+   ]
+  },
+  {
+   "id": "gen.totem",
+   "vertexCount": 236,
+   "indexCount": 348,
+   "positions": 494276,
+   "normals": 497108,
+   "uvs": 499940,
+   "indices": 501828,
+   "min": [
+    -0.50293,
+    0,
+    -0.363731
+   ],
+   "max": [
+    0.50293,
+    2.074509,
+    0.363731
+   ]
+  },
+  {
+   "id": "dgn.chest",
+   "vertexCount": 1204,
+   "indexCount": 2184,
+   "positions": 502524,
+   "normals": 516972,
+   "uvs": 531420,
+   "indices": 541052,
+   "min": [
+    -0.5525,
+    0,
+    -0.469886
+   ],
+   "max": [
+    0.5525,
+    0.845,
+    0.469886
+   ]
+  },
+  {
+   "id": "gen.stele",
+   "vertexCount": 132,
+   "indexCount": 192,
+   "positions": 545420,
+   "normals": 547004,
+   "uvs": 548588,
+   "indices": 549644,
+   "min": [
+    -0.4,
+    0,
+    -0.4
+   ],
+   "max": [
+    0.4,
+    2.05,
+    0.4
+   ]
+  },
+  {
+   "id": "gen.altar",
+   "vertexCount": 152,
+   "indexCount": 228,
+   "positions": 550028,
+   "normals": 551852,
+   "uvs": 553676,
+   "indices": 554892,
+   "min": [
+    -0.97,
+    0,
+    -0.47
+   ],
+   "max": [
+    0.97,
+    1.15,
+    0.47
+   ]
+  },
+  {
+   "id": "gen.stairs.1",
+   "vertexCount": 72,
+   "indexCount": 108,
+   "positions": 555348,
+   "normals": 556212,
+   "uvs": 557076,
+   "indices": 557652,
+   "min": [
+    -1,
+    0,
+    -0.5
+   ],
+   "max": [
+    1,
+    0.475,
+    0.5
+   ]
+  },
+  {
+   "id": "gen.plinth.2",
+   "vertexCount": 72,
+   "indexCount": 108,
+   "positions": 557868,
+   "normals": 558732,
+   "uvs": 559596,
+   "indices": 560172,
+   "min": [
+    -1,
+    0,
+    -1
+   ],
+   "max": [
+    1,
+    0.475,
+    1
+   ]
+  },
+  {
+   "id": "gen.plinth.3",
+   "vertexCount": 72,
+   "indexCount": 108,
+   "positions": 560388,
+   "normals": 561252,
+   "uvs": 562116,
+   "indices": 562692,
+   "min": [
+    -1.5,
+    0,
+    -1.5
+   ],
+   "max": [
+    1.5,
+    0.475,
+    1.5
+   ]
+  },
+  {
+   "id": "dgn.floor.path",
+   "vertexCount": 104,
+   "indexCount": 198,
+   "positions": 562908,
+   "normals": 564156,
+   "uvs": 565404,
+   "indices": 566236,
+   "min": [
+    -0.5,
+    0,
+    -0.5
+   ],
+   "max": [
+    0.5,
+    0.075,
+    0.5
    ]
   }
  ],
@@ -586,6 +909,16 @@
    "mesh": "dgn.wall.broken",
    "scaleY": 1,
    "overhang": 0
+  },
+  "dgn.wall.corner": {
+   "mesh": "dgn.wall.corner",
+   "scaleY": 0.6,
+   "overhang": 0.000031
+  },
+  "dgn.wall.corner.tall": {
+   "mesh": "dgn.wall.corner",
+   "scaleY": 1,
+   "overhang": 0.000031
   },
   "dgn.pillar": {
    "mesh": "dgn.pillar",
@@ -744,6 +1077,86 @@
   },
   "gen.bush": {
    "mesh": "gen.bush",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "hex.house.small": {
+   "mesh": "hex.house.small",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.house.3": {
+   "mesh": "gen.house.3",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.tower": {
+   "mesh": "gen.tower",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.tree.leafy": {
+   "mesh": "gen.tree.leafy",
+   "scaleY": 1,
+   "overhang": 0.28
+  },
+  "gen.rock.medium": {
+   "mesh": "gen.rock.medium",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.rock.large": {
+   "mesh": "gen.rock.large",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.tent.large": {
+   "mesh": "gen.tent.large",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.shelter": {
+   "mesh": "gen.shelter",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.totem": {
+   "mesh": "gen.totem",
+   "scaleY": 1,
+   "overhang": 0.00293
+  },
+  "dgn.chest": {
+   "mesh": "dgn.chest",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.stele": {
+   "mesh": "gen.stele",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.altar": {
+   "mesh": "gen.altar",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.stairs.1": {
+   "mesh": "gen.stairs.1",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.plinth.2": {
+   "mesh": "gen.plinth.2",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "gen.plinth.3": {
+   "mesh": "gen.plinth.3",
+   "scaleY": 1,
+   "overhang": 0
+  },
+  "dgn.floor.path": {
+   "mesh": "dgn.floor.path",
    "scaleY": 1,
    "overhang": 0
   }
