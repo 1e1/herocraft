@@ -1,0 +1,14 @@
+# Crédits
+
+## Modèles 3D et textures
+
+Tous les packs ci-dessous sont sous licence **CC0 1.0** (domaine public, http://creativecommons.org/publicdomain/zero/1.0/). Le crédit n'est pas obligatoire ; il est donné ici par courtoisie et pour la traçabilité.
+Téléchargés depuis les archives GitHub de l'auteur par `tools/spikes/h0/fetch-assets.sh`, le 18/12/2026.
+
+| Pack | Auteur | URL | Licence | Version | Utilisation dans herocraft |
+|---|---|---|---|---|---|
+| KayKit : Dungeon Remastered | Kay Lousberg (www.kaylousberg.com) | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 — https://kaylousberg.itch.io/kaykit-dungeon-pack | CC0 1.0 | 1.0 (dépôt GitHub, HEAD récupéré le 18/12/2026) | Kit d'habillage (`public/kit/`) : murs, piliers, tonneaux, caisses, torche, gravats ; texture recopiée dans l'atlas fusionné |
+| KayKit : Halloween Bits | Kay Lousberg (www.kaylousberg.com) | https://github.com/KayKit-Game-Assets/KayKit-Halloween-Bits-1.0 — https://kaylousberg.itch.io/halloween-bits | CC0 1.0 | 1.0 (dépôt GitHub, HEAD récupéré le 18/12/2026) | Kit d'habillage : clôtures, autel, lanterne, banc, pierre tombale, arbres ; texture recopiée dans l'atlas fusionné |
+| KayKit : Adventurers Character Pack | Kay Lousberg (www.kaylousberg.com) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 1.0 | 1.0 (dépôt GitHub, HEAD récupéré le 18/12/2026) | Mesures seulement (essai H0, page de démonstration H4) ; non distribué |
+
+Les pièces `gen.*` du kit (palissade, tente, feu, bannière, ponton, pont, colonnes, sapin, rocher, buisson) sont générées en code par `tools/kit/lib/procgen.mjs` et n'utilisent que des cases de couleur de la texture Dungeon.

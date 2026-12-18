@@ -1,0 +1,100 @@
+/**
+ * [SPEC-DRS-002] Accès pur au manifeste du kit d'habillage (jalon H4).
+ *
+ * `kit-manifest.json` est généré par `node tools/kit/build-kit.mjs <cache>` : ne pas l'éditer à la main.
+ * Le cœur ne voit que des `PieceDef` ; la géométrie et les échelles de rendu restent dans
+ * `public/kit/kit.json` (lu par `src/renderer/kit/`).
+ *
+ * Conventions ajoutées au contrat gelé de `types.ts` (sans le modifier) :
+ * - Variante par défaut d'une pièce linéaire = variante basse (hauteur ≤ 1,2) ; la pleine hauteur
+ *   porte l'id `<id>.tall` et l'étiquette `tall` (bords nord des salles).
+ * - Sockets : deux arêtes se raccordent si elles portent la même famille (`socketsMate`).
+ *   Les pièces de rôle `post` (poteaux, piliers) sont terminales : leurs arêtes non appariées
+ *   ferment la chaîne et n'ont pas à être appariées (`isTerminalPiece`).
+ * - `meshOf` : maillage source de chaque pièce ; deux pièces de même maillage coûtent un seul
+ *   draw call (budget VIS-2 : ≤ 35 maillages sources).
+ */
+import type { PieceDef, Placement, SocketKind } from './types';
+import manifest from './kit-manifest.json';
+
+interface KitManifestFile {
+  format: string;
+  sourceMeshes: number;
+  meshOf: Record<string, string>;
+  pieces: PieceDef[];
+}
+
+const FILE = manifest as unknown as KitManifestFile;
+
+/** Budget VIS-2 : triangles du kit par carte. */
+export const KIT_TRIANGLE_BUDGET = 85_000;
+/** Budget VIS-2 : maillages sources distincts (un draw call chacun). */
+export const KIT_MAX_SOURCE_MESHES = 35;
+/** Plafond de hauteur des variantes basses (décision D2). */
+export const KIT_LOW_HEIGHT_CAP = 1.2;
+
+export const KIT_PIECES: readonly PieceDef[] = Object.freeze(FILE.pieces.map(p => Object.freeze(p)));
+
+const BY_ID: ReadonlyMap<string, PieceDef> = new Map(KIT_PIECES.map(p => [p.id, p]));
+
+/** Pièce par identifiant, ou `undefined`. */
+export function kitPiece(id: string): PieceDef | undefined {
+  return BY_ID.get(id);
+}
+
+/** Pièce par identifiant ; lève une erreur si elle n'existe pas. */
+export function requireKitPiece(id: string): PieceDef {
+  const p = BY_ID.get(id);
+  if (!p) throw new Error(`pièce de kit inconnue : ${id}`);
+  return p;
+}
+
+/** Maillage source d'une pièce (les variantes basse et haute partagent le leur). */
+export function kitSourceMeshOf(id: string): string | undefined {
+  return FILE.meshOf[id];
+}
+
+/** Nombre de maillages sources distincts du kit. */
+export function kitSourceMeshCount(pieces: readonly PieceDef[] = KIT_PIECES): number {
+  return new Set(pieces.map(p => FILE.meshOf[p.id] ?? p.id)).size;
+}
+
+/** Empreinte après rotation (quarts de tour). */
+export function rotatedFootprint(def: PieceDef, rot: number): { w: number; h: number } {
+  return rot % 2 === 0 ? { ...def.footprint } : { w: def.footprint.h, h: def.footprint.w };
+}
+
+/**
+ * Triangles d'un ensemble de poses (budget VIS-2). Une pose dont la pièce est inconnue
+ * lève une erreur plutôt que de compter zéro.
+ */
+export function kitTriangleCount(placements: readonly Pick<Placement, 'pieceId'>[], lookup: (id: string) => PieceDef | undefined = kitPiece): number {
+  let n = 0;
+  for (const pl of placements) {
+    const def = lookup(pl.pieceId);
+    if (!def) throw new Error(`pièce de kit inconnue : ${pl.pieceId}`);
+    n += def.tris;
+  }
+  return n;
+}
+
+/** Deux arêtes se raccordent si elles portent la même famille non vide. */
+export function socketsMate(a: SocketKind, b: SocketKind): boolean {
+  return a !== 'none' && a === b;
+}
+
+/** Une pièce terminale (poteau, pilier) ferme une chaîne : ses arêtes libres sont permises. */
+export function isTerminalPiece(def: PieceDef): boolean {
+  return def.tags.includes('post');
+}
+
+/** Variante basse (par défaut) d'une pièce linéaire, à partir de l'une ou l'autre de ses variantes. */
+export function lowVariantOf(id: string): string {
+  return id.endsWith('.tall') ? id.slice(0, -'.tall'.length) : id;
+}
+
+/** Variante pleine hauteur d'une pièce linéaire, ou `undefined` si la pièce n'en a pas. */
+export function tallVariantOf(id: string): string | undefined {
+  const tall = `${lowVariantOf(id)}.tall`;
+  return BY_ID.has(tall) ? tall : undefined;
+}

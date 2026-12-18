@@ -15,6 +15,8 @@ import { TerrainMeshBuilder, DisplayMode } from './terrain-mesh';
 import { DEBUG_FREE_CAMERA_DEFAULT, createDioramaCamera, resetToCanonicalView, setFreeCamera } from './camera';
 import { PropsRenderer } from './props-mesh';
 import { BuildingRenderer } from './building-renderer';
+import { KitRenderer } from './kit/kit-renderer';
+import { fetchKit } from './kit/kit-data';
 
 export class DioramaScene {
   private engine: Engine;
@@ -23,6 +25,8 @@ export class DioramaScene {
   private currentTerrainMesh: Mesh | null = null;
   private propsRenderer: PropsRenderer;
   private buildingRenderer: BuildingRenderer;
+  private kitRenderer: KitRenderer;
+  private kitRequested = false;
   private currentMap: GeneratedMap | null = null;
   private canvas: HTMLCanvasElement;
 
@@ -54,6 +58,7 @@ export class DioramaScene {
 
     this.propsRenderer = new PropsRenderer(this.scene);
     this.buildingRenderer = new BuildingRenderer(this.scene);
+    this.kitRenderer = new KitRenderer(this.scene);
 
     window.addEventListener('resize', () => {
       this.engine.resize();
@@ -82,6 +87,7 @@ export class DioramaScene {
     // Une seule source de mode et de paliers pour le terrain et tous les objets.
     this.propsRenderer.setSurfaceOptions(surface);
     this.buildingRenderer.setSurfaceOptions(surface);
+    this.kitRenderer.setSurfaceOptions(surface);
 
     // Nettoyage ancien maillage
     if (this.currentTerrainMesh) {
@@ -90,6 +96,7 @@ export class DioramaScene {
     }
     this.propsRenderer.clear();
     this.buildingRenderer.clear();
+    this.kitRenderer.clear();
 
     // Construction du nouveau diorama
     this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(this.scene, mapData, mode, surface);
@@ -99,12 +106,23 @@ export class DioramaScene {
       this.propsRenderer.renderProps(mapData);
     }
 
+    // [H4] Habillage du kit : boîtes de repli tant que le kit n'est pas chargé (chargé à la première pose)
+    this.kitRenderer.renderPlacements(mapData, mapData.placements);
+    if (mapData.placements.length > 0 && !this.kitRequested) {
+      this.kitRequested = true;
+      void fetchKit(new URL('kit/', document.baseURI).href).then(kit => this.kitRenderer.setKit(kit));
+    }
+
     // Affichage du héros 2x2 à sa position de spawn
     this.propsRenderer.renderHeroPawn(mapData.heroSpawn.x, mapData.heroSpawn.y, mapData);
   }
 
   public getPropsRenderer(): PropsRenderer {
     return this.propsRenderer;
+  }
+
+  public getKitRenderer(): KitRenderer {
+    return this.kitRenderer;
   }
 
   public getBuildingRenderer(): BuildingRenderer {
