@@ -2,6 +2,8 @@
  * [SPEC-MAP-001] à [SPEC-BLD-002] Définition des types et constantes formelles.
  */
 
+import type { Placement } from './dressing/types';
+
 export const MAP_CONFIG = {
   WIDTH: 54,           // [SPEC-MAP-001] 54 colonnes (3840 / 72 = 53.33)
   HEIGHT: 30,          // [SPEC-MAP-001] 30 lignes (2160 / 72 = 30)
@@ -203,6 +205,8 @@ export interface GeneratedMap {
   /** [SPEC-NAV-005] Masque de bits RESERVED par tuile (0 = libre pour l'habillage). */
   reserved: number[][];
   genVersion: number;
+  /** [SPEC-DRS-001] Pièces d'habillage posées, dans l'ordre de pose. */
+  placements: Placement[];
   generationDurationMs: number;
 }
 

@@ -327,6 +327,7 @@ export class MapGenerator {
       navRepairs,
       reserved,
       genVersion: GEN_VERSION,
+      placements: [],
       generationDurationMs: durationMs
     };
   }
