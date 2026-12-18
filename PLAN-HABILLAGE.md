@@ -1,0 +1,189 @@
+# HEROCRAFT — Plan d'habillage du monde (façon Warcraft III / Myth II)
+
+> Rédigé par IA (Claude Code · Fable 5.2, à partir de travaux délégués à des agents Opus 5.5), le 18/12/2026. Non relu par un humain.
+> S'appuie sur [`docs/etat-de-l-art/`](docs/etat-de-l-art/README.md) et sur deux sondes rejouables : [`joints-baseline`](tools/probes/reports/joints-baseline.md) et [`pathfinding-baseline`](tools/probes/reports/pathfinding-baseline.md).
+
+## 1. But
+
+Remplacer le semis actuel (un prop par tuile, sans orientation ni composition) par un **générateur d'architecture** qui habille chaque salle de façon cohérente — camp, ruines, sanctuaire, enceintes, portes, ponts, voirie — avec trois garanties :
+
+1. le niveau reste **soluble** : spawn → objectif → sorties, pour le héros 2×2 ;
+2. les **jointures** sont propres : objet ↔ relief, objet ↔ objet ;
+3. le tout reste **déterministe** par graine et dans le budget (60 draw calls, 100 000 triangles).
+
+## 2. Point de départ mesuré
+
+| Constat (200 graines) | Valeur | Conséquence pour le plan |
+|---|---|---|
+| Cartes dont les 2 sorties sont atteignables | 81 % | Les sorties sont à garantir **avant** tout habillage (H1) |
+| Habillage naïf, 40 obstacles 1×1 : une sortie cassée | 17,5 % des cartes | Il faut une protection explicite des chemins |
+| Enceinte naïve avec porte de 2 tuiles : objectif coupé | 63,5 % | Les portes se placent sur les chemins, pas au hasard |
+| Squelette réservé, ou pose transactionnelle | 0 % de casse | Les deux parades fonctionnent ; coût 1 à 8 ms par carte |
+| Porte de 1 / 2 droite / 2 en coin / 3 en coin : positions passantes | 0 % / 62 % / 0,7 % / 51 % | Portes de 3 tuiles, jamais en coin |
+| Props enterrés (mode organique) | 100 %, −0,19 unité en moyenne | Le calage vertical est à refaire (H2) |
+| Props flottants / enterrés (mode terrasses) | 28 % / 42 % | Idem |
+| Salles acceptant un bâtiment 4×4 : avec props / dégagées | 29 % / 88 % | Dégager compte plus que terrasser |
+| Barricades : longueur des segments, passages fermés | 1 tuile, 0 % | Aucune composition aujourd'hui |
+
+## 3. Principes
+
+1. **Les chemins d'abord.** On calcule et on réserve le squelette de navigation, puis on construit autour.
+2. **L'architecture suit la topologie.** Les enceintes s'appuient sur la couronne déjà infranchissable des salles ; les portes sont les embouchures des couloirs.
+3. **Du grossier au fin.** Gabarit de site par type de salle → variantes → nature → ambiance → peinture du sol.
+4. **Toute pose est une transaction.** Poser, terrasser, revalider, puis valider ou annuler.
+5. **La garde de creusement ne perce plus rien.** Elle répare le relief brut, puis devient une assertion.
+6. **Une seule altitude.** `surfaceY` vit dans le cœur ; terrain, props, bâtiments et héros passent par elle.
+7. **Chaque pièce apporte ses métadonnées** : empreinte, masque de pathing, hauteur, sockets, triangles. Le cœur ne lit que le manifeste.
+8. **Rien de haut devant du sol jouable.** La caméra est basse : une pièce de hauteur *h* masque 1,5 × *h* tuiles.
+
+## 4. Architecture cible
+
+### 4.1 Passes de génération
+
+```mermaid
+flowchart TD
+  A[Topologie exportée<br/>salles, couloirs, embouchures] --> B[Relief, érosion, fluides, biomes]
+  B --> C[Spawn, objectif, sorties réparées<br/>seul endroit où l'on creuse]
+  C --> D[Squelette protégé + réservations]
+  D --> E[Plan de site par salle<br/>gabarit, sous-graine]
+  E --> F[Terrassement des empreintes]
+  F --> G{Revalidation<br/>buts, poches, détour}
+  G -- échec --> E2[Gabarit réduit, puis salle nue]
+  E2 --> F
+  G -- ok --> H[Décor bloquant en amas]
+  H --> I[Nature, hors réservations]
+  I --> J[Ambiance non bloquante]
+  J --> K[Peinture du sol<br/>route = squelette, décalques]
+  K --> L[Assertion : 0 tuile creusée]
+```
+
+Ce que le schéma omet : climat, lithologie et cataclysmes, inchangés. L'ordre actuel pose les props *avant* le spawn et l'objectif (`map-generator.ts:98-224`) ; le nouvel ordre **change la carte produite par chaque graine**.
+
+### 4.2 Modèle de données (cœur pur, en tuiles)
+
+```ts
+interface PieceDef {            // une entrée du manifeste du kit
+  id: string;                   // "dgn.wall.straight", "gen.palisade.2"
+  footprint: { w: number; h: number };  // tuiles, rotation 0
+  pathMask: (0 | 1 | 2)[];      // 0 libre, 1 bloqué, 2 passage obligé (porte)
+  noBuildHalo: number;          // tuiles non constructibles autour
+  height: number;               // unités monde, pour l'occultation
+  sockets: { n: string; e: string; s: string; w: string }; // "wall", "open", "end"
+  support: ('dry' | 'shore' | 'water' | 'cliffEdge')[];
+  maxRelief: number;            // dénivelé toléré sous l'empreinte
+  tris: number;
+  tags: string[];               // thème, faction, biome
+}
+interface Placement {
+  pieceId: string;
+  x: number; y: number;         // coin nord-ouest de l'empreinte
+  rot: 0 | 1 | 2 | 3;           // quarts de tour
+  variant: number;
+  roomId?: number;
+}
+// GeneratedMap gagne : corridors[], rooms[].cells / rim / mouths,
+// reserved[][] (avec la raison), placements[], genVersion
+```
+
+### 4.3 Plan de site : exemple « repaire de monstres »
+
+```
+Salle elliptique, embouchures de couloir à l'ouest et au sud
+
+      # # # # # # #          #  couronne infranchissable
+    # P P P T P P P #        P  palissade haute (bord nord)
+  # p . . t t . . . p #      p  palissade basse, hauteur <= 1,2
+  G = = = = = = . t . #      G  porte de 3 tuiles (embouchure)
+  G = = = F = = . . . #      =  squelette réservé : libre, peint en terre
+  G = = = = = = . b b #      T  totem (ancre)   F  feu, non bloquant
+  # p . . = = = . b . #      t  tente           b  amas de tonneaux
+    # p p G G G p p #
+      # # # # # # #
+```
+
+L'ancre et ses dépendances occupent le fond de la salle, les pièces hautes le bord nord, et le squelette relie les deux embouchures à l'ancre.
+
+## 5. Invariants vérifiés par les tests
+
+| Id | Invariant | Témoin |
+|---|---|---|
+| NAV-1 | Spawn → objectif atteignable | existant |
+| NAV-2 | Spawn → **chaque** sortie atteignable, une sortie à l'est et une à l'ouest | 200 graines × 4 cataclysmes + réglages extrêmes |
+| NAV-3 | Chaque salle requise atteignable | idem |
+| NAV-4 | L'habillage ne retire aucun but de l'ensemble atteignable | métamorphique : carte nue contre carte habillée |
+| NAV-5 | Zéro tuile creusée après l'habillage | compteur exposé par la garde |
+| NAV-6 | Coût A* spawn → objectif et spawn → sorties inchangé | ratio = 1,00 (le squelette contient ces chemins) |
+| NAV-7 | Aucune poche : toute ancre atteignable avant le reste, sauf intérieur d'empreinte déclarée | comparaison de composantes |
+| NAV-8 | L'objectif et un liseré d'1 tuile restent constructibles | `canBuild` sur l'objectif |
+| NAV-9 | Porte : 3 tuiles, pas sur un coin, parvis 2×2 des deux côtés, sur le squelette | par porte |
+| NAV-10 | Aucune pièce bloquante dans un couloir de 3 tuiles ni dans les 3 colonnes de bord | par tuile |
+| REL-1 | Aucun objet flottant de plus de 0,02 ni enterré au-delà de son ancrage + 0,05 | `surfaceY` aux coins de l'empreinte |
+| REL-2 | Support conforme (sec, sans lave, sans falaise) sauf étiquette contraire (quai, pont) | par pièce |
+| REL-3 | Dénivelé sous l'empreinte : ≤ 0,15 pose directe, ≤ 0,6 terrassement, ≤ 1,2 socle, au-delà refus | table du chapitre 03 |
+| REL-4 | Seuil de porte au même niveau des deux côtés (≤ 0,08) | par porte |
+| OBJ-1 | Aucun chevauchement d'empreintes | grille d'occupation |
+| OBJ-2 | Chaque socket de mur est apparié ou terminé (poteau, tour, tuile infranchissable) | par socket |
+| OBJ-3 | Une enceinte est fermée ou ancrée sur de l'infranchissable | parcours de la chaîne |
+| VIS-1 | Hauteur ≤ 1,2 pour toute pièce ayant du sol marchable dans son ombre de caméra | calcul dans le cœur |
+| VIS-2 | ≤ 35 types de pièces, ≤ 85 000 triangles de kit par carte | somme sur le manifeste |
+| DET-1 | Même graine → mêmes placements ; changer le gabarit d'une salle ne change pas les autres | sous-graine par salle et par passe |
+| PERF-1 | Génération complète ≤ 40 ms au p95 sous Node (6 ms aujourd'hui) | mesure dans le test |
+
+Les seuils VIS-1, VIS-2 et PERF-1 sont des propositions à confirmer au jalon H0.
+
+**Tests de mutation**, pour prouver que les témoins mordent : fermer une porte doit faire échouer NAV-2 ; relever une pièce de 0,1 doit faire échouer REL-1 ; retirer un poteau d'angle doit faire échouer OBJ-2.
+
+| Où tourne le test | Ce qu'il couvre |
+|---|---|
+| Cœur pur (vitest, Node) | NAV, REL, OBJ, VIS-1, VIS-2, DET, PERF — soit l'essentiel |
+| `NullEngine` de Babylon | une source par type de pièce, boîtes englobantes, lancer de rayon contre le terrain |
+| Capture d'écran (Playwright) | draw calls réels, coutures d'atlas, z-fighting, 12 graines de référence |
+
+## 6. Jalons
+
+```
+H0 essais ──┬── H1 navigation ──┐
+            ├── H2 altitude ────┼── H3 moteur de pose ── H5 architecture v1 ── H6 relief ── H7 finition
+            └── H4 kit ─────────┘
+```
+
+| Jalon | Contenu | Fini quand |
+|---|---|---|
+| **H0 — Essais de dérisquage** | Mesurer l'ouverture de `wall_doorway` et la taille des personnages ; charger un GLB en thin instances avec atlas fusionné ; captures comparant kit ×0,5 / ×1 et murs de 1,2 / 2 ; borner la caméra | Les décisions D1 et D2 sont prises sur captures ; rapport de mesure dans `tools/probes/reports/` |
+| **H1 — Socle de navigation** | Exporter couloirs (cellules, largeur, embouchures) et couronne des salles ; choisir les sorties parmi les ancres atteignables, sinon creuser ; `NavSkeleton` et masque `reserved` | `npm test` vert avec NAV-1 à NAV-3 ; la sonde P1 affiche 100 % |
+| **H2 — Altitude unique** | `surfaceY` dans le cœur ; mode terrasses en dalles plates et faces verticales ; objets posés par leur base ; échelle unique | REL-1 vert ; la sonde R1 affiche 0 % de flottants et d'enterrés dans les deux modes |
+| **H3 — Moteur de pose** | `PieceDef`, `Placement`, couches d'occupation, transaction avec annulation, critères de poches et de détour ; `BuildingSystem` branché dessus ; garde en assertion | NAV-4 à NAV-8, OBJ-1, DET-1 et les tests de mutation verts ; coût ≤ 10 ms par carte |
+| **H4 — Kit et manifeste** | Script de build (pivots, échelle, fusion d'atlas, fusion par fichier) ; manifeste ; pièces générées en code pour les trous (palissade, tente, quai, pont, colonne) ; rendu en thin instances depuis `placements` ; repli procédural | VIS-2 vert sur le manifeste ; draw calls mesurés ≤ 60 sur une carte de test |
+| **H5 — Architecture v1** | Gabarits de site par type de salle, en commençant par le repaire de monstres ; chaîne de repli complet → réduit → salle nue ; portes aux embouchures | NAV-9, NAV-10, OBJ-2, OBJ-3, VIS-1 verts ; segments de palissade ≥ 3 tuiles et enceintes ancrées (contre 1 tuile et 0 % aujourd'hui) |
+| **H6 — Relief et ouvrages** | Terrassement et socles ; murs en gradins au pas d'un palier ; ponts et quais pour les couloirs `BRIDGE` et l'objectif pirogue | REL-2 à REL-4 verts, y compris avec rift et volcan |
+| **H7 — Remplissage et finition** | Nature par disque de Poisson hors réservations ; ambiance non bloquante ; route peinte sur le squelette, décalques ; WFC locale **seulement si** les gabarits paraissent répétitifs ; histogrammes de variété | 12 captures de référence validées par un humain ; PERF-1 vert |
+
+H1, H2 et H4 n'ont aucun fichier en commun et peuvent avancer en parallèle après H0.
+
+**Mode de travail proposé.** Chaque jalon suit le contrat d'acceptation : les tests témoins sont écrits et relus avant le code. L'implémentation est déléguée à des agents Opus à effort moyen, les tâches mécaniques (manifeste, renommages) à effort faible, et la relecture des contrats reste à Fable.
+
+## 7. Décisions à valider
+
+| # | Décision | Option recommandée | Autre option | Coût de l'autre option |
+|---|---|---|---|---|
+| D1 | Échelle du kit | **×0,5 en plan** : un module = 2 tuiles = l'empreinte du héros | ×1 : mur de 4 tuiles | Ne divise pas les salles de 7 à 11 tuiles ; escaliers du kit inutilisables |
+| D2 | Occultation | **Plafond de 1,2 devant du sol jouable et caméra bornée** | Caméra libre, murs hauts rendus transparents près du héros | Un shader et un draw call de plus, lisibilité moindre sur téléviseur |
+| D3 | Compatibilité des graines | **Accepter que toutes les cartes changent**, avec un `genVersion` | Garder l'ancien ordre des passes | La garde continuerait de percer les murs générés |
+| D4 | Budget de triangles | **Rester à 100 000**, dont 85 000 pour le kit, en décimant les pièces de plus de 1 000 triangles | Monter à 120 000 | Risque sur Smart TV, non mesuré |
+| D5 | Trous du kit | **Générer en code** palissades, tentes, quais, ponts | Télécharger d'autres packs (Kenney, KayKit Forest Nature) | Demande une autorisation de téléchargement ; un atlas de plus à fusionner |
+
+Sans réponse, le jalon H0 part sur les options recommandées et les confirme ou les infirme par la mesure.
+
+## 8. Risques
+
+| Risque | Signal d'alerte | Parade |
+|---|---|---|
+| Le kit ×0,5 paraît minuscule ou écrasé | Captures de H0 | Kit bas généré en code, kit KayKit réservé aux props |
+| Les salles (~41 tuiles) sont trop petites pour un aménagement lisible | Taux de repli « salle nue » > 20 % en H5 | Agrandir les salles dans la topologie, ou gabarits plus sobres |
+| L'atlas fusionné montre des coutures | Captures de H4 | Marge de 4 px par case, échantillonnage borné |
+| Le budget de triangles saute avec la nature | VIS-2 rouge | Arbres à 38 triangles du pack Hexagon, densité plafonnée |
+| Le raccord entre cartes voisines casse l'habillage des bords | Sortie différente de part et d'autre | Bande de 3 colonnes sans architecture (NAV-10) ; le raccord lui-même relève du point P1 de `TODOLIST.md` |
+
+## 9. Hors périmètre
+
+Raccord géologique entre cartes, monstres et vagues, textures de sol détaillées et shader d'eau, contrôleurs mobiles. Le plan n'y touche que par les interfaces citées ci-dessus.
