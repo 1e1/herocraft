@@ -25,15 +25,27 @@ Ce que ces trois jalons ont changé dans le plan :
 
 **Décision de l'utilisateur, le 18/12/2026, sur captures : murs ×0,5 plafonnés à 1,2 unité, héros affiché à 2,5 de haut** (capture `tools/probes/reports/h0/captures/s05-h12-close-char25.png`). D1 et D2 sont donc tranchées (§ 7).
 
-Points ouverts à l'entrée du jalon H5 :
+Points ouverts à l'entrée du jalon H5, **tous traités le 18/12/2026** :
 
-- **Règle d'occultation trop stricte.** Telle qu'écrite (toute pièce de plus de 1,2 est refusée dès qu'une tuile marchable est dans son ombre), elle a refusé 22 % des tentatives de l'essai croisé, et **la tente (1,65) et l'autel (2,4) n'ont jamais pu être posés**. Un camp sans tente n'est pas un camp. À resserrer en H5 : ne protéger que le squelette et la zone de l'objectif, et placer les ancres hautes côté nord. La règle est déjà paramétrable dans le moteur.
-- **Semis existant.** Les pièces peuvent se superposer aux arbres et rochers du semis actuel, qui n'est pas dégagé sous les empreintes.
-- **Sol météoritique bleu.** Sur les cartes à cratère, le sol d'impact est peint en bleu et se lit comme de l'eau (visible sur les captures H4). À traiter avec la peinture du sol (H7).
-- **Portes.** Une ouverture d'une tuile n'est jamais franchissable par le héros ; le moteur ne valide que des passages de 3 tuiles.
-- **Personnages.** La fusion des sous-maillages ramène un personnage de 10 à 5 draw calls (les 4 accessoires rigides restent séparés), soit 20 pour 4 héros.
-- **Kit.** Manquent encore : angle de pierre dédié, tentes variées, nature verte riche, bâtiments, escaliers et socles.
-- **Non vu à l'écran** : le mode organique après H2, et l'animation d'un personnage fusionné.
+| Point | Résolution | Preuve | Commit |
+|---|---|---|---|
+| Règle d'occultation trop stricte | Elle ne protège plus que le squelette, le spawn, l'objectif et les couloirs étroits : une pièce haute passe au nord d'un chemin, pas au sud | Refus pour occultation de 18,6 % à 4,8 % avec le kit réel ; tente et autel posables ; [sonde](tools/probes/reports/h3/dressing-stress.md) | `7172ba5` |
+| Semis non dégagé sous les empreintes | Une pose retire les props sous toute son empreinte ; une annulation les restaure | 1 774 superpositions relevées avant, 0 après, sur 400 cartes | `7172ba5` |
+| Sol météoritique bleu | Verre d'impact violet sombre ; plus aucune teinte de sol sec dans la gamme de l'eau | Test de teintes sur chaque lithologie, biome et 40 cartes ; [captures](tools/probes/reports/p2/s10-terrasses-crater-apres.png) | `844e0d7` |
+| Faces de palier presque noires | Couleur de roche de la tuile haute ; les falaises infranchissables restent nettement plus sombres | Pixel mesuré sur la même face : 41 avant, 80 après | `844e0d7` |
+| Personnage à 10 draw calls | Chevalier du kit à 2,5 de haut, fusionné en un seul maillage animé : 1 draw call ; pion procédural en repli ; asset allégé de 3,66 Mo à 341 Ko | 13 tests ; [captures](tools/probes/reports/p2/hero-canon.png) | `844e0d7` |
+| Kit incomplet | Angle de pierre, 3 bâtiments, nature verte, grande tente, abri, totem, coffre, stèle, autel bas, marches d'un palier, socles : 46 maillages, 56 pièces, 0,67 Mo | Chaque pièce acceptée au moins une fois par le moteur ; [captures](tools/probes/reports/p3/p3-village.png) | `82d49fd` |
+| Mode organique jamais vu | Regardé sur 3 graines ; aucun objet enterré ou flottant visible | Défauts listés ci-dessous | `844e0d7` |
+| Porte d'une tuile infranchissable | Aucun travail : le générateur n'ouvre que des portes de 3 tuiles | — | — |
+
+Ce que ces corrections ont mis au jour, et qui reste à traiter :
+
+- **L'application réelle fait 228 draw calls sans héros**, à cause du semis de props clonés un par tuile ; le budget est de 60. Le kit seul en coûte 30 pour 300 poses. La refonte du semis en instances (H7) devient prioritaire.
+- **Le budget de 35 maillages sources s'applique désormais par carte**, plus au kit entier (plafond du manifeste : 48).
+- **Le moteur refuse tout changement de longueur de chemin**, raccourci compris, puisque dégager un arbre peut en ouvrir un. Conservateur ; 3 cartes concernées sur 400.
+- **Mode organique** : l'eau n'est qu'une couleur de sommet et déborde sur les pentes ; les falaises y deviennent des traînées floues. En mode terrasses comme en organique, un volcan est peint presque entièrement en lave.
+- **Petite maison du pack Hexagon** : plus petite que le héros, elle se lit mal ; à remplacer ou agrandir.
+- **Socles** : ils ne rachètent qu'un palier.
 
 ## 1. But
 
