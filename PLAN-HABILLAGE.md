@@ -12,7 +12,8 @@
 | H2 — Altitude unique | fait | 25 tests témoins ; [sonde](tools/probes/reports/h2/altitude-check.md) : 0 % de props flottants ou enterrés dans les deux modes (100 % enterrés avant en mode organique) | `ada62e7` |
 | H3 — Moteur de pose | fait | 34 tests témoins ; [sonde](tools/probes/reports/h3/dressing-stress.md) : un habilleur aléatoire de 80 tentatives ne casse aucune carte sur 200, sa variante sans filet les casse toutes ; ≈ 3 à 4 ms par carte | `5f372c7` |
 | H4 — Kit et manifeste | fait | 20 tests témoins ; 29 maillages sources, 38 pièces, 0,44 Mo ; [captures et mesures](tools/probes/reports/h4/metrics.json) : 300 poses en 30 draw calls ; habillage type à 62 128 triangles pour 85 000 | `2f604db` |
-| Intégration | verte | 102 tests, typage, build ; 50 cartes habillées au hasard avec les vraies pièces du kit par le vrai moteur : 45 poses par carte, aucune carte cassée | branche `habillage/integration` |
+| H5 — Architecture v1 | fait, visuel à reprendre | 25 tests témoins ; [sonde](tools/probes/reports/h5/architecture-report.md) : solution jamais cassée sur 450 cartes, 0 raccord orphelin, 86,8 % des salles à thème habillées (60,3 % complètes), 64,9 poses par carte, 25 maillages et 17 116 triangles au plus, 30,8 ms par carte | `033aa10` |
+| Intégration | verte | 174 tests, typage, build | branche `habillage/integration` |
 
 Ce que ces trois jalons ont changé dans le plan :
 
@@ -46,6 +47,25 @@ Ce que ces corrections ont mis au jour, et qui reste à traiter :
 - **Mode organique** : l'eau n'est qu'une couleur de sommet et déborde sur les pentes ; les falaises y deviennent des traînées floues. En mode terrasses comme en organique, un volcan est peint presque entièrement en lave.
 - **Petite maison du pack Hexagon** : plus petite que le héros, elle se lit mal ; à remplacer ou agrandir.
 - **Socles** : ils ne rachètent qu'un palier.
+
+**Bilan de H5 (18/12/2026) : les cartes sont habillées, les garanties tiennent, le rendu reste à reprendre.**
+
+Ce que montrent les captures de six graines choisies d'avance (`tools/probes/reports/h5/`) :
+
+- Les thèmes se distinguent : camp (tente, totem, tonneaux), ruine (piliers et pans de mur autour d'un coffre), sanctuaire (stèles à runes, autel, tombes), village (murs de pierre au nord de l'objectif).
+- **Les enceintes se lisent comme des rangées de colonnes** : 72 % de leurs pièces sont des poteaux. Le bord des salles est elliptique, donc en escalier, et le kit n'a ni angle ni module d'une tuile pour la palissade et la clôture.
+- **Les portes ne se repèrent pas à l'œil** : une ouverture n'est qu'un trou dans une file de poteaux.
+- **Les props à ×1 paraissent surdimensionnés** à côté des murs à ×0,5 : tonneaux et caisses sont aussi hauts que les murs.
+- **Le village n'est habillé que sur 48 % des cartes** : dans une salle de 7×7, le liseré réservé de l'objectif (5×5) interdit toute ancre à liseré.
+- **Répétition** : chaque thème tombe toujours au même endroit de la carte, la topologie attribuant les types de salle dans un ordre fixe.
+- **Budget** : 158 à 219 draw calls par scène, dont 17 à 24 pour le kit ; le reste vient de l'ancien semis cloné.
+
+Suite proposée, par ordre de gain visuel :
+
+1. **H5.1 — enceintes lisibles** : tracer les enceintes en segments droits (boîte englobante de la salle rognée par le terrain), ajouter au kit un angle et un module d'une tuile pour la palissade et la clôture, et un poteau de porte distinct (plus haut, bannière ou torche).
+2. **H5.2 — échelles et village** : ramener les props vers ×0,6 à ×0,7, ajouter une ancre de village sans liseré (puits, étal, charrette), remplacer la petite maison.
+3. **H7 avancé — semis en instances** : remplacer l'ancien semis d'arbres et de rochers par les pièces de nature du kit, pour passer sous 60 draw calls.
+4. **Variété** : attribution aléatoire des types de salle, deux ou trois variantes de gabarit par thème.
 
 ## 1. But
 
