@@ -15,6 +15,8 @@ import { ReachabilityGuard } from '../navigation/reachability';
 import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
 import { DressingGuard } from '../dressing/guard';
 import { DressingSession } from '../dressing/session';
+import { KIT_PIECES } from '../dressing/kit';
+import { dressArchitecture, stripOldProps } from '../dressing/architecture';
 import { DEFAULT_SURFACE_OPTIONS } from '../terrain/surface';
 import { 
   GEN_VERSION,
@@ -64,7 +66,7 @@ export class MapGenerator {
       options.roughness ?? 1.0
     );
     let elevation = geoResult.elevation;
-    const lithology = geoResult.lithology;
+    const lithology0 = geoResult.lithology;
     const cataclysm = geoResult.cataclysm;
 
     // 3. Érosion thermique
@@ -81,15 +83,15 @@ export class MapGenerator {
 
     // 5. [SPEC-FLU-001] Simulation Multi-Fluides (Eau & Lave Magmatique)
     const fluidSim = new FluidSimulator(prng);
-    const { fluidMap, fluidDepth, shallowWaterMap, riverMap } = fluidSim.simulateFluids(
+    const { fluidMap: fluidMap0, fluidDepth: fluidDepth0, shallowWaterMap: shallowWaterMap0, riverMap } = fluidSim.simulateFluids(
       elevation,
       cataclysm,
-      lithology,
+      lithology0,
       waterLevel
     );
 
     // 6. Biomes & Climat (1 à 4 biomes)
-    const waterMask = fluidMap.map(row => row.map(f => f === 'WATER'));
+    const waterMask = fluidMap0.map(row => row.map(f => f === 'WATER'));
     const biomes = new BiomeGenerator(noise);
     const { dominantBiome, weights, temperatureMap, moistureMap } = biomes.generateBiomes(
       elevation,
@@ -100,74 +102,93 @@ export class MapGenerator {
     );
 
     // 7. Analyse des pentes & falaises
-    const { slopeMap, cliffMap } = NavigationAnalyzer.computeSlopesAndCliffs(elevation, MAP_CONFIG.CLIFF_THRESHOLD);
+    const { slopeMap, cliffMap: cliffMap0 } = NavigationAnalyzer.computeSlopesAndCliffs(elevation, MAP_CONFIG.CLIFF_THRESHOLD);
 
     // 8. [SPEC-PRP-001] Végétation, Décors et POIs Destructibles
     const propsGen = new PropsGenerator(prng);
-    const props = propsGen.generateProps(
+    const props0 = propsGen.generateProps(
       elevation,
-      fluidMap,
-      shallowWaterMap,
-      cliffMap,
+      fluidMap0,
+      shallowWaterMap0,
+      cliffMap0,
       dominantBiome,
       topology.rooms,
       topology.corridorMask,
       treeDensity
     );
 
-    // 9. Franchissabilité & Clearance
-    // La lave et l'eau profonde bloquent le passage
-    let impassableFluids = fluidMap.map((row, y) => row.map((f, x) => f === 'LAVA' || (f === 'WATER' && !shallowWaterMap[y][x])));
-    let walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
-    let clearance = NavigationAnalyzer.computeClearanceField(walkable);
+    const architecture = options.architecture ?? true;
+    const surface = {
+      terraceMode: options.terraceMode ?? DEFAULT_SURFACE_OPTIONS.terraceMode,
+      terraceSteps: options.terraceSteps ?? DEFAULT_SURFACE_OPTIONS.terraceSteps
+    };
 
-    // 10. Recherche d'une zone de Spawn pour le héros 2x2
-    const spawnRoom = topology.rooms.find(r => r.type === 'SPAWN') ?? topology.rooms[0];
-    let heroSpawn = { x: spawnRoom.centerX, y: spawnRoom.centerY };
-    let foundSpawn = false;
+    /**
+     * Étapes 9 à 15 sur des copies des couches que la garde peut tailler. `strip` : salles dont les
+     * anciens props thématiques sont retirés AVANT la marchabilité (le kit les remplace) ; null = aucune.
+     */
+    const build = (strip: ReadonlySet<number> | null) => {
+      const props = props0.map(row => row.slice());
+      const fluidMap = fluidMap0.map(row => row.slice());
+      const fluidDepth = fluidDepth0.map(row => row.slice());
+      const shallowWaterMap = shallowWaterMap0.map(row => row.slice());
+      const cliffMap = cliffMap0.map(row => row.slice());
+      const lithology = lithology0.map(row => row.slice());
+      const stripped = strip ? stripOldProps(props, topology.rooms, strip) : new Map<number, number>();
 
-    for (let r = 0; r <= 3; r++) {
-      for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          const sx = spawnRoom.centerX + dx;
-          const sy = spawnRoom.centerY + dy;
-          if (sx >= 1 && sx < width - 2 && sy >= 1 && sy < height - 2) {
-            if (clearance[sy][sx] >= 2 && fluidMap[sy][sx] === 'NONE') {
-              heroSpawn = { x: sx, y: sy };
-              foundSpawn = true;
-              break;
+      // 9. Franchissabilité & Clearance
+      // La lave et l'eau profonde bloquent le passage
+      let impassableFluids = fluidMap.map((row, y) => row.map((f, x) => f === 'LAVA' || (f === 'WATER' && !shallowWaterMap[y][x])));
+      let walkable = NavigationAnalyzer.computeWalkability(impassableFluids, shallowWaterMap, cliffMap, props);
+      let clearance = NavigationAnalyzer.computeClearanceField(walkable);
+
+      // 10. Recherche d'une zone de Spawn pour le héros 2x2
+      const spawnRoom = topology.rooms.find(r => r.type === 'SPAWN') ?? topology.rooms[0];
+      let heroSpawn = { x: spawnRoom.centerX, y: spawnRoom.centerY };
+      let foundSpawn = false;
+
+      for (let r = 0; r <= 3; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const sx = spawnRoom.centerX + dx;
+            const sy = spawnRoom.centerY + dy;
+            if (sx >= 1 && sx < width - 2 && sy >= 1 && sy < height - 2) {
+              if (clearance[sy][sx] >= 2 && fluidMap[sy][sx] === 'NONE') {
+                heroSpawn = { x: sx, y: sy };
+                foundSpawn = true;
+                break;
+              }
             }
           }
+          if (foundSpawn) break;
         }
         if (foundSpawn) break;
       }
-      if (foundSpawn) break;
-    }
 
-    // Si aucune empreinte libre n'est trouvée, la passe 11b taille le spawn.
+      // Si aucune empreinte libre n'est trouvée, la passe 11b taille le spawn.
 
-    // 11. Emplacement de l'objectif de mission
-    const campRoom = topology.rooms.find(r => r.type === 'CAMP_SITE') ?? topology.rooms[topology.rooms.length - 1];
-    let objectiveType: ObjectiveType = 'CAMP';
-    if (cataclysm.type === 'CRATER') {
-      objectiveType = 'SHELTER';
-    } else if (elevation[campRoom.centerY][campRoom.centerX] > 0.58) {
-      objectiveType = 'AIRSHIP';
-    } else if (elevation[campRoom.centerY][campRoom.centerX] < 0.35) {
-      objectiveType = 'PIROGUE';
-    }
+      // 11. Emplacement de l'objectif de mission
+      const campRoom = topology.rooms.find(r => r.type === 'CAMP_SITE') ?? topology.rooms[topology.rooms.length - 1];
+      let objectiveType: ObjectiveType = 'CAMP';
+      if (cataclysm.type === 'CRATER') {
+        objectiveType = 'SHELTER';
+      } else if (elevation[campRoom.centerY][campRoom.centerX] > 0.58) {
+        objectiveType = 'AIRSHIP';
+      } else if (elevation[campRoom.centerY][campRoom.centerX] < 0.35) {
+        objectiveType = 'PIROGUE';
+      }
 
-    const objective: MapObjective = {
-      type: objectiveType,
-      x: campRoom.centerX - 1,
-      y: campRoom.centerY - 1,
-      width: 3,
-      height: 3,
-      label: objectiveType === 'PIROGUE' 
-        ? 'Construction Pirogue côtière' 
-        : objectiveType === 'AIRSHIP' 
-        ? 'Assemblage Aéronef d\'évasion' 
-        : 'Établissement du Campement Fortifié'
+      const objective: MapObjective = {
+        type: objectiveType,
+        x: campRoom.centerX - 1,
+        y: campRoom.centerY - 1,
+        width: 3,
+        height: 3,
+        label: objectiveType === 'PIROGUE' 
+          ? 'Construction Pirogue côtière' 
+          : objectiveType === 'AIRSHIP' 
+          ? 'Assemblage Aéronef d\'évasion' 
+          : 'Établissement du Campement Fortifié'
     };
 
     props[objective.y + 1][objective.x + 1] = 'CAMP_FIRE_SITE';
@@ -334,19 +355,47 @@ export class MapGenerator {
     };
 
     // 14. [SPEC-DRS-002] Habillage : toute pose passe par une session transactionnelle, après le squelette.
-    // Aucune pièce n'est posée tant que le générateur d'architecture (jalon H5) n'existe pas.
-    const dressing = new DressingSession(map, [], {
-      surface: {
-        terraceMode: options.terraceMode ?? DEFAULT_SURFACE_OPTIONS.terraceMode,
-        terraceSteps: options.terraceSteps ?? DEFAULT_SURFACE_OPTIONS.terraceSteps
-      }
-    });
+    // [SPEC-DRS-003] Générateur d'architecture : une transaction de groupe par salle.
+    const dressing = new DressingSession(map, KIT_PIECES, { surface });
+    const result = strip
+      ? dressArchitecture(map, dressing, {
+        surface,
+        seed: `${seed}:${chunkX},${chunkY}`,
+        skipRooms: options.architectureSkipRooms,
+        oldPropRooms: topology.rooms.filter(r => !strip.has(r.id)).map(r => r.id)
+      })
+      : null;
     dressing.close();
 
     // 15. [SPEC-DRS-002] NAV-5 : la garde ne taille plus, elle audite (liste attendue vide).
     navRepairs.afterDressing = DressingGuard.audit(map);
+    return { map, result, stripped };
+    };
 
-    map.generationDurationMs = performance.now() - tStart;
-    return map;
+    if (!architecture) {
+      const { map } = build(null);
+      map.generationDurationMs = performance.now() - tStart;
+      return map;
+    }
+
+    // Une salle restée nue doit garder ses anciens props : on rejoue les étapes 9 à 15 sans les lui
+    // retirer, jusqu'à ce qu'aucune salle nue n'ait perdu de props (au plus une passe par salle).
+    // Une salle désactivée par l'option de test garde la décision de retrait d'une salle habillée.
+    const tDress = performance.now();
+    const skip = new Set(options.architectureSkipRooms ?? []);
+    const strip = new Set(topology.rooms.map(r => r.id));
+    const totals = { attempts: 0, refusals: {} as Record<string, number> };
+    for (let passes = 1; ; passes++) {
+      const { map, result, stripped } = build(strip);
+      totals.attempts += result!.stats.attempts;
+      for (const [k, v] of Object.entries(result!.stats.refusals)) totals.refusals[k] = (totals.refusals[k] ?? 0) + v;
+      const lost = map.rooms.filter(r => r.dressing === 'bare' && !skip.has(r.id) && (stripped.get(r.id) ?? 0) > 0);
+      if (lost.length === 0 || passes > map.rooms.length) {
+        map.architecture = { attempts: totals.attempts, refusals: totals.refusals, passes, durationMs: performance.now() - tDress, rooms: result!.rooms };
+        map.generationDurationMs = performance.now() - tStart;
+        return map;
+      }
+      for (const r of lost) strip.delete(r.id);
+    }
   }
 }

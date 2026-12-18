@@ -67,6 +67,31 @@ export interface FunctionalRoom {
   cells: Point[];
   /** [SPEC-TOP-004] Couronne : tuiles hors salle et hors couloir, 8-voisines d'une tuile de la salle. */
   rim: Point[];
+  /**
+   * [SPEC-DRS-003] Niveau d'habillage atteint par la salle : gabarit complet, gabarit réduit (sans
+   * enceinte) ou salle nue. Absent quand le générateur d'architecture est désactivé.
+   */
+  dressing?: RoomDressingLevel;
+}
+
+/** [SPEC-DRS-003] Niveau atteint par la chaîne de repli d'une salle. */
+export type RoomDressingLevel = 'full' | 'reduced' | 'bare';
+
+/** [SPEC-DRS-003] Compte rendu du générateur d'architecture (absent quand il est désactivé). */
+export interface ArchitectureReport {
+  /** Appels à `DressingSession.tryPlace`. */
+  attempts: number;
+  /** Poses refusées par le moteur, par raison. */
+  refusals: Record<string, number>;
+  /**
+   * Passes d'habillage : 1, plus une par régénération rendant leurs anciens props aux salles restées
+   * nues (les props retirés avant le squelette doivent y revenir).
+   */
+  passes: number;
+  /** Durée des étapes 9 à 15 (marchabilité, spawn, sorties, squelette, habillage), toutes passes, en ms. */
+  durationMs: number;
+  /** Par salle (dernière passe) : thème, niveau atteint et étape qui a fait échouer chaque gabarit essayé. */
+  rooms: { id: number; theme: string; level: RoomDressingLevel; failures: string[] }[];
 }
 
 /** [SPEC-TOP-004] Embouchure : cellules du couloir 4-voisines d'une tuile de la salle. */
@@ -217,6 +242,8 @@ export interface GeneratedMap {
    * FOOTPRINT (1) sous une empreinte posée, HALO (2) dans un liseré non constructible. 0 = libre.
    */
   dressingOccupancy: number[][];
+  /** [SPEC-DRS-003] Compte rendu du générateur d'architecture (absent avec `architecture: false`). */
+  architecture?: ArchitectureReport;
   generationDurationMs: number;
 }
 
@@ -233,5 +260,12 @@ export interface MapGenOptions {
   treeDensity?: number;
   terraceMode?: boolean;
   terraceSteps?: number;
+  /** [SPEC-DRS-003] Générateur d'architecture (défaut : vrai). À faux, carte strictement nue (jalon H4). */
+  architecture?: boolean;
+  /**
+   * [SPEC-DRS-003] Option de test (DET-1) : salles dont l'habillage est désactivé. Elles restent nues
+   * sans changer la décision de retrait de leurs anciens props, si bien que le reste du pipeline est inchangé.
+   */
+  architectureSkipRooms?: number[];
 }
 

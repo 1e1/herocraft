@@ -24,13 +24,13 @@ const EXTREMES: MapGenOptions[] = [
 
 /** Tous les jeux de graines des témoins : 200 par défaut, 100 par cataclysme forcé, 100 par réglage extrême. */
 function* allMaps(): Generator<{ label: string; map: GeneratedMap }> {
-  for (const seed of SEEDS) yield { label: seed, map: MapGenerator.generate({ seed }) };
+  for (const seed of SEEDS) yield { label: seed, map: MapGenerator.generate({ architecture: false, seed }) };
   for (const cataclysm of CATACLYSMS) {
-    for (const seed of SEEDS.slice(0, 100)) yield { label: `${seed} ${cataclysm}`, map: MapGenerator.generate({ seed, cataclysm }) };
+    for (const seed of SEEDS.slice(0, 100)) yield { label: `${seed} ${cataclysm}`, map: MapGenerator.generate({ architecture: false, seed, cataclysm }) };
   }
   for (const opts of EXTREMES) {
     for (const seed of SEEDS.slice(0, 100)) {
-      yield { label: `${seed} ${JSON.stringify(opts)}`, map: MapGenerator.generate({ ...opts, seed }) };
+      yield { label: `${seed} ${JSON.stringify(opts)}`, map: MapGenerator.generate({ architecture: false, ...opts, seed }) };
     }
   }
 }
@@ -226,7 +226,8 @@ describe('A5/A6 — version et déterminisme', () => {
   });
 
   it('est déterministe sur les nouveaux champs', () => {
-    for (const opts of [{ seed: 'det' }, { seed: 's17' }, { seed: 's38', cataclysm: 'RIFT' as const }]) {
+    for (const base of [{ seed: 'det' }, { seed: 's17' }, { seed: 's38', cataclysm: 'RIFT' as const }]) {
+      const opts = { ...base, architecture: false };
       const a = MapGenerator.generate(opts);
       const b = MapGenerator.generate(opts);
       expect(a.corridors).toEqual(b.corridors);

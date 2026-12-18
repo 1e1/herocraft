@@ -1,0 +1,787 @@
+{
+  "viewport": "1600x900",
+  "seeds": [
+    "s1",
+    "s3",
+    "s7",
+    "s10",
+    "s21",
+    "s42"
+  ],
+  "shots": {
+    "canon-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 79,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 12551,
+      "kitRender": {
+        "sources": 19,
+        "instances": 79,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 12551
+      },
+      "drawCalls": 168,
+      "activeTriangles": 33879,
+      "generationMs": 211.70000000018626
+    },
+    "canon-s3": {
+      "done": true,
+      "seed": "s3",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 53,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "reduced",
+          "failures": [
+            "props"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "bare",
+          "failures": [
+            "anchor"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "enclosure"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "bare",
+          "failures": [
+            "anchor"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 17,
+      "kitTriangles": 7724,
+      "kitRender": {
+        "sources": 17,
+        "instances": 53,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 7724
+      },
+      "drawCalls": 189,
+      "activeTriangles": 31082,
+      "generationMs": 162.29999999981374
+    },
+    "canon-s7": {
+      "done": true,
+      "seed": "s7",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 111,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "reduced",
+          "failures": [
+            "props"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 24,
+      "kitTriangles": 16714,
+      "kitRender": {
+        "sources": 24,
+        "instances": 111,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 16714
+      },
+      "drawCalls": 158,
+      "activeTriangles": 36482,
+      "generationMs": 211.3999999994412
+    },
+    "canon-s10": {
+      "done": true,
+      "seed": "s10",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 43,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "bare",
+          "failures": [
+            "anchor"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "reduced",
+          "failures": [
+            "enclosure"
+          ]
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 6904,
+      "kitRender": {
+        "sources": 19,
+        "instances": 43,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 6904
+      },
+      "drawCalls": 219,
+      "activeTriangles": 34784,
+      "generationMs": 68.20000000018626
+    },
+    "canon-s21": {
+      "done": true,
+      "seed": "s21",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 82,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "bare",
+          "failures": [
+            "anchor"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 20,
+      "kitTriangles": 11517,
+      "kitRender": {
+        "sources": 20,
+        "instances": 82,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 11517
+      },
+      "drawCalls": 166,
+      "activeTriangles": 33197,
+      "generationMs": 86.8999999994412
+    },
+    "canon-s42": {
+      "done": true,
+      "seed": "s42",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 50,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "bare",
+          "failures": [
+            "anchor"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "reduced",
+          "failures": [
+            "enclosure"
+          ]
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 6788,
+      "kitRender": {
+        "sources": 19,
+        "instances": 50,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 6788
+      },
+      "drawCalls": 173,
+      "activeTriangles": 28582,
+      "generationMs": 82
+    },
+    "canon-s1-nu": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 0,
+      "rooms": [],
+      "sourceMeshes": 0,
+      "kitTriangles": 0,
+      "kitRender": {
+        "sources": 0,
+        "instances": 0,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 0
+      },
+      "drawCalls": 180,
+      "activeTriangles": 23260,
+      "generationMs": 37.59999999962747
+    },
+    "canon-s10-nu": {
+      "done": true,
+      "seed": "s10",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 0,
+      "rooms": [],
+      "sourceMeshes": 0,
+      "kitTriangles": 0,
+      "kitRender": {
+        "sources": 0,
+        "instances": 0,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 0
+      },
+      "drawCalls": 228,
+      "activeTriangles": 24804,
+      "generationMs": 60.5
+    },
+    "close-camp-s7-full": {
+      "done": true,
+      "seed": "s7",
+      "cataclysm": null,
+      "view": "camp",
+      "focusRoom": 3,
+      "poses": 111,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "reduced",
+          "failures": [
+            "props"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 24,
+      "kitTriangles": 16714,
+      "kitRender": {
+        "sources": 24,
+        "instances": 111,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 16714
+      },
+      "drawCalls": 71,
+      "activeTriangles": 19711,
+      "generationMs": 200.69999999925494
+    },
+    "close-ruin-s1-full": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "ruin",
+      "focusRoom": 1,
+      "poses": 79,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 12551,
+      "kitRender": {
+        "sources": 19,
+        "instances": 79,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 12551
+      },
+      "drawCalls": 78,
+      "activeTriangles": 27273,
+      "generationMs": 78.69999999925494
+    },
+    "close-sanctuary-s1-full": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "sanctuary",
+      "focusRoom": 5,
+      "poses": 79,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 12551,
+      "kitRender": {
+        "sources": 19,
+        "instances": 79,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 12551
+      },
+      "drawCalls": 70,
+      "activeTriangles": 25212,
+      "generationMs": 81.29999999981374
+    },
+    "close-village-s1-full": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "village",
+      "focusRoom": 2,
+      "poses": 79,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 12551,
+      "kitRender": {
+        "sources": 19,
+        "instances": 79,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 12551
+      },
+      "drawCalls": 49,
+      "activeTriangles": 23558,
+      "generationMs": 83
+    },
+    "close-outpost-s1-full": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "outpost",
+      "focusRoom": 0,
+      "poses": 79,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 12551,
+      "kitRender": {
+        "sources": 19,
+        "instances": 79,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 12551
+      },
+      "drawCalls": 53,
+      "activeTriangles": 16166,
+      "generationMs": 87.70000000018626
+    },
+    "close-wild-s1-full": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "wild",
+      "focusRoom": 4,
+      "poses": 79,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "ruin",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "level": "reduced",
+          "failures": [
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 19,
+      "kitTriangles": 12551,
+      "kitRender": {
+        "sources": 19,
+        "instances": 79,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 12551
+      },
+      "drawCalls": 95,
+      "activeTriangles": 28127,
+      "generationMs": 83.6000000005588
+    }
+  }
+}

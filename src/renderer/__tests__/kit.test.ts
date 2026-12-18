@@ -34,7 +34,7 @@ let kit: KitData;
 
 beforeAll(async () => {
   engine = new NullEngine();
-  maps = SEEDS.map(seed => MapGenerator.generate({ seed }));
+  maps = SEEDS.map(seed => MapGenerator.generate({ seed, architecture: false }));
   const { readFileSync } = (await import(/* @vite-ignore */ NODE_FS)) as { readFileSync: (p: URL, enc?: string) => any };
   const index = JSON.parse(readFileSync(new URL('kit.json', KIT_DIR), 'utf8')) as KitIndex;
   const b = readFileSync(new URL(index.bin, KIT_DIR)) as Uint8Array;

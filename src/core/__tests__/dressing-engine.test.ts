@@ -242,7 +242,7 @@ interface Run { label: string; bare: GeneratedMap; dressed: GeneratedMap; draws:
 let runsCache: Run[] | null = null;
 function runs(): Run[] {
   return (runsCache ??= CASES.map(({ label, opts }) => {
-    const bare = MapGenerator.generate(opts);
+    const bare = MapGenerator.generate({ ...opts, architecture: false });
     const dressed = structuredClone(bare);
     const draws = dresserDraws(label);
     const s = session(dressed);
@@ -307,7 +307,7 @@ describe('C1 — session de pose', () => {
   });
 
   it('rollback rend une carte strictement identique (graines réelles et carte synthétique)', () => {
-    for (const m of [syntheticMap(), ...['s0', 's1', 's2', 's3', 's4'].map(seed => MapGenerator.generate({ seed }))]) {
+    for (const m of [syntheticMap(), ...['s0', 's1', 's2', 's3', 's4'].map(seed => MapGenerator.generate({ seed, architecture: false }))]) {
       const before = structuredClone(m);
       const s = session(m);
       s.begin();
@@ -322,7 +322,7 @@ describe('C1 — session de pose', () => {
   });
 
   it('un refus laisse la carte intacte', () => {
-    const m = MapGenerator.generate({ seed: 's7' });
+    const m = MapGenerator.generate({ seed: 's7', architecture: false });
     const s = session(m);
     let refusals = 0;
     for (const d of dresserDraws('refusal:s7')) {
@@ -550,7 +550,7 @@ describe('C5 — tests de mutation', () => {
     let posed = 0;
     let broken = 0;
     for (const seed of SEEDS.slice(0, 50)) {
-      const bare = MapGenerator.generate({ seed });
+      const bare = MapGenerator.generate({ seed, architecture: false });
       const m = structuredClone(bare);
       const s = session(m);
       let portal: Placement | null = null;
@@ -596,7 +596,7 @@ describe('C6 — déterminisme (DET-1)', () => {
   it('mêmes graine et tirages → mêmes placements et mêmes tuiles', () => {
     for (const seed of SEEDS.slice(0, 50)) {
       const [a, b] = [0, 1].map(() => {
-        const m = MapGenerator.generate({ seed });
+        const m = MapGenerator.generate({ seed, architecture: false });
         const s = session(m);
         for (const d of dresserDraws(seed)) s.tryPlace(d);
         return m;
@@ -609,13 +609,13 @@ describe('C6 — déterminisme (DET-1)', () => {
   it('un groupe annulé ne laisse aucune trace sur les groupes suivants', () => {
     for (const seed of SEEDS.slice(0, 50)) {
       const draws = dresserDraws(seed);
-      const m1 = MapGenerator.generate({ seed });
+      const m1 = MapGenerator.generate({ seed, architecture: false });
       const s1 = session(m1);
       s1.begin();
       for (const d of draws.slice(0, 40)) s1.tryPlace(d);
       s1.rollback();
       const r1 = draws.slice(40).map(d => s1.tryPlace(d));
-      const m2 = MapGenerator.generate({ seed });
+      const m2 = MapGenerator.generate({ seed, architecture: false });
       const s2 = session(m2);
       const r2 = draws.slice(40).map(d => s2.tryPlace(d));
       expect(r1, seed).toEqual(r2);
@@ -627,14 +627,14 @@ describe('C6 — déterminisme (DET-1)', () => {
     let compared = 0;
     for (const seed of SEEDS.slice(0, 50)) {
       const draws = dresserDraws(seed);
-      const m1 = MapGenerator.generate({ seed });
+      const m1 = MapGenerator.generate({ seed, architecture: false });
       const s1 = session(m1);
       s1.begin();
       const group1 = draws.slice(0, 40).filter(d => s1.tryPlace(d).ok);
       s1.commit();
       const r1 = draws.slice(40).map(d => s1.tryPlace(d));
 
-      const m2 = MapGenerator.generate({ seed });
+      const m2 = MapGenerator.generate({ seed, architecture: false });
       const s2 = session(m2);
       s2.begin();
       if (![...group1].reverse().every(d => s2.tryPlace(d).ok)) { s2.rollback(); continue; }
@@ -656,7 +656,7 @@ describe('C6 — déterminisme (DET-1)', () => {
 describe('C7 — pipeline et garde en assertion', () => {
   it('generate ouvre une session sans pose et expose un compteur de taille post-habillage vide', () => {
     for (const seed of SEEDS.slice(0, 20)) {
-      const m = MapGenerator.generate({ seed });
+      const m = MapGenerator.generate({ seed, architecture: false });
       expect(m.placements).toEqual([]);
       expect(m.navRepairs.afterDressing).toEqual([]);
       expect(m.dressingOccupancy.flat().every(v => v === 0)).toBe(true);
@@ -883,7 +883,7 @@ describe('H5-M4 — réouverture d’une session et mode organique', () => {
     expect(s2.tryPlace(at(BLOCK, 16, 19))).toEqual(OK);
 
     for (const seed of ['s3', 's11']) {
-      const real = MapGenerator.generate({ seed });
+      const real = MapGenerator.generate({ seed, architecture: false });
       const a = session(real);
       const accepted = dresserDraws(seed).filter(d => a.tryPlace(d).ok);
       a.close();
@@ -900,7 +900,7 @@ describe('H5-M4 — réouverture d’une session et mode organique', () => {
     const bad: string[] = [];
     let accepted = 0;
     for (const seed of SEEDS.slice(0, 50)) {
-      const bare = MapGenerator.generate({ seed, ...organic });
+      const bare = MapGenerator.generate({ seed, ...organic, architecture: false });
       const dressed = structuredClone(bare);
       const s = session(dressed, { surface: organic });
       for (const d of dresserDraws(seed)) if (s.tryPlace(d).ok) accepted++;
