@@ -1,14 +1,16 @@
 /**
  * Sonde de mesure (pas un test) : moteur de pose transactionnel H3 ([SPEC-DRS-002]) sous l'habilleur aléatoire.
  * Exécution : npx vite-node tools/probes/dressing-stress.ts
- * Imprime un rapport Markdown sur stdout. Aléa : PRNG seedé uniquement.
+ * Imprime un rapport Markdown sur stdout (rapport rangé dans tools/probes/reports/h3/dressing-stress.md).
+ * Aléa : PRNG seedé uniquement. Section « kit réel » (H5) : catalogue KIT_PIECES, tirages de kit-engine.test.ts.
  */
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import { DressingGuard, DressingSession, REFUSAL_REASONS, RefusalReason, blockedCells, footprintCells } from '../../src/core/dressing';
 import { NavigationAnalyzer } from '../../src/core/navigation/clearance';
 import { NavSkeletonBuilder } from '../../src/core/navigation/nav-skeleton';
 import { ReachabilityGuard } from '../../src/core/navigation/reachability';
-import { DRESSER_ATTEMPTS, TEST_CATALOGUE, dresserDraws } from '../../src/core/__tests__/dressing-fixtures';
+import { KIT_PIECES } from '../../src/core/dressing/kit';
+import { DRESSER_ATTEMPTS, KIT_DRESSER_ATTEMPTS, TEST_CATALOGUE, dresserDraws, kitDraws } from '../../src/core/__tests__/dressing-fixtures';
 import { GeneratedMap, MAP_CONFIG } from '../../src/core/types';
 
 const SEEDS = 200;
@@ -119,4 +121,67 @@ print('| Cartes cassées (NAV-1/2, 6 ou 7) | Objectif ou sortie coupé | Détour
 print('|---|---|---|---|---|');
 const pc = (n: number) => `${n} (${f((100 * n) / SEEDS, 1)} %)`;
 print(`| ${pc(unfiltered.any)} | ${pc(unfiltered.cut)} | ${pc(unfiltered.detour)} | ${pc(unfiltered.pocket)} | ${pc(unfiltered.audit)} |`);
+
+// ---------------------------------------------------------------------------------------------
+// Kit réel (jalon H5) : mêmes tirages que `kit-engine.test.ts` (s0…s49, terrasses), deux règles d'occultation.
+// ---------------------------------------------------------------------------------------------
+const KIT_SEEDS = 50;
+type Protect = 'walkable' | 'reserved';
+const kit = (['walkable', 'reserved'] as Protect[]).map(protect => {
+  const tried = new Map<string, number>(KIT_PIECES.map(p => [p.id, 0]));
+  const ok = new Map<string, number>(KIT_PIECES.map(p => [p.id, 0]));
+  const why = new Map<RefusalReason, number>(REFUSAL_REASONS.map(r => [r, 0]));
+  const times: number[] = [];
+  let broken = 0;
+  for (let i = 0; i < KIT_SEEDS; i++) {
+    const seed = `s${i}`;
+    const m = MapGenerator.generate({ seed });
+    const t0 = performance.now();
+    const s = new DressingSession(m, KIT_PIECES, { occlusion: { protect } });
+    for (const d of kitDraws(seed, KIT_PIECES)) {
+      tried.set(d.pieceId, tried.get(d.pieceId)! + 1);
+      const r = s.tryPlace(d);
+      if (r.ok) ok.set(d.pieceId, ok.get(d.pieceId)! + 1);
+      else why.set(r.reason, why.get(r.reason)! + 1);
+    }
+    times.push(performance.now() - t0);
+    if (DressingGuard.audit(m).length > 0) broken++;
+  }
+  return { protect, tried, ok, why, times, broken };
+});
+const kitAttempts = KIT_SEEDS * KIT_DRESSER_ATTEMPTS;
+const [before, after] = kit;
+const sum = (mp: Map<string, number>) => [...mp.values()].reduce((a, b) => a + b, 0);
+print();
+print('## Kit réel (H5) : catalogue `KIT_PIECES`, mêmes tirages que `kit-engine.test.ts`');
+print();
+print(`${KIT_SEEDS} graines (s0…s${KIT_SEEDS - 1}), terrasses, ${KIT_DRESSER_ATTEMPTS} tentatives par carte, ${KIT_PIECES.length} pièces. ` +
+  'Deux règles d’occultation : `walkable` (règle H3 : toute tuile marchable dans l’ombre) et `reserved` (défaut H5 : chemin, spawn, objectif, couloirs étroits). ' +
+  'Le dégagement du semis est actif dans les deux cas.');
+print();
+print('| Occultation | Acceptées | Taux | Par carte (moy.) | Refus `occlusion` | Pièces jamais acceptées | Audit de la garde non vide | ms par carte (moy. / max) |');
+print('|---|---|---|---|---|---|---|---|');
+for (const k of kit) {
+  const acc = sum(k.ok);
+  const never = KIT_PIECES.filter(p => k.ok.get(p.id) === 0).map(p => `\`${p.id}\``);
+  print(`| \`${k.protect}\` | ${acc} | ${f((100 * acc) / kitAttempts, 1)} % | ${f(acc / KIT_SEEDS, 1)} | ${k.why.get('occlusion')} (${f((100 * k.why.get('occlusion')!) / kitAttempts, 1)} %) | ${never.length ? never.join(', ') : 'aucune'} | ${k.broken} | ${f(mean(k.times))} / ${f(Math.max(...k.times))} |`);
+}
+print();
+print('### Répartition des refus (part des tentatives)');
+print();
+print('| Raison | `walkable` | `reserved` |');
+print('|---|---|---|');
+for (const r of REFUSAL_REASONS) {
+  print(`| \`${r}\` | ${before.why.get(r)} (${f((100 * before.why.get(r)!) / kitAttempts, 1)} %) | ${after.why.get(r)} (${f((100 * after.why.get(r)!) / kitAttempts, 1)} %) |`);
+}
+print();
+print('### Taux d’acceptation par pièce');
+print();
+print('| Pièce | Hauteur | Tentées | Acceptées `walkable` | Acceptées `reserved` | Taux `reserved` |');
+print('|---|---|---|---|---|---|');
+for (const p of KIT_PIECES) {
+  const n = after.tried.get(p.id)!;
+  print(`| \`${p.id}\` | ${f(p.height)} | ${n} | ${before.ok.get(p.id)} | ${after.ok.get(p.id)} | ${n ? f((100 * after.ok.get(p.id)!) / n, 1) : '—'} % |`);
+}
+
 console.log(out.join('\n'));

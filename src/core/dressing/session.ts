@@ -10,14 +10,17 @@
  *  (a) spawn → objectif, ancre de chaque sortie, chaque salle : encore atteints (NAV-4) ;
  *  (b) aucune ancre 2×2 atteignable avant ne devient inatteignable, sauf si elle touche l'empreinte
  *      ou le liseré de la pièce (NAV-7, « poche ») ;
- *  (c) distance BFS en ancres spawn → objectif et spawn → chaque sortie : inchangée (NAV-6).
+ *  (c) distance BFS en ancres spawn → objectif et spawn → chaque sortie : inchangée (NAV-6), ni plus
+ *      longue ni plus courte (le dégagement du semis peut ouvrir un raccourci).
+ * Application : les cellules 1 deviennent infranchissables ; le semis (`tile.prop`) est retiré de toute
+ * l'empreinte, et une cellule libre (0 ou 2) que seul un prop solide bloquait redevient marchable.
  * Aucun tirage aléatoire ; le résultat ne dépend que de l'état de la carte et de la pose.
  */
 import { NavigationAnalyzer } from '../navigation/clearance';
 import { NavSkeletonBuilder, RESERVED } from '../navigation/nav-skeleton';
 import { ReachabilityGuard } from '../navigation/reachability';
 import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, tileTopY } from '../terrain/surface';
-import { GeneratedMap, MAP_CONFIG, Point, TileData } from '../types';
+import { GeneratedMap, MAP_CONFIG, Point, PropType, TileData } from '../types';
 import { FootprintCell, footprintCells, haloCells } from './geometry';
 import { DEFAULT_SHADOW_DIRECTION, SHADOW_FACTOR, shadowTiles } from './occlusion';
 import type { PieceDef, Placement, SupportKind } from './types';
@@ -39,19 +42,30 @@ export const REFUSAL_REASONS = [
   'reserved',      // cellule bloquée sur une tuile réservée (squelette)
   'support',       // tuile hors des supports acceptés ; lave et falaise toujours refusées
   'relief',        // dénivelé de surface sous l'empreinte > maxRelief (unités monde)
-  'occlusion',     // pièce trop haute avec du sol marchable dans son ombre de caméra
+  'occlusion',     // pièce trop haute avec une tuile protégée dans son ombre de caméra
   'passage',       // cellule de passage obligé non franchissable par le héros 2×2
   'unreachable',   // (a) un but n'est plus atteint
   'pocket',        // (b) une ancre atteignable devient isolée
-  'detour'         // (c) le coût d'un chemin vers un but augmente
+  'detour'         // (c) le coût d'un chemin vers un but change
 ] as const;
 
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 export type PlaceResult = { ok: true } | { ok: false; reason: RefusalReason };
 
+/**
+ * Tuiles protégées par l'occultation en mode `'reserved'` : squelette, spawn, objectif, couloirs étroits.
+ * `BORDER` seul n'en fait pas partie (les bandes de bord ne sont pas un chemin).
+ */
+export const OCCLUSION_PROTECTED = RESERVED.PATH | RESERVED.SPAWN | RESERVED.OBJECTIVE | RESERVED.CORRIDOR_NARROW;
+
 export interface OcclusionOptions {
   enabled: boolean;
-  /** Plafond de hauteur (unités monde) pour une pièce ayant du sol marchable dans son ombre. */
+  /**
+   * Tuiles qu'une pièce haute ne doit pas cacher : `'reserved'` (défaut) = tuiles portant un bit de
+   * `OCCLUSION_PROTECTED` ; `'walkable'` = toute tuile marchable (règle d'origine, H3).
+   */
+  protect: 'reserved' | 'walkable';
+  /** Plafond de hauteur (unités monde) pour une pièce ayant une tuile protégée dans son ombre. */
   maxHeightInFrontOfWalkable: number;
   /** Direction de l'ombre en tuiles. */
   direction: { dx: number; dy: number };
@@ -61,6 +75,7 @@ export interface OcclusionOptions {
 
 export const DEFAULT_OCCLUSION: Readonly<OcclusionOptions> = Object.freeze({
   enabled: true,
+  protect: 'reserved',
   maxHeightInFrontOfWalkable: 1.2,
   direction: DEFAULT_SHADOW_DIRECTION,
   shadowFactor: SHADOW_FACTOR
@@ -76,6 +91,7 @@ interface Snapshot {
   walkable: Uint8Array;
   buildable: Uint8Array;
   clearance: Int32Array;
+  props: (PropType | null)[];
   occupancy: Uint8Array;
   foot: Uint8Array;
   halo: Uint16Array;
@@ -84,6 +100,9 @@ interface Snapshot {
 }
 
 const HERO = MAP_CONFIG.HERO_SIZE;
+
+/** Franchissabilité du seul terrain ([SPEC-NAV-001] sans les props) : ni falaise, ni lave, ni eau profonde. */
+const terrainWalkable = (t: TileData) => !t.isCliff && t.fluid !== 'LAVA' && !(t.isWater && !t.isShallowWater);
 const OK: PlaceResult = { ok: true };
 const refuse = (reason: RefusalReason): PlaceResult => ({ ok: false, reason });
 
@@ -196,13 +215,22 @@ export class DressingSession {
     const occ = this.occlusion;
     if (occ.enabled && def.height > occ.maxHeightInFrontOfWalkable) {
       const shadow = shadowTiles(cells, def.height, this.width, this.height, occ.direction, occ.shadowFactor);
-      if (shadow.some(t => this.map.tiles[t.y][t.x].walkable)) return refuse('occlusion');
+      const hidden = occ.protect === 'walkable'
+        ? (t: Point) => this.map.tiles[t.y][t.x].walkable
+        : (t: Point) => (reserved[t.y][t.x] & OCCLUSION_PROTECTED) !== 0;
+      if (shadow.some(hidden)) return refuse('occlusion');
     }
 
     // Application, puis revalidation ; tout échec restaure l'instantané.
     const before = this.snapshot();
     for (const c of cells) {
       const t = this.map.tiles[c.y][c.x];
+      if (t.prop !== null) {
+        // Dégagement du semis : seul un prop solide rendait la tuile infranchissable ; sans lui, le
+        // terrain décide (falaise, lave et eau profonde restent bloquantes).
+        if (!t.walkable && NavigationAnalyzer.isSolidObstacle(t.prop) && terrainWalkable(t)) t.walkable = true;
+        t.prop = null;
+      }
       if (c.cell === 1) t.walkable = false;
       t.buildable = false;
       this.foot[this.key(c)]++;
@@ -246,8 +274,8 @@ export class DressingSession {
       if (!(covered[k] || covered[k + 1] || covered[k + W] || covered[k + W + 1])) return 'pocket';
     }
 
-    if (now.objective > base.objective) return 'detour';
-    if (now.exits.some((d, i) => d > base.exits[i])) return 'detour';
+    if (now.objective !== base.objective) return 'detour';
+    if (now.exits.some((d, i) => d !== base.exits[i])) return 'detour';
 
     this.dist = dist;
     return null;
@@ -329,6 +357,7 @@ export class DressingSession {
       walkable: new Uint8Array(n),
       buildable: new Uint8Array(n),
       clearance: new Int32Array(n),
+      props: new Array(n),
       occupancy: new Uint8Array(n),
       foot: this.foot.slice(),
       halo: this.halo.slice(),
@@ -340,6 +369,7 @@ export class DressingSession {
       s.walkable[k] = t.walkable ? 1 : 0;
       s.buildable[k] = t.buildable ? 1 : 0;
       s.clearance[k] = t.clearance;
+      s.props[k] = t.prop;
       s.occupancy[k] = this.map.dressingOccupancy[t.y][t.x];
     }
     return s;
@@ -351,6 +381,7 @@ export class DressingSession {
       t.walkable = s.walkable[k] === 1;
       t.buildable = s.buildable[k] === 1;
       t.clearance = s.clearance[k];
+      t.prop = s.props[k];
       this.map.dressingOccupancy[t.y][t.x] = s.occupancy[k];
     }
     this.foot.set(s.foot);

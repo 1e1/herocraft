@@ -61,7 +61,7 @@ export const DRESSER_ATTEMPTS = 80;
  * Tirages de l'habilleur aléatoire : pièce, rotation et position quelconques (débordements compris).
  * Ne dépend que de la graine de la carte : la même liste sert à la pose validée et à la pose directe.
  */
-export function dresserDraws(seed: string, attempts = DRESSER_ATTEMPTS, pieces = DRESSER_PIECES): Placement[] {
+export function dresserDraws(seed: string, attempts = DRESSER_ATTEMPTS, pieces: readonly PieceDef[] = DRESSER_PIECES): Placement[] {
   const prng = new PRNG(`dress:${seed}`);
   const draws: Placement[] = [];
   for (let i = 0; i < attempts; i++) {
@@ -72,4 +72,12 @@ export function dresserDraws(seed: string, attempts = DRESSER_ATTEMPTS, pieces =
     draws.push({ pieceId: def.id, x, y, rot, variant: 0 });
   }
   return draws;
+}
+
+/** Jalon H5 — habilleur aléatoire sur le kit réel : tentatives par carte (témoin `kit-engine.test.ts` et sonde). */
+export const KIT_DRESSER_ATTEMPTS = 150;
+
+/** Tirages de l'habilleur aléatoire sur un catalogue réel (même loi que `dresserDraws`, graine distincte). */
+export function kitDraws(seed: string, pieces: readonly PieceDef[], attempts = KIT_DRESSER_ATTEMPTS): Placement[] {
+  return dresserDraws(`kit:${seed}`, attempts, pieces);
 }

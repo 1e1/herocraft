@@ -27,7 +27,7 @@ import {
   shadowTiles
 } from '../dressing';
 import type { PieceDef, Placement, Rot } from '../dressing/types';
-import { GeneratedMap, MAP_CONFIG, MapGenOptions, Point, TileData } from '../types';
+import { GeneratedMap, MAP_CONFIG, MapGenOptions, Point, PropType, TileData } from '../types';
 import {
   ANYWHERE,
   BLOCK,
@@ -420,7 +420,7 @@ describe('C2 — règles de refus', () => {
   });
 
   it('occultation : rien de plus haut que le plafond devant du sol marchable', () => {
-    expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 8))).toEqual(refused('occlusion'));
+    expect(session(syntheticMap(), { occlusion: { protect: 'walkable' } }).tryPlace(at(HIGH, 10, 8))).toEqual(refused('occlusion'));
     expect(session(syntheticMap()).tryPlace(at(LOW, 10, 8))).toEqual(OK);
     expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 0))).toEqual(OK); // ombre hors carte
     expect(session(syntheticMap(), { occlusion: { enabled: false } }).tryPlace(at(HIGH, 10, 8))).toEqual(OK);
@@ -708,5 +708,207 @@ describe('C8 — BuildingSystem et habillage', () => {
     expect(m.reserved[14][15] & RESERVED.PATH).toBeTruthy();
     expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 15, 14, m).valid).toBe(true);
     expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', BARRIER_X, 14, m).valid).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// H5-M1 — occultation limitée aux tuiles qui comptent (réservées hors BORDER seul)
+// ---------------------------------------------------------------------------------------------
+
+describe('H5-M1 — occultation : protéger le squelette, pas tout le sol marchable', () => {
+  const walkableMode = { occlusion: { protect: 'walkable' as const } };
+
+  it('pièce haute au nord du chemin acceptée ; au sud (ombre sur le chemin) refusée ; basse au sud acceptée', () => {
+    // Chemin réservé sur les rangées 14 et 15. HIGH (2×2, h = 3) : ombre de 4,5 tuiles vers le nord.
+    expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 12))).toEqual(OK);
+    expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 16))).toEqual(refused('occlusion'));
+    expect(session(syntheticMap()).tryPlace(at(LOW, 10, 16))).toEqual(OK);
+    // Plafond strict : une pièce de 1,2 exactement passe, même ombre sur le chemin.
+    expect(BUILDING.height).toBe(1.2);
+    expect(session(syntheticMap()).tryPlace(at(BUILDING, 10, 16))).toEqual(OK);
+  });
+
+  it('protège aussi l’objectif et les couloirs étroits ; pas une bordure seule', () => {
+    // Au sud de l'objectif (réservé jusqu'à la rangée 11) : l'ombre couvre son liseré.
+    expect(session(syntheticMap()).tryPlace(at(HIGH, 40, 12))).toEqual(refused('occlusion'));
+    // Couloir étroit au nord d'une pièce haute.
+    const narrow = syntheticMap();
+    narrow.reserved[8][10] |= RESERVED.CORRIDOR_NARROW;
+    expect(session(narrow).tryPlace(at(HIGH, 10, 10))).toEqual(refused('occlusion'));
+    expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 10))).toEqual(OK);
+    // Bordure seule (BORDER) dans l'ombre, rien d'autre de protégé : acceptée.
+    const m = syntheticMap();
+    const shadow = shadowTiles(footprintCells(HIGH, at(HIGH, 3, 20)), HIGH.height, W, H);
+    expect(shadow.some(t => m.reserved[t.y][t.x] === RESERVED.BORDER)).toBe(true);
+    expect(shadow.every(t => (m.reserved[t.y][t.x] & ~RESERVED.BORDER) === 0)).toBe(true);
+    expect(session(m).tryPlace(at(HIGH, 3, 20))).toEqual(OK);
+    expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 3, 20))).toEqual(refused('occlusion'));
+  });
+
+  it('mode protect: walkable : comportement d’origine (toute tuile marchable protégée)', () => {
+    expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 10, 12))).toEqual(refused('occlusion'));
+    expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 10, 16))).toEqual(refused('occlusion'));
+    expect(session(syntheticMap(), walkableMode).tryPlace(at(LOW, 10, 16))).toEqual(OK);
+    expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 10, 0))).toEqual(OK); // ombre hors carte
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// H5-M2 — dégagement du semis sous les empreintes
+// ---------------------------------------------------------------------------------------------
+
+/** Tapis d'eau 1×1 (cellule 0) : le retrait d'un prop ne rend pas marchable une eau profonde. */
+const WATER_RUG: PieceDef = { ...RUG, id: 'test.water-rug', support: ['water'], maxRelief: 10 };
+const PROP_DEFS = new Map([...DEFS, [WATER_RUG.id, WATER_RUG]]);
+
+/** Marchabilité attendue : terrain, prop solide restant, cellules 1 des poses (recalcul complet). */
+function walkableRecomputed(m: GeneratedMap, defs = DEFS): boolean[][] {
+  const blocked = new Set(m.placements.flatMap(p => blockedCells(defs.get(p.pieceId)!, p).map(tileKey)));
+  return m.tiles.map(r => r.map(t =>
+    !t.isCliff && t.fluid !== 'LAVA' && !(t.isWater && !t.isShallowWater) &&
+    !NavigationAnalyzer.isSolidObstacle(t.prop) && !blocked.has(tileKey(t))));
+}
+
+/** Props sous les empreintes des poses de la carte. */
+function propsUnderFootprints(m: GeneratedMap, defs = DEFS): string[] {
+  return m.placements.flatMap(p => footprintCells(defs.get(p.pieceId)!, p)
+    .filter(c => m.tiles[c.y][c.x].prop !== null)
+    .map(c => `${p.pieceId}@${c.x},${c.y}:${m.tiles[c.y][c.x].prop}`));
+}
+
+/** Carte synthétique semée : arbres, fleurs, rocher, roseaux, foyer de l'objectif. */
+function seededMap(): GeneratedMap {
+  const m = syntheticMap();
+  const seed: [number, number, PropType][] = [
+    [12, 18, 'TREE_PINE'], [13, 19, 'TREE_DECIDUOUS'], [14, 20, 'FLOWER_CLUSTER'], // sous le bâtiment (12,18)
+    [11, 19, 'BOULDER'],                                                          // dans son liseré
+    [20, 20, 'TREE_AUTUMN'],                                                      // sous un tapis
+    [5, 22, 'TREE_PINE'], [6, 22, 'BOULDER'],                                     // sous les passages du portail (4,22)
+    [22, 4, 'REEDS'],                                                             // lac profond, sous un tapis d'eau
+    [41, 9, 'CAMP_FIRE_SITE']                                                     // foyer de l'objectif
+  ];
+  for (const [x, y, prop] of seed) {
+    const t = m.tiles[y][x];
+    t.prop = prop;
+    if (NavigationAnalyzer.isSolidObstacle(prop)) { t.walkable = false; t.buildable = false; }
+  }
+  const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+  for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+  return m;
+}
+
+describe('H5-M2 — une pose dégage le semis de son empreinte', () => {
+  const propSession = (m: GeneratedMap) => new DressingSession(m, [...TEST_CATALOGUE, WATER_RUG]);
+  const poses = [at(BUILDING, 12, 18), at(RUG, 20, 20), at(PORTAL5, 4, 22), at(WATER_RUG, 22, 4)];
+
+  it('retire les props de toute l’empreinte (masques 0, 1, 2), pas du liseré ; marchabilité et clearance recalculées', () => {
+    const m = seededMap();
+    expect(walkableRecomputed(m, PROP_DEFS)).toEqual(m.tiles.map(r => r.map(t => t.walkable)));
+    const s = propSession(m);
+    for (const p of poses) expect(s.tryPlace(p), p.pieceId).toEqual(OK);
+    expect(propsUnderFootprints(m, PROP_DEFS)).toEqual([]);
+    expect(m.tiles[19][11].prop).toBe('BOULDER'); // liseré : intact
+    expect(m.tiles[19][11].walkable).toBe(false);
+    expect(m.tiles[18][12].walkable).toBe(false); // cellule 1 : reste bloquée
+    expect(m.tiles[20][20].walkable).toBe(true);  // cellule 0 : l'arbre retiré, redevient marchable
+    expect(m.tiles[22][5].walkable).toBe(true);   // cellules 2
+    expect(m.tiles[22][6].walkable).toBe(true);
+    expect(m.tiles[4][22].walkable).toBe(false);  // eau profonde : rien ne change
+    expect(m.tiles[9][41].prop).toBe('CAMP_FIRE_SITE');
+    expect(m.tiles.map(r => r.map(t => t.walkable))).toEqual(walkableRecomputed(m, PROP_DEFS));
+    const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+    expect(m.tiles.map(r => r.map(t => t.clearance))).toEqual(cl);
+  });
+
+  it('rollback restaure les tuiles, props compris, à l’identique', () => {
+    const m = seededMap();
+    const before = structuredClone(m);
+    const s = propSession(m);
+    s.begin();
+    for (const p of poses) expect(s.tryPlace(p), p.pieceId).toEqual(OK);
+    expect(m.tiles[18][12].prop).toBeNull();
+    s.rollback();
+    expect(m.tiles).toEqual(before.tiles);
+    expect(m.dressingOccupancy).toEqual(before.dressingOccupancy);
+    expect(m.placements).toEqual([]);
+  });
+
+  it('un refus (avant ou après application) laisse les props intacts', () => {
+    const m = seededMap();
+    const before = structuredClone(m);
+    const s = propSession(m);
+    expect(s.tryPlace(at(PORTAL3, 4, 22))).toEqual(refused('passage')); // refusé après application
+    expect(s.tryPlace(at(RUG, 41, 9))).toEqual(refused('objective'));   // foyer de l'objectif
+    expect(s.tryPlace(at(BLOCK, 22, 4))).toEqual(refused('support'));
+    expect(m.tiles).toEqual(before.tiles);
+    expect(m.tiles[22][5].prop).toBe('TREE_PINE');
+    expect(m.tiles[9][41].prop).toBe('CAMP_FIRE_SITE');
+  });
+
+  it('habilleur aléatoire (s0…s199 + cataclysmes) : aucun prop sous une empreinte ; marchabilité = recalcul ; foyer intact', () => {
+    const bad: string[] = [];
+    let cleared = 0;
+    for (const r of runs()) {
+      bad.push(...propsUnderFootprints(r.dressed).map(e => `${r.label}: ${e}`));
+      if (JSON.stringify(r.dressed.tiles.map(row => row.map(t => t.walkable))) !== JSON.stringify(walkableRecomputed(r.dressed))) {
+        bad.push(`${r.label}: walkable ≠ recalcul`);
+      }
+      const { x, y } = r.bare.objective;
+      if (r.bare.tiles[y + 1][x + 1].prop === 'CAMP_FIRE_SITE' && r.dressed.tiles[y + 1][x + 1].prop !== 'CAMP_FIRE_SITE') {
+        bad.push(`${r.label}: foyer retiré`);
+      }
+      for (const p of r.dressed.placements) {
+        cleared += footprintCells(DEFS.get(p.pieceId)!, p).filter(c => r.bare.tiles[c.y][c.x].prop !== null).length;
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(cleared).toBeGreaterThan(0); // le dégagement a réellement servi
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// H5-M4 — couvertures manquantes de H3
+// ---------------------------------------------------------------------------------------------
+
+describe('H5-M4 — réouverture d’une session et mode organique', () => {
+  it('une session ouverte sur une carte déjà habillée reconstruit son occupation', () => {
+    const m = syntheticMap();
+    const s1 = session(m);
+    expect(s1.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
+    s1.close();
+    const s2 = session(m);
+    expect(s2.placements).toEqual([at(BUILDING, 12, 18)]);
+    expect(s2.tryPlace(at(BLOCK, 13, 19))).toEqual(refused('overlap')); // empreinte
+    expect(s2.tryPlace(at(BLOCK, 15, 19))).toEqual(refused('overlap')); // liseré
+    expect(s2.tryPlace(at(BLOCK, 16, 19))).toEqual(OK);
+
+    for (const seed of ['s3', 's11']) {
+      const real = MapGenerator.generate({ seed });
+      const a = session(real);
+      const accepted = dresserDraws(seed).filter(d => a.tryPlace(d).ok);
+      a.close();
+      expect(accepted.length, seed).toBeGreaterThan(0);
+      const tiles = structuredClone(real.tiles);
+      const b = session(real);
+      for (const d of accepted) expect(b.tryPlace(d), `${seed} ${d.pieceId}`).toEqual(refused('overlap'));
+      expect(real.tiles, seed).toEqual(tiles);
+    }
+  });
+
+  it('habilleur aléatoire en mode organique (s0…s49) : aucun invariant cassé', () => {
+    const organic = { terraceMode: false, terraceSteps: 8 };
+    const bad: string[] = [];
+    let accepted = 0;
+    for (const seed of SEEDS.slice(0, 50)) {
+      const bare = MapGenerator.generate({ seed, ...organic });
+      const dressed = structuredClone(bare);
+      const s = session(dressed, { surface: organic });
+      for (const d of dresserDraws(seed)) if (s.tryPlace(d).ok) accepted++;
+      const broken = brokenInvariants(bare, dressed);
+      if (broken.length) bad.push(`${seed}: ${broken.join(', ')}`);
+      if (propsUnderFootprints(dressed).length) bad.push(`${seed}: prop sous une empreinte`);
+    }
+    expect(bad).toEqual([]);
+    expect(accepted / 50).toBeGreaterThanOrEqual(15);
   });
 });
