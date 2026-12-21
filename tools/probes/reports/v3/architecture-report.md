@@ -4,7 +4,7 @@
 
 ## 0. Avant / après (s0…s199 en terrasses sauf mention)
 
-AVANT = générateur v1.1 (`GEN_VERSION` 3, `main` à `a3f8010`) : chiffres du [rapport v2](../v2/architecture-report.md), et, pour les mesures nouvelles (marquées ¹), sonde rejouée le 2026-12-21 sur le code de `main` avec les mêmes définitions (rectangle de la v1.1). APRÈS = ce rapport. Les deux colonnes portent sur les mêmes graines, pas sur les mêmes cartes (`GEN_VERSION` 4).
+AVANT = générateur v1.1 (`GEN_VERSION` 3, `main` à `28327fd`) : chiffres du [rapport v2](../v2/architecture-report.md), et, pour les mesures nouvelles (marquées ¹), sonde rejouée le 2026-12-21 sur le code de `main` avec les mêmes définitions (rectangle de la v1.1). APRÈS = ce rapport. Les deux colonnes portent sur les mêmes graines, pas sur les mêmes cartes (`GEN_VERSION` 4).
 
 | Mesure | AVANT (v1.1) | APRÈS (v1.2) | Cible |
 |---|---|---|---|

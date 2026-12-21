@@ -2,7 +2,7 @@
   "viewport": "1600x900",
   "mode": "terrasses, habillage activé, héros présent, vue canonique",
   "before": {
-    "source": "git archive HEAD 596df92, même page tools/h5-demo",
+    "source": "git archive HEAD a1eeb27, même page tools/h5-demo",
     "shots": {
       "canon-s1": {
         "drawCalls": 168,

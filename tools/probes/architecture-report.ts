@@ -6,7 +6,7 @@
  * Usage (racine du dépôt) : npx vite-node tools/probes/architecture-report.ts [--quick]
  * Imprime un rapport Markdown et l'écrit dans tools/probes/reports/v3/architecture-report.md, avec un tableau
  * AVANT (v1.1, rapport tools/probes/reports/v2/architecture-report.md, plus les mesures v1.2 rejouées sur le
- * code de `main` à `a3f8010`) / APRÈS.
+ * code de `main` à `28327fd`) / APRÈS.
  * Mesures : couverture par thème et par variante, poses par carte, refus du moteur, étapes qui font échouer les
  * gabarits, géométrie des enceintes (poteaux, tronçons, angles, alignement), portes, composition, raccords,
  * hauteurs, budget réuni semis + poses, variété, coût.
@@ -132,7 +132,7 @@ const fortN = terr.flatMap(m => m.architecture!.rooms).filter(r => r.variant ===
 const closedN = terr.flatMap(m => m.architecture!.rooms).filter(r => r.variant === 'sanctuary.closed').length;
 say('## 0. Avant / après (s0…s' + (N - 1) + ' en terrasses sauf mention)');
 say();
-say('AVANT = générateur v1.1 (`GEN_VERSION` 3, `main` à `a3f8010`) : chiffres du [rapport v2](../v2/architecture-report.md), et, pour les mesures nouvelles (marquées ¹), sonde rejouée le 2026-12-21 sur le code de `main` avec les mêmes définitions (rectangle de la v1.1). APRÈS = ce rapport. Les deux colonnes portent sur les mêmes graines, pas sur les mêmes cartes (`GEN_VERSION` 4).');
+say('AVANT = générateur v1.1 (`GEN_VERSION` 3, `main` à `28327fd`) : chiffres du [rapport v2](../v2/architecture-report.md), et, pour les mesures nouvelles (marquées ¹), sonde rejouée le 2026-12-21 sur le code de `main` avec les mêmes définitions (rectangle de la v1.1). APRÈS = ce rapport. Les deux colonnes portent sur les mêmes graines, pas sur les mêmes cartes (`GEN_VERSION` 4).');
 say();
 say('| Mesure | AVANT (v1.1) | APRÈS (v1.2) | Cible |');
 say('|---|---|---|---|');

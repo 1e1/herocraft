@@ -7,17 +7,17 @@
 
 | Jalon | État | Preuve | Commit |
 |---|---|---|---|
-| H0 — Essais du kit | fait | [rapport et 20 captures](tools/probes/reports/h0/h0-essais-kit.md) | `a372f81` |
+| H0 — Essais du kit | fait | [rapport et 20 captures](tools/probes/reports/h0/h0-essais-kit.md) | `4bb702f` |
 | H1 — Socle de navigation | fait | 12 tests témoins ; sonde P1 : 100 % de sorties atteignables sur 600 cartes (74 à 81 % avant) | `1480ae9` |
-| H2 — Altitude unique | fait | 25 tests témoins ; [sonde](tools/probes/reports/h2/altitude-check.md) : 0 % de props flottants ou enterrés dans les deux modes (100 % enterrés avant en mode organique) | `ada62e7` |
-| H3 — Moteur de pose | fait | 34 tests témoins ; [sonde](tools/probes/reports/h3/dressing-stress.md) : un habilleur aléatoire de 80 tentatives ne casse aucune carte sur 200, sa variante sans filet les casse toutes ; ≈ 3 à 4 ms par carte | `5f372c7` |
-| H4 — Kit et manifeste | fait | 20 tests témoins ; 29 maillages sources, 38 pièces, 0,44 Mo ; [captures et mesures](tools/probes/reports/h4/metrics.json) : 300 poses en 30 draw calls ; habillage type à 62 128 triangles pour 85 000 | `2f604db` |
-| H5 — Architecture v1 | fait, visuel à reprendre | 25 tests témoins ; [sonde](tools/probes/reports/h5/architecture-report.md) : solution jamais cassée sur 450 cartes, 0 raccord orphelin, 86,8 % des salles à thème habillées (60,3 % complètes), 64,9 poses par carte, 25 maillages et 17 116 triangles au plus, 30,8 ms par carte | `033aa10` |
-| Semis en instances | fait | anciens props affichés par les pièces du kit ; [mesures](tools/probes/reports/v1-semis/metrics.md) : 158 à 219 draw calls avant, 27 à 32 après | `9ee9d5e` |
-| Kit v3 | fait | module d'une tuile, angle et poteau de porte à bannière par famille ; props à ×0,65 ; puits, étal, charrette, maison 2×2 ; 57 maillages, 71 pièces ; [maquette](tools/probes/reports/v1-kit/b-enclosures-3-families.png) | `d98cf0c` |
-| Architecture v1.1 | fait | [sonde avant / après](tools/probes/reports/v2/architecture-report.md) : poteaux ordinaires 72,2 % → 8,4 % des pièces d'enceinte, village habillé 48 % → 96 %, camp complet 41 % → 68 %, salles à thème habillées 86,8 % → 98,3 % ; types de salle tirés au sort (`GEN_VERSION` 3) | `1d357ed` |
-| Architecture v1.2 (resserrage) | fait, deux cibles manquées | [sonde avant / après](tools/probes/reports/v3/architecture-report.md) : porte moyenne 12,4 → 5,0 tuiles, enceintes fermées à 75 % ou plus 3 % → 44 %, villages avec un bâtiment 34 % → 80 %, aucun arbre dans les enceintes complètes ; `GEN_VERSION` 4 | `48d24fc` |
-| Intégration | verte | 235 tests, typage, build ; **fusionnée dans `main` le 21/12/2026**, non poussée | `main` |
+| H2 — Altitude unique | fait | 25 tests témoins ; [sonde](tools/probes/reports/h2/altitude-check.md) : 0 % de props flottants ou enterrés dans les deux modes (100 % enterrés avant en mode organique) | `9e71478` |
+| H3 — Moteur de pose | fait | 34 tests témoins ; [sonde](tools/probes/reports/h3/dressing-stress.md) : un habilleur aléatoire de 80 tentatives ne casse aucune carte sur 200, sa variante sans filet les casse toutes ; ≈ 3 à 4 ms par carte | `9654b7b` |
+| H4 — Kit et manifeste | fait | 20 tests témoins ; 29 maillages sources, 38 pièces, 0,44 Mo ; [captures et mesures](tools/probes/reports/h4/metrics.json) : 300 poses en 30 draw calls ; habillage type à 62 128 triangles pour 85 000 | `832b828` |
+| H5 — Architecture v1 | fait, visuel à reprendre | 25 tests témoins ; [sonde](tools/probes/reports/h5/architecture-report.md) : solution jamais cassée sur 450 cartes, 0 raccord orphelin, 86,8 % des salles à thème habillées (60,3 % complètes), 64,9 poses par carte, 25 maillages et 17 116 triangles au plus, 30,8 ms par carte | `df23ae5` |
+| Semis en instances | fait | anciens props affichés par les pièces du kit ; [mesures](tools/probes/reports/v1-semis/metrics.md) : 158 à 219 draw calls avant, 27 à 32 après | `f3a03c5` |
+| Kit v3 | fait | module d'une tuile, angle et poteau de porte à bannière par famille ; props à ×0,65 ; puits, étal, charrette, maison 2×2 ; 57 maillages, 71 pièces ; [maquette](tools/probes/reports/v1-kit/b-enclosures-3-families.png) | `c1b69b7` |
+| Architecture v1.1 | fait | [sonde avant / après](tools/probes/reports/v2/architecture-report.md) : poteaux ordinaires 72,2 % → 8,4 % des pièces d'enceinte, village habillé 48 % → 96 %, camp complet 41 % → 68 %, salles à thème habillées 86,8 % → 98,3 % ; types de salle tirés au sort (`GEN_VERSION` 3) | `8508f85` |
+| Architecture v1.2 (resserrage) | fait, deux cibles manquées | [sonde avant / après](tools/probes/reports/v3/architecture-report.md) : porte moyenne 12,4 → 5,0 tuiles, enceintes fermées à 75 % ou plus 3 % → 44 %, villages avec un bâtiment 34 % → 80 %, aucun arbre dans les enceintes complètes ; `GEN_VERSION` 4 | `ebd586f` |
+| Intégration | verte | 235 tests, typage, build ; **fusionnée dans `main` et poussée le 21/12/2026** | `main` |
 
 Ce que ces trois jalons ont changé dans le plan :
 
@@ -34,13 +34,13 @@ Points ouverts à l'entrée du jalon H5, **tous traités le 18/12/2026** :
 
 | Point | Résolution | Preuve | Commit |
 |---|---|---|---|
-| Règle d'occultation trop stricte | Elle ne protège plus que le squelette, le spawn, l'objectif et les couloirs étroits : une pièce haute passe au nord d'un chemin, pas au sud | Refus pour occultation de 18,6 % à 4,8 % avec le kit réel ; tente et autel posables ; [sonde](tools/probes/reports/h3/dressing-stress.md) | `7172ba5` |
-| Semis non dégagé sous les empreintes | Une pose retire les props sous toute son empreinte ; une annulation les restaure | 1 774 superpositions relevées avant, 0 après, sur 400 cartes | `7172ba5` |
-| Sol météoritique bleu | Verre d'impact violet sombre ; plus aucune teinte de sol sec dans la gamme de l'eau | Test de teintes sur chaque lithologie, biome et 40 cartes ; [captures](tools/probes/reports/p2/s10-terrasses-crater-apres.png) | `844e0d7` |
-| Faces de palier presque noires | Couleur de roche de la tuile haute ; les falaises infranchissables restent nettement plus sombres | Pixel mesuré sur la même face : 41 avant, 80 après | `844e0d7` |
-| Personnage à 10 draw calls | Chevalier du kit à 2,5 de haut, fusionné en un seul maillage animé : 1 draw call ; pion procédural en repli ; asset allégé de 3,66 Mo à 341 Ko | 13 tests ; [captures](tools/probes/reports/p2/hero-canon.png) | `844e0d7` |
-| Kit incomplet | Angle de pierre, 3 bâtiments, nature verte, grande tente, abri, totem, coffre, stèle, autel bas, marches d'un palier, socles : 46 maillages, 56 pièces, 0,67 Mo | Chaque pièce acceptée au moins une fois par le moteur ; [captures](tools/probes/reports/p3/p3-village.png) | `82d49fd` |
-| Mode organique jamais vu | Regardé sur 3 graines ; aucun objet enterré ou flottant visible | Défauts listés ci-dessous | `844e0d7` |
+| Règle d'occultation trop stricte | Elle ne protège plus que le squelette, le spawn, l'objectif et les couloirs étroits : une pièce haute passe au nord d'un chemin, pas au sud | Refus pour occultation de 18,6 % à 4,8 % avec le kit réel ; tente et autel posables ; [sonde](tools/probes/reports/h3/dressing-stress.md) | `370fbd3` |
+| Semis non dégagé sous les empreintes | Une pose retire les props sous toute son empreinte ; une annulation les restaure | 1 774 superpositions relevées avant, 0 après, sur 400 cartes | `370fbd3` |
+| Sol météoritique bleu | Verre d'impact violet sombre ; plus aucune teinte de sol sec dans la gamme de l'eau | Test de teintes sur chaque lithologie, biome et 40 cartes ; [captures](tools/probes/reports/p2/s10-terrasses-crater-apres.png) | `5a4878f` |
+| Faces de palier presque noires | Couleur de roche de la tuile haute ; les falaises infranchissables restent nettement plus sombres | Pixel mesuré sur la même face : 41 avant, 80 après | `5a4878f` |
+| Personnage à 10 draw calls | Chevalier du kit à 2,5 de haut, fusionné en un seul maillage animé : 1 draw call ; pion procédural en repli ; asset allégé de 3,66 Mo à 341 Ko | 13 tests ; [captures](tools/probes/reports/p2/hero-canon.png) | `5a4878f` |
+| Kit incomplet | Angle de pierre, 3 bâtiments, nature verte, grande tente, abri, totem, coffre, stèle, autel bas, marches d'un palier, socles : 46 maillages, 56 pièces, 0,67 Mo | Chaque pièce acceptée au moins une fois par le moteur ; [captures](tools/probes/reports/p3/p3-village.png) | `9f6951e` |
+| Mode organique jamais vu | Regardé sur 3 graines ; aucun objet enterré ou flottant visible | Défauts listés ci-dessous | `5a4878f` |
 | Porte d'une tuile infranchissable | Aucun travail : le générateur n'ouvre que des portes de 3 tuiles | — | — |
 
 Ce que ces corrections ont mis au jour, et qui reste à traiter :
@@ -81,7 +81,7 @@ Ce que montrent les captures des six mêmes graines (`tools/probes/reports/v2/`)
 - **Village** : mur de pierre bas au nord fermé par deux poteaux à bannière, étal, puits, tonneaux autour de l'objectif. Presque jamais de maison : la maison 2×2 ne trouve pas de place une fois sur deux, à cause de la règle d'ombre.
 - **Écart restant avec la maquette** : la plupart des salles sont traversées par plusieurs couloirs, donc leurs enceintes portent de larges ouvertures (12,4 tuiles en moyenne). Elles se lisent comme des pans de mur droits autour d'une cour, pas comme des rectangles fermés à une seule porte.
 - **Budget à la limite** : semis et poses réunis atteignent 35 maillages sources sur la carte la plus chargée, pour un plafond de 35 ; les gabarits ont dû être allégés (plus de tour ni de maison 3×3).
-- **Sol volcanique** : il était peint en lave au-dessus d'une certaine altitude ; corrigé en basalte sombre (`fix(render)` qui suit `1d357ed`).
+- **Sol volcanique** : il était peint en lave au-dessus d'une certaine altitude ; corrigé en basalte sombre (`fix(render)` qui suit `8508f85`).
 
 Suite possible sur l'habillage, par gain visuel décroissant :
 

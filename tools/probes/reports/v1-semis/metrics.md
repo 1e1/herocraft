@@ -1,6 +1,6 @@
 # V1-semis — draw calls et triangles, avant / après
 
-Vue canonique 1600×900, mode terrasses, habillage activé, héros présent. Avant = export de `HEAD` (596df92), même page `tools/h5-demo/` ; après = branche `habillage/v1-semis`. Mesure : `SceneInstrumentation.drawCallsCounter` et `scene.getActiveIndices() / 3` après chargement du kit.
+Vue canonique 1600×900, mode terrasses, habillage activé, héros présent. Avant = export de `HEAD` (a1eeb27), même page `tools/h5-demo/` ; après = branche `habillage/v1-semis`. Mesure : `SceneInstrumentation.drawCallsCounter` et `scene.getActiveIndices() / 3` après chargement du kit.
 
 | Graine | Draw calls avant | Draw calls après | Triangles avant | Triangles après |
 |---|---:|---:|---:|---:|
