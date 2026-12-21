@@ -1,0 +1,4 @@
+# Construit par `npx vite build --config tools/tv-bench/vite.config.ts` (reproductible, ~4 Mo).
+dist/
+# Résultats reçus par serve.mjs depuis les téléviseurs (à verser à la main dans le dépôt si utile).
+results/

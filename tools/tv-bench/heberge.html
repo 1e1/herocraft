@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Page d'entrée des applications « hébergées » (Tizen et webOS) : redirige vers serve.mjs sur le PC.
+  À copier en index.html dans le dossier d'empaquetage, après avoir remplacé ADRESSE_DU_PC par l'adresse
+  que serve.mjs affiche au démarrage (par exemple 192.168.1.20:8765). NON ESSAYÉE sur téléviseur.
+-->
+<html lang="fr">
+<head><meta charset="utf-8"><title>herocraft essai TV</title>
+<style>html,body{margin:0;height:100%;background:#0d1219;color:#eee;font:2.2vw sans-serif}p{padding:8vw}</style></head>
+<body><p id="m">Connexion au PC…</p>
+<script>
+  var url = 'http://ADRESSE_DU_PC/';
+  if (url.indexOf('ADRESSE_DU_PC') >= 0) document.getElementById('m').textContent = 'Adresse du PC non renseignée dans index.html : voir LISEZMOI.md.';
+  else location.replace(url);
+</script>
+</body>
+</html>

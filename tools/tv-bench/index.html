@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>herocraft — essai sur téléviseur</title>
+<style>
+/* Tailles en rem, rem proportionnel à la largeur : même mise en page en 1920×1080 et en 1280×720. */
+html { font-size: 1.35vw; }
+html, body { margin: 0; height: 100%; background: #0d1219; color: #f2f2f2; overflow: hidden; font-family: sans-serif; }
+#scene { position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
+#scene canvas { width: 100%; height: 100%; display: block; outline: none; }
+.ecran { position: fixed; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; }
+#accueil { background: #0d1219; padding: 6rem 8rem; text-align: center; }
+#accueil h1 { font-size: 2.6rem; margin: 0 0 2rem; }
+#accueil p { font-size: 1.4rem; line-height: 1.5; margin: 0.6rem 0; }
+#demarrer { font-size: 2.2rem; padding: 1rem 4rem; margin-top: 2.5rem; border: 0.25rem solid #ffd34d; border-radius: 0.8rem; background: #2b5d9b; color: #fff; }
+#demarrer:focus { outline: 0.3rem solid #fff; }
+#avertissement { color: #ffb15c; }
+#hud { position: fixed; left: 1rem; top: 1rem; max-width: 46rem; padding: 0.7rem 1rem; background: rgba(0, 0, 0, 0.72); border-radius: 0.5rem; font-size: 1.15rem; line-height: 1.35; }
+#hud .titre { font-size: 1.6rem; font-weight: bold; }
+#hud .factice { color: #ffd34d; }
+#calque { background: rgba(12, 24, 40, 0.45); }
+#calque div { position: absolute; background: rgba(0, 0, 0, 0.5); border: 0.15rem solid rgba(255, 255, 255, 0.6); border-radius: 0.6rem; font-size: 1.4rem; padding: 1rem; }
+#recap { background: #0d1219; padding: 1rem 1.5rem; overflow: hidden; }
+#recap-contenu { position: relative; }
+#recap h2 { font-size: 1.3rem; margin: 0 0 0.3rem; }
+#recap .ident { font-size: 0.82rem; line-height: 1.3; margin: 0 0 0.5rem; }
+#recap table { border-collapse: collapse; font-size: 0.8rem; width: 100%; }
+#recap th, #recap td { border-bottom: 0.06rem solid #34404f; padding: 0.08rem 0.3rem; text-align: right; white-space: nowrap; }
+#recap th { background: #1d2733; }
+#recap td.g, #recap th.g { text-align: left; }
+#recap .tient { color: #7fe08a; font-weight: bold; }
+#recap .netient { color: #ff7a6b; font-weight: bold; }
+#recap .echec { color: #ff7a6b; }
+#recap .note { font-size: 0.85rem; color: #c7cfd9; margin: 0.4rem 0; }
+#recap pre { font-size: 0.7rem; white-space: pre-wrap; word-break: break-all; background: #151d27; padding: 0.6rem; }
+.cache { display: none; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="calque" class="ecran cache">
+  <div style="left: 3%; top: 4%; width: 28%; height: 12%;">Héros 1 — PV 24 / 30</div>
+  <div style="right: 3%; top: 4%; width: 22%; height: 30%;">Inventaire<br>— épée<br>— bouclier<br>— potion</div>
+  <div style="left: 30%; bottom: 5%; width: 40%; height: 14%;">Calque d'interface semi-transparent (palier P17)</div>
+</div>
+<div id="hud" class="cache"></div>
+<div id="accueil" class="ecran">
+  <h1>herocraft — essai sur téléviseur</h1>
+  <p>Cette page mesure ce que le téléviseur tient : environ <b id="duree">6</b> minutes, sans intervention.</p>
+  <p>Appuyez sur <b>OK</b> pour démarrer, puis ne touchez plus la télécommande.</p>
+  <p>Le son est volontairement faible ; montez un peu le volume pour écouter les paliers audio.</p>
+  <p>Touche <b>Retour</b> pendant l'essai : arrêt et résultats partiels.</p>
+  <p id="avertissement"></p>
+  <button id="demarrer" type="button" autofocus>Démarrer</button>
+</div>
+<div id="recap" class="ecran cache"><div id="recap-contenu"></div></div>
+<!-- API Samsung (mémoire) : présente seulement dans une application Tizen ; ailleurs ce chargement échoue sans effet. -->
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+log: BJS - [15:34:04]: Babylon.js v7.54.3 - WebGL2 - Parallel shader compilation
+log: BJS - [15:36:42]: Babylon.js v7.54.3 - WebGL2 - Parallel shader compilation
+log: BJS - [15:36:54]: Babylon.js v7.54.3 - WebGL2 - Parallel shader compilation

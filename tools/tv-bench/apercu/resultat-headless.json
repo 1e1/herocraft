@@ -1,0 +1,1400 @@
+{
+  "outil": "herocraft tv-bench",
+  "version": 1,
+  "idEssai": "2026-12-21T14-34-04-733Z",
+  "debut": "2026-12-21T14:34:04.735Z",
+  "fin": "2026-12-21T14:38:20.929Z",
+  "etat": "terminé",
+  "palierEnCours": null,
+  "parametres": {
+    "chauffeMs": 2000,
+    "mesureMs": 10000,
+    "graine": "s42",
+    "paliers": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "P10",
+      "P11",
+      "P12",
+      "P13a",
+      "P13b",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P11-s1",
+      "P11-s10"
+    ]
+  },
+  "regle": {
+    "ecrite": "tient si médiane ≤ 15 ms, p95 ≤ 20 ms et moins de 1 % des images au-delà de 33 ms (chapitre 12, Cours b)",
+    "appliquee": "même règle, seuils de médiane et de p95 relevés au moins à 1,05 et 1,2 fois la période de rafraîchissement mesurée en P0 (écarts requestAnimationFrame : jamais sous 16,7 ms à 60 Hz)",
+    "periodeRafraichissementMs": 16.67
+  },
+  "appareil": {
+    "agentUtilisateur": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/132.0.0.0 Safari/537.36",
+    "plateforme": "MacIntel",
+    "langue": "en-GB",
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "screen": {
+      "width": 1680,
+      "height": 1050
+    },
+    "devicePixelRatio": 1,
+    "coeursLogiques": 8,
+    "memoireAppareilGo": 8,
+    "protocole": "http:",
+    "apis": {
+      "AudioContext": true,
+      "webkitAudioContext": false,
+      "AudioWorklet": true,
+      "OffscreenCanvas": true,
+      "WebAssembly": true,
+      "webapisSamsung": false,
+      "tizen": false,
+      "webOS": false,
+      "PalmSystem": false,
+      "contexteSecurise": true,
+      "localStorage": true
+    },
+    "webgl": {
+      "contexte": "webgl2",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "glsl": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "vendorNonMasque": "",
+      "rendererNonMasque": "",
+      "MAX_TEXTURE_SIZE": 16384,
+      "MAX_TEXTURE_IMAGE_UNITS": 16,
+      "MAX_COMBINED_TEXTURE_IMAGE_UNITS": 32,
+      "MAX_ARRAY_TEXTURE_LAYERS": 2048,
+      "MAX_VERTEX_UNIFORM_VECTORS": 1024,
+      "MAX_FRAGMENT_UNIFORM_VECTORS": 1024,
+      "MAX_SAMPLES": 4,
+      "MAX_RENDERBUFFER_SIZE": 16384,
+      "MAX_VIEWPORT_DIMS": [
+        16384,
+        16384
+      ],
+      "highpFragment": {
+        "precision": 23,
+        "rangeMin": 127,
+        "rangeMax": 127
+      },
+      "mediumpFragment": {
+        "precision": 23,
+        "rangeMin": 127,
+        "rangeMax": 127
+      },
+      "attributsContexteParDefaut": {
+        "alpha": true,
+        "antialias": true,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "default",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "compression": {
+        "astc": true,
+        "etc2": true,
+        "etc1": true,
+        "s3tc": true,
+        "pvrtc": true,
+        "bptc": true
+      },
+      "extensions": [
+        "EXT_clip_control",
+        "EXT_color_buffer_float",
+        "EXT_color_buffer_half_float",
+        "EXT_conservative_depth",
+        "EXT_depth_clamp",
+        "EXT_disjoint_timer_query_webgl2",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_render_snorm",
+        "EXT_texture_compression_bptc",
+        "EXT_texture_compression_rgtc",
+        "EXT_texture_filter_anisotropic",
+        "EXT_texture_mirror_clamp_to_edge",
+        "EXT_texture_norm16",
+        "KHR_parallel_shader_compile",
+        "NV_shader_noperspective_interpolation",
+        "OES_draw_buffers_indexed",
+        "OES_sample_variables",
+        "OES_shader_multisample_interpolation",
+        "OES_texture_float_linear",
+        "WEBGL_blend_func_extended",
+        "WEBGL_clip_cull_distance",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_compressed_texture_pvrtc",
+        "WEBGL_compressed_texture_s3tc",
+        "WEBGL_compressed_texture_s3tc_srgb",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw",
+        "WEBGL_polygon_mode",
+        "WEBGL_provoking_vertex",
+        "WEBGL_render_shared_exponent",
+        "WEBGL_stencil_texturing"
+      ]
+    },
+    "memoireAuDepart": {
+      "performanceMemory": {
+        "jsHeapSizeLimit": 4294705152,
+        "totalJSHeapSize": 14733044,
+        "usedJSHeapSize": 12080364
+      },
+      "webapis": null
+    }
+  },
+  "audio": {
+    "disponible": true,
+    "etatApresGeste": "running",
+    "sampleRate": 48000,
+    "baseLatency": 0.005333333333333333,
+    "outputLatency": 0.04,
+    "changementsEtat": [
+      "1.6 s : running"
+    ]
+  },
+  "paliers": [
+    {
+      "id": "P0",
+      "libelle": "canvas vide",
+      "type": "visuel",
+      "graine": null,
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 26947360,
+          "usedJSHeapSize": 16272208
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12302,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 1,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 0,
+        "drawCallsMax": 0,
+        "triangles": 0,
+        "cpuRenduMedianeMs": 0.2,
+        "cpuRenduP95Ms": 0.4
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P1",
+      "libelle": "terrain seul",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 34922758,
+          "usedJSHeapSize": 28146134
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12476,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 1,
+        "drawCallsMax": 1,
+        "triangles": 4472,
+        "cpuRenduMedianeMs": 0.5,
+        "cpuRenduP95Ms": 0.7
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P2",
+      "libelle": "+ kit (habillage et semis)",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 29799238,
+          "usedJSHeapSize": 28225946
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12005,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 18.3,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 33,
+        "drawCallsMax": 33,
+        "triangles": 23603,
+        "cpuRenduMedianeMs": 0.7,
+        "cpuRenduP95Ms": 0.9
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P3",
+      "libelle": "+ 4 héros animés",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 31044522,
+          "usedJSHeapSize": 28697490
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12003,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 1.6,
+        "cpuRenduP95Ms": 2.5
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P4",
+      "libelle": "+ eau FACTICE",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 32093262,
+          "usedJSHeapSize": 29093910
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12058,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.7,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 38,
+        "drawCallsMax": 38,
+        "triangles": 44789,
+        "cpuRenduMedianeMs": 1.7,
+        "cpuRenduP95Ms": 2.4
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P5",
+      "libelle": "+ sol lourd FACTICE (5 textures, toon)",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 34560318,
+          "usedJSHeapSize": 31507302
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12063,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 39,
+        "drawCallsMax": 39,
+        "triangles": 44791,
+        "cpuRenduMedianeMs": 1.6,
+        "cpuRenduP95Ms": 2.3
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P6",
+      "libelle": "+ textures de données réécrites (10 et 15 /s)",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 34559938,
+          "usedJSHeapSize": 29289630
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12004,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.333333333333334,
+          "lumiere108x60": 13.25
+        },
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.5,
+        "maxMs": 17.7,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 39,
+        "drawCallsMax": 39,
+        "triangles": 44791,
+        "cpuRenduMedianeMs": 1.7,
+        "cpuRenduP95Ms": 2.3
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P7",
+      "libelle": "+ 100 particules",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 35076187,
+          "usedJSHeapSize": 31205659
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12110,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.25,
+          "lumiere108x60": 13.25
+        },
+        "particulesActives": 97,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 40,
+        "drawCallsMax": 40,
+        "triangles": 44791,
+        "cpuRenduMedianeMs": 2,
+        "cpuRenduP95Ms": 2.7
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P8",
+      "libelle": "+ 500 particules",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 35870403,
+          "usedJSHeapSize": 30577507
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12113,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.166666666666666,
+          "lumiere108x60": 13.083333333333334
+        },
+        "particulesActives": 489,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 601,
+        "dureeMs": 10016,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 40,
+        "drawCallsMax": 40,
+        "triangles": 44791,
+        "cpuRenduMedianeMs": 2.1,
+        "cpuRenduP95Ms": 2.7
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P9",
+      "libelle": "+ 2 000 particules",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 41987499,
+          "usedJSHeapSize": 33711187
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12115,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.083333333333334,
+          "lumiere108x60": 13
+        },
+        "particulesActives": 1990,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 9999,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 40,
+        "drawCallsMax": 40,
+        "triangles": 44791,
+        "cpuRenduMedianeMs": 2.2,
+        "cpuRenduP95Ms": 2.8
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P10",
+      "libelle": "+ 2 400 quads de pluie FACTICE",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 42141344,
+          "usedJSHeapSize": 32120848
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12063,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.166666666666666,
+          "lumiere108x60": 13.166666666666666
+        },
+        "particulesActives": 1995,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.7,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 41,
+        "drawCallsMax": 41,
+        "triangles": 49591,
+        "cpuRenduMedianeMs": 2.3,
+        "cpuRenduP95Ms": 2.9
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P11",
+      "libelle": "+ bloom (post-traitement)",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 42927848,
+          "usedJSHeapSize": 34416652
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12111,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.25,
+          "lumiere108x60": 13.083333333333334
+        },
+        "particulesActives": 1982,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10002,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 45,
+        "drawCallsMax": 45,
+        "triangles": 49591,
+        "cpuRenduMedianeMs": 2.2,
+        "cpuRenduP95Ms": 3.3
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P12",
+      "libelle": "scène P3, échelle de rendu 1,5",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 41545971,
+          "usedJSHeapSize": 30629599
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12014,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1280,
+          "height": 720
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1.5,
+        "tailleRendu": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 1.8,
+        "cpuRenduP95Ms": 2.2
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P13a",
+      "libelle": "scène P3, anticrénelage coupé",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 37254883,
+          "usedJSHeapSize": 31486531
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12547,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": false,
+        "antialiasAccorde": false,
+        "samples": 0,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 2.4,
+        "cpuRenduP95Ms": 2.8
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P13b",
+      "libelle": "scène P3, anticrénelage demandé",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 57088303,
+          "usedJSHeapSize": 39157975
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12482,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.5,
+        "maxMs": 17.7,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 2.4,
+        "cpuRenduP95Ms": 2.9
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P14",
+      "libelle": "scène P3 + 8 voix audio",
+      "type": "audio",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 63969706,
+          "usedJSHeapSize": 50619822
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12038,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "voixDemandees": 8,
+        "voixActives": 8,
+        "etatAudioDebut": "running",
+        "etatAudioFin": "running",
+        "horlogeAudioSurHorlogeMurale": 0.999,
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 2.3,
+        "cpuRenduP95Ms": 2.9
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P15",
+      "libelle": "scène P3 + 16 voix audio",
+      "type": "audio",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 63969706,
+          "usedJSHeapSize": 44197994
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12006,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "voixDemandees": 16,
+        "voixActives": 16,
+        "etatAudioDebut": "running",
+        "etatAudioFin": "running",
+        "horlogeAudioSurHorlogeMurale": 1,
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 2.2,
+        "cpuRenduP95Ms": 2.8
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P16",
+      "libelle": "scène P3 + 32 voix audio",
+      "type": "audio",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 63969706,
+          "usedJSHeapSize": 44810298
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12009,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "voixDemandees": 32,
+        "voixActives": 32,
+        "etatAudioDebut": "running",
+        "etatAudioFin": "running",
+        "horlogeAudioSurHorlogeMurale": 1,
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.7,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 2.2,
+        "cpuRenduP95Ms": 2.6
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P17",
+      "libelle": "scène P3 + calque HTML plein écran",
+      "type": "visuel",
+      "graine": "s42",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 64231850,
+          "usedJSHeapSize": 45107602
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12004,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "particulesActives": 0,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.7,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 37,
+        "drawCallsMax": 37,
+        "triangles": 44787,
+        "cpuRenduMedianeMs": 2.2,
+        "cpuRenduP95Ms": 2.7
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P18",
+      "libelle": "génération de carte ×10",
+      "type": "generation",
+      "graine": null,
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 82934530,
+          "usedJSHeapSize": 66408766
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 864,
+      "details": {
+        "graines": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8",
+          "s9",
+          "s10"
+        ],
+        "dureesMs": [
+          96.4,
+          110.9,
+          72.8,
+          104.4,
+          80,
+          78,
+          67,
+          58.1,
+          46,
+          63.2
+        ],
+        "dureesInternesMs": [
+          96.4,
+          110.9,
+          72.8,
+          104.4,
+          80,
+          78,
+          67,
+          58.1,
+          46,
+          63.1
+        ],
+        "moyenneMs": 77.7,
+        "maxMs": 110.9
+      }
+    },
+    {
+      "id": "P11-s1",
+      "libelle": "scène complète (P11), graine s1",
+      "type": "visuel",
+      "graine": "s1",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 50050389,
+          "usedJSHeapSize": 47179017
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12345,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.25,
+          "lumiere108x60": 13.25
+        },
+        "particulesActives": 1983,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10001,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 44,
+        "drawCallsMax": 44,
+        "triangles": 48716,
+        "cpuRenduMedianeMs": 2.9,
+        "cpuRenduP95Ms": 3.8
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    },
+    {
+      "id": "P11-s10",
+      "libelle": "scène complète (P11), graine s10",
+      "type": "visuel",
+      "graine": "s10",
+      "statut": "ok",
+      "memoire": {
+        "performanceMemory": {
+          "jsHeapSizeLimit": 4294705152,
+          "totalJSHeapSize": 67414241,
+          "usedJSHeapSize": 47270297
+        },
+        "webapis": null
+      },
+      "dureeTotaleMs": 12431,
+      "contexte": {
+        "webglVersion": 2,
+        "antialiasDemande": true,
+        "antialiasAccorde": true,
+        "samples": 4,
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "personnageCharge": true
+      },
+      "details": {
+        "reecrituresParSeconde": {
+          "sol216x120": 9.25,
+          "lumiere108x60": 13.083333333333334
+        },
+        "particulesActives": 1995,
+        "personnagesCharges": 4,
+        "echelle": 1,
+        "tailleRendu": {
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "mesure": {
+        "images": 600,
+        "dureeMs": 10000,
+        "ipsMoyennes": 60,
+        "medianeMs": 16.7,
+        "p95Ms": 17.6,
+        "maxMs": 17.8,
+        "pctAuDela20": 0,
+        "pctAuDela33": 0,
+        "drawCallsMoy": 43,
+        "drawCallsMax": 43,
+        "triangles": 56611,
+        "cpuRenduMedianeMs": 2.9,
+        "cpuRenduP95Ms": 3.5
+      },
+      "verdict": "tient",
+      "verdictLitteral": "ne tient pas"
+    }
+  ],
+  "essaiPrecedent": null,
+  "erreurs": [],
+  "envoi": "envoyé au serveur : 2026-12-21T14-34-04-733Z-navigateur-Chromium132-headless.json",
+  "__apisRetirees": false
+}

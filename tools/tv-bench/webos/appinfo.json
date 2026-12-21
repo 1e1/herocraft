@@ -1,0 +1,11 @@
+{
+  "id": "com.herocraft.tvbench",
+  "version": "1.0.0",
+  "vendor": "herocraft",
+  "type": "web",
+  "main": "index.html",
+  "title": "herocraft essai TV",
+  "icon": "icon.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}
