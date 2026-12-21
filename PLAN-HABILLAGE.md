@@ -16,7 +16,8 @@
 | Semis en instances | fait | anciens props affichés par les pièces du kit ; [mesures](tools/probes/reports/v1-semis/metrics.md) : 158 à 219 draw calls avant, 27 à 32 après | `9ee9d5e` |
 | Kit v3 | fait | module d'une tuile, angle et poteau de porte à bannière par famille ; props à ×0,65 ; puits, étal, charrette, maison 2×2 ; 57 maillages, 71 pièces ; [maquette](tools/probes/reports/v1-kit/b-enclosures-3-families.png) | `d98cf0c` |
 | Architecture v1.1 | fait | [sonde avant / après](tools/probes/reports/v2/architecture-report.md) : poteaux ordinaires 72,2 % → 8,4 % des pièces d'enceinte, village habillé 48 % → 96 %, camp complet 41 % → 68 %, salles à thème habillées 86,8 % → 98,3 % ; types de salle tirés au sort (`GEN_VERSION` 3) | `1d357ed` |
-| Intégration | verte | 220 tests, typage, build ; scène à 26–35 draw calls | branche `habillage/integration` |
+| Architecture v1.2 (resserrage) | fait, deux cibles manquées | [sonde avant / après](tools/probes/reports/v3/architecture-report.md) : porte moyenne 12,4 → 5,0 tuiles, enceintes fermées à 75 % ou plus 3 % → 44 %, villages avec un bâtiment 34 % → 80 %, aucun arbre dans les enceintes complètes ; `GEN_VERSION` 4 | `48d24fc` |
+| Intégration | verte | 235 tests, typage, build ; **fusionnée dans `main` le 21/12/2026**, non poussée | `main` |
 
 Ce que ces trois jalons ont changé dans le plan :
 
@@ -88,6 +89,17 @@ Suite possible sur l'habillage, par gain visuel décroissant :
 2. Bâtiments du village : une maison basse, ou une pose derrière le mur nord qui passe la règle d'ombre.
 3. Dégager le semis à l'intérieur des enceintes complètes ; aligner la colonnade des ruines.
 4. Relever le budget de maillages par carte, ou fusionner des pièces, pour retrouver tour et grande maison.
+
+**Bilan du resserrage (21/12/2026).**
+
+- **Portes** : une porte de 3 à 4 tuiles par passage du squelette ; largeur moyenne 5,0 tuiles au lieu de 12,4.
+- **Enceintes** : le rectangle est choisi pour se fermer ; une salle-carrefour prend la variante ouverte de son thème plutôt qu'une enceinte en lambeaux. Fermeture moyenne du pourtour : 70,2 % (51,2 % avant). **Cible de 75 % non atteinte** ; 59,4 % des enceintes complètes ont au plus 2 portes, pour 60 % visés. Les témoins vérifient le niveau mesuré et le disent en commentaire.
+- **Ce qui bloque la fermeture** : les bandes réservées du squelette traversent les salles et font environ 9 % des lignes ; aucun mur ne peut s'y poser.
+- **Recoins morts** : le moteur tolère, sur option, un recoin isolé de 8 emplacements au plus, hors salle, hors chemin, sans ressource ni sortie. Perte moyenne : 0,22 % des emplacements atteignables d'une carte, 1,5 % au plus. Cela assouplit l'invariant NAV-7 du § 5 pour l'architecture seulement.
+- **Village** : bâtiments adossés au côté nord ; tour ou grande maison dans 68 % des villages.
+- **Contrepartie** : les ruines et sanctuaires complets reculent (83 → 77 % et 79 → 69 %), ces salles prenant plus souvent la variante ouverte ; la génération passe de 30,9 à 35,7 ms.
+
+Reste à faire sur l'habillage, hors des jalons H6 et H7 : cours de ruine encore en lambeaux dans les carrefours, villages sans mur nord bien visible, cartes sans aucune enceinte (graine s7).
 
 ## 1. But
 
