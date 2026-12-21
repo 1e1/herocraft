@@ -1,0 +1,3237 @@
+{
+  "viewport": "1600x900",
+  "budget": {
+    "drawCalls": 60,
+    "triangles": 100000
+  },
+  "results": [
+    {
+      "done": true,
+      "seed": "s1",
+      "poses": 70,
+      "drawCalls": 33,
+      "activeTriangles": 28024,
+      "activeMeshCount": 35,
+      "meshes": [
+        {
+          "name": "__root__",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "category": "héros",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 4957,
+          "trianglesPerInstance": 5296,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "vertices": 429,
+          "trianglesPerInstance": 207,
+          "triangles": 2277,
+          "material": "kit_atlas",
+          "poseInstances": 7,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "vertices": 330,
+          "trianglesPerInstance": 188,
+          "triangles": 1880,
+          "material": "kit_atlas",
+          "poseInstances": 6,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_dgn.chest",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1204,
+          "trianglesPerInstance": 728,
+          "triangles": 728,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 241,
+          "trianglesPerInstance": 136,
+          "triangles": 408,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 607,
+          "trianglesPerInstance": 390,
+          "triangles": 390,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1486,
+          "trianglesPerInstance": 784,
+          "triangles": 784,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 477,
+          "trianglesPerInstance": 223,
+          "triangles": 669,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 568,
+          "trianglesPerInstance": 272,
+          "triangles": 816,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 1037,
+          "trianglesPerInstance": 494,
+          "triangles": 2470,
+          "material": "kit_atlas",
+          "poseInstances": 5,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.altar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 152,
+          "trianglesPerInstance": 76,
+          "triangles": 76,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.bush",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "vertices": 84,
+          "trianglesPerInstance": 32,
+          "triangles": 384,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 12
+        },
+        {
+          "name": "kit_gen.campfire",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 317,
+          "trianglesPerInstance": 157,
+          "triangles": 314,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.cart",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 396,
+          "trianglesPerInstance": 212,
+          "triangles": 212,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 134,
+          "trianglesPerInstance": 76,
+          "triangles": 456,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 6
+        },
+        {
+          "name": "kit_gen.column.full",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 128,
+          "trianglesPerInstance": 64,
+          "triangles": 64,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 220,
+          "trianglesPerInstance": 114,
+          "triangles": 456,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 172,
+          "trianglesPerInstance": 86,
+          "triangles": 172,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 264,
+          "trianglesPerInstance": 120,
+          "triangles": 360,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 432,
+          "trianglesPerInstance": 192,
+          "triangles": 1728,
+          "material": "kit_atlas",
+          "poseInstances": 9,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 402,
+          "trianglesPerInstance": 186,
+          "triangles": 372,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 120,
+          "trianglesPerInstance": 64,
+          "triangles": 128,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 26,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 182,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_gen.stall",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 264,
+          "trianglesPerInstance": 132,
+          "triangles": 132,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.stele",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 132,
+          "trianglesPerInstance": 64,
+          "triangles": 384,
+          "material": "kit_atlas",
+          "poseInstances": 6,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.totem",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 236,
+          "trianglesPerInstance": 116,
+          "triangles": 232,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 92,
+          "trianglesPerInstance": 34,
+          "triangles": 170,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "vertices": 104,
+          "trianglesPerInstance": 46,
+          "triangles": 1702,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 37
+        },
+        {
+          "name": "kit_gen.well",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 294,
+          "trianglesPerInstance": 160,
+          "triangles": 160,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "semis_objective",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 38,
+          "trianglesPerInstance": 32,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "vertices": 24,
+          "trianglesPerInstance": 8,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "category": "terrain",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 8952,
+          "trianglesPerInstance": 4476,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost_valid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "ghost_invalid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "terrain_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_fallback",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_ore_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_objective_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "pawn_base_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "hero_body_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "goldMat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "default material",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_atlas",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "knight_texture",
+          "className": "PBRMaterial"
+        }
+      ],
+      "textures": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "className": "Texture",
+          "width": 256,
+          "height": 256,
+          "baseWidth": 256,
+          "baseHeight": 256,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "http://localhost:5186/kit/atlas.png",
+          "className": "Texture",
+          "width": 2048,
+          "height": 2048,
+          "baseWidth": 2048,
+          "baseHeight": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "name": "",
+          "className": "Texture",
+          "width": 168,
+          "height": 1,
+          "baseWidth": 168,
+          "baseHeight": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "knight_texture (Base Color)",
+          "className": "Texture",
+          "width": 1024,
+          "height": 1024,
+          "baseWidth": 1024,
+          "baseHeight": 1024,
+          "mipmaps": true,
+          "isCube": false
+        }
+      ],
+      "internalTextures": [
+        {
+          "url": "data:http://localhost:5186/characters/knight.glb#image0",
+          "width": 1024,
+          "height": 1024,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "http://localhost:5186/kit/atlas.png",
+          "width": 2048,
+          "height": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "(sans url)",
+          "width": 168,
+          "height": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "url": "data:EnvironmentBRDFTexture0",
+          "width": 256,
+          "height": 256,
+          "mipmaps": false,
+          "isCube": false
+        }
+      ],
+      "terrainVertices": 8952,
+      "terrainTriangles": 4476,
+      "heroCharacterLoaded": true,
+      "kitStats": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "webgl": {
+        "version": 2,
+        "renderer": "WebKit WebGL"
+      },
+      "lights": [
+        "hemiLight",
+        "sunLight"
+      ],
+      "totalVerticesScene": 24844
+    },
+    {
+      "done": true,
+      "seed": "s3",
+      "poses": 47,
+      "drawCalls": 30,
+      "activeTriangles": 24514,
+      "activeMeshCount": 32,
+      "meshes": [
+        {
+          "name": "__root__",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "category": "héros",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 4957,
+          "trianglesPerInstance": 5296,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "vertices": 429,
+          "trianglesPerInstance": 207,
+          "triangles": 1449,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 3
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "vertices": 330,
+          "trianglesPerInstance": 188,
+          "triangles": 2444,
+          "material": "kit_atlas",
+          "poseInstances": 7,
+          "semisInstances": 6
+        },
+        {
+          "name": "kit_dgn.chest",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1204,
+          "trianglesPerInstance": 728,
+          "triangles": 728,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 241,
+          "trianglesPerInstance": 136,
+          "triangles": 136,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 477,
+          "trianglesPerInstance": 223,
+          "triangles": 223,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 568,
+          "trianglesPerInstance": 272,
+          "triangles": 544,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 1037,
+          "trianglesPerInstance": 494,
+          "triangles": 988,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.altar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 152,
+          "trianglesPerInstance": 76,
+          "triangles": 76,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.banner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 120,
+          "trianglesPerInstance": 64,
+          "triangles": 128,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.bush",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "vertices": 84,
+          "trianglesPerInstance": 32,
+          "triangles": 1184,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 37
+        },
+        {
+          "name": "kit_gen.campfire",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 317,
+          "trianglesPerInstance": 157,
+          "triangles": 314,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.cart",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 396,
+          "trianglesPerInstance": 212,
+          "triangles": 212,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 134,
+          "trianglesPerInstance": 76,
+          "triangles": 380,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_gen.column.full",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 128,
+          "trianglesPerInstance": 64,
+          "triangles": 576,
+          "material": "kit_atlas",
+          "poseInstances": 6,
+          "semisInstances": 3
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 172,
+          "trianglesPerInstance": 86,
+          "triangles": 86,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.house.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 282,
+          "trianglesPerInstance": 140,
+          "triangles": 140,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 78,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 2
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 130,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 2
+        },
+        {
+          "name": "kit_gen.stall",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 264,
+          "trianglesPerInstance": 132,
+          "triangles": 132,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.stele",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 132,
+          "trianglesPerInstance": 64,
+          "triangles": 256,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tower",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 224,
+          "trianglesPerInstance": 118,
+          "triangles": 118,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 25,
+          "vertices": 92,
+          "trianglesPerInstance": 34,
+          "triangles": 850,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 25
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 19,
+          "vertices": 104,
+          "trianglesPerInstance": 46,
+          "triangles": 874,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 19
+        },
+        {
+          "name": "kit_gen.well",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 294,
+          "trianglesPerInstance": 160,
+          "triangles": 160,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_hlw.lantern.standing",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 338,
+          "trianglesPerInstance": 264,
+          "triangles": 792,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 385,
+          "trianglesPerInstance": 260,
+          "triangles": 1560,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 6
+        },
+        {
+          "name": "semis_objective",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 38,
+          "trianglesPerInstance": 32,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 24,
+          "trianglesPerInstance": 8,
+          "triangles": 64,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "category": "terrain",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 9128,
+          "trianglesPerInstance": 4564,
+          "triangles": 4564,
+          "material": "terrain_mat"
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost_valid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "ghost_invalid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "terrain_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_fallback",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_ore_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_objective_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "pawn_base_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "hero_body_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "goldMat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "default material",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_atlas",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "knight_texture",
+          "className": "PBRMaterial"
+        }
+      ],
+      "textures": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "className": "Texture",
+          "width": 256,
+          "height": 256,
+          "baseWidth": 256,
+          "baseHeight": 256,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "http://localhost:5186/kit/atlas.png",
+          "className": "Texture",
+          "width": 2048,
+          "height": 2048,
+          "baseWidth": 2048,
+          "baseHeight": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "name": "",
+          "className": "Texture",
+          "width": 168,
+          "height": 1,
+          "baseWidth": 168,
+          "baseHeight": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "knight_texture (Base Color)",
+          "className": "Texture",
+          "width": 1024,
+          "height": 1024,
+          "baseWidth": 1024,
+          "baseHeight": 1024,
+          "mipmaps": true,
+          "isCube": false
+        }
+      ],
+      "internalTextures": [
+        {
+          "url": "data:http://localhost:5186/characters/knight.glb#image0",
+          "width": 1024,
+          "height": 1024,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "http://localhost:5186/kit/atlas.png",
+          "width": 2048,
+          "height": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "(sans url)",
+          "width": 168,
+          "height": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "url": "data:EnvironmentBRDFTexture0",
+          "width": 256,
+          "height": 256,
+          "mipmaps": false,
+          "isCube": false
+        }
+      ],
+      "terrainVertices": 9128,
+      "terrainTriangles": 4564,
+      "heroCharacterLoaded": true,
+      "kitStats": {
+        "sources": 26,
+        "instances": 47,
+        "looseInstances": 107,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 14558
+      },
+      "webgl": {
+        "version": 2,
+        "renderer": "WebKit WebGL"
+      },
+      "lights": [
+        "hemiLight",
+        "sunLight"
+      ],
+      "totalVerticesScene": 22602
+    },
+    {
+      "done": true,
+      "seed": "s7",
+      "poses": 44,
+      "drawCalls": 25,
+      "activeTriangles": 24530,
+      "activeMeshCount": 27,
+      "meshes": [
+        {
+          "name": "__root__",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "category": "héros",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 4957,
+          "trianglesPerInstance": 5296,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "vertices": 429,
+          "trianglesPerInstance": 207,
+          "triangles": 2484,
+          "material": "kit_atlas",
+          "poseInstances": 8,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 330,
+          "trianglesPerInstance": 188,
+          "triangles": 1504,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_dgn.chest",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1204,
+          "trianglesPerInstance": 728,
+          "triangles": 728,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.altar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 152,
+          "trianglesPerInstance": 76,
+          "triangles": 76,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.banner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 120,
+          "trianglesPerInstance": 64,
+          "triangles": 128,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.bush",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 21,
+          "vertices": 84,
+          "trianglesPerInstance": 32,
+          "triangles": 672,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 21
+        },
+        {
+          "name": "kit_gen.campfire",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 317,
+          "trianglesPerInstance": 157,
+          "triangles": 314,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.cart",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 396,
+          "trianglesPerInstance": 212,
+          "triangles": 212,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 134,
+          "trianglesPerInstance": 76,
+          "triangles": 684,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_gen.column.full",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 128,
+          "trianglesPerInstance": 64,
+          "triangles": 128,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 1
+        },
+        {
+          "name": "kit_gen.house.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 282,
+          "trianglesPerInstance": 140,
+          "triangles": 140,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 78,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 1
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 234,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_gen.stall",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 264,
+          "trianglesPerInstance": 132,
+          "triangles": 132,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.stele",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "vertices": 132,
+          "trianglesPerInstance": 64,
+          "triangles": 448,
+          "material": "kit_atlas",
+          "poseInstances": 7,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tent",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 108,
+          "trianglesPerInstance": 52,
+          "triangles": 52,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 31,
+          "vertices": 92,
+          "trianglesPerInstance": 34,
+          "triangles": 1054,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 31
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 25,
+          "vertices": 104,
+          "trianglesPerInstance": 46,
+          "triangles": 1150,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 25
+        },
+        {
+          "name": "kit_hlw.gravestone",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 334,
+          "trianglesPerInstance": 271,
+          "triangles": 542,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_hlw.lantern.standing",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 338,
+          "trianglesPerInstance": 264,
+          "triangles": 792,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "vertices": 385,
+          "trianglesPerInstance": 260,
+          "triangles": 3120,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 12
+        },
+        {
+          "name": "semis_objective",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 38,
+          "trianglesPerInstance": 32,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "vertices": 24,
+          "trianglesPerInstance": 8,
+          "triangles": 56,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "category": "terrain",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 8948,
+          "trianglesPerInstance": 4474,
+          "triangles": 4474,
+          "material": "terrain_mat"
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost_valid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "ghost_invalid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "terrain_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_fallback",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_ore_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_objective_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "pawn_base_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "hero_body_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "goldMat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "default material",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_atlas",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "knight_texture",
+          "className": "PBRMaterial"
+        }
+      ],
+      "textures": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "className": "Texture",
+          "width": 256,
+          "height": 256,
+          "baseWidth": 256,
+          "baseHeight": 256,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "http://localhost:5186/kit/atlas.png",
+          "className": "Texture",
+          "width": 2048,
+          "height": 2048,
+          "baseWidth": 2048,
+          "baseHeight": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "name": "",
+          "className": "Texture",
+          "width": 168,
+          "height": 1,
+          "baseWidth": 168,
+          "baseHeight": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "knight_texture (Base Color)",
+          "className": "Texture",
+          "width": 1024,
+          "height": 1024,
+          "baseWidth": 1024,
+          "baseHeight": 1024,
+          "mipmaps": true,
+          "isCube": false
+        }
+      ],
+      "internalTextures": [
+        {
+          "url": "data:http://localhost:5186/characters/knight.glb#image0",
+          "width": 1024,
+          "height": 1024,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "http://localhost:5186/kit/atlas.png",
+          "width": 2048,
+          "height": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "(sans url)",
+          "width": 168,
+          "height": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "url": "data:EnvironmentBRDFTexture0",
+          "width": 256,
+          "height": 256,
+          "mipmaps": false,
+          "isCube": false
+        }
+      ],
+      "terrainVertices": 8948,
+      "terrainTriangles": 4474,
+      "heroCharacterLoaded": true,
+      "kitStats": {
+        "sources": 21,
+        "instances": 44,
+        "looseInstances": 110,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 14672
+      },
+      "webgl": {
+        "version": 2,
+        "renderer": "WebKit WebGL"
+      },
+      "lights": [
+        "hemiLight",
+        "sunLight"
+      ],
+      "totalVerticesScene": 19851
+    },
+    {
+      "done": true,
+      "seed": "s10",
+      "poses": 59,
+      "drawCalls": 32,
+      "activeTriangles": 35919,
+      "activeMeshCount": 34,
+      "meshes": [
+        {
+          "name": "__root__",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "category": "héros",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 4957,
+          "trianglesPerInstance": 5296,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 429,
+          "trianglesPerInstance": 207,
+          "triangles": 1863,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 330,
+          "trianglesPerInstance": 188,
+          "triangles": 1504,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_dgn.chest",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1204,
+          "trianglesPerInstance": 728,
+          "triangles": 728,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 241,
+          "trianglesPerInstance": 136,
+          "triangles": 816,
+          "material": "kit_atlas",
+          "poseInstances": 6,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 607,
+          "trianglesPerInstance": 390,
+          "triangles": 390,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 1486,
+          "trianglesPerInstance": 784,
+          "triangles": 2352,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 477,
+          "trianglesPerInstance": 223,
+          "triangles": 669,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 568,
+          "trianglesPerInstance": 272,
+          "triangles": 1360,
+          "material": "kit_atlas",
+          "poseInstances": 5,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1037,
+          "trianglesPerInstance": 494,
+          "triangles": 494,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.altar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 152,
+          "trianglesPerInstance": 76,
+          "triangles": 76,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.banner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 120,
+          "trianglesPerInstance": 64,
+          "triangles": 64,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.bush",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 32,
+          "vertices": 84,
+          "trianglesPerInstance": 32,
+          "triangles": 1024,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 32
+        },
+        {
+          "name": "kit_gen.campfire",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 317,
+          "trianglesPerInstance": 157,
+          "triangles": 314,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.cart",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 396,
+          "trianglesPerInstance": 212,
+          "triangles": 212,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 134,
+          "trianglesPerInstance": 76,
+          "triangles": 608,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_gen.column.full",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 128,
+          "trianglesPerInstance": 64,
+          "triangles": 320,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_gen.house.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 282,
+          "trianglesPerInstance": 140,
+          "triangles": 280,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.house.3",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 306,
+          "trianglesPerInstance": 152,
+          "triangles": 152,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 130,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 3
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 156,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 3
+        },
+        {
+          "name": "kit_gen.stall",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 264,
+          "trianglesPerInstance": 132,
+          "triangles": 132,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.stele",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 132,
+          "trianglesPerInstance": 64,
+          "triangles": 512,
+          "material": "kit_atlas",
+          "poseInstances": 8,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tent",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 108,
+          "trianglesPerInstance": 52,
+          "triangles": 52,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 27,
+          "vertices": 92,
+          "trianglesPerInstance": 34,
+          "triangles": 918,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 27
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 20,
+          "vertices": 104,
+          "trianglesPerInstance": 46,
+          "triangles": 920,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 20
+        },
+        {
+          "name": "kit_hlw.gravestone",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 334,
+          "trianglesPerInstance": 271,
+          "triangles": 271,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_hlw.lantern.standing",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 338,
+          "trianglesPerInstance": 264,
+          "triangles": 792,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 35,
+          "vertices": 385,
+          "trianglesPerInstance": 260,
+          "triangles": 9100,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 35
+        },
+        {
+          "name": "semis_objective",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 38,
+          "trianglesPerInstance": 32,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 24,
+          "trianglesPerInstance": 8,
+          "triangles": 32,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "category": "terrain",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 8700,
+          "trianglesPerInstance": 4350,
+          "triangles": 4350,
+          "material": "terrain_mat"
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost_valid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "ghost_invalid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "terrain_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_fallback",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_ore_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_objective_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "pawn_base_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "hero_body_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "goldMat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "default material",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_atlas",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "knight_texture",
+          "className": "PBRMaterial"
+        }
+      ],
+      "textures": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "className": "Texture",
+          "width": 256,
+          "height": 256,
+          "baseWidth": 256,
+          "baseHeight": 256,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "",
+          "className": "Texture",
+          "width": 168,
+          "height": 1,
+          "baseWidth": 168,
+          "baseHeight": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "http://localhost:5186/kit/atlas.png",
+          "className": "Texture",
+          "width": 2048,
+          "height": 2048,
+          "baseWidth": 2048,
+          "baseHeight": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "name": "knight_texture (Base Color)",
+          "className": "Texture",
+          "width": 1024,
+          "height": 1024,
+          "baseWidth": 1024,
+          "baseHeight": 1024,
+          "mipmaps": true,
+          "isCube": false
+        }
+      ],
+      "internalTextures": [
+        {
+          "url": "data:http://localhost:5186/characters/knight.glb#image0",
+          "width": 1024,
+          "height": 1024,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "(sans url)",
+          "width": 168,
+          "height": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "url": "http://localhost:5186/kit/atlas.png",
+          "width": 2048,
+          "height": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "data:EnvironmentBRDFTexture0",
+          "width": 256,
+          "height": 256,
+          "mipmaps": false,
+          "isCube": false
+        }
+      ],
+      "terrainVertices": 8700,
+      "terrainTriangles": 4350,
+      "heroCharacterLoaded": true,
+      "kitStats": {
+        "sources": 28,
+        "instances": 59,
+        "looseInstances": 138,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 26209
+      },
+      "webgl": {
+        "version": 2,
+        "renderer": "WebKit WebGL"
+      },
+      "lights": [
+        "hemiLight",
+        "sunLight"
+      ],
+      "totalVerticesScene": 24325
+    },
+    {
+      "done": true,
+      "seed": "s21",
+      "poses": 74,
+      "drawCalls": 33,
+      "activeTriangles": 29535,
+      "activeMeshCount": 35,
+      "meshes": [
+        {
+          "name": "__root__",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "category": "héros",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 4957,
+          "trianglesPerInstance": 5296,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 429,
+          "trianglesPerInstance": 207,
+          "triangles": 1656,
+          "material": "kit_atlas",
+          "poseInstances": 5,
+          "semisInstances": 3
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 15,
+          "vertices": 330,
+          "trianglesPerInstance": 188,
+          "triangles": 2820,
+          "material": "kit_atlas",
+          "poseInstances": 10,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_dgn.chest",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1204,
+          "trianglesPerInstance": 728,
+          "triangles": 728,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 241,
+          "trianglesPerInstance": 136,
+          "triangles": 544,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 1486,
+          "trianglesPerInstance": 784,
+          "triangles": 2352,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 477,
+          "trianglesPerInstance": 223,
+          "triangles": 669,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 568,
+          "trianglesPerInstance": 272,
+          "triangles": 1632,
+          "material": "kit_atlas",
+          "poseInstances": 6,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 1037,
+          "trianglesPerInstance": 494,
+          "triangles": 1482,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.altar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 152,
+          "trianglesPerInstance": 76,
+          "triangles": 76,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.bush",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 15,
+          "vertices": 84,
+          "trianglesPerInstance": 32,
+          "triangles": 480,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 15
+        },
+        {
+          "name": "kit_gen.campfire",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 317,
+          "trianglesPerInstance": 157,
+          "triangles": 314,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.cart",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 396,
+          "trianglesPerInstance": 212,
+          "triangles": 212,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "vertices": 134,
+          "trianglesPerInstance": 76,
+          "triangles": 760,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 7
+        },
+        {
+          "name": "kit_gen.column.full",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 128,
+          "trianglesPerInstance": 64,
+          "triangles": 64,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 220,
+          "trianglesPerInstance": 114,
+          "triangles": 228,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 172,
+          "trianglesPerInstance": 86,
+          "triangles": 172,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 264,
+          "trianglesPerInstance": 120,
+          "triangles": 480,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "vertices": 432,
+          "trianglesPerInstance": 192,
+          "triangles": 1920,
+          "material": "kit_atlas",
+          "poseInstances": 10,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 402,
+          "trianglesPerInstance": 186,
+          "triangles": 372,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 26,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 260,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 9
+        },
+        {
+          "name": "kit_gen.stall",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 264,
+          "trianglesPerInstance": 132,
+          "triangles": 132,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.stele",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 132,
+          "trianglesPerInstance": 64,
+          "triangles": 256,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tent",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 108,
+          "trianglesPerInstance": 52,
+          "triangles": 52,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tent.large",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 222,
+          "trianglesPerInstance": 108,
+          "triangles": 108,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.totem",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 236,
+          "trianglesPerInstance": 116,
+          "triangles": 116,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tower",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 224,
+          "trianglesPerInstance": 118,
+          "triangles": 118,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 15,
+          "vertices": 92,
+          "trianglesPerInstance": 34,
+          "triangles": 510,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 15
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 27,
+          "vertices": 104,
+          "trianglesPerInstance": 46,
+          "triangles": 1242,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 27
+        },
+        {
+          "name": "semis_objective",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 38,
+          "trianglesPerInstance": 32,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "vertices": 24,
+          "trianglesPerInstance": 8,
+          "triangles": 56,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "category": "terrain",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 8740,
+          "trianglesPerInstance": 4370,
+          "triangles": 4370,
+          "material": "terrain_mat"
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost_valid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "ghost_invalid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "terrain_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_fallback",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_ore_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_objective_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "pawn_base_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "hero_body_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "goldMat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "default material",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_atlas",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "knight_texture",
+          "className": "PBRMaterial"
+        }
+      ],
+      "textures": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "className": "Texture",
+          "width": 256,
+          "height": 256,
+          "baseWidth": 256,
+          "baseHeight": 256,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "",
+          "className": "Texture",
+          "width": 168,
+          "height": 1,
+          "baseWidth": 168,
+          "baseHeight": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "http://localhost:5186/kit/atlas.png",
+          "className": "Texture",
+          "width": 2048,
+          "height": 2048,
+          "baseWidth": 2048,
+          "baseHeight": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "name": "knight_texture (Base Color)",
+          "className": "Texture",
+          "width": 1024,
+          "height": 1024,
+          "baseWidth": 1024,
+          "baseHeight": 1024,
+          "mipmaps": true,
+          "isCube": false
+        }
+      ],
+      "internalTextures": [
+        {
+          "url": "data:http://localhost:5186/characters/knight.glb#image0",
+          "width": 1024,
+          "height": 1024,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "(sans url)",
+          "width": 168,
+          "height": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "url": "http://localhost:5186/kit/atlas.png",
+          "width": 2048,
+          "height": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "data:EnvironmentBRDFTexture0",
+          "width": 256,
+          "height": 256,
+          "mipmaps": false,
+          "isCube": false
+        }
+      ],
+      "terrainVertices": 8740,
+      "terrainTriangles": 4370,
+      "heroCharacterLoaded": true,
+      "kitStats": {
+        "sources": 29,
+        "instances": 74,
+        "looseInstances": 81,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 19781
+      },
+      "webgl": {
+        "version": 2,
+        "renderer": "WebKit WebGL"
+      },
+      "lights": [
+        "hemiLight",
+        "sunLight"
+      ],
+      "totalVerticesScene": 24165
+    },
+    {
+      "done": true,
+      "seed": "s42",
+      "poses": 65,
+      "drawCalls": 34,
+      "activeTriangles": 28899,
+      "activeMeshCount": 36,
+      "meshes": [
+        {
+          "name": "__root__",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "category": "héros",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "vertices": 0,
+          "trianglesPerInstance": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "category": "héros",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 4957,
+          "trianglesPerInstance": 5296,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "vertices": 429,
+          "trianglesPerInstance": 207,
+          "triangles": 2691,
+          "material": "kit_atlas",
+          "poseInstances": 7,
+          "semisInstances": 6
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 330,
+          "trianglesPerInstance": 188,
+          "triangles": 1692,
+          "material": "kit_atlas",
+          "poseInstances": 5,
+          "semisInstances": 4
+        },
+        {
+          "name": "kit_dgn.chest",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1204,
+          "trianglesPerInstance": 728,
+          "triangles": 728,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 241,
+          "trianglesPerInstance": 136,
+          "triangles": 408,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 607,
+          "trianglesPerInstance": 390,
+          "triangles": 390,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 1486,
+          "trianglesPerInstance": 784,
+          "triangles": 3136,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 477,
+          "trianglesPerInstance": 223,
+          "triangles": 223,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 568,
+          "trianglesPerInstance": 272,
+          "triangles": 272,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 1037,
+          "trianglesPerInstance": 494,
+          "triangles": 494,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.bush",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 28,
+          "vertices": 84,
+          "trianglesPerInstance": 32,
+          "triangles": 896,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 28
+        },
+        {
+          "name": "kit_gen.campfire",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 317,
+          "trianglesPerInstance": 157,
+          "triangles": 157,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.cart",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 396,
+          "trianglesPerInstance": 212,
+          "triangles": 424,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "vertices": 134,
+          "trianglesPerInstance": 76,
+          "triangles": 988,
+          "material": "kit_atlas",
+          "poseInstances": 5,
+          "semisInstances": 8
+        },
+        {
+          "name": "kit_gen.column.full",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 128,
+          "trianglesPerInstance": 64,
+          "triangles": 64,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 220,
+          "trianglesPerInstance": 114,
+          "triangles": 228,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 172,
+          "trianglesPerInstance": 86,
+          "triangles": 86,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.house.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 282,
+          "trianglesPerInstance": 140,
+          "triangles": 280,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "vertices": 264,
+          "trianglesPerInstance": 120,
+          "triangles": 720,
+          "material": "kit_atlas",
+          "poseInstances": 6,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "vertices": 432,
+          "trianglesPerInstance": 192,
+          "triangles": 768,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 402,
+          "trianglesPerInstance": 186,
+          "triangles": 558,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "vertices": 120,
+          "trianglesPerInstance": 64,
+          "triangles": 128,
+          "material": "kit_atlas",
+          "poseInstances": 2,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 26,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "category": "kit : habillage + semis",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "vertices": 70,
+          "trianglesPerInstance": 26,
+          "triangles": 234,
+          "material": "kit_atlas",
+          "poseInstances": 4,
+          "semisInstances": 5
+        },
+        {
+          "name": "kit_gen.stele",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "vertices": 132,
+          "trianglesPerInstance": 64,
+          "triangles": 192,
+          "material": "kit_atlas",
+          "poseInstances": 3,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tent.large",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 222,
+          "trianglesPerInstance": 108,
+          "triangles": 108,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.totem",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 236,
+          "trianglesPerInstance": 116,
+          "triangles": 116,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tower",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 224,
+          "trianglesPerInstance": 118,
+          "triangles": 118,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 26,
+          "vertices": 92,
+          "trianglesPerInstance": 34,
+          "triangles": 884,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 26
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "category": "kit : semis seul",
+          "subMeshes": 1,
+          "thinInstances": 42,
+          "vertices": 104,
+          "trianglesPerInstance": 46,
+          "triangles": 1932,
+          "material": "kit_atlas",
+          "poseInstances": 0,
+          "semisInstances": 42
+        },
+        {
+          "name": "kit_hlw.shrine",
+          "category": "kit : habillage seul",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 176,
+          "trianglesPerInstance": 94,
+          "triangles": 94,
+          "material": "kit_atlas",
+          "poseInstances": 1,
+          "semisInstances": 0
+        },
+        {
+          "name": "semis_objective",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "vertices": 38,
+          "trianglesPerInstance": 32,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "category": "gabarits procéduraux",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "vertices": 24,
+          "trianglesPerInstance": 8,
+          "triangles": 64,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "category": "terrain",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "vertices": 8944,
+          "trianglesPerInstance": 4472,
+          "triangles": 4472,
+          "material": "terrain_mat"
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost_valid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "ghost_invalid_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "terrain_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_fallback",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_ore_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "semis_objective_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "pawn_base_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "hero_body_mat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "goldMat",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "default material",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "kit_atlas",
+          "className": "StandardMaterial"
+        },
+        {
+          "name": "knight_texture",
+          "className": "PBRMaterial"
+        }
+      ],
+      "textures": [
+        {
+          "name": "data:EnvironmentBRDFTexture0",
+          "className": "Texture",
+          "width": 256,
+          "height": 256,
+          "baseWidth": 256,
+          "baseHeight": 256,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "http://localhost:5186/kit/atlas.png",
+          "className": "Texture",
+          "width": 2048,
+          "height": 2048,
+          "baseWidth": 2048,
+          "baseHeight": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "name": "",
+          "className": "Texture",
+          "width": 168,
+          "height": 1,
+          "baseWidth": 168,
+          "baseHeight": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "name": "knight_texture (Base Color)",
+          "className": "Texture",
+          "width": 1024,
+          "height": 1024,
+          "baseWidth": 1024,
+          "baseHeight": 1024,
+          "mipmaps": true,
+          "isCube": false
+        }
+      ],
+      "internalTextures": [
+        {
+          "url": "data:http://localhost:5186/characters/knight.glb#image0",
+          "width": 1024,
+          "height": 1024,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "http://localhost:5186/kit/atlas.png",
+          "width": 2048,
+          "height": 2048,
+          "mipmaps": true,
+          "isCube": false
+        },
+        {
+          "url": "(sans url)",
+          "width": 168,
+          "height": 1,
+          "mipmaps": false,
+          "isCube": false
+        },
+        {
+          "url": "data:EnvironmentBRDFTexture0",
+          "width": 256,
+          "height": 256,
+          "mipmaps": false,
+          "isCube": false
+        }
+      ],
+      "terrainVertices": 8944,
+      "terrainTriangles": 4472,
+      "heroCharacterLoaded": true,
+      "kitStats": {
+        "sources": 30,
+        "instances": 65,
+        "looseInstances": 119,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 19035
+      },
+      "webgl": {
+        "version": 2,
+        "renderer": "WebKit WebGL"
+      },
+      "lights": [
+        "hemiLight",
+        "sunLight"
+      ],
+      "totalVerticesScene": 25030
+    }
+  ]
+}
