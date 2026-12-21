@@ -16,7 +16,7 @@ import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
 import { DressingGuard } from '../dressing/guard';
 import { DressingSession } from '../dressing/session';
 import { KIT_PIECES } from '../dressing/kit';
-import { dressArchitecture, stripOldProps } from '../dressing/architecture';
+import { POCKET_TOLERANCE, dressArchitecture, stripForDressing } from '../dressing/architecture';
 import { DEFAULT_SURFACE_OPTIONS } from '../terrain/surface';
 import { 
   GEN_VERSION,
@@ -125,7 +125,8 @@ export class MapGenerator {
 
     /**
      * Étapes 9 à 15 sur des copies des couches que la garde peut tailler. `strip` : salles dont les
-     * anciens props thématiques sont retirés AVANT la marchabilité (le kit les remplace) ; null = aucune.
+     * anciens props thématiques sont retirés AVANT la marchabilité (le kit les remplace), ainsi que, v1.2, le
+     * semis de nature de l'intérieur des salles à enceinte complète ; null = aucune.
      */
     const build = (strip: ReadonlySet<number> | null) => {
       const props = props0.map(row => row.slice());
@@ -134,7 +135,7 @@ export class MapGenerator {
       const shallowWaterMap = shallowWaterMap0.map(row => row.slice());
       const cliffMap = cliffMap0.map(row => row.slice());
       const lithology = lithology0.map(row => row.slice());
-      const stripped = strip ? stripOldProps(props, topology.rooms, strip) : new Map<number, number>();
+      const stripped = strip ? stripForDressing(props, topology.rooms, strip, `${seed}:${chunkX},${chunkY}`) : new Map<number, number>();
 
       // 9. Franchissabilité & Clearance
       // La lave et l'eau profonde bloquent le passage
@@ -356,7 +357,8 @@ export class MapGenerator {
 
     // 14. [SPEC-DRS-002] Habillage : toute pose passe par une session transactionnelle, après le squelette.
     // [SPEC-DRS-003] Générateur d'architecture : une transaction de groupe par salle.
-    const dressing = new DressingSession(map, KIT_PIECES, { surface });
+    // v1.2 : le générateur d'architecture tolère les recoins morts (`pocketTolerance`).
+    const dressing = new DressingSession(map, KIT_PIECES, strip ? { surface, pocketTolerance: POCKET_TOLERANCE } : { surface });
     const result = strip
       ? dressArchitecture(map, dressing, {
         surface,
@@ -365,11 +367,12 @@ export class MapGenerator {
         oldPropRooms: topology.rooms.filter(r => !strip.has(r.id)).map(r => r.id)
       })
       : null;
+    const deadPockets = dressing.toleratedPockets.map(p => [...p]);
     dressing.close();
 
     // 15. [SPEC-DRS-002] NAV-5 : la garde ne taille plus, elle audite (liste attendue vide).
     navRepairs.afterDressing = DressingGuard.audit(map);
-    return { map, result, stripped };
+    return { map, result, stripped, deadPockets };
     };
 
     if (!architecture) {
@@ -386,12 +389,12 @@ export class MapGenerator {
     const strip = new Set(topology.rooms.map(r => r.id));
     const totals = { attempts: 0, refusals: {} as Record<string, number> };
     for (let passes = 1; ; passes++) {
-      const { map, result, stripped } = build(strip);
+      const { map, result, stripped, deadPockets } = build(strip);
       totals.attempts += result!.stats.attempts;
       for (const [k, v] of Object.entries(result!.stats.refusals)) totals.refusals[k] = (totals.refusals[k] ?? 0) + v;
       const lost = map.rooms.filter(r => r.dressing === 'bare' && !skip.has(r.id) && (stripped.get(r.id) ?? 0) > 0);
       if (lost.length === 0 || passes > map.rooms.length) {
-        map.architecture = { attempts: totals.attempts, refusals: totals.refusals, passes, durationMs: performance.now() - tDress, rooms: result!.rooms };
+        map.architecture = { attempts: totals.attempts, refusals: totals.refusals, passes, durationMs: performance.now() - tDress, rooms: result!.rooms, deadPockets };
         map.generationDurationMs = performance.now() - tStart;
         return map;
       }

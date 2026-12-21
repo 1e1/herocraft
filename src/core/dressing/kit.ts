@@ -20,8 +20,8 @@
  *   deux arêtes opposées (est et ouest), comme un module de 2.
  * - V1 — enceintes : chaque famille (pierre `wall`, palissade `palisade`, clôture `fence`) a module de 2,
  *   module de 1, angle, poteau (`post`) et poteau de porte (`post` + `gate-post` + `mast`, une seule
- *   variante). Transition : les poteaux ordinaires portent encore `gate-post` tant que le générateur
- *   d'architecture les pose au cadre des portes (voir `tools/kit/pieces.mjs`).
+ *   variante). Les poteaux ordinaires ne portent pas `gate-post` ; une ruine encadre ses ouvertures de
+ *   piliers ordinaires (architecture v1.2), les autres familles de leur poteau de porte.
  * - V1 — hauteur occultante : `PieceDef.height` est la hauteur qui masque le sol à la caméra (VIS-1),
  *   celle du corps plein. Pour une pièce `mast` (poteau de porte), un élément fin (mât, bannière,
  *   potence) dépasse au-dessus sans masquer le chemin ; sa hauteur totale n'est que dans `kit.json`

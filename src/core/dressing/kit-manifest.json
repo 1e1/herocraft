@@ -2,7 +2,7 @@
  "format": "herocraft-kit-manifest/1",
  "conventions": {
   "height": "PieceDef.height = hauteur occultante (corps plein, celle que lit la règle d’ombre VIS-1). Pièces `mast` (poteaux de porte) : un élément fin (mât, bannière, potence) dépasse au-dessus ; leur hauteur totale est dans public/kit/kit.json (pieces[id].totalHeight), pas ici.",
-  "enclosures": "Chaque famille (wall, palisade, fence) : module de 2 et de 1 (étiquette wall, sockets e/w), angle (corner, sockets n/e), poteau (post) en variantes basse et .tall ; poteau de porte (post + gate-post + mast) en une seule variante. Transition : les poteaux ordinaires portent encore gate-post tant que le générateur d’architecture les pose au cadre des portes.",
+  "enclosures": "Chaque famille (wall, palisade, fence) : module de 2 et de 1 (étiquette wall, sockets e/w), angle (corner, sockets n/e), poteau (post) en variantes basse et .tall ; poteau de porte (post + gate-post + mast) en une seule variante. Les poteaux ordinaires ne portent pas gate-post ; une ruine encadre ses ouvertures de piliers ordinaires (architecture v1.2).",
   "scale": "Props et petits objets des packs à ×0,65 des fichiers sources (pierre tombale ×0,46, gravats ×0,5) ; pièces linéaires ×0,5, variante basse plafonnée à 1,2."
  },
  "sourceMeshes": 57,

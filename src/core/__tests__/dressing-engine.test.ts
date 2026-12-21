@@ -912,3 +912,71 @@ describe('H5-M4 — réouverture d’une session et mode organique', () => {
     expect(accepted / 50).toBeGreaterThanOrEqual(15);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// v1.2 — recoins morts tolérés (option `pocketTolerance`, absente par défaut)
+// ---------------------------------------------------------------------------------------------
+
+describe('v1.2 — recoins morts tolérés (pocketTolerance)', () => {
+  /**
+   * Recoin de 3 ancres : anneau de falaise x 9..12, y 2..7, intérieur 2×4 (x 10..11, y 3..6), ouvert au
+   * nord en (10,2) et (11,2). Un mur 2×1 posé dans l'ouverture isole les ancres (10,3), (10,4), (10,5).
+   */
+  const nookMap = (mod?: (m: GeneratedMap) => void) => {
+    const m = syntheticMap();
+    for (let y = 2; y <= 7; y++) {
+      for (let x = 9; x <= 12; x++) {
+        const ring = x === 9 || x === 12 || y === 2 || y === 7;
+        if (ring && !(y === 2 && (x === 10 || x === 11))) Object.assign(m.tiles[y][x], { isCliff: true, walkable: false, buildable: false });
+      }
+    }
+    mod?.(m);
+    const cl = NavigationAnalyzer.computeClearanceField(m.tiles.map(r => r.map(t => t.walkable)));
+    for (const t of m.tiles.flat()) t.clearance = cl[t.y][t.x];
+    return m;
+  };
+  const TOL = { pocketTolerance: { maxAnchors: 8 } };
+  const shut = at(WALL, 10, 2);
+  const nook = [3, 4, 5].map(y => y * W + 10);
+
+  it('recoin de 3 ancres sans intérêt : accepté avec la tolérance (et consigné), refusé sans', () => {
+    expect(session(nookMap()).tryPlace(shut)).toEqual(refused('pocket'));
+    const s = session(nookMap(), TOL);
+    expect(s.tryPlace(shut)).toEqual(OK);
+    expect(s.toleratedPockets).toEqual([nook]);
+    // Sans tolérance, rien n'est jamais consigné.
+    const s0 = session(nookMap());
+    s0.tryPlace(at(BLOCK, 30, 20));
+    expect(s0.toleratedPockets).toEqual([]);
+  });
+
+  it('refusé même avec la tolérance : tuile de salle, tuile réservée, filon de minerai', () => {
+    expect(session(nookMap(m => { m.tiles[4][10].roomId = 99; }), TOL).tryPlace(shut)).toEqual(refused('pocket'));
+    expect(session(nookMap(m => { m.reserved[5][11] |= RESERVED.CORRIDOR_NARROW; }), TOL).tryPlace(shut)).toEqual(refused('pocket'));
+    // Filon dans le recoin (tuile bloquée par le minerai) : le recoin ne compte plus que 2 ancres, mais il a de la valeur.
+    expect(session(nookMap(m => { Object.assign(m.tiles[6][11], { prop: 'ORE_VEIN_IRON', walkable: false, buildable: false }); }), TOL).tryPlace(shut))
+      .toEqual(refused('pocket'));
+    // Coffre posé du kit contre le recoin : refusé aussi.
+    const chest: PieceDef = { ...BLOCK, id: 'test.chest', tags: ['treasure'] };
+    const m = nookMap();
+    const s = new DressingSession(m, [...TEST_CATALOGUE, chest], TOL);
+    expect(s.tryPlace(at(chest, 10, 6))).toEqual(OK);
+    expect(s.tryPlace(shut)).toEqual(refused('pocket'));
+  });
+
+  it('recoin trop grand : refusé ; le réduit de 9 ancres passe avec maxAnchors 9', () => {
+    expect(session(syntheticMap(), TOL).tryPlace(at(WALL, 44, 21))).toEqual(refused('pocket'));
+    const s = session(syntheticMap(), { pocketTolerance: { maxAnchors: 9 } });
+    expect(s.tryPlace(at(WALL, 44, 21))).toEqual(OK);
+    expect(s.toleratedPockets.map(p => p.length)).toEqual([9]);
+  });
+
+  it('rollback retire les recoins consignés par le groupe', () => {
+    const s = session(nookMap(), TOL);
+    s.begin();
+    expect(s.tryPlace(shut)).toEqual(OK);
+    expect(s.toleratedPockets.length).toBe(1);
+    s.rollback();
+    expect(s.toleratedPockets.length).toBe(0);
+  });
+});

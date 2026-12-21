@@ -222,7 +222,7 @@ describe('A4 — squelette protégé [SPEC-NAV-005]', () => {
 
 describe('A5/A6 — version et déterminisme', () => {
   it('porte la version du générateur', () => {
-    expect(GEN_VERSION).toBe(3);
+    expect(GEN_VERSION).toBe(4);
     expect(maps()[0].map.genVersion).toBe(GEN_VERSION);
   });
 

@@ -17,12 +17,12 @@ import type { FunctionalRoom, GeneratedMap, PropType, RoomDressingLevel } from '
 import { footprintCells, haloCells, rotatedSize, FootprintCell } from '../geometry';
 import { shadowTiles } from '../occlusion';
 import { KIT_MAX_SOURCE_MESHES, kitSourceMeshOf, requireKitPiece } from '../kit';
-import { legacyBudget, legacyPropPieces } from '../legacy-props';
+import { legacyBudget, legacyPropPieces, semisAllowance } from '../legacy-props';
 import { OCCLUSION_PROTECTED, type DressingSession } from '../session';
 import type { PieceDef, Placement, Rot } from '../types';
-import { EnclosureKind, OLD_THEMED_PROPS, Rect, gateChecks, isAnchorPiece, isBlockingProp, isWallPiece } from './audit';
+import { EnclosureKind, NATURE_PROPS, OLD_THEMED_PROPS, RECT_SHIFT, Rect, chooseRect, gateChecks, isAnchorPiece, isBlockingProp, isWallPiece } from './audit';
 import { PlaceStats, RoomContext } from './context';
-import { EnclosureBuilder, FAMILIES, sideMask } from './enclosure';
+import { EnclosureBuilder, EnclosurePlan, FAMILIES, sideMask } from './enclosure';
 import { AmbientSpec, ClusterSpec, StageSpec, THEMES, Variant, themeOf } from './themes';
 
 export { THEMES, themeOf, themePieces, variantPieces } from './themes';
@@ -50,13 +50,36 @@ export interface ArchitectureResult {
   rooms: { id: number; theme: string; variant: string; enclosure: EnclosureKind; level: RoomDressingLevel; failures: string[] }[];
 }
 
+/** v1.2 — recoins morts tolérés par le moteur pendant l'habillage d'architecture (taille maximale en ancres 2×2). */
+export const POCKET_TOLERANCE = Object.freeze({ maxAnchors: 8 });
+
 /**
- * Retire des cellules des salles listées les anciens props thématiques de `props.ts` (le kit les
- * remplace). À appeler AVANT tout calcul qui dépend des props (marchabilité, spawn, squelette).
- * Renvoie, par salle, le nombre de props retirés.
+ * v1.2 — part minimale du pourtour du meilleur rectangle qui peut être fermé (murable ou terrain) pour qu'une
+ * variante à enceinte complète soit tentée ; en dessous, la salle-carrefour prend la variante ouverte du thème.
  */
-export function stripOldProps(props: (PropType | null)[][], rooms: readonly FunctionalRoom[], roomIds: ReadonlySet<number>): Map<number, number> {
+export const CLOSABLE_MIN = 0.8;
+/** Variante ouverte de chaque variante à enceinte complète. */
+const OPEN_VARIANT: Record<string, string> = { 'camp.fort': 'camp.open', 'sanctuary.closed': 'sanctuary.circle' };
+
+/** Variante tirée par la sous-graine `variant` de la salle (préfixe : graine de la carte et chunk). */
+export function drawVariant(seedPrefix: string, room: Pick<FunctionalRoom, 'id' | 'poi'>): Variant {
+  const theme = THEMES[themeOf(room.poi)];
+  return theme.variants[new PRNG(`${seedPrefix}:room${room.id}:variant`).rangeInt(0, theme.variants.length - 1)];
+}
+
+/**
+ * Retire, AVANT tout calcul qui dépend des props (marchabilité, spawn, squelette), dans les salles listées :
+ * les anciens props thématiques de `props.ts` (le kit les remplace) sur les cellules de la salle ; v1.2, pour une
+ * salle dont la variante tirée a une enceinte complète, le semis de nature (arbres, rochers, fleurs) de tout
+ * l'intérieur possible de son rectangle (boîte englobante ± `RECT_SHIFT`), hors cellules d'une autre salle.
+ * Renvoie, par salle, le nombre de props retirés (une salle restée nue les retrouve à la passe suivante).
+ */
+export function stripForDressing(props: (PropType | null)[][], rooms: readonly FunctionalRoom[], roomIds: ReadonlySet<number>, seedPrefix: string): Map<number, number> {
   const removed = new Map<number, number>();
+  const H = props.length;
+  const W = props[0].length;
+  const owner = new Map<number, number>();
+  for (const r of rooms) for (const c of r.cells) owner.set(c.y * W + c.x, r.id);
   for (const room of rooms) {
     if (!roomIds.has(room.id)) continue;
     let n = 0;
@@ -64,15 +87,38 @@ export function stripOldProps(props: (PropType | null)[][], rooms: readonly Func
       const p = props[c.y][c.x];
       if (p !== null && OLD_THEMED_PROPS.includes(p)) { props[c.y][c.x] = null; n++; }
     }
+    if (drawVariant(seedPrefix, room).enclosure?.kind === 'complete') {
+      const xs = room.cells.map(c => c.x);
+      const ys = room.cells.map(c => c.y);
+      for (let y = Math.max(0, Math.min(...ys) - RECT_SHIFT); y <= Math.min(H - 1, Math.max(...ys) + RECT_SHIFT); y++) {
+        for (let x = Math.max(0, Math.min(...xs) - RECT_SHIFT); x <= Math.min(W - 1, Math.max(...xs) + RECT_SHIFT); x++) {
+          const o = owner.get(y * W + x);
+          const p = props[y][x];
+          if ((o === undefined || o === room.id) && p !== null && NATURE_PROPS.includes(p)) { props[y][x] = null; n++; }
+        }
+      }
+    }
     removed.set(room.id, n);
   }
   return removed;
 }
 
-/** Variante de gabarit d'une salle (sous-graine `variant`). */
-export function variantOf(ctx: Pick<RoomContext, 'rng' | 'room'>): Variant {
-  const theme = THEMES[themeOf(ctx.room.poi)];
-  return theme.variants[ctx.rng('variant').rangeInt(0, theme.variants.length - 1)];
+/**
+ * v1.2 — variante retenue : la variante tirée, sauf une variante à enceinte complète dont aucun rectangle ne se
+ * ferme assez (`CLOSABLE_MIN`) : la salle-carrefour prend alors délibérément la variante ouverte du thème.
+ */
+export function settleVariant(map: GeneratedMap, room: FunctionalRoom, drawn: Variant): Variant {
+  const open = OPEN_VARIANT[drawn.id];
+  if (!open) return drawn;
+  const c = chooseRect(map, room);
+  if ((c.wallable + c.terrain) / c.perimeter >= CLOSABLE_MIN) return drawn;
+  return THEMES[themeOf(room.poi)].variants.find(v => v.id === open)!;
+}
+
+/** Pièces qu'une variante demande en priorité (ancres, enceinte, dépendances, premier prop) : budget v1.2. */
+function wantedPieces(v: Variant): string[] {
+  return [...v.anchors, ...(v.enclosure ? Object.values(v.enclosure.family) : []), ...v.deps.flatMap(d => d.pieces),
+    ...(v.clusters ? [v.clusters.pieces[0]] : [])];
 }
 
 /**
@@ -148,9 +194,13 @@ export function dressArchitecture(map: GeneratedMap, session: DressingSession, o
     }
     c.doorTiles = doorTiles;
   }
-  const variants = new Map(ordered.map(r => [r.id, variantOf(contexts.get(r.id)!)]));
+  const variants = new Map(ordered.map(r => [r.id, settleVariant(map, r, drawVariant(opts.seed, r))]));
   const kinds = new Map<number, EnclosureKind>(ordered.map(r => [r.id, variants.get(r.id)!.enclosure?.kind ?? 'none']));
-  const budget = new MeshBudget(map, ordered.filter(r => !kept.has(r.id)).map(r => variants.get(r.id)!));
+  const active = ordered.filter(r => !kept.has(r.id)).map(r => variants.get(r.id)!);
+  // v1.2 : priorité à l'architecture — le semis perd des variantes si semis + architecture dépasseraient le plafond.
+  const semis = semisAllowance(map, new Set(active.flatMap(wantedPieces)));
+  if (semis) map.semisPieces = semis;
+  const budget = new MeshBudget(map, active);
 
   for (const room of ordered) {
     let level: RoomDressingLevel = 'bare';
@@ -205,7 +255,7 @@ class RoomPlanner {
     this.cx = ctx.room.centerX;
     this.cy = ctx.room.centerY;
     const enc = variant.enclosure;
-    this.mask = enc ? sideMask(ctx.line, ctx.rect, enc, ctx.rng('sides')) : ctx.line.map(() => false);
+    this.mask = enc ? sideMask(ctx.line, ctx.rect, enc, ctx.rng('sides'), side => this.sideOpen(side)) : ctx.line.map(() => false);
     ctx.line.forEach((t, i) => { if (this.mask[i]) this.builtLine.add(t.k); });
   }
 
@@ -218,22 +268,31 @@ class RoomPlanner {
    */
   public run(): RoomDressingLevel | null {
     const { ctx, variant } = this;
-    // 1. Ancre (la première de la liste qui passe)
-    const rngA = ctx.rng('anchor');
-    for (const id of variant.anchors) {
-      if (!this.budget.allows(id)) continue;
-      this.anchor = this.tryList(this.enumerate(id, rngA, (cells, d, p) => this.anchorOk(cells, d, p), (cells, d) => this.anchorScore(cells, d), 1.5, true));
-      if (this.anchor) break;
-      this.failures.push(`anchor/${id}/${ctx.lastRefusal || 'none'}`);
+    // 1. Ancre (la première de la liste qui passe). v1.2 : un village pose d'abord ses bâtiments adossés au nord
+    // (sous-graine `houses`), puis son ancre ; si l'ancre ne trouve plus de place, les bâtiments sont annulés et
+    // la salle reprend dans l'ordre ancre → dépendances.
+    const houseSpecs = variant.deps.filter(d => d.rule === 'house');
+    let deps = 0;
+    let housesDone = false;
+    if (houseSpecs.length > 0) {
+      ctx.session.begin();
+      const rngH = ctx.rng('houses');
+      for (const spec of houseSpecs) {
+        const n = rngH.rangeInt(spec.count[0], spec.count[1]);
+        for (let i = 0; i < n; i++) if (this.placeRule(spec, rngH, true)) deps++;
+      }
+      if (this.placeAnchor()) { ctx.session.commit(); housesDone = true; }
+      else { ctx.session.rollback(); deps = 0; this.failures.push('houses-first'); }
     }
-    if (!this.anchor) { this.failures.push('anchor'); return null; }
+    if (!housesDone && !this.placeAnchor()) { this.failures.push('anchor'); return null; }
     let full = true;
 
     // 2. Dépendances
     const rngD = ctx.rng('deps');
-    let deps = 0;
     for (const spec of variant.deps) {
       const n = rngD.rangeInt(spec.count[0], spec.count[1]);
+      if (housesDone && spec.rule === 'house') continue;
+      if (spec.rule === 'alley') { deps += this.alley(spec, n, rngD); continue; }
       for (let i = 0; i < n; i++) if (this.placeRule(spec, rngD, true)) deps++;
     }
     if (deps < variant.minDeps) { full = false; this.failures.push('deps'); }
@@ -241,16 +300,30 @@ class RoomPlanner {
 
     // 3. Enceinte, dans son propre groupe
     if (variant.enclosure && full) {
-      ctx.session.begin();
-      const builder = new EnclosureBuilder(ctx, variant.enclosure, this.mask);
-      const placed = builder.build();
-      // Une enceinte compte si elle couvre assez de ses côtés ET si ses modules et angles font un vrai mur
-      // (au moins 6 tuiles pour une enceinte complète, 4 pour une partielle : des poteaux seuls n'en font pas).
-      const wallTiles = placed.filter(p => !requireKitPiece(p.placement.pieceId).tags.includes('post')).reduce((n, p) => n + p.idx.length, 0);
-      const minWall = variant.enclosure.kind === 'complete' ? 6 : 4;
-      if (wallTiles < minWall || builder.coverage() < variant.enclosure.minCoverage) { ctx.session.rollback(); full = false; this.failures.push('enclosure'); }
-      else if (!this.gatesOk()) { ctx.session.rollback(); full = false; this.failures.push('gates'); }
-      else ctx.session.commit();
+      // v1.2 : portes de 3 tuiles sur chaque traversée ; si l'une ne laisse pas passer le héros (garde des
+      // portes), repli sur les allées de porte entièrement ouvertes (portes larges de la v1.1).
+      let failure = '';
+      for (const width of [3, Infinity]) {
+        ctx.session.begin();
+        const builder = new EnclosureBuilder(ctx, variant.enclosure, this.mask, width);
+        const placed = builder.build();
+        // Une enceinte compte si elle couvre assez de ses côtés ET si ses modules et angles font un vrai mur
+        // (au moins 6 tuiles pour une enceinte complète, 4 pour une partielle : des poteaux seuls n'en font pas).
+        const lineKeys = new Set(ctx.line.map(t => t.k));
+        const buildingTiles = ctx.map.placements.filter(p => p.roomId === ctx.room.id && requireKitPiece(p.pieceId).tags.includes('building'))
+          .reduce((n, p) => n + footprintCells(requireKitPiece(p.pieceId), p).filter(c => lineKeys.has(c.y * ctx.W + c.x)).length, 0);
+        const ownWall = placed.filter(p => !requireKitPiece(p.placement.pieceId).tags.includes('post')).reduce((n, p) => n + p.idx.length, 0);
+        // Un bâtiment adossé compte dans la ligne, mais une enceinte garde au moins un vrai module de mur.
+        const wallTiles = ownWall >= 1 ? buildingTiles + ownWall : 0;
+        const minWall = variant.enclosure.kind === 'complete' ? 6 : 4;
+        if (wallTiles < minWall || builder.coverage() < variant.enclosure.minCoverage) { ctx.session.rollback(); failure = 'enclosure'; continue; }
+        if (!this.gatesOk()) { ctx.session.rollback(); failure = 'gates'; continue; }
+        ctx.session.commit();
+        if (width > 3) this.failures.push(`gates-width-${width}`);
+        failure = '';
+        break;
+      }
+      if (failure) { full = false; this.failures.push(failure); }
     }
 
     // 4. Props en amas, puis accents ; 5. ambiance non bloquante. Groupe annulé s'il ferme une porte.
@@ -279,8 +352,175 @@ class RoomPlanner {
     return null;
   }
 
+  /** Pose l'ancre (la première de la liste qui passe) ; vrai si posée. */
+  private placeAnchor(): boolean {
+    const rngA = this.ctx.rng('anchor');
+    this.anchor = null;
+    for (const id of this.variant.anchors) {
+      if (!this.budget.allows(id)) continue;
+      this.anchor = this.tryList(this.enumerate(id, rngA, (cells, d, p) => this.anchorOk(cells, d, p), (cells, d) => this.anchorScore(cells, d), 1.5, true));
+      if (this.anchor) return true;
+      this.failures.push(`anchor/${id}/${this.ctx.lastRefusal || 'none'}`);
+    }
+    return false;
+  }
+
   public gatesFinal(): boolean {
     return this.gatesOk();
+  }
+
+  /**
+   * Part d'un côté du rectangle (hors angles) forcément ouverte : tuile marchable réservée, d'une autre salle ou
+   * d'un couloir. Sert au choix des côtés bâtis d'une enceinte partielle (les mieux fermables).
+   */
+  private sideOpen(side: 'n' | 'e' | 's' | 'w'): number {
+    const { ctx } = this;
+    const tiles = ctx.line.filter(t => !t.corner && t.sides.includes(side));
+    if (tiles.length === 0) return 1;
+    const open = tiles.filter(t => {
+      const tile = ctx.map.tiles[t.y][t.x];
+      if (tile.isCliff || tile.fluid === 'LAVA' || (tile.isWater && !tile.isShallowWater)) return false;
+      return ctx.map.reserved[t.y][t.x] !== 0 || ctx.cellsOfCorridors.has(t.k) || (ctx.cellsOfRooms.has(t.k) && !ctx.cells.has(t.k));
+    }).length;
+    return open / tiles.length;
+  }
+
+  /**
+   * v1.2 — colonnade : deux rangées parallèles de colonnes bordant l'allée qui part de la façade de l'ancre
+   * (coffre), une colonne de chaque côté tous les deux pas ; une colonne refusée glisse d'un pas le long de sa
+   * rangée, jamais hors de sa ligne. Renvoie le nombre de colonnes posées.
+   */
+  private alley(spec: StageSpec, n: number, rng: PRNG): number {
+    const a = this.anchor!;
+    const cells = footprintCells(requireKitPiece(a.pieceId), a);
+    const ax0 = Math.min(...cells.map(c => c.x));
+    const ax1 = Math.max(...cells.map(c => c.x));
+    const ay0 = Math.min(...cells.map(c => c.y));
+    const ay1 = Math.max(...cells.map(c => c.y));
+    const DIRS = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 0 }];
+    /** Emplacements par paires, pour une direction d'allée et un écart des rangées à l'ancre. */
+    const slotsOf = (dir: { x: number; y: number }, gap: number) => {
+      const out: { x: number; y: number }[][] = [];
+      for (let k = 0; k < 5; k++) {
+        if (dir.x === 0) {
+          const y = dir.y > 0 ? ay1 + 1 + 2 * k : ay0 - 1 - 2 * k;
+          out.push([{ x: ax0 - gap, y }, { x: ax1 + gap, y }]);
+        } else {
+          const x = dir.x > 0 ? ax1 + 1 + 2 * k : ax0 - 1 - 2 * k;
+          out.push([{ x, y: ay0 - gap }, { x, y: ay1 + gap }]);
+        }
+      }
+      return out;
+    };
+    const broken = requireKitPiece('gen.column.broken');
+    const fits = (x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= this.ctx.W || y >= this.ctx.H) return false;
+      const c = { x, y };
+      return this.inside(c) && this.free(c, true) && !this.shadowed(footprintCells(broken, { pieceId: broken.id, x, y, rot: 0, variant: 0 }), broken);
+    };
+    // Géométrie : celle qui offre le plus d'emplacements (une colonne peut glisser d'un pas le long de sa rangée),
+    // à égalité la façade de l'ancre, puis l'écart le plus serré.
+    const geoms = [a.rot, ...[0, 1, 2, 3].filter(r => r !== a.rot)].flatMap((r, i) => [2, 3, 4].map(gap => ({ dir: DIRS[r], gap, pref: i * 2 + gap - 2 })));
+    let best = geoms[0];
+    let bestFree = -1;
+    for (const g of geoms) {
+      const free = slotsOf(g.dir, g.gap).flat().filter(sl => [0, 1, -1].some(sh => fits(sl.x + g.dir.x * sh, sl.y + g.dir.y * sh))).length;
+      if (free > bestFree) { bestFree = free; best = g; }
+    }
+    const { dir } = best;
+    let placed = 0;
+    const order = rng.shuffle([...spec.pieces]);
+    for (const pair of slotsOf(dir, best.gap)) {
+      for (const slot of pair) {
+        if (placed >= n) return placed;
+        let ok = false;
+        for (const shift of [0, 1, -1]) {
+          const x = slot.x + dir.x * shift;
+          const y = slot.y + dir.y * shift;
+          if (!fits(x, y)) continue;
+          for (const id of order) {
+            if (!this.budget.allows(id) || !this.blockedRatioOk(1)) continue;
+            const d = requireKitPiece(id);
+            const p: Placement = { pieceId: id, x, y, rot: (rng.rangeInt(0, 3) as Rot), variant: 0, roomId: this.ctx.room.id };
+            if (this.shadowed(footprintCells(d, p), d)) continue;
+            if (this.ctx.place(p)) { ok = true; break; }
+          }
+          if (ok) break;
+        }
+        if (ok) placed++;
+        else this.failures.push('dep/colonnade');
+      }
+    }
+    return placed;
+  }
+
+  /** Plan de l'enceinte de la variante sur l'état courant (pour adosser les bâtiments à la ligne). */
+  private linePlan(): EnclosurePlan | null {
+    const enc = this.variant.enclosure;
+    return enc ? new EnclosureBuilder(this.ctx, enc, this.mask).plan() : null;
+  }
+
+  /**
+   * v1.2 — bâtiment du village, adossé au côté NORD, façade au sud :
+   *  1. intégré à la ligne : son dos sur la ligne nord, à la place des modules de mur (les tuiles de ligne sous
+   *     lui et sous son liseré doivent être des tuiles que le mur aurait bâties) ;
+   *  2. juste derrière la ligne, séparé d'elle par son liseré, hors salle et couloir voisins ;
+   *  3. à défaut, dans l'enceinte, au plus près du nord.
+   * L'ombre de caméra ne doit couvrir aucune tuile protégée (filtrée d'avance, puis contrôlée par le moteur).
+   */
+  private houseCandidates(id: string, d: PieceDef, rng: PRNG): Placement[] {
+    const { ctx } = this;
+    const r = ctx.rect;
+    const { w, h } = d.footprint;
+    const plan = this.linePlan();
+    const lineIdx = new Map(ctx.line.map((t, i) => [t.k, i]));
+    const host = (x: number, y: number) => {
+      const i = lineIdx.get(y * ctx.W + x);
+      return plan !== null && i !== undefined && plan.status[i] === 'H' && !plan.frames.has(i) && !ctx.line[i].corner;
+    };
+    const notDoor = (x: number, y: number) => {
+      const i = lineIdx.get(y * ctx.W + x);
+      return plan !== null && i !== undefined && plan.status[i] !== 'D' && plan.status[i] !== 'O' && !plan.frames.has(i);
+    };
+    const out: { p: Placement; s: number; k: number }[] = [];
+    const push = (x: number, y: number, base: number, rot: Rot = 0) => {
+      if (x < 0 || y < 0 || x + w > ctx.W || y + h > ctx.H) return;
+      const p: Placement = { pieceId: id, x, y, rot, variant: 0, roomId: ctx.room.id };
+      const cells = footprintCells(d, p);
+      if (this.shadowed(cells, d)) return;
+      if (base === 0) {
+        if (!cells.every(c => (c.y === r.y0 ? host(c.x, c.y) : this.inside(c) && this.free(c, true)))) return;
+        // Tuiles de ligne sous son liseré : jamais une porte (le trou qu'il laisse élargirait l'ouverture).
+        if (!notDoor(x - 1, r.y0) || !notDoor(x + w, r.y0)) return;
+      } else if (base === 1.5) {
+        // Adossé à un côté latéral (repli) : son dos sur la ligne est ou ouest, hors porte.
+        const lx = rot === 3 ? r.x0 : r.x1;
+        const side = (c: { x: number; y: number }) => {
+          const i = lineIdx.get(c.y * ctx.W + c.x);
+          return plan !== null && i !== undefined && (plan.status[i] === 'H' || plan.status[i] === 'O') && !plan.frames.has(i) && !ctx.line[i].corner;
+        };
+        if (!cells.every(c => (c.x === lx ? side(c) : this.inside(c) && this.free(c, true)))) return;
+        const off = (yy: number) => { const i = lineIdx.get(yy * ctx.W + lx); return plan !== null && i !== undefined && plan.status[i] !== 'D'; };
+        if (!off(y - 1) || !off(y + h)) return;
+      } else if (base === 1) {
+        if (!cells.every(c => !ctx.cellsOfRooms.has(this.key(c)) && !ctx.cellsOfCorridors.has(this.key(c)) && this.free(c, true))) return;
+      } else {
+        if (!cells.every(c => this.inside(c) && this.free(c, true)) || this.haloOnLine(d, p)) return;
+      }
+      const cx = x + w / 2 - 0.5;
+      out.push({ p, s: base + 0.3 * Math.abs(cx - this.cx) + 0.4 * (y - r.y0) * (base === 2 ? 1 : 0) + rng.next() * 1.5, k: y * ctx.W + x });
+    };
+    for (let x = r.x0 + 1; x + w <= r.x1; x++) {
+      push(x, r.y0, 0);
+      push(x, r.y0 - 1 - h, 1);
+    }
+    for (let y = r.y0 + 1; y + h <= r.y1; y++) {
+      push(r.x0, y, 1.5, 3);
+      push(r.x1 - w + 1, y, 1.5, 1);
+    }
+    for (let y = r.y0 + 1; y + h <= r.y1; y++) for (let x = r.x0 + 1; x + w <= r.x1; x++) push(x, y, 2);
+    out.sort((a, b) => a.s - b.s || a.k - b.k);
+    return out.map(o => o.p);
   }
 
   // ----- énumération -----
@@ -315,7 +555,11 @@ class RoomPlanner {
           if (!accept(cells, d, p) || this.shadowed(cells, d) || this.haloOnLine(d, p)) continue;
           const s = score(cells, d, p) + rng.next() * jitter;
           if (square) p.rot = face ? this.facing(cells) : (rng.rangeInt(0, 3) as Rot);
-          else if (rng.next() < 0.5) p.rot = (rot + 2) as Rot;
+          else if (face) {
+            // v1.2 : une pièce oblongue tournée vers le centre tourne aussi sa façade vers lui.
+            const f = this.facing(cells);
+            if (f % 2 === rot % 2) p.rot = f;
+          } else if (rng.next() < 0.5) p.rot = (rot + 2) as Rot;
           out.push({ p, s, k: k0 * 4 + rot });
         }
       }
@@ -394,7 +638,8 @@ class RoomPlanner {
   private anchorScore(cells: FootprintCell[], d: PieceDef): number {
     const c = this.center(cells);
     if (this.variant.anchorRule === 'objective') {
-      return Math.min(...cells.map(k => this.objectiveDist(k))) + (c.y > this.cy ? 0.5 : 0);
+      // v1.2 : plutôt au sud de l'objectif, le nord allant aux bâtiments adossés.
+      return Math.min(...cells.map(k => this.objectiveDist(k))) + (c.y < this.cy ? 0.5 : 0);
     }
     const ty = this.tall(d) ? this.cy - this.ctx.room.radiusY / 2 : this.cy;
     return Math.abs(c.x - this.cx) + 2 * Math.abs(c.y - ty) + 1.5 * cells.filter(k => !this.inRoom(k)).length;
@@ -457,6 +702,8 @@ class RoomPlanner {
   }
 
   private candidates(rule: StageSpec['rule'], id: string, d: PieceDef, rng: PRNG): Placement[] {
+    // Les bâtiments ne dépendent pas de l'ancre (ils peuvent être posés avant elle).
+    if (rule === 'house') return this.houseCandidates(id, d, rng);
     const anchorCells = footprintCells(requireKitPiece(this.anchor!.pieceId), this.anchor!);
     const ac = this.center(anchorCells);
     const first = anchorCells[0];
@@ -467,28 +714,19 @@ class RoomPlanner {
     switch (rule) {
       case 'near':
         return this.enumerate(id, rng,
-          cells => base(cells) && cells.every(c => dist(c) <= 5),
+          cells => base(cells) && cells.every(c => dist(c) <= 7),
           cells => { const c = this.center(cells); return Math.abs(Math.max(Math.abs(c.x - ac.x), Math.abs(c.y - ac.y)) - 2.5) + (c.y > ac.y ? 1.5 : 0); }, 2, true);
       case 'ring': {
         const ring = this.ctx.map.placements.filter(p => p.roomId === this.ctx.room.id && p.pieceId === id)
           .map(p => this.center(footprintCells(requireKitPiece(p.pieceId), p)));
         return this.enumerate(id, rng,
-          cells => base(cells) && cells.every(c => dist(c) >= 2 && dist(c) <= 4),
+          cells => base(cells) && cells.every(c => dist(c) >= 2 && dist(c) <= 6),
           cells => { const c = this.center(cells); return -2 * Math.min(3, ...ring.map(r => Math.hypot(r.x - c.x, r.y - c.y))) + southPenalty(cells); }, 1);
       }
       case 'objective':
         return this.enumerate(id, rng,
           cells => base(cells) && cells.every(c => this.objectiveDist(c) <= 4),
           cells => Math.min(...cells.map(k => this.objectiveDist(k))) + 0.5 * cells.filter(k => !this.inRoom(k)).length, 1.5, false);
-      case 'house': {
-        // Dans l'enceinte, ou derrière son côté nord (jusqu'à 4 rangées), hors salle et couloir voisins.
-        const r = this.ctx.rect;
-        const behind = (c: { x: number; y: number }) => c.y < r.y0 && c.x > r.x0 && c.x < r.x1 &&
-          !this.ctx.cellsOfRooms.has(this.key(c)) && !this.ctx.cellsOfCorridors.has(this.key(c));
-        return this.enumerate(id, rng,
-          cells => (cells.every(this.inside) || cells.every(behind)) && cells.every(c => this.free(c, true)),
-          cells => { const c = this.center(cells); return 0.6 * (c.y - r.y0) + 0.3 * Math.abs(c.x - this.cx); }, 1.5, true);
-      }
       case 'wall': {
         const owner = this.owners();
         return this.enumerate(id, rng, cells => base(cells), cells => (this.touchesStructure(cells, owner) ? 0 : 8) + southPenalty(cells), 2);

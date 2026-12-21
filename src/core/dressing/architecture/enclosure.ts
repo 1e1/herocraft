@@ -21,7 +21,7 @@ import type { PRNG } from '../../math/prng';
 import { RESERVED } from '../../navigation/nav-skeleton';
 import { tileTopY } from '../../terrain/surface';
 import type { Point } from '../../types';
-import { footprintCells } from '../geometry';
+import { footprintCells, haloCells } from '../geometry';
 import { requireKitPiece, tallVariantOf } from '../kit';
 import { shadowTiles } from '../occlusion';
 import { OCCLUSION_PROTECTED } from '../session';
@@ -41,7 +41,8 @@ export const FAMILIES = {
   palisade: { wall: 'gen.palisade.2', half: 'gen.palisade.1', corner: 'gen.palisade.corner', post: 'gen.palisade.post', gate: 'gen.gatepost.palisade' },
   fence: { wall: 'hlw.fence.straight', half: 'hlw.fence.1', corner: 'hlw.fence.corner', post: 'hlw.fence.pillar', gate: 'gen.gatepost.fence' },
   stone: { wall: 'dgn.wall.straight', half: 'dgn.wall.half', corner: 'dgn.wall.corner', post: 'dgn.pillar', gate: 'gen.gatepost.stone' },
-  ruin: { wall: 'dgn.wall.broken', half: 'dgn.wall.half', corner: 'dgn.wall.corner', post: 'dgn.pillar', gate: 'gen.gatepost.stone' }
+  // v1.2 : une ruine n'a pas de poteau à bannière ; ses ouvertures sont encadrées de piliers ordinaires.
+  ruin: { wall: 'dgn.wall.broken', half: 'dgn.wall.half', corner: 'dgn.wall.corner', post: 'dgn.pillar', gate: 'dgn.pillar' }
 } as const satisfies Record<string, WallFamily>;
 
 export interface EnclosureSpec {
@@ -67,15 +68,21 @@ const OPP: Record<Side, Side> = { n: 's', e: 'w', s: 'n', w: 'e' };
 
 const dirTo = (a: Point, b: Point): Side => (b.x > a.x ? 'e' : b.x < a.x ? 'w' : b.y > a.y ? 's' : 'n');
 
-/** Côtés bâtis, tirés par la sous-graine ; masque sur la ligne (un angle est bâti si l'un de ses côtés l'est). */
-export function sideMask(line: LineTile[], rect: Rect, spec: EnclosureSpec, rng: PRNG): boolean[] {
+/**
+ * Côtés bâtis ; masque sur la ligne (un angle est bâti si l'un de ses côtés l'est). `two-three` (v1.2) : parmi les
+ * combinaisons, celle dont les côtés sont les mieux fermables (`openOf` : part forcément ouverte d'un côté),
+ * à égalité tirée par la sous-graine.
+ */
+export function sideMask(line: LineTile[], rect: Rect, spec: EnclosureSpec, rng: PRNG, openOf: (s: Side) => number = () => 0): boolean[] {
   let sides: Side[] = ['n', 'e', 's', 'w'];
   let stub = Infinity;
   if (spec.sides === 'north') sides = ['n'];
   else if (spec.sides === 'north-stubs') { sides = ['n']; stub = rng.rangeInt(3, 5); }
   else if (spec.sides === 'two-three') {
     const options: Side[][] = [['n', 'e', 'w'], ['n', 'e', 's'], ['n', 'w', 's'], ['e', 's', 'w'], ['n', 'e'], ['n', 'w']];
-    sides = options[rng.rangeInt(0, options.length - 1)];
+    const noise = options.map(() => rng.next() * 0.01);
+    const cost = (o: Side[]) => o.reduce((a, sd) => a + openOf(sd), 0) / o.length;
+    sides = options.map((o, i) => ({ o, c: cost(o) + noise[i] })).sort((a, b) => a.c - b.c)[0].o;
   }
   // Un angle n'est bâti que si ses deux côtés le sont (sinon le côté bâti s'arrête sur un poteau avant lui) ;
   // les amorces descendent des angles nord.
@@ -106,31 +113,100 @@ export class EnclosureBuilder {
   private readonly noPair = new Set<number>();
   /** Début du parcours : juste après une tuile non hôte (ordre stable d'un plan à l'autre). */
   private readonly start: number;
+  /** Indices de la ligne retenus comme porte d'un couloir large (non réservé) qui la traverse. */
+  private readonly corridorDoors: Set<number>;
   public tall = false;
 
   constructor(
     private readonly ctx: RoomContext,
     private readonly spec: EnclosureSpec,
-    public readonly mask: boolean[]
+    public readonly mask: boolean[],
+    /**
+     * Largeur des portes de traversée (v1.2) : 3 par défaut ; repli `Infinity` = toute l'allée de porte
+     * reste ouverte sur la ligne (porte large, comme en v1.1).
+     */
+    private readonly doorWidth = 3
   ) {
     this.line = ctx.line;
     this.n = this.line.length;
+    this.corridorDoors = this.chooseCorridorDoors();
     this.base = this.line.map((t, i) => this.classify(t, i));
     const firstNonHost = this.base.findIndex(s => s !== 'H');
     this.start = firstNonHost < 0 ? 0 : (firstNonHost + 1) % this.n;
   }
 
+  /** Porte forcée (hors couloir large) : squelette, spawn, couloir étroit, allée de porte, ouverture voisine. */
+  private forcedDoor(t: LineTile): boolean {
+    const res = this.ctx.map.reserved[t.y][t.x];
+    return (res & (RESERVED.PATH | RESERVED.SPAWN | RESERVED.CORRIDOR_NARROW)) !== 0 || this.ctx.foreignOpenings.has(t.k) ||
+      (this.doorWidth === Infinity && this.ctx.lanes.has(t.k));
+  }
+
+  /**
+   * v1.2 — une porte par traversée. Suites de tuiles de la ligne qui sont cellule de couloir ou allée de porte
+   * (`lanes`) : une suite qui contient déjà une porte forcée (squelette, couloir étroit, ouverture voisine) n'a
+   * besoin de rien ; sinon elle reçoit UNE porte de 3 tuiles, à l'endroit où l'allée ou le couloir traverse
+   * vraiment la ligne (tuile voisine dehors et dedans dans l'allée, le couloir ou la salle), la plus marchable,
+   * puis la plus centrée. Le reste de la suite peut être muré.
+   */
+  private chooseCorridorDoors(): Set<number> {
+    const { line, ctx } = this;
+    const n = line.length;
+    const W = ctx.W;
+    const passage = (k: number) => ctx.cellsOfCorridors.has(k) || ctx.lanes.has(k);
+    const cand = (i: number) => passage(line[i].k) && !terrainBlocked(ctx.map, line[i].x, line[i].y);
+    const OUT: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
+    /** La tuile i est-elle une vraie traversée (dehors : passage ; dedans : passage ou salle) ? */
+    const crossing = (i: number) => {
+      const t = line[i];
+      if (t.corner) return false;
+      const [dx, dy] = OUT[t.sides[0]];
+      const ox = t.x + dx, oy = t.y + dy, ix = t.x - dx, iy = t.y - dy;
+      if (ox < 0 || oy < 0 || ox >= W || oy >= ctx.H) return false;
+      const inK = iy * W + ix;
+      return passage(oy * W + ox) && (passage(inK) || ctx.cells.has(inK));
+    };
+    const out = new Set<number>();
+    const firstOut = line.findIndex((_, i) => !cand(i));
+    if (firstOut < 0) return out;
+    let run: number[] = [];
+    const flush = () => {
+      // Une suite qui touche déjà une porte forcée passe par elle : pas de seconde porte à côté.
+      const touches = run.length > 0 && [(run[0] - 1 + n) % n, (run[run.length - 1] + 1) % n, ...run].some(i => this.forcedDoor(line[i]));
+      if (run.length > 0 && !touches) {
+        const w = Math.min(this.doorWidth, run.length);
+        const mid = (run.length - w) / 2;
+        let best = -1;
+        let bestScore = -Infinity;
+        for (let s0 = 0; s0 + w <= run.length; s0++) {
+          const win = run.slice(s0, s0 + w);
+          const score = win.filter(i => this.walkable(i)).length * 100 + win.filter(crossing).length * 10 - Math.abs(s0 - mid);
+          if (score > bestScore) { bestScore = score; best = s0; }
+        }
+        for (let j = best; j < best + w; j++) out.add(run[j]);
+      }
+      run = [];
+    };
+    for (let s = 1; s <= n; s++) {
+      const i = (firstOut + s) % n;
+      if (cand(i)) run.push(i); else flush();
+    }
+    flush();
+    return out;
+  }
+
   /** Statut d'une tuile de la ligne d'après l'état courant de la carte. */
   private classify(t: LineTile, i: number): Status {
-    const { map, cellsOfRooms, cellsOfCorridors } = this.ctx;
+    const { map } = this.ctx;
     const tile = map.tiles[t.y][t.x];
     if (terrainBlocked(map, t.x, t.y)) return 'T';
     const res = map.reserved[t.y][t.x];
-    const door = cellsOfCorridors.has(t.k) || ((res & (RESERVED.PATH | RESERVED.SPAWN)) !== 0 && tile.walkable) ||
-      this.ctx.lanes.has(t.k) || this.ctx.foreignOpenings.has(t.k);
+    const door = this.forcedDoor(t) || this.corridorDoors.has(i);
     if (door) return tile.walkable ? 'D' : 'N';
+    // Les cellules de la salle elle-même et des couloirs larges (hors porte) portent un mur ; pas celles d'une autre salle.
+    const otherRoom = this.ctx.cellsOfRooms.has(t.k) && !this.ctx.cells.has(t.k);
     const host = res === 0 && !tile.isWater && tile.fluid === 'NONE' && !tile.isCliff && map.dressingOccupancy[t.y][t.x] === 0 &&
-      !cellsOfRooms.has(t.k) && !this.ctx.foreignFrames.has(t.k);
+      !otherRoom && !this.ctx.foreignFrames.has(t.k);
     if (host && this.mask[i]) return 'H';
     return tile.walkable ? 'O' : 'N';
   }
@@ -337,13 +413,18 @@ export class EnclosureBuilder {
       !this.ctx.cellsOfRooms.has(t.k) && !this.ctx.cellsOfCorridors.has(t.k));
     if (coverable.length === 0) return 0;
     const covered = new Set<number>();
+    const halo = new Set<number>();
     for (const p of map.placements) {
       if (p.roomId !== this.ctx.room.id) continue;
       const d = requireKitPiece(p.pieceId);
-      if (!(d.tags.includes('wall') || d.tags.includes('corner') || d.tags.includes('post'))) continue;
+      // v1.2 : un bâtiment adossé à la ligne la ferme aussi ; son liseré, que le mur ne peut prendre, n'est pas compté.
+      const building = d.tags.includes('building');
+      if (!(d.tags.includes('wall') || d.tags.includes('corner') || d.tags.includes('post') || building)) continue;
       for (const c of footprintCells(d, p)) covered.add(c.y * map.width + c.x);
+      if (building) for (const c of haloCells(d, p, map.width, map.height)) halo.add(c.y * map.width + c.x);
     }
-    return coverable.filter(t => covered.has(t.k)).length / coverable.length;
+    const counted = coverable.filter(t => covered.has(t.k) || !halo.has(t.k));
+    return counted.length === 0 ? 0 : counted.filter(t => covered.has(t.k)).length / counted.length;
   }
 
   /** Ouvertures et bornes prévues sur la carte d'origine (pour les autres salles). */

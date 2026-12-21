@@ -1,0 +1,4537 @@
+{
+  "viewport": "1600x900",
+  "seeds": [
+    "s1",
+    "s3",
+    "s7",
+    "s10",
+    "s21",
+    "s42"
+  ],
+  "shots": {
+    "canon-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": null,
+      "drawCalls": 33,
+      "activeTriangles": 28024,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 784,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 2470,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 372,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 232,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.well",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 113.09999999776483
+    },
+    "canon-s3": {
+      "done": true,
+      "seed": "s3",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 47,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "dep/gen.stele/no-candidate",
+            "dep/gen.stele/no-candidate",
+            "dep/gen.stele/no-candidate",
+            "deps"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "camp",
+          "variant": "camp.open",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "deps"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "ruin",
+          "variant": "ruin.colonnade",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 22,
+      "kitTriangles": 7741,
+      "budget": {
+        "kitSourceMeshes": 26,
+        "proceduralSources": 2,
+        "triangles": 14654,
+        "semisInstances": 116,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 26,
+        "instances": 47,
+        "looseInstances": 107,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 14558
+      },
+      "focus": null,
+      "drawCalls": 30,
+      "activeTriangles": 24514,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 1449,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "triangles": 2444,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 136,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 223,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 544,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 988,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.banner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1184,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 380,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 576,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 86,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.house.2",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 140,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 78,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 130,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 256,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tower",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 118,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 25,
+          "triangles": 850,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 19,
+          "triangles": 874,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.well",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.lantern.standing",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 792,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 1560,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 64,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4564,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 57.69999999925494
+    },
+    "canon-s7": {
+      "done": true,
+      "seed": "s7",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 44,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "reduced",
+          "failures": [
+            "dep/dgn.rubble/no-candidate",
+            "enclosure"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.hamlet",
+          "enclosure": "partial",
+          "level": "reduced",
+          "failures": [
+            "dep/gen.tower/relief",
+            "enclosure"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "variant": "camp.open",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "dep/gen.shelter/relief",
+            "dep/gen.tent/relief",
+            "deps"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 17,
+      "kitTriangles": 6308,
+      "budget": {
+        "kitSourceMeshes": 21,
+        "proceduralSources": 2,
+        "triangles": 14760,
+        "semisInstances": 118,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 21,
+        "instances": 44,
+        "looseInstances": 110,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 14672
+      },
+      "focus": null,
+      "drawCalls": 25,
+      "activeTriangles": 24530,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 2484,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 1504,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.banner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 21,
+          "triangles": 672,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 684,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.house.2",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 140,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 78,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 234,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 448,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 52,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 31,
+          "triangles": 1054,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 25,
+          "triangles": 1150,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.gravestone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 542,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.lantern.standing",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 792,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 3120,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 56,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4474,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 67.69999999925494
+    },
+    "canon-s10": {
+      "done": true,
+      "seed": "s10",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 59,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 2,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "camp",
+          "variant": "camp.open",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.totem/no-candidate",
+            "deps"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 24,
+      "kitTriangles": 11668,
+      "budget": {
+        "kitSourceMeshes": 28,
+        "proceduralSources": 2,
+        "triangles": 26273,
+        "semisInstances": 143,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 28,
+        "instances": 59,
+        "looseInstances": 138,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 26209
+      },
+      "focus": null,
+      "drawCalls": 32,
+      "activeTriangles": 35919,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1863,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 1504,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 2352,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 1360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 494,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.banner",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 32,
+          "triangles": 1024,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 608,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 320,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.house.2",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 280,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.house.3",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 152,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 130,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 156,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 512,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 52,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 27,
+          "triangles": 918,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 20,
+          "triangles": 920,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.gravestone",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 271,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.lantern.standing",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 792,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 35,
+          "triangles": 9100,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 32,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4350,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 74.19999999925494
+    },
+    "canon-s21": {
+      "done": true,
+      "seed": "s21",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 74,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "dep/gen.stele/no-candidate",
+            "dep/gen.stele/no-candidate",
+            "dep/gen.stele/no-candidate",
+            "deps"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.house.2/no-candidate",
+            "dep/gen.house.2/no-candidate"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/dgn.rubble/no-candidate"
+          ]
+        },
+        {
+          "id": 4,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        }
+      ],
+      "sourceMeshes": 26,
+      "kitTriangles": 15222,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 19869,
+        "semisInstances": 89,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 74,
+        "looseInstances": 81,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 19781
+      },
+      "focus": null,
+      "drawCalls": 33,
+      "activeTriangles": 29535,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 1656,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 15,
+          "triangles": 2820,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 544,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 2352,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 1632,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 1482,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 15,
+          "triangles": 480,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 760,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 228,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 480,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1920,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 372,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 260,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 256,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 52,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 108,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 116,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tower",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 118,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 15,
+          "triangles": 510,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 27,
+          "triangles": 1242,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 56,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4370,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 80.40000000223517
+    },
+    "canon-s42": {
+      "done": true,
+      "seed": "s42",
+      "cataclysm": null,
+      "view": "canon",
+      "focusRoom": null,
+      "poses": 65,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.hamlet",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "sanctuary",
+          "variant": "sanctuary.closed",
+          "enclosure": "complete",
+          "level": "reduced",
+          "failures": [
+            "enclosure"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 27,
+      "kitTriangles": 12591,
+      "budget": {
+        "kitSourceMeshes": 30,
+        "proceduralSources": 2,
+        "triangles": 19131,
+        "semisInstances": 128,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 30,
+        "instances": 65,
+        "looseInstances": 119,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 19035
+      },
+      "focus": null,
+      "drawCalls": 34,
+      "activeTriangles": 28899,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "triangles": 2691,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1692,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 3136,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 223,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 272,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 494,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 28,
+          "triangles": 896,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 157,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 424,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "triangles": 988,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 228,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 86,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.house.2",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 280,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 720,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 768,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 558,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 234,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 192,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 108,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 116,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tower",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 118,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 26,
+          "triangles": 884,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 42,
+          "triangles": 1932,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.shrine",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 94,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 64,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4472,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 81.39999999850988
+    },
+    "close-camp-fort-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 0,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": {
+        "x": 9,
+        "y": 4
+      },
+      "drawCalls": 17,
+      "activeTriangles": 20501,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 372,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 232,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 79.09999999776483
+    },
+    "close-camp-open-s5": {
+      "done": true,
+      "seed": "s5",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 3,
+      "poses": 68,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.hamlet",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.house.2/relief",
+            "dep/gen.house.2/objective",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "camp",
+          "variant": "camp.open",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 23,
+      "kitTriangles": 14263,
+      "budget": {
+        "kitSourceMeshes": 28,
+        "proceduralSources": 2,
+        "triangles": 23595,
+        "semisInstances": 129,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 28,
+        "instances": 68,
+        "looseInstances": 121,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 23507
+      },
+      "focus": {
+        "x": 8,
+        "y": 23
+      },
+      "drawCalls": 18,
+      "activeTriangles": 25335,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 1316,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 2448,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.banner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 192,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 25,
+          "triangles": 800,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 760,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 208,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.shelter",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 448,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 52,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 24,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 30,
+          "triangles": 1380,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 16,
+          "triangles": 4160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 56,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4502,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 67.5
+    },
+    "close-ruin-court-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 4,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": {
+        "x": 33,
+        "y": 17
+      },
+      "drawCalls": 32,
+      "activeTriangles": 27896,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 784,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 2470,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 372,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 232,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.well",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 79.80000000074506
+    },
+    "close-ruin-colonnade-s3": {
+      "done": true,
+      "seed": "s3",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 5,
+      "poses": 47,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "dep/gen.stele/no-candidate",
+            "dep/gen.stele/no-candidate",
+            "dep/gen.stele/no-candidate",
+            "deps"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "camp",
+          "variant": "camp.open",
+          "enclosure": "none",
+          "level": "reduced",
+          "failures": [
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "deps"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 5,
+          "theme": "ruin",
+          "variant": "ruin.colonnade",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 22,
+      "kitTriangles": 7741,
+      "budget": {
+        "kitSourceMeshes": 26,
+        "proceduralSources": 2,
+        "triangles": 14654,
+        "semisInstances": 116,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 26,
+        "instances": 47,
+        "looseInstances": 107,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 14558
+      },
+      "focus": {
+        "x": 46,
+        "y": 19
+      },
+      "drawCalls": 16,
+      "activeTriangles": 20619,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 1449,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "triangles": 2444,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.banner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1184,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 380,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 576,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 78,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 130,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 25,
+          "triangles": 850,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 19,
+          "triangles": 874,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 1560,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 64,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4564,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 59.400000002235174
+    },
+    "close-sanctuary-closed-s2": {
+      "done": true,
+      "seed": "s2",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 5,
+      "poses": 83,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "ruin",
+          "variant": "ruin.colonnade",
+          "enclosure": "none",
+          "level": "full",
+          "failures": [
+            "dep/colonnade",
+            "dep/colonnade",
+            "dep/colonnade",
+            "dep/colonnade",
+            "dep/colonnade"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "village",
+          "variant": "village.hamlet",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.house.2/objective",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": [
+            "dep/gen.rock.large/no-candidate",
+            "dep/gen.rock.large/no-candidate",
+            "dep/gen.rock.large/no-candidate"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.closed",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 22,
+      "kitTriangles": 13917,
+      "budget": {
+        "kitSourceMeshes": 25,
+        "proceduralSources": 2,
+        "triangles": 19004,
+        "semisInstances": 113,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 25,
+        "instances": 83,
+        "looseInstances": 106,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18924
+      },
+      "focus": {
+        "x": 45,
+        "y": 20
+      },
+      "drawCalls": 20,
+      "activeTriangles": 24364,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 1656,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 1316,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 272,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 1088,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 27,
+          "triangles": 864,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 424,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 18,
+          "triangles": 1368,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.fence",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 464,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 256,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tower",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 118,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 29,
+          "triangles": 986,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 32,
+          "triangles": 1472,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.fence.1",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 648,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.fence.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.fence.straight",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 3040,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_hlw.shrine",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 94,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4438,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 76.69999999925494
+    },
+    "close-sanctuary-circle-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 5,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": {
+        "x": 40,
+        "y": 21
+      },
+      "drawCalls": 26,
+      "activeTriangles": 24434,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 784,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 2470,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.well",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 79.39999999850988
+    },
+    "close-village-square-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 1,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": {
+        "x": 27,
+        "y": 10
+      },
+      "drawCalls": 32,
+      "activeTriangles": 27948,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.chest",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 784,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 2470,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 372,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 232,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.well",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 81.5
+    },
+    "close-village-hamlet-s42": {
+      "done": true,
+      "seed": "s42",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 1,
+      "poses": 65,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.hamlet",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "sanctuary",
+          "variant": "sanctuary.closed",
+          "enclosure": "complete",
+          "level": "reduced",
+          "failures": [
+            "enclosure"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 27,
+      "kitTriangles": 12591,
+      "budget": {
+        "kitSourceMeshes": 30,
+        "proceduralSources": 2,
+        "triangles": 19131,
+        "semisInstances": 128,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 30,
+        "instances": 65,
+        "looseInstances": 119,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 19035
+      },
+      "focus": {
+        "x": 32,
+        "y": 10
+      },
+      "drawCalls": 25,
+      "activeTriangles": 26753,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "triangles": 2691,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1692,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 3136,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 494,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 28,
+          "triangles": 896,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 424,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 13,
+          "triangles": 988,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 228,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 86,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.house.2",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 280,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 720,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 768,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 558,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 234,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tent.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 108,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 116,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tower",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 118,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 26,
+          "triangles": 884,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 42,
+          "triangles": 1932,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_objective",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 32,
+          "material": "semis_objective_mat"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 8,
+          "triangles": 64,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4472,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 83.30000000074506
+    },
+    "close-outpost-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 3,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": {
+        "x": 15,
+        "y": 24
+      },
+      "drawCalls": 21,
+      "activeTriangles": 24628,
+      "activeMeshes": [
+        {
+          "name": "__root__",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character",
+          "subMeshes": 0,
+          "thinInstances": 0,
+          "triangles": 0,
+          "material": null
+        },
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 2470,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.campfire",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 314,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.palisade",
+          "subMeshes": 1,
+          "thinInstances": 4,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.1",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 360,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.2",
+          "subMeshes": 1,
+          "thinInstances": 9,
+          "triangles": 1728,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.corner",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 372,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.palisade.post",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 128,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.totem",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 232,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 87.80000000074506
+    },
+    "close-wild-s1": {
+      "done": true,
+      "seed": "s1",
+      "cataclysm": null,
+      "view": "room",
+      "focusRoom": 2,
+      "poses": 70,
+      "rooms": [
+        {
+          "id": 0,
+          "theme": "camp",
+          "variant": "camp.fort",
+          "enclosure": "complete",
+          "level": "full",
+          "failures": [
+            "anchor/gen.tent.large/no-candidate",
+            "anchor/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate",
+            "dep/gen.shelter/no-candidate",
+            "dep/gen.tent/no-candidate"
+          ]
+        },
+        {
+          "id": 1,
+          "theme": "village",
+          "variant": "village.square",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "dep/gen.tower/no-candidate",
+            "dep/gen.house.2/objective"
+          ]
+        },
+        {
+          "id": 2,
+          "theme": "wild",
+          "variant": "wild",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 3,
+          "theme": "outpost",
+          "variant": "outpost",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        },
+        {
+          "id": 4,
+          "theme": "ruin",
+          "variant": "ruin.court",
+          "enclosure": "partial",
+          "level": "full",
+          "failures": [
+            "gates-width-Infinity"
+          ]
+        },
+        {
+          "id": 5,
+          "theme": "sanctuary",
+          "variant": "sanctuary.circle",
+          "enclosure": "none",
+          "level": "full",
+          "failures": []
+        }
+      ],
+      "sourceMeshes": 25,
+      "kitTriangles": 13710,
+      "budget": {
+        "kitSourceMeshes": 29,
+        "proceduralSources": 2,
+        "triangles": 18252,
+        "semisInstances": 85,
+        "ok": true
+      },
+      "kitRender": {
+        "sources": 29,
+        "instances": 70,
+        "looseInstances": 73,
+        "fallbackSources": 0,
+        "skipped": 0,
+        "triangles": 18132
+      },
+      "focus": {
+        "x": 40,
+        "y": 11
+      },
+      "drawCalls": 24,
+      "activeTriangles": 23674,
+      "activeMeshes": [
+        {
+          "name": "hero_character_mesh",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 5296,
+          "material": "knight_texture"
+        },
+        {
+          "name": "kit_dgn.barrel.small",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 2277,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.box.small",
+          "subMeshes": 1,
+          "thinInstances": 10,
+          "triangles": 1880,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.pillar",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 408,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.rubble",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 390,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.broken",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 784,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.corner",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 669,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.half",
+          "subMeshes": 1,
+          "thinInstances": 3,
+          "triangles": 816,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_dgn.wall.straight",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 2470,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.altar",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 76,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.bush",
+          "subMeshes": 1,
+          "thinInstances": 12,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.cart",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 212,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.broken",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 456,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.column.full",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 64,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.gatepost.stone",
+          "subMeshes": 1,
+          "thinInstances": 2,
+          "triangles": 172,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.large",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 26,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.rock.medium",
+          "subMeshes": 1,
+          "thinInstances": 7,
+          "triangles": 182,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stall",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 132,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.stele",
+          "subMeshes": 1,
+          "thinInstances": 6,
+          "triangles": 384,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.leafy",
+          "subMeshes": 1,
+          "thinInstances": 5,
+          "triangles": 170,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.tree.pine",
+          "subMeshes": 1,
+          "thinInstances": 37,
+          "triangles": 1702,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "kit_gen.well",
+          "subMeshes": 1,
+          "thinInstances": 1,
+          "triangles": 160,
+          "material": "kit_atlas"
+        },
+        {
+          "name": "semis_ore",
+          "subMeshes": 1,
+          "thinInstances": 11,
+          "triangles": 88,
+          "material": "semis_ore_mat"
+        },
+        {
+          "name": "terrain_diorama",
+          "subMeshes": 1,
+          "thinInstances": 0,
+          "triangles": 4476,
+          "material": "terrain_mat"
+        }
+      ],
+      "generationMs": 80.80000000074506
+    }
+  }
+}

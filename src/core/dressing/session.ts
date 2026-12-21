@@ -9,7 +9,9 @@
  * l'ouverture de la session pour les buts et les coûts :
  *  (a) spawn → objectif, ancre de chaque sortie, chaque salle : encore atteints (NAV-4) ;
  *  (b) aucune ancre 2×2 atteignable avant ne devient inatteignable, sauf si elle touche l'empreinte
- *      ou le liseré de la pièce (NAV-7, « poche ») ;
+ *      ou le liseré de la pièce (NAV-7, « poche ») ; option `pocketTolerance` (v1.2, absente par défaut) :
+ *      un groupe d'ancres ainsi isolé est toléré s'il est un « recoin mort » (petit, hors salle, hors
+ *      réservation, sans prop de valeur ni sortie), et consigné dans `toleratedPockets` ;
  *  (c) distance BFS en ancres spawn → objectif et spawn → chaque sortie : inchangée (NAV-6), ni plus
  *      longue ni plus courte (le dégagement du semis peut ouvrir un raccourci).
  * Application : les cellules 1 deviennent infranchissables ; le semis (`tile.prop`) est retiré de toute
@@ -81,11 +83,28 @@ export const DEFAULT_OCCLUSION: Readonly<OcclusionOptions> = Object.freeze({
   shadowFactor: SHADOW_FACTOR
 });
 
+export interface PocketTolerance {
+  /** Taille maximale d'un recoin mort, en ancres 2×2 (4-connexes entre elles). */
+  maxAnchors: number;
+}
+
 export interface DressingOptions {
   /** Mode de surface pour mesurer le dénivelé (défaut : terrasses). */
   surface?: SurfaceOptions;
   occlusion?: Partial<OcclusionOptions>;
+  /**
+   * Recoins morts tolérés (défaut : aucun, toute poche est refusée). Une pose qui isole des ancres
+   * atteignables est acceptée si CHAQUE groupe isolé (ancres perdues hors empreinte et liseré, 4-connexes)
+   * compte au plus `maxAnchors` ancres, ne touche aucune tuile de salle (`roomId`) ni réservée, et n'a dans
+   * ses tuiles ou leur 8-voisinage ni prop de valeur (`VALUABLE_PROPS`, pièces `treasure` ou autel) ni sortie.
+   */
+  pocketTolerance?: PocketTolerance;
 }
+
+/** Props du semis qui donnent sa valeur à un recoin (minerai, coffre, autel, foyer de l'objectif). */
+export const VALUABLE_PROPS: readonly PropType[] = ['ORE_VEIN_IRON', 'ORE_VEIN_GOLD', 'TREASURE_CHEST', 'RUNIC_ALTAR', 'CAMP_FIRE_SITE'];
+/** Pièces du kit qui donnent sa valeur à un recoin, en plus de l'étiquette `treasure`. */
+const VALUABLE_PIECES: readonly string[] = ['gen.altar', 'hlw.shrine'];
 
 interface Snapshot {
   walkable: Uint8Array;
@@ -97,6 +116,7 @@ interface Snapshot {
   halo: Uint16Array;
   placements: number;
   dist: Int32Array;
+  pockets: number;
 }
 
 const HERO = MAP_CONFIG.HERO_SIZE;
@@ -124,11 +144,14 @@ export class DressingSession {
   private dist: Int32Array;
   private readonly groups: Snapshot[] = [];
   private closed = false;
+  private readonly pocketTolerance: PocketTolerance | null;
+  private readonly pockets: number[][] = [];
 
   constructor(private readonly map: GeneratedMap, catalogue: readonly PieceDef[], options: DressingOptions = {}) {
     this.defs = new Map(catalogue.map(d => [d.id, d]));
     this.surface = options.surface ?? DEFAULT_SURFACE_OPTIONS;
     this.occlusion = { ...DEFAULT_OCCLUSION, ...options.occlusion };
+    this.pocketTolerance = options.pocketTolerance ?? null;
     this.width = map.width;
     this.height = map.height;
     this.tiles = map.tiles.flat();
@@ -155,6 +178,14 @@ export class DressingSession {
   /** Poses validées (groupes ouverts compris), dans l'ordre de pose : c'est `map.placements`. */
   public get placements(): readonly Placement[] {
     return this.map.placements;
+  }
+
+  /**
+   * Recoins morts tolérés par les poses validées (groupes ouverts compris), un tableau d'ancres (indices
+   * y·W + x, triés) par recoin. Toujours vide sans `pocketTolerance`.
+   */
+  public get toleratedPockets(): readonly (readonly number[])[] {
+    return this.pockets;
   }
 
   /** Ouvre un groupe : tout ce qui suit pourra être annulé d'un coup. Les groupes s'imbriquent. */
@@ -269,16 +300,74 @@ export class DressingSession {
     for (const c of cells) covered[this.key(c)] = 1;
     for (const c of halo) covered[this.key(c)] = 1;
     const prev = this.dist;
+    const lost: number[] = [];
     for (let k = 0; k < prev.length; k++) {
       if (prev[k] < 0 || dist[k] >= 0) continue;
-      if (!(covered[k] || covered[k + 1] || covered[k + W] || covered[k + W + 1])) return 'pocket';
+      if (!(covered[k] || covered[k + 1] || covered[k + W] || covered[k + W + 1])) {
+        if (!this.pocketTolerance) return 'pocket';
+        lost.push(k);
+      }
     }
+    const dead = lost.length > 0 ? this.deadNooks(lost) : [];
+    if (dead === null) return 'pocket';
 
     if (now.objective !== base.objective) return 'detour';
     if (now.exits.some((d, i) => d !== base.exits[i])) return 'detour';
 
     this.dist = dist;
+    this.pockets.push(...dead);
     return null;
+  }
+
+  /**
+   * Groupes 4-connexes des ancres perdues ; `null` si l'un d'eux n'est pas un recoin mort (trop grand, tuile de
+   * salle ou réservée, prop ou pièce de valeur, sortie dans ses tuiles ou leur 8-voisinage).
+   */
+  private deadNooks(lost: number[]): number[][] | null {
+    const W = this.width;
+    const H = this.height;
+    const max = this.pocketTolerance!.maxAnchors;
+    const set = new Set(lost);
+    const seen = new Set<number>();
+    const groups: number[][] = [];
+    const valuable = new Set<number>();
+    for (const p of this.map.placements) {
+      const def = this.defs.get(p.pieceId)!;
+      if (def.tags.includes('treasure') || VALUABLE_PIECES.includes(def.id)) for (const c of footprintCells(def, p)) valuable.add(this.key(c));
+    }
+    const exits = new Set(this.map.exits.flatMap(e => [this.key(e.anchor), this.key(e)]));
+    for (const start of lost) {
+      if (seen.has(start)) continue;
+      const group = [start];
+      seen.add(start);
+      for (let i = 0; i < group.length; i++) {
+        const k = group[i];
+        const x = k % W;
+        for (const n of [k - W, k + W, x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1]) {
+          if (n >= 0 && set.has(n) && !seen.has(n)) { seen.add(n); group.push(n); }
+        }
+        if (group.length > max) return null;
+      }
+      const tiles = new Set<number>();
+      for (const k of group) for (const t of [k, k + 1, k + W, k + W + 1]) tiles.add(t);
+      for (const t of tiles) {
+        const x = t % W;
+        const y = (t - x) / W;
+        if (this.map.tiles[y][x].roomId !== undefined || this.map.reserved[y][x] !== 0) return null;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+            const n = ny * W + nx;
+            const prop = this.map.tiles[ny][nx].prop;
+            if ((prop !== null && VALUABLE_PROPS.includes(prop)) || valuable.has(n) || exits.has(n)) return null;
+          }
+        }
+      }
+      groups.push(group.sort((a, b) => a - b));
+    }
+    return groups;
   }
 
   /**
@@ -362,7 +451,8 @@ export class DressingSession {
       foot: this.foot.slice(),
       halo: this.halo.slice(),
       placements: this.map.placements.length,
-      dist: this.dist
+      dist: this.dist,
+      pockets: this.pockets.length
     };
     for (let k = 0; k < n; k++) {
       const t = this.tiles[k];
@@ -388,6 +478,7 @@ export class DressingSession {
     this.halo.set(s.halo);
     this.map.placements.length = s.placements;
     this.dist = s.dist;
+    this.pockets.length = s.pockets;
   }
 
   private key(p: Point): number {

@@ -1,10 +1,12 @@
 /**
- * Sonde v1.1 — générateur d'architecture ([SPEC-DRS-003]) : enceintes rectangulaires, portes à poteaux de porte,
- * village sans liseré, variantes de gabarit, types de salle tirés.
+ * Sonde v1.2 — générateur d'architecture ([SPEC-DRS-003]) : enceintes fermées (rectangle choisi pour se fermer,
+ * une porte de 3 tuiles par traversée), recoins morts tolérés, bâtiments du village adossés, budget du semis,
+ * colonnade alignée, ruines sans poteau à bannière.
  *
  * Usage (racine du dépôt) : npx vite-node tools/probes/architecture-report.ts [--quick]
- * Imprime un rapport Markdown et l'écrit dans tools/probes/reports/v2/architecture-report.md, avec un tableau
- * AVANT (v1, chiffres du rapport tools/probes/reports/h5/architecture-report.md) / APRÈS.
+ * Imprime un rapport Markdown et l'écrit dans tools/probes/reports/v3/architecture-report.md, avec un tableau
+ * AVANT (v1.1, rapport tools/probes/reports/v2/architecture-report.md, plus les mesures v1.2 rejouées sur le
+ * code de `main` à `a3f8010`) / APRÈS.
  * Mesures : couverture par thème et par variante, poses par carte, refus du moteur, étapes qui font échouer les
  * gabarits, géométrie des enceintes (poteaux, tronçons, angles, alignement), portes, composition, raccords,
  * hauteurs, budget réuni semis + poses, variété, coût.
@@ -24,7 +26,10 @@ import {
   hasEnclosure,
   isOrdinaryPost,
   isWallPiece,
+  natureInside,
   offRectWalls,
+  perimeterClosure,
+  perimeterOpenings,
   straightRuns,
   occlusionViolations,
   oldPropsInRoom,
@@ -78,7 +83,7 @@ const cata = run(CATACLYSMS.flatMap(cataclysm => SEEDS.slice(0, 50).map(seed => 
 const organic = run(SEEDS.slice(0, 50).map(seed => ({ seed, terraceMode: false })));
 const all = [...terr, ...cata];
 
-say('# v1.1 — générateur d\'architecture : rapport de sonde');
+say('# v1.2 — générateur d\'architecture : rapport de sonde');
 say();
 say(`> Généré par \`npx vite-node tools/probes/architecture-report.ts${QUICK ? ' --quick' : ''}\` le ${new Date().toISOString().slice(0, 10)}. Graines : s0…s${N - 1} en terrasses (défaut), s0…s49 × 4 cataclysmes forcés, s0…s49 en mode organique.`);
 say();
@@ -109,31 +114,59 @@ for (const [id, v] of variantShare) v.total = terr.flatMap(m => m.architecture!.
 const minVariant = Math.min(...[...variantShare].filter(([id]) => id.includes('.')).map(([, v]) => v.n / v.total));
 const genT = terr.map(m => m.generationDurationMs);
 const posesT = terr.map(m => m.placements.length);
+// ----- Mesures v1.2 -----
+const completeRooms = terr.flatMap(m => m.rooms.filter(r => r.dressing === 'full' && m.architecture!.rooms[r.id].enclosure === 'complete' && hasEnclosure(m, r)).map(r => ({ m, r })));
+const closure = completeRooms.map(({ m, r }) => perimeterClosure(m, r));
+const openingsN = completeRooms.map(({ m, r }) => perimeterOpenings(m, r).length);
+const natureN = completeRooms.map(({ m, r }) => natureInside(m, r));
+const widths = gatesV2.map(g => g.width);
+const villagesD = terr.flatMap(m => m.rooms.filter(r => r.poi === 'ROOM_WORKSHOP_CAMP' && isDressed(r.dressing)).map(r => ({ m, r })));
+const withBuilding = villagesD.filter(({ m, r }) => m.placements.some(p => p.roomId === r.id && def(p).tags.includes('building'))).length;
+const withBig = villagesD.filter(({ m, r }) => m.placements.some(p => p.roomId === r.id && ['gen.tower', 'gen.house.3'].includes(p.pieceId))).length;
+const ruinMasts = terr.reduce((n, m) => n + m.rooms.filter(r => r.poi === 'ROOM_TREASURE_VAULT' && m.placements.some(p => p.roomId === r.id && def(p).tags.includes('mast'))).length, 0);
+const refusalsT = new Map<string, number>();
+for (const m of terr) for (const [k, v] of Object.entries(m.architecture!.refusals)) refusalsT.set(k, (refusalsT.get(k) ?? 0) + v);
+const refusedT = [...refusalsT.values()].reduce((a, b) => a + b, 0);
+const lostAnchors = all.map(m => m.architecture!.deadPockets.reduce((a, p) => a + p.length, 0));
+const fortN = terr.flatMap(m => m.architecture!.rooms).filter(r => r.variant === 'camp.fort').length;
+const closedN = terr.flatMap(m => m.architecture!.rooms).filter(r => r.variant === 'sanctuary.closed').length;
 say('## 0. Avant / après (s0…s' + (N - 1) + ' en terrasses sauf mention)');
 say();
-say('AVANT = générateur v1 (jalon H5, `GEN_VERSION` 2), chiffres recopiés de [`reports/h5/architecture-report.md`](../h5/architecture-report.md) ; « — » : mesure absente du rapport v1. APRÈS = ce rapport.');
+say('AVANT = générateur v1.1 (`GEN_VERSION` 3, `main` à `a3f8010`) : chiffres du [rapport v2](../v2/architecture-report.md), et, pour les mesures nouvelles (marquées ¹), sonde rejouée le 2026-12-21 sur le code de `main` avec les mêmes définitions (rectangle de la v1.1). APRÈS = ce rapport. Les deux colonnes portent sur les mêmes graines, pas sur les mêmes cartes (`GEN_VERSION` 4).');
 say();
-say('| Mesure | AVANT (v1) | APRÈS (v1.1) | Cible |');
+say('| Mesure | AVANT (v1.1) | APRÈS (v1.2) | Cible |');
 say('|---|---|---|---|');
-say(`| Salles à thème fort habillées | 86,8 % | **${pct(share(strongRooms(terr), isDressed), 1)}** | ≥ 92 % |`);
-say(`| … complètes | 60,3 % | **${pct(share(strongRooms(terr), isFull), 1)}** | ≥ 70 % |`);
-say(`| Village habillé | 48,0 % | **${pct(share(roomsOf(terr, 'ROOM_WORKSHOP_CAMP'), isDressed), 1)}** | ≥ 85 % |`);
-say(`| Camp complet | 41,0 % | **${pct(share(roomsOf(terr, 'ROOM_MONSTER_LAIR'), isFull), 1)}** | ≥ 65 % |`);
-say(`| Ruine complète / sanctuaire complet | 89,0 % / 79,0 % | ${pct(share(roomsOf(terr, 'ROOM_TREASURE_VAULT'), isFull), 1)} / ${pct(share(roomsOf(terr, 'ROOM_ANCIENT_SANCTUARY'), isFull), 1)} | — |`);
-say(`| Poteaux ordinaires parmi les pièces d'enceinte | 72,2 % (poteaux de toute sorte) | **${pct(ordinaryPosts, wallDefs.length)}** (${ordinaryPosts} / ${wallDefs.length}) | ≤ 30 % |`);
-say(`| Tronçon droit (par côté du rectangle), longueur moyenne | — (chaînes en escalier : 4,9 tuiles de chaîne) | **${f1(mean(runsAll))}** tuiles (${runsAll.length} tronçons) | ≥ 4 |`);
-say(`| Vrais angles par enceinte complète (toutes graines) | — (5,8 angles par carte, tous thèmes) | **${mean(completeCorners).toFixed(2)}** (${completeCorners.length} enceintes) | ≥ 2 |`);
-say(`| Pièces de mur hors des côtés du rectangle de leur salle | — (pas de rectangle) | **${offRect}** | 0 |`);
-say(`| Portes jugées conformes | 2 590 / 2 590 (cadre « poteau » = tout poteau) | **${gatesV2.filter(g => g.ok).length} / ${gatesV2.length}** | 100 % |`);
-say(`| Cadres de porte : poteau de porte / terrain / semis / autre | 2 869 / 78 / 189 / 0 (poteaux ordinaires comptés « poteau de porte ») | ${framesV2.filter(f => f === 'gate-post').length} / ${framesV2.filter(f => f === 'terrain').length} / ${framesV2.filter(f => f === 'nature').length} / ${framesV2.filter(f => f === 'other').length} | semis et autre : 0 |`);
-say(`| Part minimale d'un type de salle à une position | 0 % (ordre fixe) | **${pct(minPos, 1)}** | ≥ 8 % |`);
-say(`| Part minimale d'une variante dans son thème | — (une variante par thème) | **${pct(minVariant, 1)}** | ≥ 15 % |`);
-say(`| Maillages sources SEMIS + POSES par carte, moyenne / max (toutes graines) | — (semis cloné hors kit à H5 ; poses seules : 19,2 / 25) | **${f1(mean(budgets.map(b => b.kitSourceMeshes)))} / ${Math.max(...budgets.map(b => b.kitSourceMeshes))}** | ≤ 35 |`);
-say(`| Triangles SEMIS + POSES par carte, moyenne / max | — (poses seules : 9 878 / 17 116) | **${Math.round(mean(budgets.map(b => b.triangles)))} / ${Math.max(...budgets.map(b => b.triangles))}** | ≤ 85 000 |`);
-say(`| Poses par carte | 64,9 | ${f1(mean(posesT))} | — |`);
-say(`| Génération complète, moyenne / p95 (ms) | 30,8 / 47,0 | **${f1(mean(genT))} / ${f1(quant(genT, 0.95))}** | ≤ 40 en moyenne |`);
+say(`| C1 — largeur moyenne d'une porte jugée (toutes graines) | 12,4 | **${mean(widths).toFixed(2)}** (${widths.length} portes) | ≤ 5 |`);
+say(`| C1 — enceintes complètes à au plus 2 ouvertures | 49,3 % ¹ (146 enceintes) | **${pct(openingsN.filter(n => n <= 2).length, openingsN.length)}** (${openingsN.length} enceintes ; ${mean(openingsN).toFixed(2)} ouvertures en moyenne, 2,62 avant ¹) | ≥ 60 % |`);
+say(`| C1 — part du pourtour fermée (mur, bâtiment, terrain), moyenne | 51,2 % ¹ | **${pct(mean(closure), 1)}** (min ${pct(Math.min(...closure), 1)}) | ≥ 75 % par enceinte |`);
+say(`| C1 — enceintes complètes fermées à ≥ 75 % | 2,7 % ¹ | **${pct(closure.filter(c => c >= 0.75).length, closure.length)}** | 100 % |`);
+say(`| C1 — salles tirées camp fermé / sanctuaire clos (variante gardée) | ≈ 102 / 99 tirées | ${fortN} / ${closedN} (le reste : variante ouverte de salle-carrefour) | — |`);
+say(`| C2 — part des refus \`pocket\` | 69,1 % | **${pct(refusalsT.get('pocket') ?? 0, refusedT)}** (${refusalsT.get('pocket') ?? 0} / ${refusedT}) | baisse |`);
+say(`| C2 — ancres perdues en recoins tolérés, max par carte (toutes graines) | 0 (aucune tolérance) | ${Math.max(...lostAnchors)} ancres ; ${lostAnchors.reduce((a, b) => a + b, 0)} au total | ≤ 2 % par carte |`);
+say(`| C3 — villages habillés avec un bâtiment | 33,9 % ¹ (65 / 192) | **${pct(withBuilding, villagesD.length)}** (${withBuilding} / ${villagesD.length}) | ≥ 75 % |`);
+say(`| C4 — villages avec tour ou maison 3×3 | 0 % ¹ (sorties des gabarits) | **${pct(withBig, villagesD.length)}** | ≥ 20 % |`);
+say(`| C4 — maillages sources SEMIS + POSES, moyenne / max (toutes graines) | 26,5 / 35 | **${f1(mean(budgets.map(b => b.kitSourceMeshes)))} / ${Math.max(...budgets.map(b => b.kitSourceMeshes))}** | ≤ 35 |`);
+say(`| C4 — triangles SEMIS + POSES, moyenne / max | 19 375 / 32 115 | **${Math.round(mean(budgets.map(b => b.triangles)))} / ${Math.max(...budgets.map(b => b.triangles))}** | ≤ 85 000 |`);
+say(`| C4 — cartes dont le semis perd des variantes | — | ${all.filter(m => m.semisPieces).length} / ${all.length} | — |`);
+say(`| C5 — props de nature dans une enceinte complète, moyenne ; enceintes à ≤ 2 | 2,64 ; 56,2 % ¹ | **${mean(natureN).toFixed(2)} ; ${pct(natureN.filter(n => n <= 2).length, natureN.length)}** | ≤ 2 partout |`);
+say(`| C5 — ruines avec un poteau à bannière (\`mast\`) | 82 / 199 ¹ | **${ruinMasts}** | 0 |`);
+say(`| C6 — salles à thème fort habillées | 98,3 % | **${pct(share(strongRooms(terr), isDressed), 1)}** | ≥ 95 % |`);
+say(`| C6 — … complètes | 73,6 % | **${pct(share(strongRooms(terr), isFull), 1)}** | ≥ 70 % |`);
+say(`| C6 — village habillé | 96,0 % | **${pct(share(roomsOf(terr, 'ROOM_WORKSHOP_CAMP'), isDressed), 1)}** | ≥ 90 % |`);
+say(`| C6 — camp complet | 68,0 % | **${pct(share(roomsOf(terr, 'ROOM_MONSTER_LAIR'), isFull), 1)}** | ≥ 65 % |`);
+say(`| Ruine complète / sanctuaire complet | 83,0 % / 79,0 % | ${pct(share(roomsOf(terr, 'ROOM_TREASURE_VAULT'), isFull), 1)} / ${pct(share(roomsOf(terr, 'ROOM_ANCIENT_SANCTUARY'), isFull), 1)} | — |`);
+say(`| Poteaux ordinaires parmi les pièces d'enceinte | 8,4 % | ${pct(ordinaryPosts, wallDefs.length)} (${ordinaryPosts} / ${wallDefs.length} ; piliers des ruines compris) | ≤ 30 % |`);
+say(`| Tronçon droit, longueur moyenne | 4,3 | ${f1(mean(runsAll))} (${runsAll.length} tronçons) | ≥ 4 |`);
+say(`| Vrais angles par enceinte complète | 2,26 | ${mean(completeCorners).toFixed(2)} (${completeCorners.length} enceintes) | ≥ 2 |`);
+say(`| Pièces de mur hors des côtés du rectangle | 0 | ${offRect} | 0 |`);
+say(`| Portes jugées conformes | 1 313 / 1 313 | ${gatesV2.filter(g => g.ok).length} / ${gatesV2.length} | 100 % |`);
+say(`| Cadres de porte : poteau de porte / pilier ou mur (ruines) / terrain / semis / autre | 2 518 / — / 124 / 0 / 0 | ${framesV2.filter(f => f === 'gate-post').length} / ${framesV2.filter(f => f === 'post').length} / ${framesV2.filter(f => f === 'terrain').length} / ${framesV2.filter(f => f === 'nature').length} / ${framesV2.filter(f => f === 'other').length} | semis et autre : 0 |`);
+say(`| Part minimale d'un type de salle à une position | 11,0 % | ${pct(minPos, 1)} | ≥ 8 % |`);
+say(`| Part minimale d'une variante dans son thème | 43,0 % | ${pct(minVariant, 1)} | ≥ 15 % |`);
+say(`| Poses par carte | 55,4 | ${f1(mean(posesT))} | — |`);
+say(`| Génération complète, moyenne / p95 (ms) | 30,9 / 44,8 | **${f1(mean(genT))} / ${f1(quant(genT, 0.95))}** | ≤ 40 en moyenne |`);
 say();
-say('Le changement de `GEN_VERSION` (2 → 3, types de salle tirés) modifie toutes les cartes : AVANT et APRÈS ne portent pas sur les mêmes cartes, seulement sur les mêmes graines.');
+say('Le changement de `GEN_VERSION` (3 → 4) modifie toutes les cartes habillées ; avec `architecture: false`, la carte nue est identique à celle de la version 3 (témoin d\'empreintes A9).');
 say();
 say('## 1. Couverture par thème (terrasses, s0…s' + (N - 1) + ')');
 say();
@@ -285,5 +318,5 @@ say(`Machine : Node ${process.version}, ${process.platform}/${process.arch} ; me
 
 const md = lines.join('\n') + '\n';
 console.log(md);
-mkdirSync('tools/probes/reports/v2', { recursive: true });
-writeFileSync('tools/probes/reports/v2/architecture-report.md', md);
+mkdirSync('tools/probes/reports/v3', { recursive: true });
+writeFileSync('tools/probes/reports/v3/architecture-report.md', md);

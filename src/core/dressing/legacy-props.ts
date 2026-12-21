@@ -97,14 +97,44 @@ export function legacyPropSink(prop: PropType, def: Pick<PieceDef, 'sink'> | nul
   return Math.max(LEGACY_PROP_SINK[prop] ?? 0, def ? def.sink * scale : 0);
 }
 
-/** Choix déterministe pour un prop à une position donnée. */
-export function legacyPropPose(prop: PropType, x: number, y: number): LegacyPropPose {
+/**
+ * v1.2 — repli d'un prop dont aucune variante n'est permise sur la carte (`GeneratedMap.semisPieces`) : la pièce
+ * la plus proche d'aspect parmi celles que le semis garde toujours.
+ */
+export const LEGACY_PROP_FALLBACK: Readonly<Partial<Record<PropType, readonly LegacyPropVariant[]>>> = Object.freeze({
+  TREE_AUTUMN: [{ pieceId: 'gen.tree.pine', scale: 0.85 }],
+  MONSTER_BARRICADE: [{ pieceId: 'gen.palisade.2', scale: 0.5 }],
+  RUIN_COLUMN: [{ pieceId: 'gen.column.broken', scale: 0.8 }],
+  BOULDER: [{ pieceId: 'gen.rock.medium', scale: 1.1 }]
+});
+
+/**
+ * v1.2 — réduction déterministe du semis, dans l'ordre, quand semis et architecture dépasseraient le plafond de
+ * maillages sources : chaque étape retire une pièce de la table (variante secondaire d'abord, puis l'arbre
+ * d'automne, rendu par le pin). Une pièce retirée n'est plus jamais tirée sur la carte.
+ */
+export const SEMIS_REDUCTION: readonly string[] = ['gen.rock.large', 'gen.column.full', 'gen.palisade.post', 'hlw.tree.pine'];
+
+/** Variantes permises d'un prop (`allowed` absent = toutes) ; repli si aucune ne l'est. */
+function allowedVariants(prop: PropType, variants: readonly LegacyPropVariant[], allowed?: ReadonlySet<string>): readonly LegacyPropVariant[] {
+  if (!allowed) return variants;
+  const kept = variants.filter(v => allowed.has(v.pieceId));
+  if (kept.length > 0) return kept;
+  return LEGACY_PROP_FALLBACK[prop] ?? variants;
+}
+
+/**
+ * Choix déterministe pour un prop à une position donnée. `allowed` : pièces permises sur la carte
+ * (`GeneratedMap.semisPieces`) ; absent, toute la table.
+ */
+export function legacyPropPose(prop: PropType, x: number, y: number, allowed?: ReadonlySet<string>): LegacyPropPose {
   const visual = LEGACY_PROP_VISUALS[prop];
   if (visual.kind === 'procedural') {
     return { x, y, prop, pieceId: null, procedural: visual.template, rot: 0, scale: 1, sink: LEGACY_PROP_SINK[prop] ?? 0 };
   }
   const h = hashTile(x, y);
-  const v = visual.variants[h % visual.variants.length];
+  const variants = allowedVariants(prop, visual.variants, allowed);
+  const v = variants[h % variants.length];
   const rot = ((h >>> 8) & 3) as Rot;
   const jitter = ((h >>> 16) & 0xffff) / 0xffff; // [0, 1]
   const scale = v.scale * (1 - LEGACY_SCALE_JITTER + 2 * LEGACY_SCALE_JITTER * jitter);
@@ -112,7 +142,7 @@ export function legacyPropPose(prop: PropType, x: number, y: number): LegacyProp
 }
 
 /** Ce dont il faut connaître la carte. */
-export type LegacyPropMap = Pick<GeneratedMap, 'width' | 'height' | 'tiles'>;
+export type LegacyPropMap = Pick<GeneratedMap, 'width' | 'height' | 'tiles'> & Partial<Pick<GeneratedMap, 'semisPieces'>>;
 
 /**
  * Props affichables de la carte, dans l'ordre des tuiles (ligne par ligne). Tout `tile.prop` non nul
@@ -120,11 +150,12 @@ export type LegacyPropMap = Pick<GeneratedMap, 'width' | 'height' | 'tiles'>;
  */
 export function legacyPropPoses(map: LegacyPropMap, hidden?: (x: number, y: number) => boolean): LegacyPropPose[] {
   const out: LegacyPropPose[] = [];
+  const allowed = map.semisPieces ? new Set(map.semisPieces) : undefined;
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const prop = map.tiles[y][x].prop;
       if (!prop || hidden?.(x, y)) continue;
-      out.push(legacyPropPose(prop, x, y));
+      out.push(legacyPropPose(prop, x, y, allowed));
     }
   }
   return out;
@@ -137,11 +168,33 @@ export function legacyPropPieces(map: LegacyPropMap): string[] {
   return [...ids].sort();
 }
 
-/** Toutes les pièces que la table peut demander. */
+/** Toutes les pièces que la table (replis compris) peut demander. */
 export function legacyPropAllPieces(): string[] {
   const ids = new Set<string>();
   for (const v of Object.values(LEGACY_PROP_VISUALS)) if (v.kind === 'kit') for (const x of v.variants) ids.add(x.pieceId);
+  for (const vs of Object.values(LEGACY_PROP_FALLBACK)) for (const x of vs ?? []) ids.add(x.pieceId);
   return [...ids].sort();
+}
+
+/**
+ * v1.2 — pièces permises au semis d'une carte : la table entière, réduite pas à pas (`SEMIS_REDUCTION`) tant que
+ * les maillages du semis et ceux que l'architecture demande (`wanted`) dépassent `cap`. Renvoie `undefined` si
+ * aucune réduction n'est nécessaire (affichage inchangé).
+ */
+export function semisAllowance(map: LegacyPropMap, wanted: ReadonlySet<string>, cap = KIT_MAX_SOURCE_MESHES): string[] | undefined {
+  const all = legacyPropAllPieces();
+  const count = (allowed: Set<string> | undefined) => {
+    const meshes = new Set([...wanted].map(id => kitSourceMeshOf(id) ?? id));
+    for (const id of legacyPropPieces({ ...map, semisPieces: allowed ? [...allowed] : undefined })) meshes.add(kitSourceMeshOf(id) ?? id);
+    return meshes.size;
+  };
+  if (count(undefined) <= cap) return undefined;
+  const allowed = new Set(all);
+  for (const id of SEMIS_REDUCTION) {
+    allowed.delete(id);
+    if (count(allowed) <= cap) break;
+  }
+  return [...allowed].sort();
 }
 
 /** Triangles des gabarits procéduraux (doivent correspondre au rendu ; vérifié par un test). */

@@ -13,8 +13,11 @@ export const MAP_CONFIG = {
   CLIFF_THRESHOLD: 0.18 // [SPEC-NAV-001] Seuil de dénivelé critique falaise
 } as const;
 
-/** [SPEC-NAV-004] Version du générateur : incrémentée quand une même graine peut donner une autre carte. */
-export const GEN_VERSION = 3;
+/**
+ * [SPEC-NAV-004] Version du générateur : incrémentée quand une même graine peut donner une autre carte.
+ * 4 : architecture v1.2 (cartes habillées changées ; avec `architecture: false`, carte identique à la version 3).
+ */
+export const GEN_VERSION = 4;
 
 export interface Point { x: number; y: number; }
 
@@ -96,6 +99,11 @@ export interface ArchitectureReport {
    * échouer chaque gabarit essayé.
    */
   rooms: { id: number; theme: string; variant: string; enclosure: 'complete' | 'partial' | 'none'; level: RoomDressingLevel; failures: string[] }[];
+  /**
+   * v1.2 — recoins morts tolérés par le moteur (`pocketTolerance`) dans la dernière passe : ancres 2×2
+   * (indices y·W + x) de chaque recoin isolé par une pose validée.
+   */
+  deadPockets: number[][];
 }
 
 /** [SPEC-TOP-004] Embouchure : cellules du couloir 4-voisines d'une tuile de la salle. */
@@ -248,6 +256,11 @@ export interface GeneratedMap {
   dressingOccupancy: number[][];
   /** [SPEC-DRS-003] Compte rendu du générateur d'architecture (absent avec `architecture: false`). */
   architecture?: ArchitectureReport;
+  /**
+   * [SPEC-DRS-003] v1.2 — pièces du kit permises à l'affichage du semis (`legacyPropPoses`), fixées par le
+   * générateur d'architecture pour tenir le budget de maillages ; absent = toutes les variantes de la table.
+   */
+  semisPieces?: string[];
   generationDurationMs: number;
 }
 

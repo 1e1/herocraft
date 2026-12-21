@@ -15,7 +15,8 @@ export type PlaceRule =
   | 'ring'      // cercle autour de l'ancre (distance 2 à 4), pièces écartées les unes des autres
   | 'wall'      // contre une pièce de mur ou un prop déjà posé
   | 'objective' // autour de l'objectif (≤ 4 tuiles), au plus près de son liseré réservé (sans le toucher)
-  | 'house'     // bâtiment : au nord de préférence, dans l'enceinte ou derrière son côté nord
+  | 'house'     // bâtiment adossé au côté nord : intégré à la ligne, juste derrière, sinon dans l'enceinte
+  | 'alley'     // colonnade : deux rangées parallèles bordant l'allée qui part de la façade de l'ancre
   | 'any';      // n'importe où dans l'enceinte
 
 export interface StageSpec {
@@ -63,8 +64,9 @@ export interface Theme {
 }
 
 const BARRELS = ['dgn.barrel.small', 'dgn.box.small'];
-/** `gen.house.3` et `gen.tower` (3,1 et 4,5 de haut) ne tiennent presque jamais sous la règle d'occultation. */
 const HOUSES = ['gen.house.2'];
+/** v1.2 : grands bâtiments (3,1 et 4,5 de haut), tentés d'abord là où leur ombre ne couvre rien de protégé. */
+const BIG_BUILDINGS = ['gen.tower', 'gen.house.3'];
 const VILLAGE_ANCHORS = ['gen.cart', 'gen.stall', 'gen.well'];
 
 export const THEMES: Record<ThemeId, Theme> = {
@@ -127,8 +129,8 @@ export const THEMES: Record<ThemeId, Theme> = {
         id: 'ruin.colonnade',
         anchors: ['dgn.chest', 'dgn.rubble'],
         anchorRule: 'north',
-        deps: [{ pieces: ['gen.column.full', 'gen.column.broken'], count: [5, 7], rule: 'ring' }],
-        clusters: { pieces: ['gen.rock.medium', 'gen.column.broken'], clusters: [1, 1], size: [2, 3] },
+        deps: [{ pieces: ['gen.column.full', 'gen.column.broken'], count: [5, 7], rule: 'alley' }],
+        clusters: { pieces: ['gen.rock.medium'], clusters: [1, 1], size: [2, 3] },
         ambient: [],
         minDeps: 4,
         minProps: 0
@@ -173,8 +175,9 @@ export const THEMES: Record<ThemeId, Theme> = {
         anchors: ['gen.stall', 'gen.cart', 'gen.well'],
         anchorRule: 'objective',
         deps: [
-          { pieces: ['gen.well', 'gen.cart', 'gen.stall'], count: [1, 2], rule: 'objective' },
-          { pieces: HOUSES, count: [1, 2], rule: 'house' }
+          { pieces: BIG_BUILDINGS, count: [1, 1], rule: 'house' },
+          { pieces: HOUSES, count: [1, 2], rule: 'house' },
+          { pieces: ['gen.well', 'gen.cart', 'gen.stall'], count: [1, 2], rule: 'objective' }
         ],
         enclosure: { family: FAMILIES.stone, kind: 'partial', sides: 'north-stubs', tallNorth: false, minCoverage: 0.5 },
         clusters: { pieces: BARRELS, clusters: [1, 2], size: [2, 3] },
@@ -189,6 +192,7 @@ export const THEMES: Record<ThemeId, Theme> = {
         anchors: ['gen.cart', 'gen.stall', 'gen.well'],
         anchorRule: 'objective',
         deps: [
+          { pieces: BIG_BUILDINGS, count: [1, 1], rule: 'house' },
           { pieces: HOUSES, count: [1, 3], rule: 'house' },
           { pieces: VILLAGE_ANCHORS, count: [1, 1], rule: 'objective' }
         ],
