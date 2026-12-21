@@ -3,6 +3,8 @@
 > Rédigé par IA (Claude Code · Fable 5.2 pour cette synthèse, agents Opus 5.5 pour les chapitres), le 18/12/2026. Non relu par un humain.
 > Cette page fait foi sur les chapitres : ils ont été écrits en parallèle par des auteurs qui ne se sont pas lus, puis confrontés par un relecteur indépendant. Les désaccords sont tranchés au § 3 et les erreurs connues listées au § 4.
 
+> **Suite** : les chapitres 07 à 12 (sol, eau, ombrage, traces, atmosphère, son, Smart TV) ont leur propre synthèse, [`SYNTHESE-AMBIANCE.md`](SYNTHESE-AMBIANCE.md), qui fait foi pour eux.
+
 ## 1. Carte des chapitres
 
 | # | Chapitre | Ce qu'on y apprend | À lire avant |
