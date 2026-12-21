@@ -207,7 +207,9 @@ Chaque jalon suit le contrat d'acceptation : témoins écrits et relus avant le 
 | D8 | Essai sur téléviseur | **Un humain lance la page d'essai** sur un Samsung et un LG d'entrée de gamme | Pas d'essai | Le plan se limite alors à ce qui ne coûte aucun draw call (A1 à A4) ; particules, précipitations et son restent non garantis |
 | D9 | Ordre avec le reste | **A0 et A1 d'abord ; H6 après l'hydrologie ; la boucle de jeu en parallèle de A2 à A6** | Finir toute l'ambiance avant la boucle de jeu | Un diorama très vivant où l'on ne joue pas encore ; la réserve pour les monstres resterait une supposition |
 
-Sans réponse, le jalon A1 part sur les options recommandées ; D8 demande une action que l'IA ne peut pas faire.
+**Décisions du propriétaire, le 21/12/2026 : les neuf options recommandées sont validées.** Pour D8, il lancera lui-même la page d'essai, sur une autre machine, une fois le travail commité et poussé ; la page d'essai (jalon A0) est donc construite en premier.
+
+**Question ouverte le même jour, qui suspend le jalon A1** : faut-il passer à un plateau hexagonal à cases hexagonales, avec une caméra qui tourne autour du centre de la carte et glisse le long du rayon pour suivre l'action ? L'hydrologie et les cartes de plateau du socle dépendent de la grille : A1 ne démarre pas avant la réponse, pour ne pas être construit deux fois. Le jalon A0 n'en dépend pas.
 
 ## 9. Risques
 
