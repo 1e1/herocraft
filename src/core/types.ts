@@ -13,7 +13,8 @@ export const MAP_CONFIG = {
   HEIGHT: BOARD_PRESETS[DEFAULT_BOARD].height, // [SPEC-MAP-001] 40 lignes
   TILE_SIZE_PX: 72,    // Taille native en pixels 4K
   HERO_SIZE: 2,        // [SPEC-MAP-003] Empreinte du héros 2x2
-  WATER_LEVEL: 0.22,   // [SPEC-WAT-001] Seuil niveau de la mer/eau
+  WATER_LEVEL: 0.22,   // [SPEC-WAT-001] Niveau de la nappe (aucune tuile ne l'atteint au réglage par défaut)
+  SHALLOW_WATER_MAX_DEPTH: 0.05, // [SPEC-WAT-001] Profondeur maximale d'un gué praticable
   CLIFF_THRESHOLD: 0.18 // [SPEC-NAV-001] Seuil de dénivelé critique falaise
 } as const;
 
@@ -21,8 +22,10 @@ export const MAP_CONFIG = {
  * [SPEC-NAV-004] Version du générateur : incrémentée quand une même graine peut donner une autre carte.
  * 4 : architecture v1.2 (cartes habillées changées ; avec `architecture: false`, carte identique à la version 3).
  * 5 : plateau par défaut `large` 72×40 (avec `board: 'actuel'`, carte identique à la version 4, numéro excepté).
+ * 6 : hydrologie rebranchée, jalon A1 (lacs, profondeur variable, rivières orientées) ; toutes les cartes changent,
+ *     `board: 'actuel'` et `architecture: false` compris.
  */
-export const GEN_VERSION = 5;
+export const GEN_VERSION = 6;
 
 export interface Point { x: number; y: number; }
 
@@ -163,16 +166,48 @@ export interface TileData {
   roomId?: number;         // [SPEC-TOP-001] Salle HeroQuest d'appartenance
   isChokePoint?: boolean;  // [SPEC-TOP-001] Défilé ou passage stratégique
   fluid: FluidType;        // [SPEC-FLU-001] Fluide actif (eau, lave ou aucun)
-  fluidDepth: number;      // Profondeur du fluide
+  fluidDepth: number;      // Profondeur du fluide (eau : surface − lit)
   isWater: boolean;        // [SPEC-WAT-001]
   isShallowWater: boolean; // Gué franchissable
   isRiver: boolean;        // [SPEC-WAT-002]
+  /** [SPEC-WAT-001] Cote de la surface de l'eau (0 hors de l'eau) ; `elevation` est celle du lit. */
+  waterSurface: number;
+  /** [SPEC-WAT-001] Étendue d'eau (`GeneratedMap.hydrology.bodies`), -1 hors de l'eau. */
+  waterBodyId: number;
+  /** [SPEC-WAT-002] Sens d'écoulement d'une tuile de rivière (vecteur orthogonal unitaire vers l'aval) ; (0, 0) ailleurs. */
+  flowX: number;
+  flowY: number;
+  /** [SPEC-WAT-002] Rang dans le tracé de la rivière, de l'amont (0) vers l'aval ; -1 ailleurs. */
+  riverOrder: number;
   slope: number;           // Gradient max avec les 4 voisins orthogonaux
   isCliff: boolean;        // [SPEC-NAV-001] Infranchissable si pente trop forte
   prop: PropType | null;   // Élément décoratif / ressource
   walkable: boolean;       // [SPEC-NAV-001]
   clearance: number;       // [SPEC-NAV-002] Dégagement pour entités NxN
   buildable: boolean;      // [SPEC-BLD-002] Zone plate constructible
+}
+
+/** [SPEC-WAT-001] Étendue d'eau : nappe (sous `waterLevel`), lac creusé ou rivière. */
+export interface WaterBody {
+  id: number;
+  kind: 'nappe' | 'lake' | 'river';
+  /** Cote de la surface ; pour une rivière, celle de sa dernière tuile (la surface décroît le long du tracé). */
+  surface: number;
+  /** Tuiles à la génération (la trempe de lave peut en retirer). */
+  tiles: number;
+}
+
+/** [SPEC-WAT-002] Rivière tracée de l'amont vers l'aval. */
+export interface RiverTrace {
+  /** Identifiant de son étendue d'eau (`WaterBody.kind = 'river'`). */
+  id: number;
+  /** Tuiles dans l'ordre du tracé, source d'abord ; chacune est 4-voisine de la suivante. */
+  tiles: Point[];
+  /**
+   * Embouchure : la tuile d'eau rejointe (lac ou nappe : `lake` ; rivière tracée avant : `river`), ou, pour
+   * `edge`, le point hors carte voisin de la dernière tuile. `bodyId` = -1 pour `edge`.
+   */
+  mouth: { kind: 'lake' | 'river' | 'edge'; bodyId: number; x: number; y: number };
 }
 
 export interface MapExit {
@@ -249,6 +284,8 @@ export interface GeneratedMap {
   corridors: Corridor[];
   /** [SPEC-NAV-004] Tuiles taillées par la garde. */
   navRepairs: NavRepairs;
+  /** [SPEC-WAT-001] & [SPEC-WAT-002] Étendues d'eau et rivières (ordre du tracé). */
+  hydrology: { bodies: WaterBody[]; rivers: RiverTrace[] };
   /** [SPEC-NAV-005] Masque de bits RESERVED par tuile (0 = libre pour l'habillage). */
   reserved: number[][];
   genVersion: number;

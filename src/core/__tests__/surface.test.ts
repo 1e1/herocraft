@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
-import { GeneratedMap, MAP_CONFIG } from '../types';
+import { GeneratedMap } from '../types';
 import {
   CELL_SIZE,
   DEFAULT_TERRACE_STEPS,
@@ -74,7 +74,7 @@ describe('surface — constantes et conversions [SPEC-MAP-002]', () => {
 });
 
 describe('surface — mode organique', () => {
-  it('surfaceY au centre de chaque tuile = tileTopY = élévation × 3,8 (eau profonde : niveau × 3,8 × 0,95)', async () => {
+  it('surfaceY au centre de chaque tuile = tileTopY = élévation × 3,8 (eau profonde : surface de son étendue × 3,8 × 0,95)', async () => {
     for (const m of await maps()) {
       await breathe();
       for (let y = 0; y < m.height; y++) {
@@ -82,7 +82,7 @@ describe('surface — mode organique', () => {
           const w = tileToWorld(m, x, y);
           const top = tileTopY(m, x, y, ORGANIC);
           const expected = isDeep(m, x, y)
-            ? MAP_CONFIG.WATER_LEVEL * HEIGHT_SCALE * 0.95
+            ? m.tiles[y][x].waterSurface * HEIGHT_SCALE * 0.95 // [SPEC-WAT-001] A1 : surface propre à chaque lac ou rivière
             : m.tiles[y][x].elevation * HEIGHT_SCALE;
           expect(top).toBeCloseTo(expected, 12);
           expect(surfaceY(m, w.x, w.z, ORGANIC)).toBeCloseTo(top, 12);

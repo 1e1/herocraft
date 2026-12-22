@@ -19,7 +19,7 @@ export const HEIGHT_SCALE = 3.8;
 export const CELL_SIZE = 1;
 /** Nombre de paliers par défaut du mode terrasses. */
 export const DEFAULT_TERRACE_STEPS = 8;
-/** Abaissement de la surface d'eau profonde par rapport au niveau d'eau. */
+/** Abaissement de la surface d'eau profonde par rapport à la surface de son étendue (`TileData.waterSurface`). */
 export const DEEP_WATER_FACTOR = 0.95;
 
 export interface SurfaceOptions {
@@ -80,7 +80,8 @@ function elevationToY(e: number, opts: SurfaceOptions): number {
 /** Cote du dessus de la tuile (x, y), coordonnées hors carte ramenées au bord. */
 export function tileTopY(map: SurfaceMap, x: number, y: number, opts: SurfaceOptions): number {
   const t = map.tiles[clamp(Math.round(y), 0, map.height - 1)][clamp(Math.round(x), 0, map.width - 1)];
-  if (isDeepWater(t)) return elevationToY(MAP_CONFIG.WATER_LEVEL, opts) * DEEP_WATER_FACTOR;
+  // [SPEC-WAT-001] Surface propre à chaque étendue (lac, rivière) ; à défaut (tuile construite à la main), la nappe.
+  if (isDeepWater(t)) return elevationToY(t.waterSurface > 0 ? t.waterSurface : MAP_CONFIG.WATER_LEVEL, opts) * DEEP_WATER_FACTOR;
   return elevationToY(t.elevation, opts);
 }
 

@@ -8,6 +8,7 @@ import { FunctionalTopologyGenerator } from './functional-topology';
 import { GeologyGenerator } from './geology';
 import { ErosionSimulator } from './erosion';
 import { FluidSimulator } from './fluids';
+import { HydrologyGenerator } from './water';
 import { BiomeGenerator } from './biomes';
 import { PropsGenerator } from './props';
 import { NavigationAnalyzer } from '../navigation/clearance';
@@ -85,13 +86,29 @@ export class MapGenerator {
       elevation = erosionResult.heightmap;
     }
 
-    // 5. [SPEC-FLU-001] Simulation Multi-Fluides (Eau & Lave Magmatique)
+    // Tirage conservé : l'ancienne rivière de `fluids.ts` tirait sa source dans le flux principal (une valeur, s'il
+    // existait une tuile intérieure sèche au-dessus de 0,52). On le garde : biomes, props et habillage consomment
+    // ensuite le même flux qu'avant, et la carte ne change que par l'eau.
+    if (elevation.some((row, y) => y >= 2 && y < height - 2 && row.some((h, x) => x >= 2 && x < width - 2 && h > 0.52 && h > waterLevel))) prng.next();
+
+    // 4b. [SPEC-WAT-001] & [SPEC-WAT-002] Hydrologie : nappe, lacs creusés, rivières orientées. Après l'érosion
+    // hydraulique, qui comble les cuvettes ; PRNG dédié (sous-graine `:hydro`).
+    const hydrology = new HydrologyGenerator(new PRNG(`${seed}:${chunkX},${chunkY}:hydro`)).generateHydrology({
+      heightmap: elevation,
+      roomMask: topology.roomMask,
+      corridorMask: topology.corridorMask,
+      cataclysm,
+      waterLevel
+    });
+    elevation = hydrology.elevation;
+
+    // 5. [SPEC-FLU-001] Lave magmatique et trempe, sur l'eau de l'hydrologie
     const fluidSim = new FluidSimulator(prng);
     const { fluidMap: fluidMap0, fluidDepth: fluidDepth0, shallowWaterMap: shallowWaterMap0, riverMap } = fluidSim.simulateFluids(
       elevation,
       cataclysm,
       lithology0,
-      waterLevel
+      hydrology
     );
 
     // 6. Biomes & Climat (1 à 4 biomes)
@@ -332,6 +349,11 @@ export class MapGenerator {
           isWater,
           isShallowWater: shallowWaterMap[y][x],
           isRiver: riverMap[y][x],
+          waterSurface: isWater ? hydrology.waterSurface[y][x] : 0,
+          waterBodyId: isWater ? hydrology.waterBodyId[y][x] : -1,
+          flowX: isWater ? hydrology.flowX[y][x] : 0,
+          flowY: isWater ? hydrology.flowY[y][x] : 0,
+          riverOrder: isWater ? hydrology.riverOrder[y][x] : -1,
           slope: slopeMap[y][x],
           isCliff: cliffMap[y][x],
           prop: props[y][x],
@@ -357,6 +379,7 @@ export class MapGenerator {
       rooms: topology.rooms,
       corridors: topology.corridors,
       navRepairs,
+      hydrology: { bodies: hydrology.bodies.map(b => ({ ...b })), rivers: hydrology.rivers.map(r => ({ ...r, tiles: r.tiles.map(p => ({ ...p })), mouth: { ...r.mouth } })) },
       reserved,
       genVersion: GEN_VERSION,
       placements: [],

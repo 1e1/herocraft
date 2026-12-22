@@ -4,6 +4,7 @@
  */
 import { PRNG } from '../math/prng';
 import { CataclysmFeature, FluidType, LithologyType, MAP_CONFIG } from '../types';
+import type { HydrologyResult } from './water';
 
 export interface MultiFluidResult {
   fluidMap: FluidType[][];
@@ -14,96 +15,27 @@ export interface MultiFluidResult {
 }
 
 export class FluidSimulator {
-  private prng: PRNG;
-
-  constructor(prng: PRNG) {
-    this.prng = prng;
-  }
+  /** Le PRNG n'est plus consommé (la rivière a quitté ce module pour `water.ts`) ; signature conservée. */
+  constructor(_prng: PRNG) {}
 
   /**
-   * Simule les masses d'eau, cours d'eau et coulées de lave magmatique
+   * Superpose la lave à l'eau de l'hydrologie ([SPEC-WAT-001], `water.ts`), source de vérité de l'eau.
+   * Les cartes d'eau reçues sont copiées, jamais modifiées.
    */
   public simulateFluids(
     heightmap: number[][],
     cataclysm: CataclysmFeature,
     lithology: LithologyType[][],
-    waterLevel: number = MAP_CONFIG.WATER_LEVEL
+    hydrology: Pick<HydrologyResult, 'waterMap' | 'shallowWaterMap' | 'riverMap' | 'waterDepth'>
   ): MultiFluidResult {
     const width = heightmap[0].length;
     const height = heightmap.length;
 
-    const fluidMap: FluidType[][] = Array.from({ length: height }, () => new Array(width).fill('NONE'));
-    const fluidDepth: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));
-    const shallowWaterMap: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));
-    const riverMap: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));
+    const fluidMap: FluidType[][] = hydrology.waterMap.map(row => row.map(w => (w ? 'WATER' : 'NONE') as FluidType));
+    const fluidDepth: number[][] = hydrology.waterDepth.map(row => row.slice());
+    const shallowWaterMap: boolean[][] = hydrology.shallowWaterMap.map(row => row.slice());
+    const riverMap: boolean[][] = hydrology.riverMap.map(row => row.slice());
     const lavaMap: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));
-
-    // 1. Remplissage gravitaire des nappes d'eau
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const h = heightmap[y][x];
-        if (h <= waterLevel) {
-          fluidMap[y][x] = 'WATER';
-          const depth = waterLevel - h;
-          fluidDepth[y][x] = depth;
-          if (depth <= 0.05) {
-            shallowWaterMap[y][x] = true;
-          }
-        }
-      }
-    }
-
-    // 2. Traçage d'une rivière de source en altitude
-    let sourceCandidates: { x: number; y: number; h: number }[] = [];
-    for (let y = 2; y < height - 2; y++) {
-      for (let x = 2; x < width - 2; x++) {
-        if (heightmap[y][x] > 0.52 && fluidMap[y][x] === 'NONE') {
-          sourceCandidates.push({ x, y, h: heightmap[y][x] });
-        }
-      }
-    }
-
-    if (sourceCandidates.length > 0) {
-      sourceCandidates.sort((a, b) => b.h - a.h);
-      const source = this.prng.pick(sourceCandidates.slice(0, 4));
-
-      let cx = source.x;
-      let cy = source.y;
-      const visited = new Set<string>();
-
-      for (let step = 0; step < 70; step++) {
-        riverMap[cy][cx] = true;
-        fluidMap[cy][cx] = 'WATER';
-        shallowWaterMap[cy][cx] = true;
-        fluidDepth[cy][cx] = Math.max(fluidDepth[cy][cx], 0.04);
-        visited.add(`${cx},${cy}`);
-
-        if (cx <= 0 || cx >= width - 1 || cy <= 0 || cy >= height - 1) break;
-
-        let lowest: { x: number; y: number; h: number } | null = null;
-        const neighbors = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-
-        for (const [dx, dy] of neighbors) {
-          const nx = cx + dx;
-          const ny = cy + dy;
-          if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-            if (!visited.has(`${nx},${ny}`)) {
-              const nh = heightmap[ny][nx];
-              if (!lowest || nh < lowest.h) {
-                lowest = { x: nx, y: ny, h: nh };
-              }
-            }
-          }
-        }
-
-        if (lowest) {
-          cx = lowest.x;
-          cy = lowest.y;
-        } else {
-          break;
-        }
-      }
-    }
 
     // 3. Écoulement de Lave Magmatique [SPEC-FLU-001]
     // Si le cataclysme est un volcan ou un rift
@@ -131,11 +63,13 @@ export class FluidSimulator {
 
           visitedLava.add(`${lx},${ly}`);
 
-          // [SPEC-FLU-001] Réaction de trempe : Lave rencontre Eau -> Croûte de basalte
+          // [SPEC-FLU-001] Réaction de trempe : au contact de l'eau, la coulée s'arrête et une croûte de basalte
+          // franchissable se forme sous l'eau (lit volcanique, gué) ; l'eau reste, si bien que lacs et rivières
+          // gardent leur tracé.
           if (fluidMap[ly][lx] === 'WATER') {
             lithology[ly][lx] = 'LITHO_VOLCANIC';
-            fluidMap[ly][lx] = 'NONE'; // L'eau s'évapore et la lave se fige en roche
-            shallowWaterMap[ly][lx] = false;
+            shallowWaterMap[ly][lx] = true;
+            fluidDepth[ly][lx] = Math.min(fluidDepth[ly][lx], MAP_CONFIG.SHALLOW_WATER_MAX_DEPTH);
             break;
           }
 

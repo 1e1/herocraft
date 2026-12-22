@@ -2,10 +2,10 @@
  * [SPEC-MAP-001] Témoins d'identité du plateau.
  *
  * 1. Ancien plateau 54×30 (préréglage `actuel`) : empreintes de 12 cartes COMPLÈTES (habillage compris :
- *    tuiles, salles, couloirs, poses, occupation, compte rendu d'architecture hors durées) calculées sur `main`
- *    AVANT de retirer la constante `MAP_CONFIG.WIDTH/HEIGHT` du cœur. `board: 'actuel'` doit continuer à
- *    produire ces cartes au bit près ; seul `genVersion` diffère (5 au lieu de 4), il est ramené à 4 avant hachage.
- * 2. Plateau par défaut `large` 72×40 (`GEN_VERSION` 5) : empreintes figées des mêmes 12 cas.
+ *    tuiles, salles, couloirs, poses, occupation, compte rendu d'architecture hors durées). Jusqu'à `GEN_VERSION` 5,
+ *    elles étaient celles de `main` avant la taille paramétrable (version ramenée à 4) ; `GEN_VERSION` 6 (hydrologie
+ *    du jalon A1, qui s'applique à tous les plateaux) les change : elles sont refigées, version comprise.
+ * 2. Plateau par défaut `large` 72×40 (`GEN_VERSION` 6) : empreintes figées des mêmes 12 cas.
  */
 import { describe, expect, it } from 'vitest';
 import { MapGenerator } from '../generator/map-generator';
@@ -35,45 +35,45 @@ export const IDENTITY_CASES: Record<string, MapGenOptions> = {
   's8 VOLCANO': { seed: 's8', cataclysm: 'VOLCANO' }
 };
 
-/** Calculées sur `main` (06ae37d) avant toute modification du cœur (plateau 54×30, `GEN_VERSION` 4). */
+/** Refigées à `GEN_VERSION` 6 (hydrologie, jalon A1) ; à `GEN_VERSION` 4 et 5, elles valaient celles de `main` 06ae37d. */
 const EXPECTED_ACTUEL: Record<string, string> = {
-  s0: 'fb9147185c5ba3e2',
-  s1: 'a960c484c7c0abfb',
-  s2: '2c55e4a8afb5db67',
-  s3: '6e9876face89a449',
-  s7: '3d6d2126b937085f',
-  s10: 'bad258eb46781f58',
-  s21: 'e973856c2813bad1',
-  s42: '838d1b8b724d6fc3',
-  s99: 'c1b9b4e431c1a60b',
-  s150: '098a091fcb7125d7',
-  's5 CRATER': 'fa3eec033b08b16a',
-  's8 VOLCANO': '12c0e298d8cba2f3'
+  s0: '4fbe65479a35c104',
+  s1: '2e286173fc1b0115',
+  s2: 'fa5e73385f38f086',
+  s3: '3c040a99be5e5112',
+  s7: 'f1de9bc2b71f3496',
+  s10: '96c0dc01bc8617c5',
+  s21: '35924f4fc7aee0df',
+  s42: 'c86196bcef862da8',
+  s99: 'ded7c531a3c8bc83',
+  s150: 'dea439fde120ff84',
+  's5 CRATER': '0368527400e957d5',
+  's8 VOLCANO': 'bfbaad3e2959201d'
 };
 
-/** Plateau par défaut `large` 72×40, `GEN_VERSION` 5 : figées à l'adoption de ce plateau (explo/integration, 5af6504 + modifications). */
+/** Plateau par défaut `large` 72×40 : figées à `GEN_VERSION` 6 (hydrologie, jalon A1). */
 const EXPECTED_DEFAULT: Record<string, string> = {
-  s0: 'c6472367a740054b',
-  s1: 'c56e1bbe95af860e',
-  s2: 'b647c70cf6e41d89',
-  s3: '995443184fb45a93',
-  s7: '3611d3a9a56ca12c',
-  s10: '874f23a44a095304',
-  s21: 'c5ce24557eb5295e',
-  s42: '1c89938771b22c00',
-  s99: '5b14381936a01ab6',
-  s150: 'b9d35e70b2abe0dd',
-  's5 CRATER': 'd01f30ae8695c629',
-  's8 VOLCANO': '1ba3b17f6a976bfa'
+  s0: '9e44d3741f657b62',
+  s1: '470285b282f1ef78',
+  s2: '2c1620da088c1d47',
+  s3: 'af35f22078f0d0b8',
+  s7: 'acfb6b95ca0aa332',
+  s10: '5e9d1988b913202d',
+  s21: '1e08cb11af74b767',
+  s42: '8dbbce550640f1b1',
+  s99: '8395d9f475f0a115',
+  s150: '7267f275aa03f37a',
+  's5 CRATER': '1e8f23ed02cbf65e',
+  's8 VOLCANO': '143af4329d8d7915'
 };
 
 describe('[SPEC-MAP-001] témoin d’identité — ancien plateau 54×30 (`actuel`)', () => {
-  it('`board: \'actuel\'` produit les mêmes 12 cartes complètes qu’avant la taille paramétrable (genVersion ramené à 4)', async () => {
+  it('`board: \'actuel\'` produit 12 cartes complètes aux empreintes figées (`GEN_VERSION` 6)', async () => {
     const got: Record<string, string> = {};
     for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
       const m = MapGenerator.generate({ ...opts, board: 'actuel' });
       expect([m.width, m.height, m.genVersion], label).toEqual([54, 30, GEN_VERSION]);
-      got[label] = await fullMapHash({ ...m, genVersion: 4 });
+      got[label] = await fullMapHash(m);
       await new Promise(r => setTimeout(r, 0));
     }
     expect(got).toEqual(EXPECTED_ACTUEL);
@@ -91,7 +91,7 @@ describe('[SPEC-MAP-001] témoin d’identité — plateau par défaut `large` 7
     const got: Record<string, string> = {};
     for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
       const m = MapGenerator.generate(opts);
-      expect([m.width, m.height, m.genVersion], label).toEqual([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT, 5]);
+      expect([m.width, m.height, m.genVersion], label).toEqual([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT, 6]);
       got[label] = await fullMapHash(m);
       await new Promise(r => setTimeout(r, 0));
     }

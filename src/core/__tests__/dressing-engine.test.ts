@@ -75,7 +75,8 @@ function syntheticMap(): GeneratedMap {
       row.push({
         x, y, elevation: 0.5, stepLevel: 4, temperature: 0.5, moisture: 0.5, biome: 'PLAINS',
         biomeWeights: { PLAINS: 1, FOREST: 0, HIGHLANDS: 0, SWAMP: 0 }, lithology: 'LITHO_GRANITE',
-        fluid: 'NONE', fluidDepth: 0, isWater: false, isShallowWater: false, isRiver: false, slope: 0,
+        fluid: 'NONE', fluidDepth: 0, isWater: false, isShallowWater: false, isRiver: false,
+        waterSurface: 0, waterBodyId: -1, flowX: 0, flowY: 0, riverOrder: -1, slope: 0,
         isCliff: false, prop: null, walkable: true, clearance: 0, buildable: true
       });
     }
@@ -110,7 +111,7 @@ function syntheticMap(): GeneratedMap {
   }
 
   return {
-    seed: 'synthetic', chunkX: 0, chunkY: 0, width: W, height: H, tiles,
+    seed: 'synthetic', chunkX: 0, chunkY: 0, width: W, height: H, tiles, hydrology: { bodies: [], rivers: [] },
     exits: [
       { direction: 'EAST', x: W - 1, y: 14, elevation: 0.5, biome: 'PLAINS', anchor: { x: W - 2, y: 14 } },
       { direction: 'WEST', x: 0, y: 14, elevation: 0.5, biome: 'PLAINS', anchor: { x: 0, y: 14 } }
