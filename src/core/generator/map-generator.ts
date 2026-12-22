@@ -141,7 +141,8 @@ export class MapGenerator {
     const architecture = options.architecture ?? true;
     const surface = {
       terraceMode: options.terraceMode ?? DEFAULT_SURFACE_OPTIONS.terraceMode,
-      terraceSteps: options.terraceSteps ?? DEFAULT_SURFACE_OPTIONS.terraceSteps
+      terraceSteps: options.terraceSteps ?? DEFAULT_SURFACE_OPTIONS.terraceSteps,
+      ...(options.heightScale !== undefined ? { heightScale: options.heightScale } : {})
     };
 
     /**

@@ -46,6 +46,7 @@ import {
 import { blockedCells, footprintCells, haloCells } from '../dressing';
 import type { Placement } from '../dressing/types';
 import { FunctionalRoom, GeneratedMap, MAP_CONFIG, MapGenOptions, RoomPOIType } from '../types';
+import { DEFAULT_SURFACE_OPTIONS, tileTopY } from '../terrain/surface';
 
 vi.setConfig({ testTimeout: 300_000 });
 
@@ -758,6 +759,36 @@ describe('C4 — budget et grands bâtiments', () => {
       'cartes à semis réduit', all().filter(c => c.map.semisPieces).length);
     expect(big.length / villages.length).toBeGreaterThanOrEqual(0.2);
     expect(b.every(x => x.kitSourceMeshes <= KIT_MAX_SOURCE_MESHES && x.triangles <= KIT_TRIANGLE_BUDGET)).toBe(true);
+  });
+});
+
+describe('v1.4 — modules de mur de 2 tuiles sur pente douce (relief organique)', () => {
+  it('chaque module de 2 : écart de cote ≤ maxRelief ; sur pente, jamais plus coûteux en triangles que deux modules de 1 ; part rapportée', () => {
+    const surface = DEFAULT_SURFACE_OPTIONS;
+    const HALF: Record<string, string> = { 'gen.palisade.2': 'gen.palisade.1', 'hlw.fence.straight': 'hlw.fence.1', 'hlw.fence.broken': 'hlw.fence.1', 'dgn.wall.straight': 'dgn.wall.half', 'dgn.wall.broken': 'dgn.wall.half' };
+    let two = 0, one = 0, sloped = 0;
+    const bad: string[] = [];
+    for (const c of defaults()) {
+      for (const p of c.map.placements) {
+        const d = def(p);
+        if (!d.tags.includes('wall')) continue;
+        if (d.footprint.w * d.footprint.h === 1) { one++; continue; }
+        two++;
+        const cells = footprintCells(d, p);
+        const dTop = Math.abs(tileTopY(c.map, cells[0].x, cells[0].y, surface) - tileTopY(c.map, cells[1].x, cells[1].y, surface));
+        if (dTop > d.maxRelief + 1e-9) bad.push(`${c.label} ${p.pieceId} (${p.x},${p.y}) écart ${dTop.toFixed(3)}`);
+        if (dTop > 1e-6) {
+          sloped++;
+          const half = def({ pieceId: HALF[p.pieceId.replace('.tall', '')] });
+          if (d.tris > 2 * half.tris) bad.push(`${c.label} ${p.pieceId} sur pente : ${d.tris} > 2 × ${half.tris} triangles`);
+        }
+      }
+    }
+    console.log('v1.4 modules de 2', two, 'dont sur pente', sloped, '; modules de 1', one, `(${(100 * two / (two + one)).toFixed(1)} % de modules de 2)`);
+    expect(bad).toEqual([]);
+    // Mesuré à GEN_VERSION 9 sur s0…s199 : un module sur cinq environ est de 2 tuiles (0,3 % avant la v1.4).
+    expect(sloped).toBeGreaterThan(0);
+    expect(two / (two + one)).toBeGreaterThanOrEqual(0.1);
   });
 });
 

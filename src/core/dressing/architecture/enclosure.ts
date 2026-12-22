@@ -12,7 +12,8 @@
  * 3. Tronçons : suites de tuiles hôtes. Un tronçon de 1 ou 2 tuiles qui n'encadre aucune porte est abandonné.
  *    Extrémité → poteau (de porte s'il encadre une ouverture, ordinaire sinon) ; une extrémité contre du
  *    terrain infranchissable n'en a pas besoin. Angle du rectangle → vrai angle. Ligne droite → modules de 2
- *    sur deux tuiles de même niveau, module de 1 pour le reste. Côté nord en `.tall` si toute sa longueur
+ *    sur deux tuiles de même niveau ou (v1.4) sur pente douce — écart de cote sous le `maxRelief` du module — si le
+ *    module de 2 ne coûte pas plus de triangles que deux modules de 1 ; module de 1 pour le reste. Côté nord en `.tall` si toute sa longueur
  *    passe la règle d'occultation (sinon tout bas).
  * 4. Pose dans l'ordre de la ligne, une pièce par groupe imbriqué. Un refus du moteur retire la tuile (ou
  *    sépare le module de 2), puis le plan est recalculé ; seules les pièces qui en diffèrent sont reprises.
@@ -476,6 +477,8 @@ export class EnclosureBuilder {
       out.push({ placement, idx, key: `${pieceId}@${x},${y},${rot}` });
     };
     const top = (i: number) => tileTopY(this.ctx.map, line[i].x, line[i].y, this.ctx.surface);
+    const wallRelief = requireKitPiece(fam.wall).maxRelief;
+    const slopePairOk = requireKitPiece(fam.wall).tris <= 2 * requireKitPiece(fam.half).tris;
     for (let p = 0; p < m; p++) {
       const i = run[p];
       const r = roles[p];
@@ -484,8 +487,12 @@ export class EnclosureBuilder {
       if (r.kind === 'corner') { add(fam.corner, [i], r.rot); continue; }
       const rot: Rot = r.axis === 'h' ? 0 : 1;
       const q = p + 1 < m ? run[p + 1] : -1;
+      // v1.4 : module de 2 sur deux tuiles de même niveau, et aussi sur pente douce (écart de cote sous le dénivelé
+      // admis par la pièce) quand il ne coûte pas plus de triangles que deux modules de 1 (budget du kit, 45 000 par
+      // carte) ; le moteur tranche, et un refus sépare le module en deux modules de 1.
+      const dTop = q >= 0 ? Math.abs(top(i) - top(q)) : Infinity;
       if (q >= 0 && roles[p + 1].kind === 'straight' && roles[p + 1].axis === r.axis && !this.noPair.has(i) && !this.noPair.has(q) &&
-        Math.abs(top(i) - top(q)) < 1e-6) {
+        (dTop < 1e-6 || (dTop <= wallRelief + 1e-9 && slopePairOk))) {
         add(fam.wall, [i, q], rot);
         p++;
         continue;

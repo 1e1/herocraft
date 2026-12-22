@@ -11,6 +11,7 @@ export {
   SHADOW_RANGE,
   SHORE_ZERO,
   boardLightSources,
+  emitsLight,
   computeBoardMaps,
   decodeSurfaceTexel,
   dirtyTexelRect,

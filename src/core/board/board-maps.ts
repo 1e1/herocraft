@@ -399,8 +399,9 @@ function writePath(map: BoardMap, overlay: Uint8Array): void {
 // Lumière
 
 export interface BoardLightSource {
-  kind: 'lava';
-  /** Centre, en coordonnées de tuile (centres aux entiers). */
+  /** `lava` : tuile de lave ; `kit` : pièce du kit étiquetée `light` (feu de camp, torche, lanterne…). */
+  kind: 'lava' | 'kit';
+  /** Centre, en coordonnées de tuile (centres aux entiers ; centre de l'empreinte pour une pièce). */
   x: number;
   y: number;
   r: number;
@@ -409,22 +410,34 @@ export interface BoardLightSource {
   /** Rayon en tuiles. */
   radius: number;
   intensity: number;
+  /** Pièce source (`kind === 'kit'`). */
+  pieceId?: string;
 }
 
 /**
- * Sources de lumière fixes que la carte contient : chaque tuile de lave. Les pièces lumineuses du kit (feu de camp,
- * torche, lanterne) ne sont PAS incluses : le manifeste (`kit-manifest.json`) ne les distingue par aucune
- * étiquette ni ne leur donne de couleur ou de rayon.
+ * Sources de lumière fixes que la carte contient : chaque tuile de lave, puis chaque pose d'une pièce du kit qui porte
+ * une lumière (`PieceDef.light`, étiquette `light` du manifeste : `gen.campfire`, `dgn.torch.lit`,
+ * `hlw.lantern.standing`, `gen.gatepost.fence`), au centre de son empreinte. Rayon et intensité : réglages prudents
+ * du manifeste (`tools/kit/pieces.mjs`, `LIGHTS`), à juger sur capture.
  */
-export function boardLightSources(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles'>): BoardLightSource[] {
+export function boardLightSources(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles'> & Partial<Pick<GeneratedMap, 'placements'>>): BoardLightSource[] {
   const out: BoardLightSource[] = [];
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       if (map.tiles[y][x].fluid === 'LAVA') out.push({ kind: 'lava', x, y, ...LAVA_LIGHT });
     }
   }
+  for (const p of map.placements ?? []) {
+    const def = kitPiece(p.pieceId);
+    if (!def?.light) continue;
+    const { w, h } = rotatedSize(def, p.rot);
+    out.push({ kind: 'kit', x: p.x + (w - 1) / 2, y: p.y + (h - 1) / 2, ...def.light, pieceId: p.pieceId });
+  }
   return out;
 }
+
+/** Une pose porte-t-elle une lumière (`boardLight` à renvoyer au GPU après son ajout ou son retrait) ? */
+export const emitsLight = (p: Pick<Placement, 'pieceId'>) => kitPiece(p.pieceId)?.light !== undefined;
 
 function writeLight(map: BoardMap, light: Uint8Array): void {
   const LW = map.width * LIGHT_SUB;
@@ -542,8 +555,10 @@ export function dirtyTexelRect(tiles: TileRect, heightSpan: number, W: number, H
 /**
  * OMB-1 — remise à jour après l'ajout ou le retrait d'une pose (ou d'un prop de semis) couvrant `tiles`. `map`
  * est la carte APRÈS le changement. Reconstruit le champ d'occultation (peu coûteux), puis recalcule les texels
- * du rectangle sale, renvoyé pour `engine.updateTextureData`. Rivage, chemin, état du sol et lumière ne dépendent
- * pas des poses et ne sont pas touchés. Résultat : octet pour octet celui de `computeBoardMaps(map)`.
+ * du rectangle sale (cartes `surface` et `overlay`), renvoyé pour `engine.updateTextureData`. Rivage, chemin et état
+ * du sol ne dépendent pas des poses et ne sont pas touchés. `boardLight` est réécrite en entier, parce qu'une pose
+ * peut porter une lumière (`emitsLight`) : le rendu la renvoie au GPU quand la pose ajoutée ou retirée en porte une.
+ * Résultat : octet pour octet celui de `computeBoardMaps(map)`.
  */
 export function updateBoardMaps(maps: BoardMaps, map: BoardMap, tiles: TileRect): TexelRect {
   const { ao, shadow, receiver } = buildFields(map, maps.internal.options);
@@ -557,6 +572,9 @@ export function updateBoardMaps(maps: BoardMaps, map: BoardMap, tiles: TileRect)
   maps.internal.shadowMax = after.max;
   const rect = dirtyTexelRect(tiles, span, maps.width, maps.height);
   recomputeTexelRect(maps, map, rect);
+  // Les pièces du kit peuvent porter une lumière : `boardLight` est réécrite en entier (144×80 texels, peu coûteux),
+  // octet pour octet comme un calcul complet.
+  writeLight(map, maps.boardLight);
   return rect;
 }
 

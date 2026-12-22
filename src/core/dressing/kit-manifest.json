@@ -759,8 +759,16 @@
     "camp",
     "anchor",
     "ambient",
+    "light",
     "generated"
-   ]
+   ],
+   "light": {
+    "r": 1,
+    "g": 0.603922,
+    "b": 0.235294,
+    "radius": 2.5,
+    "intensity": 0.45
+   }
   },
   {
    "id": "gen.banner",
@@ -881,8 +889,16 @@
     "sanctuary",
     "ruin",
     "ambient",
+    "light",
     "pack:dgn"
-   ]
+   ],
+   "light": {
+    "r": 1,
+    "g": 0.682353,
+    "b": 0.290196,
+    "radius": 1.6,
+    "intensity": 0.3
+   }
   },
   {
    "id": "hlw.lantern.standing",
@@ -911,8 +927,16 @@
     "village",
     "sanctuary",
     "ambient",
+    "light",
     "pack:hlw"
-   ]
+   ],
+   "light": {
+    "r": 1,
+    "g": 0.823529,
+    "b": 0.478431,
+    "radius": 1.4,
+    "intensity": 0.25
+   }
   },
   {
    "id": "hlw.bench",
@@ -2174,8 +2198,16 @@
     "post",
     "gate-post",
     "mast",
+    "light",
     "generated"
-   ]
+   ],
+   "light": {
+    "r": 1,
+    "g": 0.823529,
+    "b": 0.478431,
+    "radius": 1.4,
+    "intensity": 0.25
+   }
   },
   {
    "id": "gen.house.2",

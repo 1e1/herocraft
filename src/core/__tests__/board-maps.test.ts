@@ -19,6 +19,7 @@ import {
   PATH_LEVEL,
   TexelRect,
   boardLightSources,
+  emitsLight,
   computeBoardMaps,
   decodeSurfaceTexel,
   layerContext,
@@ -104,9 +105,11 @@ describe('contrat des quatre cartes', () => {
       for (let i = 3; i < b.boardLight.length; i += 4) expect(b.boardLight[i]).toBe(0);
       const sources = boardLightSources(m);
       const lava = m.tiles.flat().filter(t => t.fluid === 'LAVA');
-      expect(sources.length).toBe(lava.length);
-      if (lava.length === 0) expect(b.boardLight.every(v => v === 0)).toBe(true);
-      else lavaMaps++;
+      // Sources : chaque tuile de lave, puis chaque pose d'une pièce lumineuse du kit (feu de camp, torche, lanterne).
+      expect(sources.filter(s => s.kind === 'lava').length).toBe(lava.length);
+      expect(sources.filter(s => s.kind === 'kit').length).toBe(m.placements.filter(emitsLight).length);
+      if (sources.length === 0) expect(b.boardLight.every(v => v === 0)).toBe(true);
+      if (lava.length > 0) lavaMaps++;
       for (const t of lava) {
         const i = (t.y * 2 + 1) * b.lightWidth + t.x * 2 + 1;
         expect(b.boardLight[4 * i]).toBeGreaterThan(0);
@@ -482,5 +485,67 @@ describe('OMB-1 — recalcul par rectangle identique au calcul complet', () => {
     // Sud-ouest : la tuile en diagonale du coin sud-ouest prend de l'ombre ; nord-est : aucune nouvelle ombre.
     expect(at(r.x0 - 1, r.y1 + 1)).toBeGreaterThan(was(r.x0 - 1, r.y1 + 1));
     expect(at(r.x1 + 1, r.y0 - 1)).toBe(was(r.x1 + 1, r.y0 - 1));
+  });
+});
+
+describe('[SPEC-BRD-001] lumières du kit (feu de camp, torche, lanterne)', () => {
+  /** Lumière (somme R+G+B) des texels de `boardLight` à moins d'une tuile du centre de la pose. */
+  const lightAround = (b: BoardMaps, p: Placement) => {
+    let sum = 0;
+    for (let ly = p.y * 2 - 1; ly <= p.y * 2 + 2; ly++) for (let lx = p.x * 2 - 1; lx <= p.x * 2 + 2; lx++) {
+      if (lx < 0 || ly < 0 || lx >= b.lightWidth || ly >= b.lightHeight) continue;
+      const i = 4 * (ly * b.lightWidth + lx);
+      sum += b.boardLight[i] + b.boardLight[i + 1] + b.boardLight[i + 2];
+    }
+    return sum;
+  };
+  const campfire = () => {
+    for (let k = 0; k < maps.length; k++) {
+      const idx = maps[k].placements.findIndex(p => p.pieceId === 'gen.campfire');
+      if (idx >= 0) return { k, idx };
+    }
+    throw new Error('aucun feu de camp sur s0…s19');
+  };
+
+  it('le manifeste étiquette les pièces lumineuses, avec couleur, rayon et intensité', () => {
+    for (const id of ['gen.campfire', 'dgn.torch.lit', 'hlw.lantern.standing', 'gen.gatepost.fence']) {
+      const d = requireKitPiece(id);
+      expect(d.tags, id).toContain('light');
+      expect(d.light!.radius, id).toBeGreaterThan(0);
+      expect(d.light!.intensity, id).toBeGreaterThan(0);
+      expect(d.light!.intensity, id).toBeLessThanOrEqual(1);
+    }
+    expect(requireKitPiece('dgn.barrel.small').light).toBeUndefined();
+  });
+
+  it('autour d’un feu de camp, boardLight n’est plus noire ; mutation : sans les poses, elle l’est (hors lave)', () => {
+    const { k, idx } = campfire();
+    const m = maps[k];
+    const fire = m.placements[idx];
+    expect(lightAround(boards[k], fire)).toBeGreaterThan(0);
+    // Mutation : la même carte sans aucune pose n'a plus de lumière autour du feu (hors lave voisine), et en a moins.
+    const bare = { ...m, placements: [] };
+    const lavaNear = boardLightSources(bare).some(s => Math.hypot(s.x - fire.x, s.y - fire.y) < s.radius + 1);
+    const dark = lightAround(computeBoardMaps(bare), fire);
+    expect(dark).toBeLessThan(lightAround(boards[k], fire));
+    if (!lavaNear) expect(dark).toBe(0);
+  });
+
+  it('retrait d’un feu de camp : recalcul partiel identique au calcul complet, lumière comprise', () => {
+    const { k, idx } = campfire();
+    const m = maps[k];
+    const removed = m.placements[idx];
+    const after = { ...m, placements: m.placements.filter((_, j) => j !== idx) };
+    const reference = computeBoardMaps(after);
+    expect(byteDiff(boards[k], reference)).toBeGreaterThan(0);
+    const partial = cloneBoard(boards[k]);
+    updateBoardMaps(partial, after, placementRect(removed));
+    expect(byteDiff(partial, reference)).toBe(0);
+  });
+
+  it('sources de lumière par carte sur s0…s19 : rapportées ; au moins une carte avec une pièce lumineuse', () => {
+    const counts = maps.map(m => boardLightSources(m).filter(s => s.kind === 'kit').length);
+    console.log('lumières du kit par carte : moyenne', (counts.reduce((a, b) => a + b, 0) / counts.length).toFixed(1), 'max', Math.max(...counts));
+    expect(Math.max(...counts)).toBeGreaterThan(0);
   });
 });

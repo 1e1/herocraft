@@ -28,8 +28,11 @@ export const MAP_CONFIG = {
  *     compris ; avec `architecture: false`, carte identique à la version 6.
  * 8 : lacs de forme naturelle (contour sinueux, tailles variées, profondeur selon la distance à la rive) ; toutes les
  *     cartes changent, `board: 'actuel'` et `architecture: false` compris.
+ * 9 : relief organique accentué (`HEIGHT_SCALE` 3,8 → 4,75) et modules de mur de 2 tuiles sur pente douce ;
+ *     les cartes habillées en organique changent ; en terrasses et avec `architecture: false`,
+ *     carte identique à la version 8.
  */
-export const GEN_VERSION = 8;
+export const GEN_VERSION = 9;
 
 export interface Point { x: number; y: number; }
 
@@ -339,6 +342,11 @@ export interface MapGenOptions {
   treeDensity?: number;
   terraceMode?: boolean;
   terraceSteps?: number;
+  /**
+   * [SPEC-GEO-004] Amplitude du relief organique (unités monde par unité d'élévation ; défaut `HEIGHT_SCALE`). La carte en
+   * dépend (l'habillage mesure le dénivelé) : l'afficher avec la même amplitude (`SurfaceOptions.heightScale`).
+   */
+  heightScale?: number;
   /** [SPEC-DRS-003] Générateur d'architecture (défaut : vrai). À faux, carte strictement nue (jalon H4). */
   architecture?: boolean;
   /**

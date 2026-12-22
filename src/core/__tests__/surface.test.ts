@@ -10,6 +10,8 @@ import {
   CELL_SIZE,
   DEFAULT_TERRACE_STEPS,
   HEIGHT_SCALE,
+  HEIGHT_SCALE_CHOICES,
+  TERRACE_HEIGHT_SCALE,
   SurfaceOptions,
   footprintBaseY,
   surfaceY,
@@ -47,8 +49,10 @@ function rng(seed: number): () => number {
 const isDeep = (m: GeneratedMap, x: number, y: number) => m.tiles[y][x].isWater && !m.tiles[y][x].isShallowWater;
 
 describe('surface — constantes et conversions [SPEC-MAP-002]', () => {
-  it('déclare une seule échelle verticale (3,8), un pas de 1 et 8 paliers par défaut', async () => {
-    expect(HEIGHT_SCALE).toBe(3.8);
+  it('déclare l’amplitude du relief organique (4,75 = 3,8 × 1,25 depuis GEN_VERSION 9), celle des terrasses (3,8), un pas de 1 et 8 paliers', async () => {
+    expect(HEIGHT_SCALE).toBe(4.75);
+    expect(TERRACE_HEIGHT_SCALE).toBe(3.8);
+    expect(HEIGHT_SCALE_CHOICES).toEqual({ x1: 3.8, 'x1.25': 4.75, 'x1.5': 5.7 });
     expect(CELL_SIZE).toBe(1);
     expect(DEFAULT_TERRACE_STEPS).toBe(8);
   });
@@ -74,7 +78,7 @@ describe('surface — constantes et conversions [SPEC-MAP-002]', () => {
 });
 
 describe('surface — mode organique', () => {
-  it('surfaceY au centre de chaque tuile = tileTopY = élévation × 3,8 (eau profonde : surface de son étendue × 3,8 × 0,95)', async () => {
+  it('surfaceY au centre de chaque tuile = tileTopY = élévation × HEIGHT_SCALE (eau profonde : surface de son étendue × HEIGHT_SCALE × 0,95)', async () => {
     for (const m of await maps()) {
       await breathe();
       for (let y = 0; y < m.height; y++) {
@@ -143,7 +147,7 @@ describe('surface — mode terrasses (8 paliers)', () => {
           const top = tileTopY(m, x, y, TERRACES);
           if (!isDeep(m, x, y)) {
             const level = Math.floor(m.tiles[y][x].elevation * K);
-            expect(top).toBeCloseTo((level / K) * HEIGHT_SCALE, 12);
+            expect(top).toBeCloseTo((level / K) * TERRACE_HEIGHT_SCALE, 12);
           }
           for (let k = 0; k < 6; k++) {
             const w = tileToWorld(m, x + (r() - 0.5) * 0.98, y + (r() - 0.5) * 0.98);
@@ -161,7 +165,7 @@ describe('surface — mode terrasses (8 paliers)', () => {
         for (let y = 0; y < m.height; y++) {
           for (let x = 0; x < m.width; x++) {
             if (isDeep(m, x, y)) continue;
-            const n = tileTopY(m, x, y, opts) / (HEIGHT_SCALE / steps);
+            const n = tileTopY(m, x, y, opts) / (TERRACE_HEIGHT_SCALE / steps);
             expect(Math.abs(n - Math.round(n))).toBeLessThan(1e-9);
           }
         }
@@ -205,6 +209,19 @@ describe('surface — footprintBaseY (objets multi-tuiles)', () => {
           expect(footprintBaseY(m, x, y, 1, 1, opts)).toBe(tileTopY(m, x, y, opts));
           expect(surfaceY(m, c.x, c.z, opts)).toBeCloseTo(tileTopY(m, x, y, opts), 12);
         }
+      }
+    }
+  });
+});
+
+describe('surface — amplitude réglable (SurfaceOptions.heightScale)', () => {
+  it('en organique, la cote suit l’amplitude demandée ; en terrasses, l’amplitude est fixe', async () => {
+    const m = (await maps())[0];
+    for (const k of Object.values(HEIGHT_SCALE_CHOICES)) {
+      for (const [x, y] of [[3, 4], [20, 11], [40, 30]]) {
+        if (isDeep(m, x, y)) continue;
+        expect(tileTopY(m, x, y, { ...ORGANIC, heightScale: k })).toBeCloseTo(m.tiles[y][x].elevation * k, 12);
+        expect(tileTopY(m, x, y, { ...TERRACES, heightScale: k })).toBe(tileTopY(m, x, y, TERRACES));
       }
     }
   });
