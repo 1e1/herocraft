@@ -1,0 +1,246 @@
+{
+ "seeds": [
+  "s0",
+  "s1",
+  "s2",
+  "s3",
+  "s4",
+  "s5",
+  "s6",
+  "s7",
+  "s8",
+  "s9",
+  "s10",
+  "s11",
+  "s12",
+  "s13",
+  "s14",
+  "s15",
+  "s16",
+  "s17",
+  "s18",
+  "s19",
+  "s20",
+  "s21",
+  "s22",
+  "s23",
+  "s24",
+  "s25",
+  "s26",
+  "s27",
+  "s28",
+  "s29"
+ ],
+ "perSeed": [
+  {
+   "seed": "s0",
+   "triangles": 612,
+   "skirt": 4,
+   "water": 114,
+   "rivers": 2
+  },
+  {
+   "seed": "s1",
+   "triangles": 426,
+   "skirt": 4,
+   "water": 202,
+   "rivers": 1
+  },
+  {
+   "seed": "s2",
+   "triangles": 290,
+   "skirt": 4,
+   "water": 261,
+   "rivers": 1
+  },
+  {
+   "seed": "s3",
+   "triangles": 354,
+   "skirt": 4,
+   "water": 338,
+   "rivers": 2
+  },
+  {
+   "seed": "s4",
+   "triangles": 354,
+   "skirt": 8,
+   "water": 411,
+   "rivers": 2
+  },
+  {
+   "seed": "s5",
+   "triangles": 484,
+   "skirt": 4,
+   "water": 512,
+   "rivers": 2
+  },
+  {
+   "seed": "s6",
+   "triangles": 408,
+   "skirt": 4,
+   "water": 593,
+   "rivers": 1
+  },
+  {
+   "seed": "s7",
+   "triangles": 346,
+   "skirt": 8,
+   "water": 656,
+   "rivers": 1
+  },
+  {
+   "seed": "s8",
+   "triangles": 254,
+   "skirt": 0,
+   "water": 714,
+   "rivers": 1
+  },
+  {
+   "seed": "s9",
+   "triangles": 408,
+   "skirt": 8,
+   "water": 796,
+   "rivers": 2
+  },
+  {
+   "seed": "s10",
+   "triangles": 552,
+   "skirt": 0,
+   "water": 899,
+   "rivers": 1
+  },
+  {
+   "seed": "s11",
+   "triangles": 250,
+   "skirt": 8,
+   "water": 951,
+   "rivers": 2
+  },
+  {
+   "seed": "s12",
+   "triangles": 392,
+   "skirt": 4,
+   "water": 1032,
+   "rivers": 1
+  },
+  {
+   "seed": "s13",
+   "triangles": 446,
+   "skirt": 4,
+   "water": 1112,
+   "rivers": 2
+  },
+  {
+   "seed": "s14",
+   "triangles": 400,
+   "skirt": 0,
+   "water": 1187,
+   "rivers": 1
+  },
+  {
+   "seed": "s15",
+   "triangles": 278,
+   "skirt": 0,
+   "water": 1252,
+   "rivers": 1
+  },
+  {
+   "seed": "s16",
+   "triangles": 362,
+   "skirt": 0,
+   "water": 1325,
+   "rivers": 1
+  },
+  {
+   "seed": "s17",
+   "triangles": 416,
+   "skirt": 8,
+   "water": 1413,
+   "rivers": 2
+  },
+  {
+   "seed": "s18",
+   "triangles": 410,
+   "skirt": 4,
+   "water": 1493,
+   "rivers": 2
+  },
+  {
+   "seed": "s19",
+   "triangles": 450,
+   "skirt": 0,
+   "water": 1582,
+   "rivers": 2
+  },
+  {
+   "seed": "s20",
+   "triangles": 372,
+   "skirt": 0,
+   "water": 1650,
+   "rivers": 1
+  },
+  {
+   "seed": "s21",
+   "triangles": 374,
+   "skirt": 0,
+   "water": 1737,
+   "rivers": 1
+  },
+  {
+   "seed": "s22",
+   "triangles": 288,
+   "skirt": 0,
+   "water": 1803,
+   "rivers": 1
+  },
+  {
+   "seed": "s23",
+   "triangles": 276,
+   "skirt": 0,
+   "water": 1862,
+   "rivers": 1
+  },
+  {
+   "seed": "s24",
+   "triangles": 528,
+   "skirt": 0,
+   "water": 1963,
+   "rivers": 1
+  },
+  {
+   "seed": "s25",
+   "triangles": 502,
+   "skirt": 8,
+   "water": 2066,
+   "rivers": 2
+  },
+  {
+   "seed": "s26",
+   "triangles": 380,
+   "skirt": 0,
+   "water": 2125,
+   "rivers": 1
+  },
+  {
+   "seed": "s27",
+   "triangles": 476,
+   "skirt": 0,
+   "water": 2230,
+   "rivers": 1
+  },
+  {
+   "seed": "s28",
+   "triangles": 298,
+   "skirt": 4,
+   "water": 2287,
+   "rivers": 1
+  },
+  {
+   "seed": "s29",
+   "triangles": 292,
+   "skirt": 4,
+   "water": 2338,
+   "rivers": 1
+  }
+ ]
+}

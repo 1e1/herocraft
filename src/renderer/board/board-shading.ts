@@ -15,7 +15,8 @@ import type { GeneratedMap } from '../../core/types';
 import type { SurfaceOptions } from '../../core/terrain/surface';
 import { BoardTextures } from './board-textures';
 import { boardUvTransform } from './board-uv';
-import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, modeGround, modeReadsMaps } from './board-plugin';
+import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, modeGround, modeReadsMaps, modeWater } from './board-plugin';
+import { FluidSurface } from './fluid-surface-mesh';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { SOL_PATH_COLOR, buildTilePalette, defaultSolLook } from './ground-sol';
@@ -43,7 +44,7 @@ export function defaultBoardParams(): BoardShadingParams {
     toonLo: g(TOON_LEVELS.lo),
     toonLoKit: g(TOON_LEVELS.loKit),
     thresholds: [TOON_LEVELS.thresholdHi, TOON_LEVELS.thresholdLo, TOON_LEVELS.aaWidth],
-    aoStrength: { terrain: 0.6, kit: 0.3 },
+    aoStrength: { terrain: 0.6, kit: 0.3, water: 0 },
     lightGain: 1.0,
     shadowSoftness: SHADOW_LOOK.softness,
     shadowRange: 8,
@@ -56,7 +57,9 @@ export function defaultBoardParams(): BoardShadingParams {
     tiles: null,
     grid: { width: 1, height: 1, organic: true },
     sol: defaultSolLook(),
-    pathColor: SOL_PATH_COLOR
+    pathColor: SOL_PATH_COLOR,
+    fluid: null,
+    fluidSurface: false
   };
 }
 
@@ -77,6 +80,10 @@ export class BoardShading {
   lastMapsMs = 0;
   /** Durée du dernier calcul de la palette par tuile (ms). */
   lastTilesMs = 0;
+  /** [SPEC-WAT-003] Surface des fluides (créée à la première demande du mode `toon-eau`). */
+  private fluid: FluidSurface | null = null;
+  /** La carte courante est-elle affichée en diorama (et non en calque de diagnostic) ? */
+  private diorama = true;
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -95,15 +102,21 @@ export class BoardShading {
     this.apply(e);
   }
 
-  /** Nouvelle carte (et mode de relief, à passer tel que le rendu l'utilise : rapport a1-plateau, écart 11). */
-  setMap(map: GeneratedMap, surface: SurfaceOptions): void {
+  /**
+   * Nouvelle carte (et mode de relief, à passer tel que le rendu l'utilise : rapport a1-plateau, écart 11).
+   * `diorama` : faux pour les calques de diagnostic (aucune surface des fluides).
+   */
+  setMap(map: GeneratedMap, surface: SurfaceOptions, diorama = true): void {
     this.map = map;
     this.surface = { ...surface };
+    this.diorama = diorama;
     this.maps = null;
     this.params.xform = boardUvTransform(map);
     this.params.grid = { width: map.width, height: map.height, organic: !surface.terraceMode };
     if (modeReadsMaps(this.params.mode)) this.ensureMaps();
     if (modeGround(this.params.mode)) this.ensureTiles();
+    this.syncFluid();
+    for (const e of this.entries.values()) if (e.plugin) e.plugin.refresh();
   }
 
   setMode(mode: BoardShadingMode): void {
@@ -111,7 +124,31 @@ export class BoardShading {
     this.params.mode = mode;
     if (modeReadsMaps(mode)) this.ensureMaps();
     if (modeGround(mode)) this.ensureTiles();
+    this.syncFluid();
     for (const e of this.entries.values()) this.apply(e);
+  }
+
+  /** [SPEC-WAT-003] Surface des fluides, ou null si le mode `toon-eau` n'a jamais été demandé. */
+  getFluidSurface(): FluidSurface | null {
+    return this.fluid;
+  }
+
+  /**
+   * Surface des fluides : construite à la première demande du mode `toon-eau` (relief continu, diorama), masquée
+   * dans les autres modes. Jamais demandée, rien n'est créé.
+   */
+  private syncFluid(): void {
+    const want = modeWater(this.params.mode) && !!this.map && !!this.surface && !this.surface.terraceMode && this.diorama;
+    if (want) {
+      if (!this.fluid) {
+        this.fluid = new FluidSurface(this.scene);
+        this.register(this.fluid.material, 'water');
+      }
+      this.fluid.build(this.map!, this.surface!);
+      this.params.fluid = this.fluid.getTexture();
+    }
+    this.params.fluidSurface = want;
+    this.fluid?.setVisible(want);
   }
 
   /** Ombre du héros : centre monde de son empreinte et cote de ses pieds ; `null` l'efface. */
@@ -163,6 +200,8 @@ export class BoardShading {
     this.textures = null;
     this.tiles?.dispose();
     this.tiles = null;
+    this.fluid?.dispose();
+    this.fluid = null;
   }
 
   /**

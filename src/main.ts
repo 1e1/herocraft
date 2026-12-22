@@ -24,7 +24,8 @@ import { BOARD_SHADING_MODES, BoardShadingMode } from './renderer/board/board-pl
  * - `relief` : `terrasses` ou `organique` (défaut, [SPEC-RND-004]) ;
  * - `toon` : [SPEC-RND-005] rendu du plateau, maquette A1 — `1` toon à 3 bandes, `2` toon + cartes du plateau
  *   (occlusion, ombres, lumière), `controle` (2 + masque de chemin en couleur), `3` ou `toon-sol` (2 + sol net,
- *   [SPEC-TEX-002], maquette A2), `4` ou `toon-sol-biomes` (3, couleur du biome dominant) ; absent ou `0` : actuel ;
+ *   [SPEC-TEX-002], maquette A2), `4` ou `toon-sol-biomes` (3, couleur du biome dominant), `5` ou `toon-eau` (3 +
+ *   surface de l'eau et de la lave, [SPEC-WAT-003], maquette A3, relief continu) ; absent ou `0` : actuel ;
  * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
  * - `mesure=1` : chronométrage de la compilation des shaders (sondes).
  */
@@ -34,6 +35,7 @@ function shadingFromUrl(v: string | null): BoardShadingMode {
   if (v === '2') return 'toon-cartes';
   if (v === '3') return 'toon-sol';
   if (v === '4') return 'toon-sol-biomes';
+  if (v === '5') return 'toon-eau';
   return BOARD_SHADING_MODES.includes(v as BoardShadingMode) ? (v as BoardShadingMode) : 'actuel';
 }
 
@@ -286,6 +288,7 @@ fView.add(state, 'shading', {
   'Toon + ombres et lumière (maquette A1)': 'toon-cartes',
   'Toon + ombres + sol net (maquette A2)': 'toon-sol',
   'Toon + ombres + sol net, biomes nets (maquette A2)': 'toon-sol-biomes',
+  'Toon + ombres + sol net + eau et lave (maquette A3)': 'toon-eau',
   'Contrôle : masque de chemin': 'controle'
 }).name('🎨 Éclairage du plateau').onChange((mode: BoardShadingMode) => {
   dioramaScene.setShadingMode(mode);
@@ -495,6 +498,8 @@ regenerate();
   /** Gros plan des maquettes : caméra sur la tuile (x, y) à `radius` unités ; `null` rend la main au suivi. */
   closeUp: (x: number, y: number, radius: number | null) => dioramaScene.probeCloseUp(x, y, radius),
   /** Mesure du sol seul : masque tout sauf le terrain (vrai) ou réaffiche (faux). */
-  groundOnly: (on: boolean) => dioramaScene.probeGroundOnly(on),
+  groundOnly: (on: boolean, keepFluid = false) => dioramaScene.probeGroundOnly(on, keepFluid),
+  /** [SPEC-WAT-003] Fluide par tuile : 0 sec, 1 gué, 2 eau profonde, 3 lave ; +4 tuile de rivière. */
+  fluidKinds: () => currentMap.tiles.map(r => r.map(t => (t.fluid === 'LAVA' ? 3 : t.isWater ? (t.isShallowWater ? 1 : 2) : 0) + (t.isRiver ? 4 : 0))),
   hud: () => document.getElementById('hud-path-time')?.innerText ?? ''
 };

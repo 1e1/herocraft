@@ -1,6 +1,6 @@
 /**
- * [SPEC-RND-005] Greffon de matériau du plateau (`MaterialPluginBase`), un par matériau des familles terrain et
- * kit, sur les `StandardMaterial` existants (verdict de l'essai de dérisquage A1 : `tools/probes/reports/a1-shaders/`).
+ * [SPEC-RND-005] Greffon de matériau du plateau (`MaterialPluginBase`), un par matériau des familles terrain, kit et
+ * eau ([SPEC-WAT-003], A3), sur les `StandardMaterial` existants (verdict de l'essai de dérisquage A1 : `tools/probes/reports/a1-shaders/`).
  *
  * Point d'accroche : `CUSTOM_FRAGMENT_BEFORE_FOG`, après le calcul de `color` et avant brouillard et traitement
  * d'image. La couleur y est RECALCULÉE par `hcShade(albedo, normalW, vPositionW)` de la bibliothèque commune :
@@ -25,18 +25,21 @@ import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import type { SubMesh } from '@babylonjs/core/Meshes/subMesh';
 import type { Nullable } from '@babylonjs/core/types';
 import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
-import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
+import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
+import { FIELD_RANGE } from './water-surface';
 import type { SolLook } from './ground-sol';
 
-export type BoardFamily = 'terrain' | 'kit';
+/** Familles du greffon : terrain, kit, et surface des fluides ([SPEC-WAT-003], A3). */
+export type BoardFamily = 'terrain' | 'kit' | 'water';
 
 /**
  * Niveau de rendu du plateau. `controle` : maquette + masque de chemin en couleur (orientation des cartes).
  * `toon-sol` : [SPEC-TEX-002] toon + cartes + sol net (A2, étape 1, maquette) ; `toon-sol-biomes` : idem, couleur de
- * chaque tuile prise sur son biome dominant (limites de biome nettes, voir `ground-sol.ts`).
+ * chaque tuile prise sur son biome dominant (limites de biome nettes, voir `ground-sol.ts`). `toon-eau` : [SPEC-WAT-003]
+ * `toon-sol` + surface de l'eau et de la lave (A3, maquette ; relief continu seulement).
  */
-export type BoardShadingMode = 'actuel' | 'toon' | 'toon-cartes' | 'controle' | 'toon-sol' | 'toon-sol-biomes';
-export const BOARD_SHADING_MODES: readonly BoardShadingMode[] = ['actuel', 'toon', 'toon-cartes', 'controle', 'toon-sol', 'toon-sol-biomes'];
+export type BoardShadingMode = 'actuel' | 'toon' | 'toon-cartes' | 'controle' | 'toon-sol' | 'toon-sol-biomes' | 'toon-eau';
+export const BOARD_SHADING_MODES: readonly BoardShadingMode[] = ['actuel', 'toon', 'toon-cartes', 'controle', 'toon-sol', 'toon-sol-biomes', 'toon-eau'];
 
 export function modeReadsMaps(mode: BoardShadingMode): boolean {
   return mode === 'toon-cartes' || mode === 'controle' || modeGround(mode);
@@ -44,7 +47,12 @@ export function modeReadsMaps(mode: BoardShadingMode): boolean {
 
 /** [SPEC-TEX-002] Le sol net est-il actif dans ce mode ? (famille terrain seulement) */
 export function modeGround(mode: BoardShadingMode): boolean {
-  return mode === 'toon-sol' || mode === 'toon-sol-biomes';
+  return mode === 'toon-sol' || mode === 'toon-sol-biomes' || mode === 'toon-eau';
+}
+
+/** [SPEC-WAT-003] La surface des fluides est-elle affichée dans ce mode ? (relief continu seulement) */
+export function modeWater(mode: BoardShadingMode): boolean {
+  return mode === 'toon-eau';
 }
 
 /** Paramètres partagés par tous les greffons d'une scène (une seule instance, lue à chaque liaison). */
@@ -84,6 +92,9 @@ export interface BoardShadingParams {
   grid: { width: number; height: number; organic: boolean };
   sol: SolLook;
   pathColor: readonly [number, number, number];
+  /** [SPEC-WAT-003] Champ des fluides (W × H) ; vrai quand la surface des fluides est construite et affichée. */
+  fluid: BaseTexture | null;
+  fluidSurface: boolean;
 }
 
 /** Enregistre la bibliothèque commune (idempotent : un seul source pour toutes les familles). */
@@ -91,7 +102,7 @@ export function registerBoardGlsl(): void {
   ShaderStore.IncludesShadersStore[BOARD_GLSL_INCLUDE] = BOARD_GLSL;
 }
 
-const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false, HC_BOARD_GROUND: false };
+const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false, HC_BOARD_GROUND: false, HC_BOARD_WATER: false, HC_BOARD_FLUID_SURFACE: false };
 
 export class BoardShadingPlugin extends MaterialPluginBase {
   readonly family: BoardFamily;
@@ -139,17 +150,26 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     return this._enabled && this.family === 'terrain' && modeGround(this.params.mode);
   }
 
+  /** [SPEC-WAT-003] Surface des fluides : greffon de la famille eau actif en mode `toon-eau`. */
+  private get water(): boolean {
+    return this._enabled && this.family === 'water' && modeWater(this.params.mode) && this.params.fluidSurface;
+  }
+
   override prepareDefines(defines: MaterialDefines, _scene: Scene, _mesh: AbstractMesh): void {
     const maps = this._enabled && modeReadsMaps(this.params.mode);
     defines['HC_BOARD'] = this._enabled;
     defines['HC_BOARD_MAPS'] = maps;
     defines['HC_BOARD_DEBUG_PATH'] = maps && this.params.mode === 'controle';
     defines['HC_BOARD_GROUND'] = this.ground;
+    defines['HC_BOARD_WATER'] = this.water;
+    // terrain sous la surface des fluides : ne peint plus l'eau ni la lave (lit, berge mouillée)
+    defines['HC_BOARD_FLUID_SURFACE'] = this.ground && modeWater(this.params.mode) && this.params.fluidSurface;
   }
 
   override isReadyForSubMesh(_defines: MaterialDefines, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): boolean {
     if (!this._enabled || !modeReadsMaps(this.params.mode)) return true;
     if (this.ground && !this.params.tiles?.isReady()) return false;
+    if (this.water && !this.params.fluid?.isReady()) return false;
     return !!this.params.overlay?.isReady() && !!this.params.boardLight?.isReady();
   }
 
@@ -163,6 +183,7 @@ export class BoardShadingPlugin extends MaterialPluginBase {
   override getSamplers(samplers: string[]): void {
     samplers.push(...BOARD_SAMPLERS);
     if (this.family === 'terrain') samplers.push(BOARD_GROUND_SAMPLER);
+    if (this.family === 'water') samplers.push(BOARD_FLUID_SAMPLER);
   }
 
   override bindForSubMesh(ubo: UniformBuffer, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): void {
@@ -192,6 +213,10 @@ export class BoardShadingPlugin extends MaterialPluginBase {
       ubo.updateFloat4('hcGroundT', s.strataPeriod, s.keyLighten, s.keyRing, s.pathRim);
       ubo.setTexture(BOARD_GROUND_SAMPLER, p.tiles);
     }
+    if (this.water) {
+      ubo.updateFloat4('hcWaterP', p.grid.width, p.grid.height, FIELD_RANGE.lo, FIELD_RANGE.hi - FIELD_RANGE.lo);
+      ubo.setTexture(BOARD_FLUID_SAMPLER, p.fluid);
+    }
   }
 
   override getActiveTextures(active: BaseTexture[]): void {
@@ -199,11 +224,12 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     if (this.params.overlay) active.push(this.params.overlay);
     if (this.params.boardLight) active.push(this.params.boardLight);
     if (this.ground && this.params.tiles) active.push(this.params.tiles);
+    if (this.water && this.params.fluid) active.push(this.params.fluid);
   }
 
   override hasTexture(texture: BaseTexture): boolean {
     if (!this._enabled || !modeReadsMaps(this.params.mode)) return false;
-    return texture === this.params.overlay || texture === this.params.boardLight || (this.ground && texture === this.params.tiles);
+    return texture === this.params.overlay || texture === this.params.boardLight || (this.ground && texture === this.params.tiles) || (this.water && texture === this.params.fluid);
   }
 
   override getCustomCode(shaderType: string): Nullable<{ [pointName: string]: string }> {
@@ -217,12 +243,26 @@ export class BoardShadingPlugin extends MaterialPluginBase {
         '#ifdef HC_BOARD_GROUND',
         `uniform highp sampler2D ${BOARD_GROUND_SAMPLER};`,
         '#endif',
+        '#ifdef HC_BOARD_WATER',
+        `uniform sampler2D ${BOARD_FLUID_SAMPLER};`,
+        '#endif',
         `#include<${BOARD_GLSL_INCLUDE}>`,
+        '#endif'
+      ].join('\n'),
+      // [SPEC-WAT-003] famille eau : hors du rivage (ligne 1/2 du champ), le fragment n'est pas dessiné
+      CUSTOM_FRAGMENT_MAIN_BEGIN: [
+        '#ifdef HC_BOARD_WATER',
+        'vec4 hcF = hcFluidField(hcGridOf(vPositionW));',
+        'if (max(hcF.x, hcF.y) < HC_FLUID_THRESHOLD) discard;',
         '#endif'
       ].join('\n'),
       CUSTOM_FRAGMENT_BEFORE_FOG: [
         '#ifdef HC_BOARD',
+        '#ifdef HC_BOARD_WATER',
+        'color.rgb = hcWaterShade(hcF, vPositionW, vColor);',
+        '#else',
         'color.rgb = hcShade(baseColor.rgb * diffuseColor, normalW, vPositionW) + emissiveColor;',
+        '#endif',
         '#endif'
       ].join('\n')
     };

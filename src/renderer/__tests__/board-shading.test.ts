@@ -23,7 +23,8 @@ import type { GeneratedMap } from '../../core/types';
 import { BOARD_SUB, LIGHT_SUB, computeBoardMaps, placementRect } from '../../core/board';
 import { DEFAULT_SURFACE_OPTIONS, tileToWorld } from '../../core/terrain/surface';
 import { boardUvTransform, uvToTexel, worldToBoardUV } from '../board/board-uv';
-import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GLSL_MARKER, BOARD_GROUND_SAMPLER } from '../board/board-glsl';
+import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GLSL_MARKER, BOARD_GROUND_SAMPLER } from '../board/board-glsl';
+import { buildFluidField } from '../board/water-surface';
 import { SOL_LOOK, buildTilePalette } from '../board/ground-sol';
 import { BoardShading } from '../board/board-shading';
 import { BoardTextures, extractRect } from '../board/board-textures';
@@ -292,6 +293,75 @@ describe('[SPEC-TEX-002] sol net (A2, étape 1) sous NullEngine', () => {
 
   it('la bibliothèque GLSL reprend les seuils de pente de SOL_LOOK', () => {
     expect(BOARD_GLSL).toContain(`smoothstep(${SOL_LOOK.steepFrom.toFixed(2)}, ${SOL_LOOK.steepTo.toFixed(2)}, 1.0 - n.y)`);
+  });
+});
+
+describe('[SPEC-WAT-003] surface de l\'eau et de la lave (A3) sous NullEngine', () => {
+  it('jamais demandée : rien n\'est créé ; toon-eau : un maillage, greffon de la famille eau, terrain sans peinture du fluide ; retour : masqué, défines retirées', async () => {
+    const scene = newScene();
+    const terrain = CreateBox('terrain', { size: 1 }, scene);
+    const tm = new StandardMaterial('terrain_mat', scene);
+    terrain.material = tm;
+    const shading = new BoardShading(scene);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    shading.register(tm, 'terrain');
+    const meshes = scene.meshes.length;
+    shading.setMode('toon-sol');
+    expect(shading.getFluidSurface()).toBeNull();
+    expect(scene.meshes.length).toBe(meshes);
+
+    shading.setMode('toon-eau');
+    const fluid = shading.getFluidSurface()!;
+    expect(fluid).toBeTruthy();
+    expect(scene.meshes.length).toBe(meshes + 1); // un seul maillage pour l'eau et la lave
+    const mesh = fluid.getMesh()!;
+    expect(mesh.isEnabled()).toBe(true);
+    expect(mesh.isPickable).toBe(false);
+    expect(fluid.stats!.triangles).toBeGreaterThan(0);
+    const plugin = shading.pluginOf(fluid.material)!;
+    expect(plugin.family).toBe('water');
+    markReady(shading.params.overlay, shading.params.boardLight, shading.params.tiles, shading.params.fluid);
+    const fw = await fragmentOf(mesh), ft = await fragmentOf(terrain);
+    expect(defined(fw, 'HC_BOARD_WATER')).toBe(true);
+    expect(defined(fw, 'HC_BOARD_GROUND')).toBe(false);
+    expect(defined(fw, 'VERTEXCOLOR')).toBe(true); // courant et rapides par sommet
+    expect(fw).toContain(`uniform sampler2D ${BOARD_FLUID_SAMPLER}`);
+    expect(fw).toContain('color.rgb = hcWaterShade(hcF, vPositionW, vColor);');
+    expect(fw).toContain('if (max(hcF.x, hcF.y) < HC_FLUID_THRESHOLD) discard;');
+    expect(count(fw, BOARD_GLSL_MARKER)).toBe(1);
+    expect(defined(ft, 'HC_BOARD_FLUID_SURFACE')).toBe(true);
+    expect(defined(ft, 'HC_BOARD_WATER')).toBe(false);
+    // champ : W × H RGBA8, bilinéaire, sans retournement, contenu de buildFluidField
+    const tex = fluid.getTexture()!;
+    expect(tex.getSize()).toEqual({ width: map.width, height: map.height });
+    expect(tex.samplingMode).toBe(Texture.BILINEAR_SAMPLINGMODE);
+    expect(tex.getInternalTexture()!.invertY).toBe(false);
+    expect((tex.getInternalTexture() as unknown as { _bufferView: Uint8Array })._bufferView).toEqual(buildFluidField(map).data);
+    // textures par matériau : eau 3 (overlay, boardLight, champ), terrain 3 (overlay, boardLight, palette)
+    expect(fluid.material.getActiveTextures().map(t => t.name).sort()).toEqual(['board_boardLight', 'board_fluid', 'board_overlay']);
+    expect(tm.getActiveTextures().map(t => t.name).sort()).toEqual(['board_boardLight', 'board_overlay', 'board_tiles']);
+
+    shading.setMode('toon-sol');
+    expect(mesh.isEnabled()).toBe(false);
+    expect(defined(await fragmentOf(terrain), 'HC_BOARD_FLUID_SURFACE')).toBe(false);
+    shading.setMode('actuel');
+    expect(mesh.isEnabled()).toBe(false);
+    expect(defined(await fragmentOf(terrain), 'HC_BOARD')).toBe(false);
+    scene.dispose();
+  });
+
+  it('terrasses ou calque de diagnostic : pas de surface, le terrain garde la couleur du fluide', () => {
+    const scene = newScene();
+    const shading = new BoardShading(scene);
+    shading.setMap(map, { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true });
+    shading.setMode('toon-eau');
+    expect(shading.getFluidSurface()).toBeNull();
+    expect(shading.params.fluidSurface).toBe(false);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS, false);
+    expect(shading.getFluidSurface()).toBeNull();
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS, true);
+    expect(shading.getFluidSurface()!.getMesh()!.isEnabled()).toBe(true);
+    scene.dispose();
   });
 });
 

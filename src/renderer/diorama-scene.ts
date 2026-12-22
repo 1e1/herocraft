@@ -56,6 +56,8 @@ export interface ShadingProbe {
   groundTextureBytes: number;
   groundTilesMs: number;
   uploads: { full: number; partial: number; texels: number } | null;
+  /** [SPEC-WAT-003] Surface des fluides : null si jamais demandée ; triangles, champ (octets), construction (ms). */
+  fluid: { visible: boolean; triangles: number; skirtTriangles: number; cells: number; vertices: number; fieldBytes: number; buildMs: number } | null;
   /** Temps cumulé de compilation des shaders (ms, si `measureShaders`) et nombre de programmes. */
   shaderCompileMs: number | null;
   shaderCompileCount: number | null;
@@ -270,7 +272,7 @@ export class DioramaScene {
     // Construction du nouveau diorama
     this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(this.scene, mapData, mode, surface);
     // [SPEC-RND-005] cartes du plateau de cette carte ; le greffon ne va qu'au diorama (pas aux calques de diagnostic)
-    this.shading.setMap(mapData, surface);
+    this.shading.setMap(mapData, surface, mode === 'BOTW_DIORAMA');
     if (mode === 'BOTW_DIORAMA' && this.currentTerrainMesh.material) this.shading.register(this.currentTerrainMesh.material as StandardMaterial, 'terrain');
     loadMapObjects(this.objects(), mapData, mode, surface);
 
@@ -356,6 +358,7 @@ export class DioramaScene {
       groundTextureBytes: (() => { const t = this.shading.getTileTexture(); return t ? t.getSize().width * t.getSize().height * 4 : 0; })(),
       groundTilesMs: this.shading.lastTilesMs,
       uploads: tex ? { ...tex.uploads } : null,
+      fluid: (() => { const f = this.shading.getFluidSurface(); return f?.stats ? { visible: !!f.getMesh()?.isEnabled(), ...f.stats } : null; })(),
       shaderCompileMs: c ? c.total : null,
       shaderCompileCount: c ? c.count : null
     };
@@ -373,9 +376,13 @@ export class DioramaScene {
     this.camera.radius = radius;
   }
 
-  /** Sondes (mesure de LIS-3 sur le sol seul) : masque ou réaffiche tout ce qui n'est pas le terrain. */
-  public probeGroundOnly(on: boolean): void {
-    for (const m of this.scene.meshes) if (m !== this.currentTerrainMesh) m.isVisible = !on;
+  /**
+   * Sondes (mesure de LIS-3 sur le sol seul) : masque ou réaffiche tout ce qui n'est pas le terrain ; `keepFluid` garde
+   * la surface des fluides ([SPEC-WAT-003], mesures de l'eau sur captures).
+   */
+  public probeGroundOnly(on: boolean, keepFluid = false): void {
+    const fluid = this.shading.getFluidSurface()?.getMesh() ?? null;
+    for (const m of this.scene.meshes) if (m !== this.currentTerrainMesh) m.isVisible = !on || (keepFluid && m === fluid);
   }
 
   /** Sondes : position écran (pixels CSS du canvas) du dessus de la tuile (x, y), ou null hors écran. */

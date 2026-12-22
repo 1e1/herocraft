@@ -1,0 +1,68 @@
+{
+ "notes": {
+  "s24": {
+   "closeUps": [
+    {
+     "name": "rive-de-lac",
+     "x": 33,
+     "y": 8
+    },
+    {
+     "name": "coude-de-riviere",
+     "x": 32,
+     "y": 19
+    },
+    {
+     "name": "embouchure",
+     "x": 32,
+     "y": 12
+    },
+    {
+     "name": "lave",
+     "x": 37,
+     "y": 28
+    }
+   ],
+   "radius": 12.6,
+   "fluid": {
+    "visible": true,
+    "triangles": 528,
+    "skirtTriangles": 0,
+    "cells": 264,
+    "vertices": 358,
+    "fieldBytes": 11520,
+    "buildMs": 21.5
+   }
+  },
+  "s19": {
+   "closeUps": [
+    {
+     "name": "rive-de-lac",
+     "x": 46,
+     "y": 20
+    },
+    {
+     "name": "coude-de-riviere",
+     "x": 39,
+     "y": 10
+    },
+    {
+     "name": "embouchure",
+     "x": 40,
+     "y": 18
+    }
+   ],
+   "radius": 12.6,
+   "fluid": {
+    "visible": true,
+    "triangles": 450,
+    "skirtTriangles": 0,
+    "cells": 225,
+    "vertices": 284,
+    "fieldBytes": 11520,
+    "buildMs": 18
+   }
+  }
+ },
+ "pageErrors": []
+}

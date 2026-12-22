@@ -1,0 +1,65 @@
+{
+ "seeds": [
+  "s1",
+  "s3",
+  "s7",
+  "s10",
+  "s21",
+  "s42"
+ ],
+ "res": {
+  "d-sol-net|jeu": {
+   "waterIn": 15409,
+   "waterPx": 15931,
+   "dryIn": 11,
+   "dryPx": 209770,
+   "lava": 0,
+   "lavaPx": 150,
+   "n": [
+    235,
+    457,
+    30
+   ]
+  },
+  "d-sol-net|entiere": {
+   "waterIn": 18301,
+   "waterPx": 19122,
+   "dryIn": 6,
+   "dryPx": 349403,
+   "lava": 0,
+   "lavaPx": 575,
+   "n": [
+    288,
+    584,
+    40
+   ]
+  },
+  "f-eau|jeu": {
+   "waterIn": 15356,
+   "waterPx": 15950,
+   "dryIn": 11,
+   "dryPx": 209770,
+   "lava": 0,
+   "lavaPx": 150,
+   "n": [
+    235,
+    457,
+    30
+   ]
+  },
+  "f-eau|entiere": {
+   "waterIn": 18646,
+   "waterPx": 19146,
+   "dryIn": 10,
+   "dryPx": 349403,
+   "lava": 0,
+   "lavaPx": 575,
+   "n": [
+    288,
+    584,
+    40
+   ]
+  }
+ },
+ "pageErrors": []
+}
