@@ -191,7 +191,7 @@ describe('[SPEC-WAT-003] COL-1 étendu à la surface de l\'eau', () => {
     for (const m of maps) {
       const pal = buildTilePalette(m, 'organique', false);
       for (let i = 0; i < m.width * m.height; i++) {
-        if (pal[4 * i + 3] === GROUND_KIND.FLUID) continue;
+        if ((pal[4 * i + 3] & 3) === GROUND_KIND.FLUID) continue;
         const c = new Color3(pal[4 * i] / 255, pal[4 * i + 1] / 255, pal[4 * i + 2] / 255);
         for (const w of [1, 0.9, FLUID_COLORS.wetTint]) expect(inWaterHueRange(c.scale(w)), `${m.seed} ${i}`).toBe(false);
       }

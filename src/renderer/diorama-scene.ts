@@ -26,7 +26,7 @@ import { HERO_CHARACTER_PATH, loadHeroCharacter } from './hero-character';
 import { MapObjectRenderers, loadMapObjects, refreshMapProps } from './map-objects';
 import { RenderClock } from './render-clock';
 import { BoardShading } from './board/board-shading';
-import { BoardShadingMode } from './board/board-plugin';
+import { BoardShadingMode, DEFAULT_BOARD_SHADING } from './board/board-plugin';
 import type { TexelRect, TileRect } from '../core/board';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 
@@ -36,7 +36,7 @@ export interface DioramaSceneOptions {
   followCamera?: boolean;
   /** [SPEC-RND-006] Mode « temps figé » (captures de référence, REG-1). */
   frozenTime?: boolean;
-  /** [SPEC-RND-005] Rendu du plateau (maquette A1) ; défaut `actuel`, le rendu d'avant. */
+  /** [SPEC-RND-005] Rendu du plateau ; défaut `DEFAULT_BOARD_SHADING` (toon + ombres + sol net + eau), `actuel` pour l'ancien. */
   shading?: BoardShadingMode;
   /** Sondes : chronométrer la compilation des shaders dès la création du moteur. */
   measureShaders?: boolean;
@@ -126,7 +126,7 @@ export class DioramaScene {
 
     this.kitRenderer = new KitRenderer(this.scene);
     this.shading = new BoardShading(this.scene);
-    this.configure(opts);
+    this.configure({ ...opts, shading: opts.shading ?? DEFAULT_BOARD_SHADING });
     this.kitRenderer.setMaterialHook(m => this.shading.register(m, 'kit'));
     // [V1-semis] le semis passe par le même rendu du kit que les poses : maillages sources partagés
     this.propsRenderer = new PropsRenderer(this.scene, this.kitRenderer);
@@ -220,7 +220,7 @@ export class DioramaScene {
     return this.clock.frozen;
   }
 
-  /** [SPEC-RND-005] Rendu du plateau : `actuel` (défaut), `toon`, `toon-cartes`, `controle`. */
+  /** [SPEC-RND-005] Rendu du plateau : `DEFAULT_BOARD_SHADING` (défaut), `actuel` (l'ancien), états intermédiaires. */
   public setShadingMode(mode: BoardShadingMode): void {
     this.shading.setMode(mode);
   }

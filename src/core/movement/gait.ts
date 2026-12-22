@@ -9,8 +9,19 @@
  * - Les poids rejoignent leur cible en `GAIT_FADE_S` : départ, arrivée (fondu vers le repos) et changement
  *   d'allure ne sont jamais secs ; à l'arrêt, la course se fige à sa phase et s'efface sous le repos.
  *
- * Vitesses naturelles mesurées par `tools/move-demo/probe-animations.ts` (tuiles/s, héros de 2,5 tuiles).
+ * Vitesses naturelles mesurées par `tools/move-demo/probe-animations.ts` (tuiles/s) sur un héros de
+ * `GAIT_REFERENCE_HEIGHT` = 2,5 tuiles, puis ramenées à la taille affichée `HERO_DISPLAY_HEIGHT` : la foulée d'un
+ * personnage mis à l'échelle est proportionnelle à sa taille, la durée du cycle ne change pas.
  */
+
+/**
+ * [SPEC-MAP-003] Hauteur affichée du héros, en tuiles (source unique : le rendu du personnage, le cadrage de la
+ * caméra et les allures la lisent ici). 2,5 jusqu'au 22/12/2026, ramenée à 2,2 à la demande du propriétaire
+ * (« un personnage un peu plus petit » ; captures : tools/probes/reports/rendu-finitions). L'empreinte de jeu reste 2×2.
+ */
+export const HERO_DISPLAY_HEIGHT = 2.2;
+/** Taille du héros sur laquelle les vitesses naturelles des animations ont été mesurées. */
+export const GAIT_REFERENCE_HEIGHT = 2.5;
 
 export interface Gait {
   /** Nom de l'AnimationGroup. */
@@ -24,18 +35,35 @@ export interface Gait {
 }
 
 /**
- * Allures du jeu à `HERO_BASE_SPEED` = 3,2 t/s (choix mesuré : tools/probes/reports/integration-mouvement) :
- * - `Running_A` (course, 4,59 t/s naturels) dès 2,2 t/s : jouée à ×0,70 à pleine vitesse, son pied d'appui glisse
- *   de 0,11 t/s en ligne droite, contre 0,45 t/s pour `Running_B` accélérée à ×1,34 (qui glisse déjà de 0,35 t/s
- *   à sa propre vitesse naturelle) ;
- * - `Running_B` (petite course, 2,39 t/s) en dessous : gué (1,6 t/s), roseaux (1,44), marche gravie (≈ 1,6),
+ * Allures mesurées à `GAIT_REFERENCE_HEIGHT` (2,5 tuiles), choix fait à `HERO_BASE_SPEED` = 3,2 t/s (rapport
+ * tools/probes/reports/integration-mouvement) :
+ * - `Running_A` (course, 4,59 t/s naturels à 2,5) dès 2,2 t/s : jouée à ×0,70 à pleine vitesse, son pied d'appui
+ *   glisse de 0,11 t/s en ligne droite, contre 0,45 t/s pour `Running_B` accélérée à ×1,34 (qui glisse déjà de
+ *   0,35 t/s à sa propre vitesse naturelle) ;
+ * - `Running_B` (petite course, 2,39 t/s à 2,5) en dessous : gué (1,6 t/s), roseaux (1,44), marche gravie (≈ 1,6),
  *   où la course ralentie à ×0,35 aurait l'air d'un ralenti de cinéma.
  * La marche (0,83 t/s) ne sert pas : elle n'est pas dans l'asset du jeu.
  */
-export const GAITS: readonly Gait[] = Object.freeze([
+export const GAITS_AT_REFERENCE: readonly Gait[] = Object.freeze([
   { name: 'Running_B', natural: 2.39, cycle: 1.067, from: 0 },
   { name: 'Running_A', natural: 4.59, cycle: 0.8, from: 2.2 }
 ]);
+
+/**
+ * Allures d'un héros affiché à `height` tuiles : vitesses naturelles × height / 2,5 (foulée proportionnelle à la
+ * taille, cycle inchangé), pour que le pied d'appui ne glisse pas. Les seuils `from` sont des vitesses de jeu : ils
+ * ne changent pas.
+ */
+export function gaitsForHeight(height: number): readonly Gait[] {
+  const k = height / GAIT_REFERENCE_HEIGHT;
+  return Object.freeze(GAITS_AT_REFERENCE.map(g => Object.freeze({ ...g, natural: g.natural * k })));
+}
+
+/**
+ * Allures du jeu, à `HERO_DISPLAY_HEIGHT` (2,2) : course 4,04 t/s naturels (jouée à ×0,79 à 3,2 t/s), petite course
+ * 2,10 t/s.
+ */
+export const GAITS: readonly Gait[] = gaitsForHeight(HERO_DISPLAY_HEIGHT);
 export const IDLE = 'Idle';
 export const IDLE_CYCLE = 1.067;
 /** Animations dont le jeu a besoin (asset `public/characters/knight.glb`). */

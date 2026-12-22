@@ -12,6 +12,7 @@
  * La projection reproduit celle de l'ArcRotateCamera de Babylon (repère main gauche, fov vertical).
  */
 import { CAMERA_ALPHA, CAMERA_BETA } from '../core/dressing/occlusion';
+import { HERO_DISPLAY_HEIGHT } from '../core/movement/gait';
 
 /** Vue canonique : angle unique du jeu ; rayon et cible ne servent qu'à la pose initiale. */
 export const CANONICAL_VIEW = Object.freeze({
@@ -23,8 +24,8 @@ export const CANONICAL_VIEW = Object.freeze({
 
 /** fov vertical par défaut d'une caméra Babylon. */
 export const FOV = 0.8;
-/** Hauteur affichée d'un héros, pour cadrer la tête autant que les pieds. */
-export const HERO_DISPLAY_HEIGHT = 2.5;
+/** Hauteur affichée d'un héros, pour cadrer la tête autant que les pieds (source unique : `core/movement/gait.ts`). */
+export { HERO_DISPLAY_HEIGHT };
 
 export interface V3 { x: number; y: number; z: number }
 export interface CameraPose { alpha: number; beta: number; radius: number; target: V3 }

@@ -34,7 +34,7 @@ describe('[SPEC-MOV-001] allures', () => {
     const g = GAITS[1];
     expect(gaitPhase(g, 0)).toBe(0);
     expect(gaitPhase(g, g.natural * g.cycle * 2.25)).toBeCloseTo(0.25, 9);
-    expect(playbackRate(g, HERO_BASE_SPEED)).toBeCloseTo(3.2 / 4.59, 9);
+    expect(playbackRate(g, HERO_BASE_SPEED)).toBeCloseTo(3.2 / (4.59 * 2.2 / 2.5), 9); // course mesurée à 4,59 t/s pour 2,5, héros de 2,2
   });
 
   it('le jeu n\'embarque que le repos et les allures utilisées (pas de marche)', () => {

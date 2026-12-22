@@ -18,6 +18,7 @@ import type { BoardPresetName } from '../../src/core/generator/board';
 import { AStarPathfinder } from '../../src/core/navigation/pathfinding';
 import { DEFAULT_PARAMS, GROUND_KINDS, GroundKind, MovementParams, Pt, simulatePath, turnLossTable } from '../../src/core/movement/movement-model';
 import { CostMode, Pathfinder, nearestAnchor } from './time-astar';
+import { DEFAULT_TERRACE_STEPS, HEIGHT_SCALE } from '../../src/core/terrain/surface';
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const SEEDS = (arg('--seeds') ?? Array.from({ length: 20 }, (_, i) => `s${i + 1}`).join(',')).split(',');
@@ -25,7 +26,7 @@ const BOARD = (arg('--board') ?? 'large') as BoardPresetName;
 const OUT = resolve(arg('--out') ?? 'tools/probes/reports/explo-mouvement');
 mkdirSync(OUT, { recursive: true });
 
-const PALIER = 3.8 / 8; // hauteur d'une marche de terrasse (unités monde = tuiles)
+const PALIER = HEIGHT_SCALE / DEFAULT_TERRACE_STEPS; // hauteur d'une marche de terrasse (unités monde = tuiles)
 const SPEEDS = [2, 3, 4, 5, 9.1];
 const CURRENT_STEP_S = 0.11;
 const REC: MovementParams = { ...DEFAULT_PARAMS };

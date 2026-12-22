@@ -14,13 +14,15 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseGlb, Rig, posOf } from './gltf-data';
+import { GAIT_REFERENCE_HEIGHT } from '../../src/core/movement/gait';
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const SRC = resolve(arg('--src') ?? 'tools/spikes/h0/.cache/adventurers/addons/kaykit_character_pack_adventures/Characters/gltf');
 const OUT = resolve(arg('--out') ?? 'tools/probes/reports/explo-mouvement');
 mkdirSync(OUT, { recursive: true });
 
-export const HERO_DISPLAY_HEIGHT = 2.5; // = src/renderer/hero-character.ts
+/** Taille de mesure des vitesses naturelles (`GAIT_REFERENCE_HEIGHT`, 2,5) ; le jeu les met à l'échelle de sa taille. */
+export const HERO_DISPLAY_HEIGHT = GAIT_REFERENCE_HEIGHT;
 /** Mêmes maillages retirés que tools/characters/build-knight.mjs (la boîte de repos doit être la même). */
 const DROP = /^(1H_Sword_Offhand|Badge_Shield|Rectangle_Shield|Spike_Shield|2H_Sword)$/;
 const ANIMS = ['Walking_A', 'Walking_B', 'Walking_C', 'Running_A', 'Running_B', 'Walking_Backwards'];

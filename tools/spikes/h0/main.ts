@@ -33,6 +33,7 @@ import '@babylonjs/loaders/glTF';
 import { MapGenerator } from '../../../src/core/generator/map-generator';
 import { TerrainMeshBuilder } from '../../../src/renderer/terrain-mesh';
 import { MAP_CONFIG, GeneratedMap } from '../../../src/core/types';
+import { HEIGHT_SCALE } from '../../../src/core/terrain/surface';
 
 // ---------------------------------------------------------------- paramètres
 const q = new URLSearchParams(location.search);
@@ -47,7 +48,6 @@ const FIX_WINDING = q.get('fix') !== '0'; // 0 = montre le piège (cuisson sans 
 // 1,595 = facteur mesuré sur fichier (Knight, profondeur Z du corps 1,25 → 2 tuiles ; voir mesures-fichiers.md)
 const CHAR_SCALE = Number(q.get('charScale') ?? '1.595');
 
-const HEIGHT_SCALE = 3.8;
 const TERRACE_STEPS = 7;
 
 const DGN = '/.cache/dungeon/addons/kaykit_dungeon_remastered/Assets';

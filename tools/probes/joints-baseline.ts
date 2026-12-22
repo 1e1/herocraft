@@ -10,19 +10,20 @@ import { BuildingSystem } from '../../src/core/construction/building-system';
 import { NavigationAnalyzer } from '../../src/core/navigation/clearance';
 import { ReachabilityGuard } from '../../src/core/navigation/reachability';
 import { GeneratedMap, MAP_CONFIG, PropType, RoomPOIType, TileData } from '../../src/core/types';
+import { HEIGHT_SCALE } from '../../src/core/terrain/surface';
 
 const T0 = performance.now();
 const SEEDS = Array.from({ length: 200 }, (_, i) => `s${i}`);
 
 // ---------------------------------------------------------------- Constantes renderer
-// copié de src/renderer/diorama-scene.ts:102 (heightScale terrain = 3.8)
-const TERRAIN_HS = 3.8;
+// copié de src/renderer/diorama-scene.ts:102 (heightScale terrain = HEIGHT_SCALE du cœur)
+const TERRAIN_HS = HEIGHT_SCALE;
 // copié de src/renderer/props-mesh.ts:41 (renderProps(mapData) appelé sans heightScale -> 3.5, diorama-scene.ts:110)
 const PROPS_HS = 3.5;
 // copié de src/renderer/props-mesh.ts:241 (renderHeroPawn, heightScale par défaut 3.5)
 const PAWN_HS = 3.5;
-// copié de src/renderer/building-renderer.ts:105 et :61 (renderBuilding / updateGhost, 3.8)
-const BUILDING_HS = 3.8;
+// copié de src/renderer/building-renderer.ts:105 et :61 (renderBuilding / updateGhost, HEIGHT_SCALE)
+const BUILDING_HS = HEIGHT_SCALE;
 // copié de src/main.ts:22 (state.terraceSteps = 8 ; défaut de diorama-scene.ts:85 = 7)
 const TERRACE_STEPS = 8;
 
@@ -205,8 +206,8 @@ for (const seed of SEEDS.slice(0, 50)) {
   const c = cands.find(([, x, y]) => BuildingSystem.canBuild('STRUCTURE_CAMP', x, y, m).valid);
   if (!c) { o3.push({ seed, camp: 'aucun ancrage', palisades: 0, side: '—', issues, overlapObj: false, onFire: false, reachBefore, reachAfter: reachBefore, nonSolidUnder: 0 }); continue; }
   const [, bx, by] = c;
-  // R1 bâtiment posé : copié de src/renderer/building-renderer.ts:111-117 (Y = élévation de la tuile ORIGINE * 3.8, base des tentes à 0)
-  // et fantôme : building-renderer.ts:73-83 (moyenne * 3.8 + 0.15, boîte h 0.6 centrée -> base = moy*3.8 - 0.15)
+  // R1 bâtiment posé : copié de src/renderer/building-renderer.ts:111-117 (Y = élévation de la tuile ORIGINE * HEIGHT_SCALE, base des tentes à 0)
+  // et fantôme : building-renderer.ts:73-83 (moyenne * HEIGHT_SCALE + 0.15, boîte h 0.6 centrée -> base = moy*HEIGHT_SCALE - 0.15)
   let sum = 0;
   for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) sum += m.tiles[by + dy][bx + dx].elevation;
   for (const terrace of [false, true]) {
@@ -249,7 +250,7 @@ for (const seed of SEEDS.slice(0, 50)) {
   }
   for (const [x, y] of sides[best]) if (occupied.has(`${x},${y}`)) {
     for (const terrace of [false, true]) {
-      // copié de building-renderer.ts:117+188 (pieux posés à elevation*3.8, base des pieux à 0)
+      // copié de building-renderer.ts:117+188 (pieux posés à elevation*HEIGHT_SCALE, base des pieux à 0)
       addGap(gapOf(`${terrace ? 'terrasses' : 'organique'}|STRUCTURE_PALISADE posée, O3`), m.tiles[y][x].elevation * BUILDING_HS - vertexY(m, x, y, terrace), seed, `pal (${x},${y})`);
     }
   }

@@ -1,0 +1,78 @@
+{
+ "notes": {
+  "head": "aca78f5",
+  "s24": {
+   "closeUps": [
+    {
+     "name": "limite-de-biome",
+     "x": 60,
+     "y": 17
+    },
+    {
+     "name": "chemin",
+     "x": 21,
+     "y": 17
+    },
+    {
+     "name": "falaise",
+     "x": 26,
+     "y": 33
+    },
+    {
+     "name": "rive",
+     "x": 33,
+     "y": 8
+    }
+   ]
+  },
+  "s19": {
+   "closeUps": [
+    {
+     "name": "limite-de-biome",
+     "x": 26,
+     "y": 23
+    },
+    {
+     "name": "chemin",
+     "x": 18,
+     "y": 20
+    },
+    {
+     "name": "falaise",
+     "x": 50,
+     "y": 13
+    },
+    {
+     "name": "rive",
+     "x": 46,
+     "y": 20
+    }
+   ]
+  },
+  "s1": {
+   "closeUps": [
+    {
+     "name": "limite-de-biome",
+     "x": 44,
+     "y": 28
+    },
+    {
+     "name": "chemin",
+     "x": 51,
+     "y": 21
+    },
+    {
+     "name": "falaise",
+     "x": 25,
+     "y": 17
+    },
+    {
+     "name": "rive",
+     "x": 7,
+     "y": 34
+    }
+   ]
+  }
+ },
+ "pageErrors": []
+}

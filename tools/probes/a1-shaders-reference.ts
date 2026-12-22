@@ -5,7 +5,8 @@
  *   npx vite-node tools/probes/a1-shaders-reference.ts capture [--chrome <chemin>] [--etat actuel]
  *   npx vite-node tools/probes/a1-shaders-reference.ts compare [--chrome <chemin>] [--etat actuel] [--seuil 2] [--max-pct 0.01]
  * `capture` (ré)écrit les références : 6 graines × (vue de jeu, vue entière), jeu réel (`index.html`) ouvert avec
- * `?seed=<graine>&fige=1&toon=<état>`, interface HTML masquée, 1920×1080, PNG.
+ * `?seed=<graine>&fige=1&toon=<état>`, interface HTML masquée, 1920×1080, PNG. État par défaut : le rendu par défaut
+ * du jeu (`DEFAULT_BOARD_SHADING`, `toon-eau` depuis le 22/12/2026), références dans `reference/<état>/`.
  * `compare` refait les captures et les compare aux références : un pixel compte comme différent si un canal
  * s'écarte de plus de `--seuil` (défaut 2) ; échec (code 1) si plus de `--max-pct` % des pixels (défaut 0,01 %)
  * diffèrent sur une image. Les écarts exacts (seuil 0) sont toujours rapportés. Images des écarts : $TMPDIR.
@@ -19,13 +20,14 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DEFAULT_CHROME, openGame, setView, startChrome, startVite } from './a1-shaders-cdp';
 import { decodePng, diffImages, encodePng } from './png';
+import { DEFAULT_BOARD_SHADING } from '../../src/renderer/board/board-plugin';
 
 const repo = resolve('.');
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const cmd = process.argv[2];
 const CHROME = arg('--chrome') ?? DEFAULT_CHROME;
 const PORT = Number(process.env.A1S_PORT ?? 5193);
-const STATE = arg('--etat') ?? 'actuel';
+const STATE = arg('--etat') ?? DEFAULT_BOARD_SHADING;
 const THRESHOLD = Number(arg('--seuil') ?? 2);
 const MAX_PCT = Number(arg('--max-pct') ?? 0.01);
 export const REFERENCE_SEEDS = ['s1', 's3', 's7', 's10', 's21', 's42'];

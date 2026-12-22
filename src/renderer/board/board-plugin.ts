@@ -27,7 +27,7 @@ import type { Nullable } from '@babylonjs/core/types';
 import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
 import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
 import { FIELD_RANGE } from './water-surface';
-import type { SolLook } from './ground-sol';
+import { MAX_KEYS, type SolLook } from './ground-sol';
 
 /** Familles du greffon : terrain, kit, et surface des fluides ([SPEC-WAT-003], A3). */
 export type BoardFamily = 'terrain' | 'kit' | 'water';
@@ -40,6 +40,14 @@ export type BoardFamily = 'terrain' | 'kit' | 'water';
  */
 export type BoardShadingMode = 'actuel' | 'toon' | 'toon-cartes' | 'controle' | 'toon-sol' | 'toon-sol-biomes' | 'toon-eau';
 export const BOARD_SHADING_MODES: readonly BoardShadingMode[] = ['actuel', 'toon', 'toon-cartes', 'controle', 'toon-sol', 'toon-sol-biomes', 'toon-eau'];
+
+/**
+ * [SPEC-RND-005] Rendu du jeu au chargement (décision du propriétaire du 22/12/2026, maquettes A1 à A3 validées) :
+ * toon à 3 bandes + ombres et lumière de carte + sol net + surface de l'eau et de la lave. `actuel` (le rendu
+ * d'avant, couleurs de sommet et éclairage de Babylon) reste accessible pour comparer (`?toon=actuel` ou `?toon=0`,
+ * panneau de débogage).
+ */
+export const DEFAULT_BOARD_SHADING: BoardShadingMode = 'toon-eau';
 
 export function modeReadsMaps(mode: BoardShadingMode): boolean {
   return mode === 'toon-cartes' || mode === 'controle' || modeGround(mode);
@@ -92,6 +100,8 @@ export interface BoardShadingParams {
   grid: { width: number; height: number; organic: boolean };
   sol: SolLook;
   pathColor: readonly [number, number, number];
+  /** Points clés arrondis (`keyShapes`, coordonnées de grille) : au plus `MAX_KEYS`. */
+  keys: [number, number, number, number][];
   /** [SPEC-WAT-003] Champ des fluides (W × H) ; vrai quand la surface des fluides est construite et affichée. */
   fluid: BaseTexture | null;
   fluidSurface: boolean;
@@ -211,6 +221,13 @@ export class BoardShadingPlugin extends MaterialPluginBase {
       ubo.updateFloat4('hcGroundR', p.pathColor[0], p.pathColor[1], p.pathColor[2], s.pathStrength);
       ubo.updateFloat4('hcGroundS', s.variation, s.cliffTint, s.strataStrength, s.cliffOutline);
       ubo.updateFloat4('hcGroundT', s.strataPeriod, s.keyLighten, s.keyRing, s.pathRim);
+      ubo.updateFloat4('hcGroundU', s.edgeMode, s.edgeClassAmp, s.edgeKindAmp, s.interior);
+      ubo.updateFloat4('hcGroundV', s.pathHalfWidth, s.pathEdgeNoise, s.hatchFreq, s.grainCells);
+      ubo.updateFloat4('hcGroundW', s.cliffRim, s.cliffFoot, s.cliffBands, s.rockLum);
+      for (let i = 0; i < MAX_KEYS; i++) {
+        const k = p.keys[i];
+        ubo.updateFloat4(`hcKey${i}`, k ? k[0] : 0, k ? k[1] : 0, k ? k[2] : 0, k ? k[3] : 0);
+      }
       ubo.setTexture(BOARD_GROUND_SAMPLER, p.tiles);
     }
     if (this.water) {
@@ -249,17 +266,21 @@ export class BoardShadingPlugin extends MaterialPluginBase {
         `#include<${BOARD_GLSL_INCLUDE}>`,
         '#endif'
       ].join('\n'),
-      // [SPEC-WAT-003] famille eau : hors du rivage (ligne 1/2 du champ), le fragment n'est pas dessiné
+      // [SPEC-WAT-003] famille eau : au-delà du rivage (ligne 1/2 du champ) d'un pixel, le fragment n'est pas dessiné ;
+      // sur ce pixel, couverture anticrénelée (alpha, matériau en mélange) : plus de bord d'écume en escalier
       CUSTOM_FRAGMENT_MAIN_BEGIN: [
         '#ifdef HC_BOARD_WATER',
         'vec4 hcF = hcFluidField(hcGridOf(vPositionW));',
-        'if (max(hcF.x, hcF.y) < HC_FLUID_THRESHOLD) discard;',
+        'float hcFm = max(hcF.x, hcF.y) - HC_FLUID_THRESHOLD;',
+        'float hcFa = max(fwidth(hcFm) * 0.75, 1e-5);',
+        'if (hcFm < -hcFa) discard;',
         '#endif'
       ].join('\n'),
       CUSTOM_FRAGMENT_BEFORE_FOG: [
         '#ifdef HC_BOARD',
         '#ifdef HC_BOARD_WATER',
         'color.rgb = hcWaterShade(hcF, vPositionW, vColor);',
+        'color.a = smoothstep(-hcFa, hcFa, hcFm);',
         '#else',
         'color.rgb = hcShade(baseColor.rgb * diffuseColor, normalW, vPositionW) + emissiveColor;',
         '#endif',

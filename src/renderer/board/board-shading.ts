@@ -19,7 +19,8 @@ import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, 
 import { FluidSurface } from './fluid-surface-mesh';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
-import { SOL_PATH_COLOR, buildTilePalette, defaultSolLook } from './ground-sol';
+import { SOL_PATH_COLOR, buildTilePalette, defaultSolLook, keyShapes, pathAxes, pathAxisDistance } from './ground-sol';
+import { GAIT_REFERENCE_HEIGHT, HERO_DISPLAY_HEIGHT } from '../../core/movement/gait';
 
 /** Direction vers le soleil : celle de la lumière `sunLight` de `diorama-scene.ts` ((−1, −2, −1) inversée). */
 export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
@@ -29,9 +30,10 @@ export const TOON_LEVELS = { hi: 1.0, mid: 0.72, lo: 0.45, loKit: 0.6, threshold
 
 /**
  * Ombres de la maquette, corrigées après le premier jugement (22/12/2026) : force 0,6 (ombre éclaircie), bord sur
- * 0,35 unité au-dessus du point (pas de liseré des pièces basses), flou de 0,8 texel ; tache du héros de 0,6 tuile.
+ * 0,35 unité au-dessus du point (pas de liseré des pièces basses), flou de 0,8 texel ; tache du héros de 0,6 tuile
+ * pour un héros de 2,5, proportionnelle à sa taille affichée (0,53 à 2,2).
  */
-export const SHADOW_LOOK = { strength: 0.6, softness: 0.35, blur: 0.8, heroRadius: 0.6 } as const;
+export const SHADOW_LOOK = { strength: 0.6, softness: 0.35, blur: 0.8, heroRadius: (0.6 * HERO_DISPLAY_HEIGHT) / GAIT_REFERENCE_HEIGHT } as const;
 
 export function defaultBoardParams(): BoardShadingParams {
   const g = (v: number): [number, number, number] => [v, v, v];
@@ -58,6 +60,7 @@ export function defaultBoardParams(): BoardShadingParams {
     grid: { width: 1, height: 1, organic: true },
     sol: defaultSolLook(),
     pathColor: SOL_PATH_COLOR,
+    keys: [],
     fluid: null,
     fluidSurface: false
   };
@@ -212,7 +215,9 @@ export class BoardShading {
     const biomeSharp = this.params.mode === 'toon-sol-biomes';
     if (!this.map || !this.surface || (this.tilesFor?.map === this.map && this.tilesFor.biomeSharp === biomeSharp)) return;
     const t0 = performance.now();
-    const data = buildTilePalette(this.map, this.surface.terraceMode ? 'terrasses' : 'organique', undefined, biomeSharp);
+    const axis = pathAxisDistance(this.map, pathAxes(this.map));
+    const data = buildTilePalette(this.map, this.surface.terraceMode ? 'terrasses' : 'organique', undefined, biomeSharp, axis);
+    this.params.keys = keyShapes(this.map);
     const { width: w, height: h } = this.map;
     if (this.tiles && this.tiles.getSize().width === w && this.tiles.getSize().height === h) this.tiles.update(data);
     else {

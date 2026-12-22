@@ -45,7 +45,7 @@ const SET_TERRACE_JS = (on: boolean) => `(() => {
 
 async function etat(b: Browser, base: string) {
   for (const seed of SEEDS) {
-    await openGame(b, base, `seed=${seed}&fige=1`);
+    await openGame(b, base, `seed=${seed}&fige=1&toon=actuel`);
     const r = await b.evalJs(SET_TERRACE_JS(false));
     if (r !== false) throw new Error('interrupteur des terrasses introuvable');
     await waitReady(b);
@@ -61,7 +61,7 @@ async function etat(b: Browser, base: string) {
 
 async function final(b: Browser, base: string) {
   for (const seed of SEEDS) {
-    await openGame(b, base, `seed=${seed}&fige=1`);
+    await openGame(b, base, `seed=${seed}&fige=1&toon=actuel`);
     for (const mode of ['actuel', 'toon-cartes']) {
       if (mode !== 'actuel') await shading(b, mode);
       for (const [v, name] of VIEWS) { await setView(b, v); await shoot(b, `final/${seed}-${name}-${mode === 'actuel' ? 'a-actuel' : 'c-toon-cartes'}.jpg`); }

@@ -22,11 +22,18 @@
  */
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { GeneratedMap, TileData } from '../../core/types';
+import { NavSkeletonBuilder, RESERVED } from '../../core/navigation/nav-skeleton';
 import { dioramaGroundColor } from '../terrain-mesh';
 import { COMMON_COLORS } from '../palette';
 
-/** Nature du sol rangée dans l'alpha de la palette par tuile (octet entier). */
+/**
+ * Nature du sol rangée dans les 2 bits bas de l'alpha de la palette par tuile ; les 6 bits hauts portent la distance
+ * du centre de la tuile à l'axe du chemin le plus proche (`PATH_AXIS_STEP` tuile par pas, saturée à 63 pas).
+ */
 export const GROUND_KIND = { WALKABLE: 0, CLIFF: 1, FLUID: 2 } as const;
+/** Pas de quantification de la distance à l'axe du chemin (tuiles) ; 63 pas = 3,94 tuiles, « loin de tout chemin ». */
+export const PATH_AXIS_STEP = 1 / 16;
+export const PATH_AXIS_MAX = 63;
 export type GroundKind = (typeof GROUND_KIND)[keyof typeof GROUND_KIND];
 
 /**
@@ -59,6 +66,33 @@ export type GroundKind = (typeof GROUND_KIND)[keyof typeof GROUND_KIND];
  */
 export const SOL_LOOK = {
   sharpness: 12,
+  /**
+   * [SPEC-TEX-002] Limites de terrain (finitions du 22/12/2026, rapport rendu-finitions) : motif qui déplace la
+   * limite entre deux classes de sol. 0 aucun (ligne ondulée de la maquette), 1 frange hachurée, 2 péninsules et
+   * enclaves (bruit à deux octaves), 3 grain (cellules de 1/`grainCells` tuile), 4 péninsules + grain (retenu).
+   */
+  edgeMode: 4,
+  /** Amplitude du motif sur une limite de biome (même nature de sol), en part du poids de classe (≈ tuiles). */
+  edgeClassAmp: 0.75,
+  /**
+   * Amplitude du motif sur une limite praticable / infranchissable (falaise) : petite, pour que le dessin ne mente
+   * pas sur ce qui se franchit (écart mesuré au rapport, témoin `ground-sol.test.ts`).
+   */
+  edgeKindAmp: 0.06,
+  /** Fréquence des hachures (traits par tuile) et finesse du grain (cellules par tuile). */
+  hatchFreq: 2.2,
+  grainCells: 5,
+  /** Grain et touffes à l'intérieur des zones praticables (0 : aplat de la maquette). */
+  interior: 1,
+  /** Chemin : demi-largeur sur l'axe du squelette (0,75 : environ 1,5 tuile de large) et bruit de son bord (tuiles). */
+  pathHalfWidth: 0.75,
+  pathEdgeNoise: 0.3,
+  /** Falaises : arête claire (gain sur le bord haut), pied sombre (perte sur le bord bas), strates par unité de champ. */
+  cliffRim: 0.6,
+  cliffFoot: 0.4,
+  cliffBands: 1.5,
+  /** Luminance visée de la roche (les roches sombres, basalte, sont relevées vers elle, sans changer leur teinte). */
+  rockLum: 0.3,
   simNear: 0.06,
   simFar: 0.14,
   warpFreq: 0.9,
@@ -68,9 +102,9 @@ export const SOL_LOOK = {
   pathRim: 0.08,
   keyLighten: 1.12,
   keyRing: 0.22,
-  cliffTint: 0.5,
+  cliffTint: 0.7,
   strataPeriod: 0.3,
-  strataStrength: 0.22,
+  strataStrength: 0.3,
   cliffOutline: 0.3,
   steepFrom: 0.08,
   steepTo: 0.35,
@@ -86,6 +120,94 @@ export function defaultSolLook(): SolLook {
 /** Couleur du chemin peint : `PATH_WAY` de la palette (sentier battu). */
 export const SOL_PATH_COLOR: readonly [number, number, number] = [COMMON_COLORS.PATH_WAY.r, COMMON_COLORS.PATH_WAY.g, COMMON_COLORS.PATH_WAY.b];
 
+export type Pt = { x: number; y: number };
+
+/**
+ * Axes des chemins du squelette de navigation ([SPEC-NAV-005]), en coordonnées de grille (centres des tuiles aux
+ * entiers) : les chemins 2×2 du spawn vers l'objectif, les sorties et les salles, recalculés par le cœur
+ * (`NavSkeletonBuilder`, pur et déterministe), réduits à la ligne des centres de leurs empreintes (coin commun des
+ * quatre tuiles), puis lissés (moyenne glissante sur 5 ancres, extrémités gardées) : plus d'escalier en diagonale,
+ * coudes arrondis. Une ancre dont l'empreinte sort du masque `PATH | SPAWN` de la carte est écartée (garde-fou).
+ */
+export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 'reserved' | 'heroSpawn' | 'objective' | 'exits' | 'rooms' | 'corridors'>): Pt[][] {
+  const clearance = map.tiles.map(r => r.map(t => t.clearance));
+  const sk = NavSkeletonBuilder.build(clearance, map);
+  const inMask = (a: Pt) => {
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const r = map.reserved[a.y + dy]?.[a.x + dx] ?? 0;
+      if (!(r & (RESERVED.PATH | RESERVED.SPAWN))) return false;
+    }
+    return true;
+  };
+  const out: Pt[][] = [];
+  const kept: Pt[] = [];
+  const near = (p: Pt) => kept.some(q => Math.hypot(p.x - q.x, p.y - q.y) < PATH_MERGE_DISTANCE);
+  const smooth = (pts: Pt[]) => pts.map((p, i) => {
+    if (i === 0 || i === pts.length - 1) return p;
+    let x = 0, y = 0, n = 0;
+    for (let k = Math.max(0, i - 2); k <= Math.min(pts.length - 1, i + 2); k++) { x += pts[k].x; y += pts[k].y; n++; }
+    return { x: x / n, y: y / n };
+  });
+  for (const path of [sk.paths.objective, ...sk.paths.exits, ...sk.paths.rooms]) {
+    const pts = path.filter(inMask).map(a => ({ x: a.x + 0.5, y: a.y + 0.5 }));
+    // portions nouvelles seulement : un tronçon qui longe à moins de PATH_MERGE_DISTANCE un chemin déjà tracé n'est
+    // pas redessiné (plus de bandes parallèles) ; chaque portion est raccordée au point dessiné le plus proche
+    const runs: Pt[][] = [];
+    let run: Pt[] | null = null;
+    const nearest = (p: Pt) => kept.reduce((a, q) => (Math.hypot(p.x - q.x, p.y - q.y) < Math.hypot(p.x - a.x, p.y - a.y) ? q : a), kept[0]);
+    pts.forEach((p, i) => {
+      if (near(p)) { if (run) { run.push(nearest(run[run.length - 1])); runs.push(run); run = null; } return; }
+      if (!run) run = i > 0 ? [nearest(p)] : [];
+      run.push(p);
+    });
+    if (run) runs.push(run);
+    for (const r of runs) if (r.length >= 2) { out.push(smooth(r)); kept.push(...r); }
+  }
+  return out;
+}
+
+/** Deux chemins plus proches que cette distance (tuiles) n'en dessinent qu'un. */
+export const PATH_MERGE_DISTANCE = 3.5;
+
+/** Distance (tuiles) du centre de chaque tuile à l'axe de chemin le plus proche ; `Infinity` sans chemin. */
+export function pathAxisDistance(map: Pick<GeneratedMap, 'width' | 'height'>, axes: Pt[][]): Float32Array {
+  const W = map.width, H = map.height, out = new Float32Array(W * H).fill(Infinity);
+  const reach = PATH_AXIS_MAX * PATH_AXIS_STEP + 1;
+  for (const axis of axes) for (let i = 1; i < axis.length; i++) {
+    const a = axis[i - 1], b = axis[i];
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - reach)), x1 = Math.min(W - 1, Math.ceil(Math.max(a.x, b.x) + reach));
+    const y0 = Math.max(0, Math.floor(Math.min(a.y, b.y) - reach)), y1 = Math.min(H - 1, Math.ceil(Math.max(a.y, b.y) + reach));
+    const ex = b.x - a.x, ey = b.y - a.y, l2 = ex * ex + ey * ey;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - a.x) * ex + (y - a.y) * ey) / l2)) : 0;
+      const d = Math.hypot(x - a.x - t * ex, y - a.y - t * ey);
+      if (d < out[y * W + x]) out[y * W + x] = d;
+    }
+  }
+  return out;
+}
+
+/** Octet alpha de la palette : nature (2 bits bas) et distance quantifiée à l'axe du chemin (6 bits hauts). */
+export function packTileAlpha(kind: GroundKind, pathDistance: number): number {
+  const q = Math.min(PATH_AXIS_MAX, Math.round(pathDistance / PATH_AXIS_STEP));
+  return kind | (q << 2);
+}
+
+/**
+ * Points clés (spawn, objectif et son liseré, ancre 2×2 de chaque sortie) en formes arrondies : centre et demi-côtés
+ * en coordonnées de grille, posés en uniformes (`hcKey0…5`) ; au plus `MAX_KEYS`.
+ */
+export const MAX_KEYS = 6;
+export function keyShapes(map: Pick<GeneratedMap, 'heroSpawn' | 'objective' | 'exits'>): [number, number, number, number][] {
+  const o = map.objective;
+  const keys: [number, number, number, number][] = [
+    [map.heroSpawn.x + 0.5, map.heroSpawn.y + 0.5, 1, 1],
+    [o.x + (o.width - 1) / 2, o.y + (o.height - 1) / 2, (o.width + 2) / 2, (o.height + 2) / 2],
+    ...map.exits.map(e => [e.anchor.x + 0.5, e.anchor.y + 0.5, 1, 1] as [number, number, number, number])
+  ];
+  return keys.slice(0, MAX_KEYS);
+}
+
 export function groundKind(t: TileData): GroundKind {
   if (t.isWater || t.fluid !== 'NONE') return GROUND_KIND.FLUID;
   return t.isCliff ? GROUND_KIND.CLIFF : GROUND_KIND.WALKABLE;
@@ -99,9 +221,9 @@ export function dominantBiomeTile(t: TileData): TileData {
 /**
  * Palette par tuile, RGBA8 ligne par ligne (ligne 0 au nord, comme les cartes du plateau) : RVB = couleur de sommet
  * du jeu (`dioramaGroundColor`, mode de relief donné ; teinte de couloir selon `corridorTint` ; biome dominant seul selon
- * `biomeSharp`), A = `groundKind`.
+ * `biomeSharp`), A = `packTileAlpha(groundKind, distance à l'axe du chemin)` (distance saturée sans `pathDistance`).
  */
-export function buildTilePalette(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles'>, relief: 'terrasses' | 'organique', corridorTint: boolean = SOL_LOOK.corridorTint, biomeSharp = false): Uint8Array {
+export function buildTilePalette(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles'>, relief: 'terrasses' | 'organique', corridorTint: boolean = SOL_LOOK.corridorTint, biomeSharp = false, pathDistance?: Float32Array): Uint8Array {
   const out = new Uint8Array(map.width * map.height * 4);
   const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let y = 0; y < map.height; y++) {
@@ -112,7 +234,7 @@ export function buildTilePalette(map: Pick<GeneratedMap, 'width' | 'height' | 't
       out[o] = byte(c.r);
       out[o + 1] = byte(c.g);
       out[o + 2] = byte(c.b);
-      out[o + 3] = groundKind(t);
+      out[o + 3] = packTileAlpha(groundKind(t), pathDistance ? pathDistance[y * map.width + x] : Infinity);
     }
   }
   return out;
@@ -178,4 +300,92 @@ export function solColorVariants(base: Color3, look: SolLook = defaultSolLook())
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Miroir des limites travaillées (motif, classes, natures) : nature dessinée en un point, pour mesurer l'écart du
+// dessin aux tuiles réelles (sonde rendu-finitions, témoins). Même arithmétique que `hcGroundSol`, en double précision.
+
+const fract = (x: number) => x - Math.floor(x);
+/** `hcHash12` du shader. */
+export function hash12(px: number, py: number): number {
+  let x = fract(px * 0.1031), y = fract(py * 0.1031), z = fract(px * 0.1031);
+  const d = x * (y + 33.33) + y * (z + 33.33) + z * (x + 33.33);
+  x += d; y += d; z += d;
+  return fract((x + y) * z);
+}
+/** `hcVNoise` du shader. */
+export function vnoise(px: number, py: number): number {
+  const ix = Math.floor(px), iy = Math.floor(py);
+  let fx = px - ix, fy = py - iy;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  const a = hash12(ix, iy), b = hash12(ix + 1, iy), c = hash12(ix, iy + 1), d = hash12(ix + 1, iy + 1);
+  return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+}
+// GLSL mat2(a, b, c, d) est rangée par colonnes : M * v = (a vx + c vy, b vx + d vy)
+const rotA = (x: number, y: number): [number, number] => [0.8 * x + 0.6 * y, -0.6 * x + 0.8 * y];
+const rotB = (x: number, y: number): [number, number] => [0.28 * x - 0.96 * y, 0.96 * x + 0.28 * y];
+
+/** `hcDots` du shader : un point rond par cellule (une sur deux vide), signe tiré au hasard ; 0 hors des points. */
+export function dots(qx: number, qy: number, seed: number): number {
+  const cx = Math.floor(qx), cy = Math.floor(qy);
+  const h = hash12(cx + seed, cy + seed);
+  const ox = hash12(cx + seed + 5.3, cy + seed + 5.3) * 0.5 + 0.25, oy = hash12(cx + seed + 9.1, cy + seed + 9.1) * 0.5 + 0.25;
+  const d = 1 - smoothstep(0.16, 0.24, Math.hypot(qx - cx - ox, qy - cy - oy));
+  return h < 0.5 ? 0 : d * (h < 0.75 ? -1 : 1);
+}
+
+/** `hcEdgePattern` du shader, dans [-1, 1]. */
+export function edgePattern(gx: number, gy: number, look: Pick<SolLook, 'edgeMode' | 'hatchFreq' | 'grainCells'>): number {
+  const m = look.edgeMode;
+  if (m < 0.5) return 0;
+  if (m < 1.5) {
+    const [ax, ay] = rotA(gx, gy);
+    const u = (ax * 0.7071 + ay * 0.7071) * look.hatchFreq + vnoise(gx * 1.3, gy * 1.3) * 0.6;
+    return Math.abs(fract(u) - 0.5) * 4 - 1;
+  }
+  const [b1x, b1y] = rotB(gx * 0.85, gy * 0.85), [a2x, a2y] = rotA(gx * 2.3, gy * 2.3);
+  const fbm = Math.min(1, Math.max(-1, ((0.65 * vnoise(b1x + 2.1, b1y + 2.1) + 0.35 * vnoise(a2x + 8.4, a2y + 8.4)) * 2 - 1) * 1.8));
+  if (m < 2.5) return fbm;
+  const [cx, cy] = rotA(gx * look.grainCells, gy * look.grainCells);
+  const grain = dots(cx, cy, 17);
+  if (m < 3.5) return grain;
+  return Math.min(1, Math.max(-1, 0.7 * fbm + 0.45 * grain));
+}
+
+/**
+ * Nature dessinée au point de grille (gx, gy) (centres des tuiles aux entiers) : praticable ou falaise selon le
+ * poids sec le plus fort après motif, `null` si les quatre tuiles sont fluides. `pal` : `buildTilePalette`.
+ */
+export function drawnGroundKind(pal: Uint8Array, W: number, H: number, gx: number, gy: number, look: SolLook = defaultSolLook()): GroundKind | null {
+  const [ax, ay] = rotA(gx * look.warpFreq, gy * look.warpFreq), [bx, by] = rotB(gx * look.warpFreq, gy * look.warpFreq);
+  const nA = vnoise(ax + 3.7, ay + 3.7), nB = vnoise(bx + 11.1, by + 11.1);
+  const wx = gx + (nA - 0.5) * look.warpAmp, wy = gy + (nB - 0.5) * look.warpAmp;
+  const x0 = Math.floor(wx), y0 = Math.floor(wy), fx = wx - x0, fy = wy - y0;
+  const P = edgePattern(gx, gy, look);
+  const tiles = [[x0, y0], [x0 + 1, y0], [x0, y0 + 1], [x0 + 1, y0 + 1]].map(([x, y]) => {
+    const o = 4 * (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x)));
+    return { rgb: [pal[o] / 255, pal[o + 1] / 255, pal[o + 2] / 255], kind: pal[o + 3] & 3 };
+  });
+  const w = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy];
+  const key = tiles.map(t => 0.55 * t.rgb[0] - 0.55 * t.rgb[1] + 0.62 * t.rgb[2]);
+  const byKind = [0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    let K = 0, S = 0, o = 0, oKey = 0, oKind = 0;
+    for (let j = 0; j < 4; j++) {
+      const sameK = tiles[i].kind === tiles[j].kind ? 1 : 0;
+      const d = Math.hypot(tiles[i].rgb[0] - tiles[j].rgb[0], tiles[i].rgb[1] - tiles[j].rgb[1], tiles[i].rgb[2] - tiles[j].rgb[2]);
+      const aff = sameK * (1 - smoothstep(look.simNear, look.simFar, d));
+      const far = sameK * smoothstep(look.simFar, look.simFar * 1.8, d);
+      K += w[j] * sameK; S += w[j] * aff; o += w[j] * far; oKey += w[j] * far * key[j]; oKind += w[j] * (1 - sameK);
+    }
+    const sgnC = Math.min(1, Math.max(-1, (key[i] - oKey / Math.max(o, 1e-4)) * 12)) * smoothstep(0, 0.1, o);
+    const sgnK = (tiles[i].kind === 0 ? 1 : -1) * smoothstep(0, 0.1, oKind);
+    const Kp = K + look.edgeKindAmp * sgnK * P;
+    const Sp = S / Math.max(K, 1e-4) + look.edgeClassAmp * sgnC * P;
+    if (tiles[i].kind === GROUND_KIND.FLUID) continue;
+    byKind[tiles[i].kind] += w[i] * Math.pow(Math.max(Kp, 1e-4), look.sharpness) * Math.pow(Math.max(Sp, 1e-4), look.sharpness);
+  }
+  if (byKind[0] + byKind[1] <= 1e-6) return null;
+  return byKind[1] > byKind[0] ? GROUND_KIND.CLIFF : GROUND_KIND.WALKABLE;
 }

@@ -1,5 +1,6 @@
 /**
- * [SPEC-WAT-003] Surface de l'eau et de la lave dans la scène (jalon A3, maquette) : un maillage opaque, un
+ * [SPEC-WAT-003] Surface de l'eau et de la lave dans la scène (jalon A3) : un maillage (opaque, sauf le dernier pixel
+ * du rivage, anticrénelé en alpha), un
  * `StandardMaterial` qui porte le greffon du plateau (famille `water`), le champ des fluides en texture W × H.
  * Données et règles : `water-surface.ts`. Créé seulement à la première demande du mode `toon-eau` (relief continu,
  * vue du diorama) ; masqué hors de ce mode : un seul draw call quand il est affiché, aucun sinon.
@@ -8,6 +9,7 @@ import type { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { Material } from '@babylonjs/core/Materials/material';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
@@ -32,6 +34,8 @@ export class FluidSurface {
     this.material = new StandardMaterial('fluid_mat', scene);
     this.material.diffuseColor = new Color3(1, 1, 1);
     this.material.specularColor = new Color3(0, 0, 0);
+    // bord du rivage anticrénelé : le shader écrit la couverture du dernier pixel en alpha (mélange, profondeur écrite)
+    this.material.transparencyMode = Material.MATERIAL_ALPHABLEND;
   }
 
   /** Construit (ou reconstruit pour une nouvelle carte) le maillage et le champ. */

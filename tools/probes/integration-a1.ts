@@ -40,7 +40,7 @@ let code = 0;
 try {
   const base = `http://127.0.0.1:${PORT}`;
   for (const seed of SEEDS) {
-    await openGame(b, base, `seed=${seed}&fige=1`);
+    await openGame(b, base, `seed=${seed}&fige=1&toon=actuel`);
     await b.evalJs(HIDE_UI_JS);
     for (const mode of ['actuel', 'toon-cartes']) {
       if (mode !== 'actuel') await shading(b, mode);

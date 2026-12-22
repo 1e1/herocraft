@@ -25,7 +25,7 @@ import { DEFAULT_SURFACE_OPTIONS, tileToWorld } from '../../core/terrain/surface
 import { boardUvTransform, uvToTexel, worldToBoardUV } from '../board/board-uv';
 import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GLSL_MARKER, BOARD_GROUND_SAMPLER } from '../board/board-glsl';
 import { buildFluidField } from '../board/water-surface';
-import { SOL_LOOK, buildTilePalette } from '../board/ground-sol';
+import { SOL_LOOK, buildTilePalette, pathAxes, pathAxisDistance } from '../board/ground-sol';
 import { BoardShading } from '../board/board-shading';
 import { BoardTextures, extractRect } from '../board/board-textures';
 import { FROZEN_STEP_S, RenderClock } from '../render-clock';
@@ -283,10 +283,10 @@ describe('[SPEC-TEX-002] sol net (A2, étape 1) sous NullEngine', () => {
     expect(t.getInternalTexture()!.invertY).toBe(false);
     // NullEngine garde les octets téléversés sur la texture interne
     const read = () => (t.getInternalTexture() as unknown as { _bufferView: Uint8Array })._bufferView;
-    expect(read()).toEqual(buildTilePalette(map, 'organique'));
+    expect(read()).toEqual(buildTilePalette(map, 'organique', undefined, false, pathAxisDistance(map, pathAxes(map))));
     shading.setMode('toon-sol-biomes');
     expect(shading.getTileTexture()).toBe(t); // même texture, contenu réécrit
-    expect(read()).toEqual(buildTilePalette(map, 'organique', false, true));
+    expect(read()).toEqual(buildTilePalette(map, 'organique', false, true, pathAxisDistance(map, pathAxes(map))));
     expect(shading.params.grid).toEqual({ width: map.width, height: map.height, organic: true });
     scene.dispose();
   });
@@ -327,7 +327,8 @@ describe('[SPEC-WAT-003] surface de l\'eau et de la lave (A3) sous NullEngine', 
     expect(defined(fw, 'VERTEXCOLOR')).toBe(true); // courant et rapides par sommet
     expect(fw).toContain(`uniform sampler2D ${BOARD_FLUID_SAMPLER}`);
     expect(fw).toContain('color.rgb = hcWaterShade(hcF, vPositionW, vColor);');
-    expect(fw).toContain('if (max(hcF.x, hcF.y) < HC_FLUID_THRESHOLD) discard;');
+    expect(fw).toContain('float hcFm = max(hcF.x, hcF.y) - HC_FLUID_THRESHOLD;');
+    expect(fw).toContain('if (hcFm < -hcFa) discard;');
     expect(count(fw, BOARD_GLSL_MARKER)).toBe(1);
     expect(defined(ft, 'HC_BOARD_FLUID_SURFACE')).toBe(true);
     expect(defined(ft, 'HC_BOARD_WATER')).toBe(false);

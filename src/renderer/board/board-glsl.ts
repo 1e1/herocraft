@@ -15,6 +15,7 @@
  */
 
 import { FLUID_COLORS, FLUID_LOOK, WATER_SHADER } from './water-surface';
+import { PATH_AXIS_STEP } from './ground-sol';
 
 const glf = (n: number) => n.toFixed(4);
 const glv3 = (c: readonly number[]) => `vec3(${c.map(glf).join(', ')})`;
@@ -58,6 +59,22 @@ export const BOARD_UBO = [
   'hcGroundR',
   'hcGroundS',
   'hcGroundT',
+  /**
+   * U : x motif de limite (`SOL_LOOK.edgeMode`), y amplitude sur une limite de biome, z amplitude sur une limite
+   *     praticable / infranchissable, w grain et touffes à l'intérieur des zones ;
+   * V : x demi-largeur du chemin sur son axe, y bruit de son bord, z fréquence des hachures, w cellules de grain par tuile ;
+   * W : x arête claire des falaises, y pied sombre, z strates par unité de champ de falaise, w luminance visée de la roche.
+   */
+  'hcGroundU',
+  'hcGroundV',
+  'hcGroundW',
+  /** Points clés en formes arrondies (`keyShapes`) : xy centre (grille), zw demi-côtés ; z ≤ 0 : aucun. */
+  'hcKey0',
+  'hcKey1',
+  'hcKey2',
+  'hcKey3',
+  'hcKey4',
+  'hcKey5',
   /**
    * [SPEC-WAT-003] Surface des fluides (A3), lue seulement sous `HC_BOARD_WATER` (famille eau) : x, y taille de la
    * carte en tuiles, z, w décodage des coefficients du champ (lo, hi − lo ; `FIELD_RANGE`).
@@ -167,20 +184,63 @@ const float HC_WET_TINT = ${glf(FLUID_COLORS.wetTint)};
 #endif
 
 #ifdef HC_BOARD_GROUND
-// ---- [SPEC-TEX-002] A2, étape 1 : sol net sans texture d'image (maquette) ----
-// Palette par tuile : rgb couleur de sommet du jeu, a nature (0 praticable, 1 falaise, 2 fluide). Lue sans filtrage.
+// ---- [SPEC-TEX-002] sol net sans texture d'image ----
+// Palette par tuile : rgb couleur de sommet du jeu ; a : nature (2 bits bas : 0 praticable, 1 falaise, 2 fluide) et
+// distance du centre de la tuile à l'axe du chemin (6 bits hauts, 1/16 de tuile). Lue sans filtrage.
 vec4 hcTile(ivec2 c) { return texelFetch(hcTileSampler, clamp(c, ivec2(0), ivec2(hcGroundP.xy) - 1), 0); }
-float hcKind(vec4 t) { return floor(t.a * 255.0 + 0.5); }
+float hcByte(vec4 t) { return floor(t.a * 255.0 + 0.5); }
+float hcKindOfByte(float b) { return b - 4.0 * floor(b * 0.25); }
+float hcPathDistOfByte(float b) { return floor(b * 0.25) * ${glf(PATH_AXIS_STEP)}; }
 
-// Albédo du dessus du terrain : répartition nette des couleurs de tuile, bruit, chemin peint, falaise lisible.
-// 4 lectures (texelFetch) de la palette ; le masque de chemin vient de la lecture d'overlay déjà faite par hcShade.
+// Grain : un point rond par cellule (rayon 0,22 cellule, position et signe tirés au hasard, une cellule sur deux
+// vide) ; 0 hors des points. Pas de damier de cellules carrées.
+float hcDots(vec2 q, float seed) {
+  vec2 c = floor(q);
+  float h = hcHash12(c + seed);
+  vec2 o = vec2(hcHash12(c + seed + 5.3), hcHash12(c + seed + 9.1)) * 0.5 + 0.25;
+  float dot1 = 1.0 - smoothstep(0.16, 0.24, length(fract(q) - o));
+  return h < 0.5 ? 0.0 : dot1 * (h < 0.75 ? -1.0 : 1.0);
+}
+
+// Motif qui déplace une limite de classe, dans [-1, 1] (aucune lecture de texture) :
+// 1 frange hachurée, 2 péninsules et enclaves (bruit à deux octaves), 3 grain (cellules), 4 péninsules + grain.
+float hcEdgePattern(vec2 g, float mode) {
+  if (mode < 0.5) return 0.0;
+  if (mode < 1.5) {
+    float u = dot(hcRotA * g, vec2(0.7071, 0.7071)) * hcGroundV.z + hcVNoise(g * 1.3) * 0.6;
+    return abs(fract(u) - 0.5) * 4.0 - 1.0;
+  }
+  float fbm = clamp(((0.65 * hcVNoise(hcRotB * g * 0.85 + 2.1) + 0.35 * hcVNoise(hcRotA * g * 2.3 + 8.4)) * 2.0 - 1.0) * 1.8, -1.0, 1.0);
+  if (mode < 2.5) return fbm;
+  float grain = hcDots(hcRotA * g * hcGroundV.w, 17.0);
+  if (mode < 3.5) return grain;
+  return clamp(0.7 * fbm + 0.45 * grain, -1.0, 1.0);
+}
+
+// Point clé : rectangle aux coins très arrondis (presque un disque pour une ancre 2×2), bord découpé par le bruit.
+float hcKeyMask(vec4 k, vec2 g, float e) {
+  if (k.z <= 0.0) return 0.0;
+  vec2 h = k.zw - 0.1;
+  float r = min(h.x, h.y) * 0.85;
+  vec2 q = abs(g - k.xy) - (h - r);
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  return 1.0 - smoothstep(-0.04, 0.04, d + e);
+}
+
+const vec3 HC_CLASS_AXIS = vec3(0.55, -0.55, 0.62);
+
+// Albédo du dessus du terrain : répartition nette des couleurs de tuile, limites travaillées (motif borné), grain et
+// touffes, chemin sur l'axe du squelette, points clés arrondis, falaise lisible (strates, arête claire, pied sombre).
+// 4 lectures (texelFetch) de la palette ; aucune autre lecture (le masque d'overlay n'est plus utilisé ici).
 vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
   if (n.y < 0.05) return albedo; // tranches du diorama, faces de palier : couleurs de sommet inchangées
   vec2 g = uv * hcGroundP.xy - 0.5; // coordonnées de tuile, centres aux entiers
   float nA = hcVNoise(hcRotA * g * hcGroundQ.z + 3.7);
   float nB = hcVNoise(hcRotB * g * hcGroundQ.z + 11.1);
+  float P = hcEdgePattern(g, hcGroundU.x);
   vec3 dry;
-  float cliff, cliffB, fluid;
+  float cliff, cliffB, fluid, pathD = 99.0;
+  vec2 dC = vec2(0.0);
   if (hcGroundP.z > 0.5) {
     vec2 gw = g + (vec2(nA, nB) - 0.5) * hcGroundQ.w;
     vec2 i0 = floor(gw);
@@ -188,26 +248,46 @@ vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
     ivec2 b = ivec2(i0);
     vec4 t[4];
     t[0] = hcTile(b); t[1] = hcTile(b + ivec2(1, 0)); t[2] = hcTile(b + ivec2(0, 1)); t[3] = hcTile(b + ivec2(1, 1));
-    float w[4];
+    float w[4], kd[4], key[4], ic[4];
     w[0] = (1.0 - f.x) * (1.0 - f.y); w[1] = f.x * (1.0 - f.y); w[2] = (1.0 - f.x) * f.y; w[3] = f.x * f.y;
+    pathD = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float by = hcByte(t[i]);
+      kd[i] = hcKindOfByte(by);
+      key[i] = dot(t[i].rgb, HC_CLASS_AXIS);
+      ic[i] = abs(kd[i] - 1.0) < 0.5 ? 1.0 : 0.0;
+      pathD += w[i] * hcPathDistOfByte(by);
+    }
     dry = vec3(0.0);
     float kSum = 0.0, kCliff = 0.0;
     cliffB = 0.0; fluid = 0.0;
     for (int i = 0; i < 4; i++) {
-      float ki = hcKind(t[i]);
-      float s = 0.0;
+      // K : poids de la même nature ; S : de la même classe (nature et couleur voisine) ; o : autres classes de la
+      // même nature (leur clé de couleur moyenne donne le sens du motif, opposé de part et d'autre de la limite)
+      float K = 0.0, S = 0.0, o = 0.0, oKey = 0.0, oKind = 0.0;
       for (int j = 0; j < 4; j++) {
-        float same = ki == hcKind(t[j]) ? 1.0 : 0.0;
-        s += w[j] * same * (1.0 - smoothstep(hcGroundQ.x, hcGroundQ.y, distance(t[i].rgb, t[j].rgb)));
+        float sameK = kd[i] == kd[j] ? 1.0 : 0.0;
+        float dc = distance(t[i].rgb, t[j].rgb);
+        float aff = sameK * (1.0 - smoothstep(hcGroundQ.x, hcGroundQ.y, dc));
+        // autre classe franche seulement : dans un dégradé de mélange (couleurs voisines), le motif ne joue pas
+        float far = sameK * smoothstep(hcGroundQ.y, hcGroundQ.y * 1.8, dc);
+        K += w[j] * sameK;
+        S += w[j] * aff;
+        o += w[j] * far;
+        oKey += w[j] * far * key[j];
+        oKind += w[j] * (1.0 - sameK);
       }
-      float isFluid = ki > 1.5 ? 1.0 : 0.0;
-      float isCliff = abs(ki - 1.0) < 0.5 ? 1.0 : 0.0;
+      float sgnC = clamp((key[i] - oKey / max(o, 1e-4)) * 12.0, -1.0, 1.0) * smoothstep(0.0, 0.1, o);
+      float sgnK = (kd[i] < 0.5 ? 1.0 : -1.0) * smoothstep(0.0, 0.1, oKind); // praticable +, falaise et fluide -
+      float Kp = K + hcGroundU.z * sgnK * P;
+      float Sp = S / max(K, 1e-4) + hcGroundU.y * sgnC * P;
+      float isFluid = kd[i] > 1.5 ? 1.0 : 0.0;
       fluid += w[i] * isFluid;
-      cliffB += w[i] * isCliff;
-      float k = w[i] * pow(max(s, 1e-4), hcGroundP.w) * (1.0 - isFluid);
+      cliffB += w[i] * ic[i];
+      float k = w[i] * pow(max(Kp, 1e-4), hcGroundP.w) * pow(max(Sp, 1e-4), hcGroundP.w) * (1.0 - isFluid);
       dry += k * t[i].rgb;
       kSum += k;
-      kCliff += k * isCliff;
+      kCliff += k * ic[i];
     }
 #ifdef HC_BOARD_FLUID_SURFACE
     if (kSum <= 1e-6) return HC_FLUID_BED; // quatre tuiles fluides : lit, sous la surface (A3)
@@ -216,37 +296,58 @@ vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
 #endif
     dry /= kSum;
     cliff = kCliff / kSum;
+    // pente du champ de falaise (bilinéaire) : vers l'intérieur de la falaise
+    dC = vec2((1.0 - f.y) * (ic[1] - ic[0]) + f.y * (ic[3] - ic[2]), (1.0 - f.x) * (ic[2] - ic[0]) + f.x * (ic[3] - ic[1]));
   } else {
     // terrasses : dalles déjà nettes, couleur de sommet gardée ; nature de la tuile la plus proche
-    float k = hcKind(hcTile(ivec2(floor(g + 0.5))));
+    float k = hcKindOfByte(hcByte(hcTile(ivec2(floor(g + 0.5)))));
     dry = albedo;
     fluid = k > 1.5 ? 1.0 : 0.0;
     cliff = abs(k - 1.0) < 0.5 ? 1.0 : 0.0;
     cliffB = cliff;
+    pathD = clamp(1.0 - pathByte * (255.0 / 170.0), 0.0, 1.0) * 2.0 * hcGroundV.x; // masque d'overlay (rampe 1/2 au bord)
   }
   // variation de luminance (±hcGroundS.x), deux octaves sur des réseaux tournés
   float v = 0.6 * hcVNoise(hcRotA * g * 0.45 + 7.3) + 0.4 * hcVNoise(hcRotB * g * 1.9 + 1.3);
   float vary = 1.0 + (v - 0.5) * 2.0 * hcGroundS.x;
+  // grain et touffes à l'intérieur des zones (luminance seule : la teinte ne bouge pas)
+  // touffes : petites taches (≈ 0,15 tuile) rares, plus sombres, groupées par un bruit lent ; grain : points ronds
+  float tuft = smoothstep(0.74, 0.8, hcVNoise(hcRotB * g * 7.0 + 4.4)) * smoothstep(0.35, 0.65, hcVNoise(hcRotA * g * 0.6 + 2.2));
+  float speck = hcDots(hcRotB * g * hcGroundV.w * 1.6, 31.0);
+  float inner = 1.0 + hcGroundU.w * (0.035 * speck - 0.08 * tuft);
   dry *= vary;
-  // falaise (infranchissable) : roche assombrie, strates horizontales selon la pente réelle, trait à la limite
+  // falaise (infranchissable) : roche relevée vers une luminance lisible, strates (cote et profondeur dans la falaise),
+  // arête claire du côté où le sol praticable est en haut, pied sombre du côté où il est en bas, trait à la limite
+  float lum = dot(dry, vec3(0.3, 0.59, 0.11));
+  vec3 rock = dry * clamp(hcGroundW.w / max(lum, 0.02), hcGroundS.y, 1.8);
+  float su = posW.y / hcGroundT.x + cliffB * hcGroundW.z + (nA - 0.5) * 0.8;
+  float sf = fract(su);
+  float sw = max(fwidth(su), 1e-4);
+  float band = smoothstep(0.0, sw, sf) - smoothstep(0.42, 0.42 + sw, sf);
   float steep = smoothstep(0.08, 0.35, 1.0 - n.y); // SOL_LOOK.steepFrom, steepTo (témoin : board-shading.test.ts)
-  float strata = fract(posW.y / hcGroundT.x + (nA - 0.5) * 0.8);
-  float band = smoothstep(0.0, 0.1, strata) - smoothstep(0.2, 0.3, strata);
-  float outline = smoothstep(0.47, 0.52, cliffB) * (1.0 - smoothstep(0.6, 0.72, cliffB));
-  vec3 rock = dry * hcGroundS.y * (1.0 - hcGroundS.z * band * steep) * (1.0 - hcGroundS.w * outline);
-  dry = mix(dry, rock, cliff);
-  // chemin peint sur le squelette (rampe 0…170 d'overlay.B), bord découpé par un bruit ; points clés (255)
+  rock *= 1.0 - hcGroundS.z * band * (0.6 + 0.4 * steep); // strates plus marquées sur les pentes raides
+  vec2 hg = -n.xz / max(n.y, 0.2) * sign(hcBoardXform.xy); // montée du terrain, en coordonnées de grille
+  float hl = length(hg), cl = length(dC);
+  float side = (hl > 0.03 && cl > 1e-3) ? -dot(dC / cl, hg / hl) : 1.0; // +1 : le praticable voisin est en haut
+  float edge = 1.0 - smoothstep(0.5, 0.78, cliffB);
+  rock *= 1.0 + hcGroundW.x * edge * smoothstep(0.0, 0.5, side);
+  rock *= 1.0 - hcGroundW.y * edge * smoothstep(0.0, 0.5, -side);
+  float outline = smoothstep(0.47, 0.52, cliffB) * (1.0 - smoothstep(0.56, 0.62, cliffB));
+  rock = min(rock * (1.0 - hcGroundS.w * outline), vec3(1.0));
+  dry = mix(dry * inner, rock, cliff);
+  // chemin peint sur l'axe du squelette (distance interpolée), bord irrégulier ; points clés arrondis
   float pn = hcVNoise(hcRotB * g * 2.3 + 5.0);
-  float pathRamp = clamp(pathByte * (255.0 / 170.0), 0.0, 1.0);
-  float keyRamp = clamp((pathByte * 255.0 - 170.0) / 85.0, 0.0, 1.0);
-  float pm = smoothstep(0.42, 0.58, pathRamp + (pn - 0.5) * 0.35) * (1.0 - cliff);
-  float km = smoothstep(0.3, 0.7, keyRamp + (pn - 0.5) * 0.2) * (1.0 - cliff);
-  dry = mix(dry, hcGroundR.rgb * vary, pm * hcGroundR.w) * (1.0 - hcGroundT.w * 4.0 * pm * (1.0 - pm));
+  float pe = (pn - 0.5) * hcGroundV.y + P * 0.08;
+  float pm = (1.0 - smoothstep(hcGroundV.x - 0.05, hcGroundV.x + 0.05, pathD + pe)) * (1.0 - cliff);
+  float ke = (pn - 0.5) * 0.25;
+  float km = max(max(max(hcKeyMask(hcKey0, g, ke), hcKeyMask(hcKey1, g, ke)), max(hcKeyMask(hcKey2, g, ke), hcKeyMask(hcKey3, g, ke))), max(hcKeyMask(hcKey4, g, ke), hcKeyMask(hcKey5, g, ke))) * (1.0 - cliff);
+  dry = mix(dry, hcGroundR.rgb * vary * (1.0 + hcGroundU.w * 0.04 * speck), pm * hcGroundR.w) * (1.0 - hcGroundT.w * 4.0 * pm * (1.0 - pm));
   dry = mix(dry, min(hcGroundR.rgb * hcGroundT.y, vec3(1.0)), km) * (1.0 - hcGroundT.z * 4.0 * km * (1.0 - km));
 #ifdef HC_BOARD_FLUID_SURFACE
-  // [SPEC-WAT-003] la surface de l'eau et de la lave est un maillage à part : le sol ne peint plus le fluide (plus de
-  // halo cyan) ; sous la lisière, berge mouillée (sol sec assombri, même teinte) sur la part bilinéaire de fluide
-  return dry * mix(1.0, HC_WET_TINT, smoothstep(0.0, 0.6, fluid));
+  // [SPEC-WAT-003] la surface de l'eau et de la lave est un maillage à part : le sol ne peint plus le fluide ; berge
+  // mouillée (sol sec assombri, même teinte) seulement là où la surface la recouvre presque (pas de liseré sombre au-delà
+  // du rivage dessiné, rive opposée d'une rivière vue de biais)
+  return dry * mix(1.0, HC_WET_TINT, smoothstep(0.45, 0.8, fluid));
 #else
   // eau et lave (jalon A3) : couleur de sommet inchangée, fondue sur la part bilinéaire de fluide
   return mix(dry, albedo, fluid);
@@ -289,14 +390,20 @@ vec2 hcGridOf(vec3 posW) { return hcBoardUV(posW) * hcWaterP.xy - 0.5; }
 
 // Lave : émissive (ni toon, ni ombre). Plaques de croûte sombre qui dérivent lentement, veines incandescentes,
 // pulsation ; liseré incandescent au bord.
+// Finitions (22/12/2026) : plaques plus petites et moins nombreuses, bord de plaque incandescent en dégradé, fines
+// veines claires seulement dans le flot chaud, traînées dans le sens de la coulée : moins de « camouflage » de près.
 vec3 hcLavaShade(vec4 F, vec2 g, vec2 flow, float t) {
-  vec2 p = g * 1.3 - flow * t * 0.08;
-  float n = 0.65 * hcVNoise(hcRotA * p) + 0.35 * hcVNoise(hcRotB * p * 2.3 + 4.1);
-  float crack = 1.0 - smoothstep(0.015, 0.05, abs(n - 0.5));
-  float crust = smoothstep(0.6, 0.72, n);
+  vec2 p = g * 2.1 - flow * t * 0.08;
+  float n = 0.6 * hcVNoise(hcRotA * p) + 0.4 * hcVNoise(hcRotB * p * 2.1 + 4.1);
+  float streak = hcVNoise(hcRotB * (g + flow * 0.6) * vec2(3.2, 1.1) + 9.3);
+  float crust = smoothstep(0.69, 0.74, n);
+  float crustEdge = smoothstep(0.6, 0.69, n) * (1.0 - crust);
+  float crack = (1.0 - smoothstep(0.01, 0.03, abs(n - 0.42))) * (1.0 - crust);
   float pulse = 0.9 + 0.1 * sin(t * 2.2 + n * 6.2832);
-  vec3 c = mix(HC_LAVA_HOT, HC_LAVA_CRUST, crust);
-  c = mix(c, HC_LAVA_CORE, crack);
+  vec3 c = mix(HC_LAVA_HOT, HC_LAVA_HOT * 0.82, smoothstep(0.35, 0.75, streak));
+  c = mix(c, HC_LAVA_CORE, crustEdge * 0.7);
+  c = mix(c, HC_LAVA_CRUST, crust);
+  c = mix(c, HC_LAVA_CORE, crack * 0.8);
   c = mix(c, HC_LAVA_CORE, (1.0 - smoothstep(0.0, 0.1, F.y - HC_FLUID_THRESHOLD)) * 0.85);
   return c * pulse;
 }

@@ -178,7 +178,7 @@ async function setShading(b: Browser, mode: string) {
 async function maquette(b: Browser, base: string) {
   const seeds = (arg('--seeds') ?? 's1,s7').split(',');
   for (const seed of seeds) {
-    await openGame(b, base, `seed=${seed}&fige=1`);
+    await openGame(b, base, `seed=${seed}&fige=1&toon=actuel`);
     const shots: Record<string, Uint8Array> = {};
     const cams: Record<string, unknown> = {};
     // a d'abord (jamais allumé), puis b, puis c ; deux vues pour chaque état
@@ -246,7 +246,8 @@ async function budget(b: Browser, base: string) {
 async function captureVirtual(b: Browser, base: string, seeds: string[], tag: string): Promise<Record<string, Image>> {
   const outImgs: Record<string, Image> = {};
   for (const seed of seeds) {
-    await b.navigate(`${base}/`);
+    // l'ancien rendu est demandé explicitement (`toon=actuel`) : depuis le 22/12/2026 le défaut est le nouveau rendu
+    await b.navigate(`${base}/?toon=actuel`);
     let up = false;
     for (let i = 0; i < 300 && !up; i++) { await sleep(200); up = await b.evalJs<boolean>('typeof window.__herocraft === "object" && !!window.__vclock'); }
     if (!up) throw new Error(`${tag} ${seed} : page sans __herocraft ou sans horloge virtuelle (${JSON.stringify(await b.evalJs('[typeof window.__herocraft, typeof window.__vclock]'))})`);
@@ -296,7 +297,7 @@ async function eteint(b: Browser, base: string) {
   }
   // 2. Allumée puis éteinte contre jamais allumée (temps figé)
   for (const seed of seeds.filter(s => s !== 'defaut')) {
-    await openGame(b, base, `seed=${seed}&fige=1`);
+    await openGame(b, base, `seed=${seed}&fige=1&toon=actuel`);
     const never: Record<string, Image> = {};
     for (const view of ['suivi', 'reperage'] as View[]) { await setView(b, view); never[view] = (await b.shoot()).img; }
     await setShading(b, arg('--bascule') ?? 'toon-cartes'); // `--bascule toon-sol` : sol net (A2)

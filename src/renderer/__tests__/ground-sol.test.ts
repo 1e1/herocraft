@@ -12,7 +12,7 @@ import { BIOME_PALETTES, COMMON_COLORS, hueOf, inWaterHueRange } from '../palett
 import { dioramaGroundColor } from '../terrain-mesh';
 import { TOON_LEVELS } from '../board/board-shading';
 import { LAVA_LIGHT } from '../../core/board';
-import { GROUND_KIND, SOL_LOOK, TileSample, buildTilePalette, defaultSolLook, dominantBiomeTile, groundKind, pathMask, sharpenedBlend, solColorVariants } from '../board/ground-sol';
+import { GROUND_KIND, SOL_LOOK, TileSample, buildTilePalette, defaultSolLook, dominantBiomeTile, groundKind, packTileAlpha, pathMask, sharpenedBlend, solColorVariants } from '../board/ground-sol';
 
 const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
 const S = (hex: string, kind: TileSample['kind'] = GROUND_KIND.WALKABLE): TileSample => { const c = Color3.FromHexString(hex); return { rgb: [c.r, c.g, c.b], kind }; };
@@ -26,7 +26,7 @@ describe('palette par tuile : les couleurs du jeu, déplacées dans une texture'
     for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
       const t = map.tiles[y][x], c = dioramaGroundColor(t, 'organique'), o = 4 * (y * map.width + x);
       expect([p[o], p[o + 1], p[o + 2]]).toEqual([byte(c.r), byte(c.g), byte(c.b)]);
-      expect(p[o + 3]).toBe(groundKind(t));
+      expect(p[o + 3]).toBe(packTileAlpha(groundKind(t), Infinity)); // nature, distance au chemin saturée sans axes
     }
   });
 
@@ -47,7 +47,7 @@ describe('palette par tuile : les couleurs du jeu, déplacées dans une texture'
     const p = buildTilePalette(map, 'organique');
     let cliff = 0, fluid = 0;
     for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
-      const t = map.tiles[y][x], k = p[4 * (y * map.width + x) + 3];
+      const t = map.tiles[y][x], k = p[4 * (y * map.width + x) + 3] & 3; // nature : 2 bits bas de l'alpha
       if (t.isWater || t.fluid !== 'NONE') { expect(k).toBe(GROUND_KIND.FLUID); fluid++; }
       else if (t.isCliff) { expect(k).toBe(GROUND_KIND.CLIFF); cliff++; }
       else expect(k).toBe(GROUND_KIND.WALKABLE);
@@ -175,7 +175,7 @@ describe('COL-1 étendu au sol net : aucune couleur de sol sec, éclairée, dans
       for (const biomeSharp of [false, true]) {
         const p = buildTilePalette(m, 'organique', false, biomeSharp);
         const col = (x: number, y: number) => new Color3(p[4 * (y * m.width + x)] / 255, p[4 * (y * m.width + x) + 1] / 255, p[4 * (y * m.width + x) + 2] / 255);
-        const dry = (x: number, y: number) => p[4 * (y * m.width + x) + 3] !== GROUND_KIND.FLUID;
+        const dry = (x: number, y: number) => (p[4 * (y * m.width + x) + 3] & 3) !== GROUND_KIND.FLUID;
         for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
           if (!dry(x, y)) continue;
           const c = col(x, y);

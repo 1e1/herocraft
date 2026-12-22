@@ -31,10 +31,10 @@ import { Skeleton } from '@babylonjs/core/Bones/skeleton';
 import { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
-import { HERO_ANIMATIONS, IDLE, type GaitFrame } from '../core/movement/gait';
+import { HERO_ANIMATIONS, HERO_DISPLAY_HEIGHT, IDLE, type GaitFrame } from '../core/movement/gait';
 
-/** Hauteur affichée du héros (décision utilisateur du 18/12/2026). */
-export const HERO_DISPLAY_HEIGHT = 2.5;
+/** Hauteur affichée du héros : source unique dans `core/movement/gait.ts` (re-exportée ici pour les outils). */
+export { HERO_DISPLAY_HEIGHT };
 /** Orientation du personnage (rotation Y du nœud) : de face pour la caméra canonique. */
 export const HERO_FACING_Y = Math.PI;
 /** Chemin de l'asset, relatif à la base du document. */

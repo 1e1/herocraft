@@ -16,27 +16,31 @@ import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/ty
 import { BOARD_PRESETS, DEFAULT_BOARD } from './core/generator/board';
 import { HeroMotion } from './core/movement/hero-motion';
 import { terrainOf } from './core/movement/terrain';
-import { BOARD_SHADING_MODES, BoardShadingMode } from './renderer/board/board-plugin';
+import { BOARD_SHADING_MODES, BoardShadingMode, DEFAULT_BOARD_SHADING } from './renderer/board/board-plugin';
+import { HERO_DISPLAY_HEIGHT } from './core/movement/gait';
 
 /**
- * Paramètres d'URL (tous facultatifs ; sans eux, le jeu est celui d'avant) :
+ * Paramètres d'URL (tous facultatifs) :
  * - `seed` : graine de la première carte ;
  * - `relief` : `terrasses` ou `organique` (défaut, [SPEC-RND-004]) ;
- * - `toon` : [SPEC-RND-005] rendu du plateau, maquette A1 — `1` toon à 3 bandes, `2` toon + cartes du plateau
- *   (occlusion, ombres, lumière), `controle` (2 + masque de chemin en couleur), `3` ou `toon-sol` (2 + sol net,
- *   [SPEC-TEX-002], maquette A2), `4` ou `toon-sol-biomes` (3, couleur du biome dominant), `5` ou `toon-eau` (3 +
- *   surface de l'eau et de la lave, [SPEC-WAT-003], maquette A3, relief continu) ; absent ou `0` : actuel ;
+ * - `toon` : [SPEC-RND-005] rendu du plateau. Absent : le rendu par défaut (`DEFAULT_BOARD_SHADING`, `5` ou
+ *   `toon-eau` : toon à 3 bandes + ombres et lumière + sol net [SPEC-TEX-002] + surface de l'eau et de la lave
+ *   [SPEC-WAT-003]). `0` ou `actuel` : l'ancien rendu (couleurs de sommet, éclairage de Babylon), pour comparer.
+ *   États intermédiaires : `1` toon à 3 bandes, `2` toon + cartes du plateau (occlusion, ombres, lumière),
+ *   `controle` (2 + masque de chemin en couleur), `3` ou `toon-sol` (2 + sol net), `4` ou `toon-sol-biomes` (3,
+ *   couleur du biome dominant, variante écartée) ;
  * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
  * - `mesure=1` : chronométrage de la compilation des shaders (sondes).
  */
 const urlParams = new URLSearchParams(location.search);
 function shadingFromUrl(v: string | null): BoardShadingMode {
+  if (v === '0') return 'actuel';
   if (v === '1') return 'toon';
   if (v === '2') return 'toon-cartes';
   if (v === '3') return 'toon-sol';
   if (v === '4') return 'toon-sol-biomes';
   if (v === '5') return 'toon-eau';
-  return BOARD_SHADING_MODES.includes(v as BoardShadingMode) ? (v as BoardShadingMode) : 'actuel';
+  return BOARD_SHADING_MODES.includes(v as BoardShadingMode) ? (v as BoardShadingMode) : DEFAULT_BOARD_SHADING;
 }
 
 // État global du workbench
@@ -56,7 +60,7 @@ const state = {
   treeDensity: 0.12,
   displayMode: 'BOTW_DIORAMA' as DisplayMode,
   debugFreeCamera: DEBUG_FREE_CAMERA_DEFAULT,
-  /** [SPEC-RND-005] Rendu du plateau (maquette A1, en attente de validation). */
+  /** [SPEC-RND-005] Rendu du plateau : nouveau rendu par défaut (validé le 22/12/2026), l'ancien pour comparer. */
   shading: shadingFromUrl(urlParams.get('toon')),
   // Interaction & Construction [SPEC-BLD-003]
   actionMode: 'HERO_MOVE' as 'HERO_MOVE' | 'BUILD_MODE',
@@ -283,12 +287,12 @@ fView.add(state, 'displayMode', {
 });
 fView.add(state, 'toggleOverview').name('🗺️ Vue de repérage ↔ suivi (V)');
 fView.add(state, 'shading', {
-  'Actuel': 'actuel',
-  'Toon 3 bandes (maquette A1)': 'toon',
-  'Toon + ombres et lumière (maquette A1)': 'toon-cartes',
-  'Toon + ombres + sol net (maquette A2)': 'toon-sol',
-  'Toon + ombres + sol net, biomes nets (maquette A2)': 'toon-sol-biomes',
-  'Toon + ombres + sol net + eau et lave (maquette A3)': 'toon-eau',
+  'Défaut : toon + ombres + sol net + eau et lave': 'toon-eau',
+  'Ancien rendu (couleurs de sommet)': 'actuel',
+  'Toon 3 bandes seul': 'toon',
+  'Toon + ombres et lumière': 'toon-cartes',
+  'Toon + ombres + sol net, sans surface d\'eau': 'toon-sol',
+  'Toon + ombres + sol net, biomes nets (variante écartée)': 'toon-sol-biomes',
   'Contrôle : masque de chemin': 'controle'
 }).name('🎨 Éclairage du plateau').onChange((mode: BoardShadingMode) => {
   dioramaScene.setShadingMode(mode);
@@ -501,5 +505,13 @@ regenerate();
   groundOnly: (on: boolean, keepFluid = false) => dioramaScene.probeGroundOnly(on, keepFluid),
   /** [SPEC-WAT-003] Fluide par tuile : 0 sec, 1 gué, 2 eau profonde, 3 lave ; +4 tuile de rivière. */
   fluidKinds: () => currentMap.tiles.map(r => r.map(t => (t.fluid === 'LAVA' ? 3 : t.isWater ? (t.isShallowWater ? 1 : 2) : 0) + (t.isRiver ? 4 : 0))),
-  hud: () => document.getElementById('hud-path-time')?.innerText ?? ''
+  hud: () => document.getElementById('hud-path-time')?.innerText ?? '',
+  /** Sondes des finitions du rendu : réglages du sol net (comparaison des limites de terrain), sans effet sinon. */
+  setSol: (partial: Record<string, number>) => { Object.assign(dioramaScene.getBoardShading().params.sol, partial); return { ...dioramaScene.getBoardShading().params.sol }; },
+  /** Taille affichée du héros pour une capture (mise à l'échelle du personnage, l'empreinte ne change pas). */
+  heroScale: (h: number) => { const ch = dioramaScene.getPropsRenderer().getHeroCharacter(); if (!ch) return false; ch.root.scaling.setAll(h / HERO_DISPLAY_HEIGHT); return true; },
+  /** Replace le héros sur l'ancre 2×2 (x, y), sans transition (captures). */
+  placeHero: (x: number, y: number) => { placeHeroAt({ x, y }); return { ...heroPos }; },
+  /** Poses de l'habillage (identifiant de pièce, coin nord-ouest, rotation). */
+  placements: () => currentMap.placements.map(p => ({ id: p.pieceId, x: p.x, y: p.y, rot: p.rot }))
 };
