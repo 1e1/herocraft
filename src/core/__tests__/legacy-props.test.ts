@@ -2,6 +2,7 @@
  * V1-semis — C1 : table de correspondance de l'ancien semis vers les pièces du kit (module pur).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
 import type { GeneratedMap, PropType } from '../types';
 import { KIT_MAX_SOURCE_MESHES, KIT_TRIANGLE_BUDGET, kitPiece } from '../dressing/kit';
@@ -24,7 +25,6 @@ const ALL_PROPS: Record<PropType, true> = {
   ORE_VEIN_IRON: true, ORE_VEIN_GOLD: true, MONSTER_BARRICADE: true, MONSTER_TOTEM: true
 };
 const PROPS = Object.keys(ALL_PROPS) as PropType[];
-const breathe = () => new Promise(r => setTimeout(r, 0));
 
 describe('C1 — table de correspondance', () => {
   it('couvre tous les PropType, et rien d’autre', () => {

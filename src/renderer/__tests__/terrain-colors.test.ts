@@ -4,6 +4,7 @@
  * Témoins purs (couleurs calculées, sans rendu), plus un balayage de vraies cartes.
  */
 import { describe, expect, it } from 'vitest';
+import { breathe } from '../../core/__tests__/breathe';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { MapGenerator } from '../../core/generator/map-generator';
 import { BiomeType, LithologyType, TileData } from '../../core/types';
@@ -33,7 +34,7 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
     expect(dioramaGroundColor(tile({ fluid: 'WATER', isWater: true }))).toBe(COMMON_COLORS.WATER_DEEP);
   });
 
-  it('chaque lithologie (couleur de calque et sol du diorama) est hors gamme', () => {
+  it('chaque lithologie (couleur de calque et sol du diorama) est hors gamme', async () => {
     for (const l of LITHOS) {
       const litho = COMMON_COLORS[l];
       expect(inWaterHueRange(litho), `${l} ${label(litho)}`).toBe(false);
@@ -44,7 +45,7 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
     }
   });
 
-  it('le sol météoritique est un verre sombre violacé, distinct de la lave, des falaises et des sols de biome', () => {
+  it('le sol météoritique est un verre sombre violacé, distinct de la lave, des falaises et des sols de biome', async () => {
     const met = dioramaGroundColor(tile({ lithology: 'LITHO_METEORIC' }));
     expect(hueOf(met)).toBeGreaterThan(WATER_HUE_RANGE.max);
     expect(hueOf(met)).toBeLessThan(320);
@@ -59,7 +60,7 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
     for (const [n, c] of others) expect(dist(met, c), `${n} ${label(c)}`).toBeGreaterThan(0.1);
   });
 
-  it('chaque biome : sols bas et haut, roche, falaise, couloir, faces de palier hors gamme', () => {
+  it('chaque biome : sols bas et haut, roche, falaise, couloir, faces de palier hors gamme', async () => {
     for (const b of BIOMES) {
       const one = { PLAINS: 0, FOREST: 0, HIGHLANDS: 0, SWAMP: 0, [b]: 1 };
       const pal = BIOME_PALETTES[b];
@@ -75,9 +76,10 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
     }
   });
 
-  it('vraies cartes (40 graines, dont 14 cratères) : toute tuile sèche hors gamme', () => {
+  it('vraies cartes (40 graines, dont 14 cratères) : toute tuile sèche hors gamme', async () => {
     let dry = 0, meteoric = 0;
     for (let i = 0; i < 40; i++) {
+      await breathe();
       const m = MapGenerator.generate({ seed: `s${i}` });
       for (const row of m.tiles) for (const t of row) {
         if (t.fluid !== 'NONE') continue;
@@ -93,10 +95,11 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
 });
 
 describe('R1 bis — le sol volcanique sec ne se lit pas comme de la lave', () => {
-  it('cartes à volcan (s0…s19) : seule une tuile de fluide LAVA porte la couleur de la lave', () => {
+  it('cartes à volcan (s0…s19) : seule une tuile de fluide LAVA porte la couleur de la lave', async () => {
     const dist = (a: Color3, b: Color3) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
     let dryVolcanic = 0, lava = 0;
     for (let i = 0; i < 20; i++) {
+      await breathe();
       const m = MapGenerator.generate({ seed: `s${i}`, cataclysm: 'VOLCANO', architecture: false });
       for (const row of m.tiles) for (const t of row) {
         const c = dioramaGroundColor(t);
@@ -111,7 +114,7 @@ describe('R1 bis — le sol volcanique sec ne se lit pas comme de la lave', () =
 });
 
 describe('R2 — faces de palier en roche', () => {
-  it('face de marche = roche de la tuile haute ; contre une falaise, nettement plus sombre', () => {
+  it('face de marche = roche de la tuile haute ; contre une falaise, nettement plus sombre', async () => {
     const lum = (c: Color3) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     for (const b of BIOMES) {
       const one = { PLAINS: 0, FOREST: 0, HIGHLANDS: 0, SWAMP: 0, [b]: 1 };

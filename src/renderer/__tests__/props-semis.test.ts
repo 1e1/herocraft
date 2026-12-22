@@ -4,6 +4,7 @@
  * (`loadMapObjects`, `refreshMapProps`). Kit lu sur disque (`public/kit/`), comme dans kit.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { breathe } from '../../core/__tests__/breathe';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -36,7 +37,8 @@ let kit: KitData;
 
 beforeAll(async () => {
   engine = new NullEngine();
-  maps = SEEDS.map(seed => MapGenerator.generate({ seed }));
+  maps = [];
+  for (const seed of SEEDS) { maps.push(MapGenerator.generate({ seed })); await breathe(); }
   const { readFileSync } = (await import(/* @vite-ignore */ NODE_FS)) as { readFileSync: (p: URL, enc?: string) => any };
   const index = JSON.parse(readFileSync(new URL('kit.json', KIT_DIR), 'utf8')) as KitIndex;
   const b = readFileSync(new URL(index.bin, KIT_DIR)) as Uint8Array;
@@ -95,9 +97,10 @@ function checkBases(m: GeneratedMap, opts: SurfaceOptions, list: readonly PropIn
 
 describe.each(MODES)('C2 — semis en thin instances (%s)', { timeout: 120_000 }, (_n, opts) => {
   for (const withKit of [true, false]) {
-    it(`${withKit ? 'kit chargé' : 'repli sans kit'} : une instance par prop, sources ≤ pièces distinctes, base à ± 0,02`, () => {
+    it(`${withKit ? 'kit chargé' : 'repli sans kit'} : une instance par prop, sources ≤ pièces distinctes, base à ± 0,02`, async () => {
       let checked = 0;
       for (const m of maps) {
+        await breathe();
         const scene = new Scene(engine);
         const r = renderers(scene, withKit);
         loadMapObjects(r, m, 'BOTW_DIORAMA', opts);
@@ -125,12 +128,13 @@ describe.each(MODES)('C2 — semis en thin instances (%s)', { timeout: 120_000 }
 });
 
 describe('C2 — mises à jour sans fuite', { timeout: 120_000 }, () => {
-  it('20 rechargements de cartes différentes : maillages = sources de la carte courante, matériaux constants', () => {
+  it('20 rechargements de cartes différentes : maillages = sources de la carte courante, matériaux constants', async () => {
     const opts = { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS };
     const scene = new Scene(engine);
     const r = renderers(scene, true);
     const counts: { meshes: number; materials: number; expected: number }[] = [];
     for (let k = 0; k < 20; k++) {
+      await breathe();
       const m = maps[k % maps.length];
       // alterner les modes et les graines pour changer les pièces utilisées
       loadMapObjects(r, m, 'BOTW_DIORAMA', k % 2 ? opts : { ...opts, terraceMode: false });
@@ -144,10 +148,11 @@ describe('C2 — mises à jour sans fuite', { timeout: 120_000 }, () => {
     scene.dispose();
   });
 
-  it('construction en jeu : prop ajouté (palissade) ou recouvert, semis réaffiché sans maillage ni matériau de plus', () => {
+  it('construction en jeu : prop ajouté (palissade) ou recouvert, semis réaffiché sans maillage ni matériau de plus', async () => {
     const opts = { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS };
     let tried = 0;
     for (const m0 of maps.slice(0, 5)) {
+      await breathe();
       const m = MapGenerator.generate({ seed: m0.seed });
       const scene = new Scene(engine);
       const r = renderers(scene, true);
@@ -188,7 +193,7 @@ describe('C2 — mises à jour sans fuite', { timeout: 120_000 }, () => {
     expect(tried).toBeGreaterThan(0);
   });
 
-  it('le kit arrive après le premier affichage : le semis passe des boîtes au kit, mêmes comptes', () => {
+  it('le kit arrive après le premier affichage : le semis passe des boîtes au kit, mêmes comptes', async () => {
     const opts = { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS };
     const scene = new Scene(engine);
     const r = renderers(scene, false);
@@ -203,7 +208,7 @@ describe('C2 — mises à jour sans fuite', { timeout: 120_000 }, () => {
     scene.dispose();
   });
 
-  it('triangles déclarés des gabarits procéduraux = géométrie rendue', () => {
+  it('triangles déclarés des gabarits procéduraux = géométrie rendue', async () => {
     const scene = new Scene(engine);
     const r = renderers(scene, true);
     loadMapObjects(r, maps[0], 'BOTW_DIORAMA', { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS });

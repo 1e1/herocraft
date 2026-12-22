@@ -9,6 +9,7 @@
  * erreur de ~6e-4 pour un rayon partant de y = 100, trop proche de la tolérance de 0,001.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { breathe } from '../../core/__tests__/breathe';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -42,9 +43,10 @@ const SLOW = 120_000; // ms : 20 cartes × géométrie réelle
 let engine: NullEngine;
 let maps: GeneratedMap[];
 
-beforeAll(() => {
+beforeAll(async () => {
   engine = new NullEngine();
-  maps = SEEDS.map(seed => MapGenerator.generate({ seed }));
+  maps = [];
+  for (const seed of SEEDS) { maps.push(MapGenerator.generate({ seed })); await breathe(); }
 });
 afterAll(() => engine.dispose());
 
@@ -126,10 +128,11 @@ function instanceAt(mesh: Mesh, index: number): { x: number; z: number; minY: nu
 const isDeep = (m: GeneratedMap, x: number, y: number) => m.tiles[y][x].isWater && !m.tiles[y][x].isShallowWater;
 
 describe.each(MODES)('B2 — le mesh du terrain EST surfaceY (%s)', { timeout: SLOW }, (_name, opts) => {
-  it('écart ≤ 0,001 sur ≥ 200 points par carte, 20 graines', () => {
+  it('écart ≤ 0,001 sur ≥ 200 points par carte, 20 graines', async () => {
     const r = rng(opts.terraceMode ? 2 : 1);
     let checked = 0;
     for (const m of maps) {
+      await breathe();
       const scene = new Scene(engine);
       const mesh = TerrainMeshBuilder.createTerrainMesh(scene, m, 'BOTW_DIORAMA', opts);
       const heightAt = meshHeightSampler(mesh);
@@ -160,9 +163,10 @@ describe.each(MODES)('B2 — le mesh du terrain EST surfaceY (%s)', { timeout: S
 });
 
 describe('B2 — terrasses : dalles plates, faces verticales, budget', { timeout: SLOW }, () => {
-  it('normales des dalles vers le haut, faces de falaise horizontales, ≤ 15 000 triangles', () => {
+  it('normales des dalles vers le haut, faces de falaise horizontales, ≤ 15 000 triangles', async () => {
     let maxTris = 0;
     for (const m of maps) {
+      await breathe();
       const scene = new Scene(engine);
       const mesh = TerrainMeshBuilder.createTerrainMesh(scene, m, 'BOTW_DIORAMA', { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS });
       const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
@@ -195,9 +199,10 @@ describe('B2 — terrasses : dalles plates, faces verticales, budget', { timeout
 });
 
 describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW }, (_name, opts) => {
-  it('props d’une tuile : minY − surfaceY(centre) ∈ [−0,02 ; +0,02] (moins la profondeur déclarée)', () => {
+  it('props d’une tuile : minY − surfaceY(centre) ∈ [−0,02 ; +0,02] (moins la profondeur déclarée)', async () => {
     let n = 0;
     for (const m of maps) {
+      await breathe();
       const scene = new Scene(engine);
       const props = new PropsRenderer(scene);
       props.setSurfaceOptions(opts);
@@ -230,8 +235,9 @@ describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW 
     expect(n).toBeGreaterThan(1000);
   });
 
-  it('pion du héros au spawn, marqueur d’objectif : base = footprintBaseY', () => {
+  it('pion du héros au spawn, marqueur d’objectif : base = footprintBaseY', async () => {
     for (const m of maps) {
+      await breathe();
       const scene = new Scene(engine);
       const props = new PropsRenderer(scene);
       props.setSurfaceOptions(opts);
@@ -252,9 +258,10 @@ describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW 
     }
   });
 
-  it('bâtiments posés et fantôme de pose : base = footprintBaseY (tous les types)', () => {
+  it('bâtiments posés et fantôme de pose : base = footprintBaseY (tous les types)', async () => {
     const types = Object.keys(STRUCTURE_CATALOG) as StructureType[];
     for (const m of maps) {
+      await breathe();
       const scene = new Scene(engine);
       const br = new BuildingRenderer(scene);
       br.setSurfaceOptions(opts);
@@ -278,9 +285,10 @@ describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW 
     }
   });
 
-  it('ruban de chemin : chaque point à footprintBaseY + décalage constant déclaré', () => {
+  it('ruban de chemin : chaque point à footprintBaseY + décalage constant déclaré', async () => {
     expect(PATH_RIBBON_LIFT).toBeGreaterThan(0);
     for (const m of maps) {
+      await breathe();
       const scene = new Scene(engine);
       const props = new PropsRenderer(scene);
       props.setSurfaceOptions(opts);
@@ -319,7 +327,7 @@ describe.each(MODES)('B3 — objets posés par leur base (%s)', { timeout: SLOW 
 });
 
 describe('B4 — un seul réglage', () => {
-  it('tileTopY reste la seule source : le terrain lit les mêmes paliers que les objets', () => {
+  it('tileTopY reste la seule source : le terrain lit les mêmes paliers que les objets', async () => {
     // garde-fou : un renderer qui n'a pas reçu d'options ne doit pas inventer d'échelle
     const m = maps[0];
     const scene = new Scene(engine);

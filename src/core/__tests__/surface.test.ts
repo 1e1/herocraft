@@ -3,6 +3,7 @@
  * Contrat : la surface affichée dérive d'une seule fonction du cœur.
  */
 import { describe, expect, it } from 'vitest';
+import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
 import { GeneratedMap, MAP_CONFIG } from '../types';
 import {
@@ -22,8 +23,12 @@ const ORGANIC: SurfaceOptions = { terraceMode: false, terraceSteps: DEFAULT_TERR
 const TERRACES: SurfaceOptions = { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS };
 
 let cache: GeneratedMap[] | null = null;
-function maps(): GeneratedMap[] {
-  if (!cache) cache = SEEDS.map(seed => MapGenerator.generate({ seed }));
+async function maps(): Promise<GeneratedMap[]> {
+  if (!cache) {
+    const out: GeneratedMap[] = [];
+    for (const seed of SEEDS) { out.push(MapGenerator.generate({ seed })); await breathe(); }
+    cache = out;
+  }
   return cache;
 }
 
@@ -42,14 +47,14 @@ function rng(seed: number): () => number {
 const isDeep = (m: GeneratedMap, x: number, y: number) => m.tiles[y][x].isWater && !m.tiles[y][x].isShallowWater;
 
 describe('surface — constantes et conversions [SPEC-MAP-002]', () => {
-  it('déclare une seule échelle verticale (3,8), un pas de 1 et 8 paliers par défaut', () => {
+  it('déclare une seule échelle verticale (3,8), un pas de 1 et 8 paliers par défaut', async () => {
     expect(HEIGHT_SCALE).toBe(3.8);
     expect(CELL_SIZE).toBe(1);
     expect(DEFAULT_TERRACE_STEPS).toBe(8);
   });
 
-  it('centre de tuile : Xw = (x − 26,5)·s, Zw = −(y − 14,5)·s, et aller-retour exact', () => {
-    const m = maps()[0];
+  it('centre de tuile : Xw = (x − 26,5)·s, Zw = −(y − 14,5)·s, et aller-retour exact', async () => {
+    const m = (await maps())[0];
     expect(m.width).toBe(54);
     expect(m.height).toBe(30);
     expect(tileToWorld(m, 0, 0)).toEqual({ x: -26.5, z: 14.5 });
@@ -66,8 +71,9 @@ describe('surface — constantes et conversions [SPEC-MAP-002]', () => {
 });
 
 describe('surface — mode organique', () => {
-  it('surfaceY au centre de chaque tuile = tileTopY = élévation × 3,8 (eau profonde : niveau × 3,8 × 0,95)', () => {
-    for (const m of maps()) {
+  it('surfaceY au centre de chaque tuile = tileTopY = élévation × 3,8 (eau profonde : niveau × 3,8 × 0,95)', async () => {
+    for (const m of await maps()) {
+      await breathe();
       for (let y = 0; y < m.height; y++) {
         for (let x = 0; x < m.width; x++) {
           const w = tileToWorld(m, x, y);
@@ -82,10 +88,11 @@ describe('surface — mode organique', () => {
     }
   });
 
-  it('est continue : pas de saut aux arêtes des quads ni à leur diagonale', () => {
+  it('est continue : pas de saut aux arêtes des quads ni à leur diagonale', async () => {
     const r = rng(7);
     const eps = 1e-7;
-    for (const m of maps()) {
+    for (const m of await maps()) {
+      await breathe();
       for (let k = 0; k < 300; k++) {
         // points sur une arête verticale, horizontale ou sur la diagonale (u + v = 1) d'un quad
         const x0 = Math.floor(r() * (m.width - 1));
@@ -105,9 +112,9 @@ describe('surface — mode organique', () => {
     }
   });
 
-  it('suit la triangulation du mesh : diagonale de (x+1, y) à (x, y+1)', () => {
+  it('suit la triangulation du mesh : diagonale de (x+1, y) à (x, y+1)', async () => {
     // Point au quart du quad, côté (x, y) : seul le triangle i0, i2, i1 compte.
-    const m = maps()[0];
+    const m = (await maps())[0];
     const opts = ORGANIC;
     for (let y = 1; y < m.height - 2; y += 3) {
       for (let x = 1; x < m.width - 2; x += 3) {
@@ -123,10 +130,11 @@ describe('surface — mode organique', () => {
 });
 
 describe('surface — mode terrasses (8 paliers)', () => {
-  it('surfaceY est constant sur toute la tuile et vaut la cote de son palier', () => {
+  it('surfaceY est constant sur toute la tuile et vaut la cote de son palier', async () => {
     const r = rng(11);
     const K = DEFAULT_TERRACE_STEPS;
-    for (const m of maps()) {
+    for (const m of await maps()) {
+      await breathe();
       for (let y = 0; y < m.height; y++) {
         for (let x = 0; x < m.width; x++) {
           const top = tileTopY(m, x, y, TERRACES);
@@ -143,10 +151,10 @@ describe('surface — mode terrasses (8 paliers)', () => {
     }
   });
 
-  it('les cotes sont des multiples entiers de 3,8 / K (pas de lissage)', () => {
+  it('les cotes sont des multiples entiers de 3,8 / K (pas de lissage)', async () => {
     for (const steps of [4, 7, 8, 12]) {
       const opts = { terraceMode: true, terraceSteps: steps };
-      for (const m of maps().slice(0, 5)) {
+      for (const m of (await maps()).slice(0, 5)) {
         for (let y = 0; y < m.height; y++) {
           for (let x = 0; x < m.width; x++) {
             if (isDeep(m, x, y)) continue;
@@ -160,10 +168,11 @@ describe('surface — mode terrasses (8 paliers)', () => {
 });
 
 describe('surface — footprintBaseY (objets multi-tuiles)', () => {
-  it('vaut le max des tileTopY de l’empreinte : jamais sous une tuile, toujours égal à l’une d’elles', () => {
+  it('vaut le max des tileTopY de l’empreinte : jamais sous une tuile, toujours égal à l’une d’elles', async () => {
     const r = rng(3);
     for (const opts of [ORGANIC, TERRACES]) {
-      for (const m of maps()) {
+      for (const m of await maps()) {
+        await breathe();
         for (let k = 0; k < 100; k++) {
           const w = 1 + Math.floor(r() * 4);
           const h = 1 + Math.floor(r() * 4);
@@ -184,9 +193,9 @@ describe('surface — footprintBaseY (objets multi-tuiles)', () => {
     }
   });
 
-  it('objet d’une tuile : footprintBaseY = tileTopY = surfaceY au centre', () => {
+  it('objet d’une tuile : footprintBaseY = tileTopY = surfaceY au centre', async () => {
     for (const opts of [ORGANIC, TERRACES]) {
-      const m = maps()[1];
+      const m = (await maps())[1];
       for (let y = 0; y < m.height; y++) {
         for (let x = 0; x < m.width; x++) {
           const c = tileToWorld(m, x, y);
