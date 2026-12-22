@@ -1,0 +1,2328 @@
+{
+ "seed": "s1",
+ "viewport": "1920x1080",
+ "variants": {
+  "actuel": {
+   "variant": "actuel",
+   "readyMs": 1.7999999970197678,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "actuel",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "uploads": null,
+    "shaderCompileMs": 3.69999997317791,
+    "shaderCompileCount": 22
+   }
+  },
+  "p1": {
+   "variant": "p1",
+   "readyMs": 0.8999999910593033,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "actuel",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "uploads": null,
+    "shaderCompileMs": 4.399999991059303,
+    "shaderCompileCount": 28
+   }
+  },
+  "p1-lumieres": {
+   "variant": "p1-lumieres",
+   "readyMs": 0.5,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "actuel",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "uploads": null,
+    "shaderCompileMs": 4.399999991059303,
+    "shaderCompileCount": 28
+   }
+  },
+  "p2": {
+   "variant": "p2",
+   "readyMs": 51.30000001192093,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "toon",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "uploads": null,
+    "shaderCompileMs": 5.0999999940395355,
+    "shaderCompileCount": 34
+   }
+  },
+  "p2-lumieres": {
+   "variant": "p2-lumieres",
+   "readyMs": 0.5999999940395355,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "toon",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "uploads": null,
+    "shaderCompileMs": 5.0999999940395355,
+    "shaderCompileCount": 34
+   }
+  },
+  "p2-albedo": {
+   "variant": "p2-albedo",
+   "readyMs": 0.4000000059604645,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "toon",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "uploads": null,
+    "shaderCompileMs": 5.0999999940395355,
+    "shaderCompileCount": 34
+   }
+  },
+  "p2-cartes": {
+   "variant": "p2-cartes",
+   "readyMs": 166.5,
+   "drawCalls": 28,
+   "activeMeshes": 28,
+   "shading": {
+    "mode": "toon-cartes",
+    "frozen": false,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "derisk_boxes_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight"
+      ]
+     },
+     {
+      "name": "derisk_sphere_mat",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5193/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 164.79999999701977,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0
+    },
+    "shaderCompileMs": 5.699999988079071,
+    "shaderCompileCount": 40
+   }
+  }
+ },
+ "metrics": {
+  "actuel": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 1063,
+    "levelsOver05pct": 3,
+    "coverageOfMajor": 29.64,
+    "top": [
+     {
+      "rgb": "255,255,255",
+      "pct": 28.51
+     },
+     {
+      "rgb": "130,130,130",
+      "pct": 0.61
+     },
+     {
+      "rgb": "129,129,129",
+      "pct": 0.53
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 15,
+    "within2": 5,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       26,
+       104,
+       39
+      ],
+      "maxErr": 12
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       47,
+       74,
+       168
+      ],
+      "maxErr": 6
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       170,
+       55,
+       35
+      ],
+      "maxErr": 5
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       33,
+       52,
+       124
+      ],
+      "maxErr": 15
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       117,
+       39,
+       26
+      ],
+      "maxErr": 14
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       180,
+       157,
+       35
+      ],
+      "maxErr": 6
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       38,
+       147,
+       53
+      ],
+      "maxErr": 2
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       124,
+       111,
+       26
+      ],
+      "maxErr": 15
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 169,
+    "pctWithin3": 76.13
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 1078706,
+    "pct": 78.26,
+    "ratioHistogramTop": [
+     {
+      "ratio": 1,
+      "pct": 65.73
+     },
+     {
+      "ratio": 1.02,
+      "pct": 12.8
+     },
+     {
+      "ratio": 0.5,
+      "pct": 6.94
+     },
+     {
+      "ratio": 0.52,
+      "pct": 5.63
+     },
+     {
+      "ratio": 1.04,
+      "pct": 2.04
+     },
+     {
+      "ratio": 0.9,
+      "pct": 1.31
+     },
+     {
+      "ratio": 0.64,
+      "pct": 0.53
+     },
+     {
+      "ratio": 0.62,
+      "pct": 0.52
+     }
+    ]
+   }
+  },
+  "p1": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 283,
+    "levelsOver05pct": 6,
+    "coverageOfMajor": 64.97,
+    "top": [
+     {
+      "rgb": "255,255,255",
+      "pct": 62.32
+     },
+     {
+      "rgb": "240,238,235",
+      "pct": 0.55
+     },
+     {
+      "rgb": "188,188,188",
+      "pct": 0.54
+     },
+     {
+      "rgb": "241,239,236",
+      "pct": 0.54
+     },
+     {
+      "rgb": "239,237,234",
+      "pct": 0.51
+     },
+     {
+      "rgb": "195,196,197",
+      "pct": 0.51
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 69,
+    "within2": 4,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       37,
+       150,
+       56
+      ],
+      "maxErr": 58
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       64,
+       102,
+       242
+      ],
+      "maxErr": 68
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       229,
+       77,
+       51
+      ],
+      "maxErr": 64
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       47,
+       75,
+       178
+      ],
+      "maxErr": 69
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       169,
+       56,
+       37
+      ],
+      "maxErr": 66
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       242,
+       217,
+       51
+      ],
+      "maxErr": 68
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       51,
+       204,
+       77
+      ],
+      "maxErr": 57
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       178,
+       159,
+       37
+      ],
+      "maxErr": 69
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 169,
+    "pctWithin3": 76.13
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 1287231,
+    "pct": 93.38,
+    "ratioHistogramTop": [
+     {
+      "ratio": 1,
+      "pct": 69.87
+     },
+     {
+      "ratio": 1.02,
+      "pct": 12.81
+     },
+     {
+      "ratio": 0.74,
+      "pct": 10.69
+     },
+     {
+      "ratio": 1.04,
+      "pct": 2.04
+     },
+     {
+      "ratio": 0.72,
+      "pct": 1.24
+     },
+     {
+      "ratio": 0.92,
+      "pct": 0.88
+     },
+     {
+      "ratio": 0.94,
+      "pct": 0.64
+     },
+     {
+      "ratio": 0.96,
+      "pct": 0.36
+     }
+    ]
+   }
+  },
+  "p1-lumieres": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 1,
+    "levelsOver05pct": 1,
+    "coverageOfMajor": 100,
+    "top": [
+     {
+      "rgb": "255,255,255",
+      "pct": 100
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 133,
+    "within2": 4,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       51,
+       204,
+       77
+      ],
+      "maxErr": 112
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       64,
+       102,
+       242
+      ],
+      "maxErr": 68
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       229,
+       77,
+       51
+      ],
+      "maxErr": 64
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       64,
+       102,
+       242
+      ],
+      "maxErr": 133
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       229,
+       77,
+       51
+      ],
+      "maxErr": 126
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       242,
+       217,
+       51
+      ],
+      "maxErr": 68
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       51,
+       204,
+       77
+      ],
+      "maxErr": 57
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       242,
+       217,
+       51
+      ],
+      "maxErr": 133
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 178,
+    "pctWithin3": 80.18
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 1378415,
+    "pct": 100,
+    "ratioHistogramTop": [
+     {
+      "ratio": 1,
+      "pct": 96.93
+     },
+     {
+      "ratio": 1.02,
+      "pct": 3.07
+     }
+    ]
+   }
+  },
+  "p2": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 137,
+    "levelsOver05pct": 3,
+    "coverageOfMajor": 95.49,
+    "top": [
+     {
+      "rgb": "115,115,115",
+      "pct": 51.28
+     },
+     {
+      "rgb": "184,184,184",
+      "pct": 22.88
+     },
+     {
+      "rgb": "255,255,255",
+      "pct": 21.33
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 0,
+    "within2": 12,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       23,
+       92,
+       34
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       46,
+       73,
+       174
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       165,
+       55,
+       37
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       29,
+       46,
+       109
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       103,
+       34,
+       23
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       174,
+       156,
+       37
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       37,
+       147,
+       55
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       109,
+       98,
+       23
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 179,
+    "pctWithin3": 80.63
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 1348642,
+    "pct": 97.84,
+    "ratioHistogramTop": [
+     {
+      "ratio": 1,
+      "pct": 80.13
+     },
+     {
+      "ratio": 0.46,
+      "pct": 8.61
+     },
+     {
+      "ratio": 0.44,
+      "pct": 6.28
+     },
+     {
+      "ratio": 0.72,
+      "pct": 2.54
+     },
+     {
+      "ratio": 0.86,
+      "pct": 0.33
+     },
+     {
+      "ratio": 0.6,
+      "pct": 0.26
+     },
+     {
+      "ratio": 0.58,
+      "pct": 0.21
+     },
+     {
+      "ratio": 0.88,
+      "pct": 0.2
+     }
+    ]
+   }
+  },
+  "p2-lumieres": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 137,
+    "levelsOver05pct": 3,
+    "coverageOfMajor": 95.49,
+    "top": [
+     {
+      "rgb": "115,115,115",
+      "pct": 51.28
+     },
+     {
+      "rgb": "184,184,184",
+      "pct": 22.88
+     },
+     {
+      "rgb": "255,255,255",
+      "pct": 21.33
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 0,
+    "within2": 12,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       23,
+       92,
+       34
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       46,
+       73,
+       174
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       165,
+       55,
+       37
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       29,
+       46,
+       109
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       103,
+       34,
+       23
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       174,
+       156,
+       37
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       37,
+       147,
+       55
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       109,
+       98,
+       23
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 179,
+    "pctWithin3": 80.63
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 1348642,
+    "pct": 97.84,
+    "ratioHistogramTop": [
+     {
+      "ratio": 1,
+      "pct": 80.13
+     },
+     {
+      "ratio": 0.46,
+      "pct": 8.61
+     },
+     {
+      "ratio": 0.44,
+      "pct": 6.28
+     },
+     {
+      "ratio": 0.72,
+      "pct": 2.54
+     },
+     {
+      "ratio": 0.86,
+      "pct": 0.33
+     },
+     {
+      "ratio": 0.6,
+      "pct": 0.26
+     },
+     {
+      "ratio": 0.58,
+      "pct": 0.21
+     },
+     {
+      "ratio": 0.88,
+      "pct": 0.2
+     }
+    ]
+   }
+  },
+  "p2-albedo": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 1,
+    "levelsOver05pct": 1,
+    "coverageOfMajor": 100,
+    "top": [
+     {
+      "rgb": "255,255,255",
+      "pct": 100
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 133,
+    "within2": 4,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       51,
+       204,
+       77
+      ],
+      "maxErr": 112
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       64,
+       102,
+       242
+      ],
+      "maxErr": 68
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       229,
+       77,
+       51
+      ],
+      "maxErr": 64
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       64,
+       102,
+       242
+      ],
+      "maxErr": 133
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       229,
+       77,
+       51
+      ],
+      "maxErr": 126
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       242,
+       217,
+       51
+      ],
+      "maxErr": 68
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       51,
+       204,
+       77
+      ],
+      "maxErr": 57
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       242,
+       217,
+       51
+      ],
+      "maxErr": 133
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       204,
+       204,
+       204
+      ],
+      "maxErr": 0
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 179,
+    "pctWithin3": 80.63
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 1378415,
+    "pct": 100,
+    "ratioHistogramTop": [
+     {
+      "ratio": 1,
+      "pct": 100
+     }
+    ]
+   }
+  },
+  "p2-cartes": {
+   "sphere": {
+    "pixels": 12860,
+    "distinctColors": 140,
+    "levelsOver05pct": 21,
+    "coverageOfMajor": 95.53,
+    "top": [
+     {
+      "rgb": "114,114,114",
+      "pct": 36.41
+     },
+     {
+      "rgb": "183,183,183",
+      "pct": 9.25
+     },
+     {
+      "rgb": "113,113,113",
+      "pct": 6.57
+     },
+     {
+      "rgb": "182,182,182",
+      "pct": 5.6
+     },
+     {
+      "rgb": "254,254,254",
+      "pct": 5.47
+     },
+     {
+      "rgb": "255,255,255",
+      "pct": 4.45
+     },
+     {
+      "rgb": "253,253,253",
+      "pct": 4.02
+     },
+     {
+      "rgb": "181,181,181",
+      "pct": 3.1
+     },
+     {
+      "rgb": "250,250,250",
+      "pct": 2.62
+     },
+     {
+      "rgb": "112,112,112",
+      "pct": 2.19
+     },
+     {
+      "rgb": "109,109,109",
+      "pct": 1.98
+     },
+     {
+      "rgb": "252,252,252",
+      "pct": 1.9
+     }
+    ]
+   },
+   "faces": {
+    "samples": 12,
+    "maxErr": 12,
+    "within2": 5,
+    "detail": [
+     {
+      "instance": 0,
+      "face": 1,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       23,
+       92,
+       34
+      ],
+      "got": [
+       23,
+       91,
+       34
+      ],
+      "maxErr": 1
+     },
+     {
+      "instance": 0,
+      "face": 2,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       46,
+       73,
+       174
+      ],
+      "got": [
+       46,
+       73,
+       173
+      ],
+      "maxErr": 1
+     },
+     {
+      "instance": 0,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       201,
+       201,
+       201
+      ],
+      "maxErr": 3
+     },
+     {
+      "instance": 1,
+      "face": 0,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       165,
+       55,
+       37
+      ],
+      "got": [
+       153,
+       51,
+       34
+      ],
+      "maxErr": 12
+     },
+     {
+      "instance": 1,
+      "face": 2,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       29,
+       46,
+       109
+      ],
+      "got": [
+       28,
+       45,
+       107
+      ],
+      "maxErr": 2
+     },
+     {
+      "instance": 1,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       198,
+       198,
+       198
+      ],
+      "maxErr": 6
+     },
+     {
+      "instance": 2,
+      "face": 0,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       103,
+       34,
+       23
+      ],
+      "got": [
+       99,
+       33,
+       22
+      ],
+      "maxErr": 4
+     },
+     {
+      "instance": 2,
+      "face": 3,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       174,
+       156,
+       37
+      ],
+      "got": [
+       172,
+       154,
+       36
+      ],
+      "maxErr": 2
+     },
+     {
+      "instance": 2,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       199,
+       199,
+       199
+      ],
+      "maxErr": 5
+     },
+     {
+      "instance": 3,
+      "face": 1,
+      "ndl": 0.24,
+      "level": 0.72,
+      "expected": [
+       37,
+       147,
+       55
+      ],
+      "got": [
+       35,
+       141,
+       53
+      ],
+      "maxErr": 6
+     },
+     {
+      "instance": 3,
+      "face": 3,
+      "ndl": -0.52,
+      "level": 0.45,
+      "expected": [
+       109,
+       98,
+       23
+      ],
+      "got": [
+       107,
+       96,
+       23
+      ],
+      "maxErr": 2
+     },
+     {
+      "instance": 3,
+      "face": 4,
+      "ndl": 0.82,
+      "level": 1,
+      "expected": [
+       204,
+       204,
+       204
+      ],
+      "got": [
+       197,
+       197,
+       197
+      ],
+      "maxErr": 7
+     }
+    ]
+   },
+   "tiles": {
+    "samples": 222,
+    "within3": 123,
+    "pctWithin3": 55.41
+   },
+   "ratio": {
+    "pixels": 1378415,
+    "onALevel": 924221,
+    "pct": 67.05,
+    "ratioHistogramTop": [
+     {
+      "ratio": 0.98,
+      "pct": 26.31
+     },
+     {
+      "ratio": 1,
+      "pct": 22.72
+     },
+     {
+      "ratio": 0.96,
+      "pct": 13.54
+     },
+     {
+      "ratio": 0.44,
+      "pct": 8.93
+     },
+     {
+      "ratio": 0.94,
+      "pct": 7.47
+     },
+     {
+      "ratio": 0.42,
+      "pct": 5.18
+     },
+     {
+      "ratio": 0.92,
+      "pct": 4.23
+     },
+     {
+      "ratio": 0.9,
+      "pct": 1.94
+     }
+    ]
+   }
+  }
+ },
+ "independence": {
+  "p2_vs_p2Lumieres": {
+   "differing": 0,
+   "maxDelta": 0
+  },
+  "p1_vs_p1Lumieres": {
+   "differing": 654006,
+   "maxDelta": 68
+  },
+  "actuel_vs_p2": {
+   "differing": 752513,
+   "maxDelta": 106
+  }
+ },
+ "pageErrors": []
+}

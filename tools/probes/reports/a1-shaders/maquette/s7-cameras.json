@@ -1,0 +1,86 @@
+{
+ "jeu-a-actuel": {
+  "alpha": -1.3659098493868667,
+  "beta": 0.9817477042468103,
+  "radius": 28,
+  "target": {
+   "x": 17.3944832716396,
+   "y": 1.9,
+   "z": 6.7411905220913475
+  },
+  "view": "suivi",
+  "free": false,
+  "drawCalls": 29,
+  "activeMeshes": 31
+ },
+ "entiere-a-actuel": {
+  "alpha": -1.3659098493868667,
+  "beta": 0.9817477042468103,
+  "radius": 64.69839895116456,
+  "target": {
+   "x": 0,
+   "y": 2.1563680555555265,
+   "z": 0
+  },
+  "view": "reperage",
+  "free": false,
+  "drawCalls": 34,
+  "activeMeshes": 36
+ },
+ "jeu-b-toon": {
+  "alpha": -1.3659098493868667,
+  "beta": 0.9817477042468103,
+  "radius": 28,
+  "target": {
+   "x": 17.3944832716396,
+   "y": 1.9,
+   "z": 6.7411905220913475
+  },
+  "view": "suivi",
+  "free": false,
+  "drawCalls": 29,
+  "activeMeshes": 31
+ },
+ "entiere-b-toon": {
+  "alpha": -1.3659098493868667,
+  "beta": 0.9817477042468103,
+  "radius": 64.69839895116456,
+  "target": {
+   "x": 0,
+   "y": 2.1563680555555265,
+   "z": 0
+  },
+  "view": "reperage",
+  "free": false,
+  "drawCalls": 34,
+  "activeMeshes": 36
+ },
+ "jeu-c-toon-cartes": {
+  "alpha": -1.3659098493868667,
+  "beta": 0.9817477042468103,
+  "radius": 28,
+  "target": {
+   "x": 17.3944832716396,
+   "y": 1.9,
+   "z": 6.7411905220913475
+  },
+  "view": "suivi",
+  "free": false,
+  "drawCalls": 29,
+  "activeMeshes": 31
+ },
+ "entiere-c-toon-cartes": {
+  "alpha": -1.3659098493868667,
+  "beta": 0.9817477042468103,
+  "radius": 64.69839895116456,
+  "target": {
+   "x": 0,
+   "y": 2.1563680555555265,
+   "z": 0
+  },
+  "view": "reperage",
+  "free": false,
+  "drawCalls": 34,
+  "activeMeshes": 36
+ }
+}

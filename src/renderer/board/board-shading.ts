@@ -1,0 +1,156 @@
+/**
+ * [SPEC-RND-005] Rendu du plateau, maquette A1 : un greffon par matériau des familles terrain et kit, des
+ * paramètres partagés, les quatre cartes de plateau en textures.
+ *
+ * Option, éteinte par défaut (`actuel`) : tant qu'elle n'a jamais été allumée, aucun greffon n'est posé, aucune
+ * carte calculée, aucune texture créée — le rendu est exactement celui d'avant. Allumée puis éteinte, les
+ * greffons restent posés mais inactifs (code retiré par les défines, éclairage de Babylon rétabli).
+ * Les cartes ne sont calculées (≈ 25 ms) qu'à la première demande d'un niveau qui les lit.
+ */
+import type { Scene } from '@babylonjs/core/scene';
+import type { Material } from '@babylonjs/core/Materials/material';
+import { computeBoardMaps, updateBoardMaps } from '../../core/board';
+import type { BoardMaps, TexelRect, TileRect } from '../../core/board';
+import type { GeneratedMap } from '../../core/types';
+import type { SurfaceOptions } from '../../core/terrain/surface';
+import { BoardTextures } from './board-textures';
+import { boardUvTransform } from './board-uv';
+import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, modeReadsMaps } from './board-plugin';
+
+/** Direction vers le soleil : celle de la lumière `sunLight` de `diorama-scene.ts` ((−1, −2, −1) inversée). */
+export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
+
+/** [SPEC-RND-003] Niveaux et seuils des trois bandes (maquette : gris neutres, sans teinte). */
+export const TOON_LEVELS = { hi: 1.0, mid: 0.72, lo: 0.45, thresholdHi: 0.5, thresholdLo: 0.15, aaWidth: 1.0 } as const;
+
+export function defaultBoardParams(): BoardShadingParams {
+  const g = (v: number): [number, number, number] => [v, v, v];
+  return {
+    mode: 'actuel',
+    sunDir: [...BOARD_SUN_DIR],
+    xform: [0, 0, 0.5, 0.5],
+    toonHi: g(TOON_LEVELS.hi),
+    toonMid: g(TOON_LEVELS.mid),
+    toonLo: g(TOON_LEVELS.lo),
+    thresholds: [TOON_LEVELS.thresholdHi, TOON_LEVELS.thresholdLo, TOON_LEVELS.aaWidth],
+    aoStrength: { terrain: 0.6, kit: 0.3 },
+    lightGain: 1.0,
+    shadowSoftness: 0.05,
+    shadowRange: 8,
+    time: 0,
+    overlay: null,
+    boardLight: null
+  };
+}
+
+interface Entry { material: Material; family: BoardFamily; plugin: BoardShadingPlugin | null; frozenBefore: boolean }
+
+export class BoardShading {
+  private readonly scene: Scene;
+  readonly params: BoardShadingParams = defaultBoardParams();
+  private readonly entries = new Map<Material, Entry>();
+  private map: GeneratedMap | null = null;
+  private surface: SurfaceOptions | null = null;
+  private maps: BoardMaps | null = null;
+  private textures: BoardTextures | null = null;
+  /** Durée du dernier calcul complet des cartes (ms). */
+  lastMapsMs = 0;
+
+  constructor(scene: Scene) {
+    this.scene = scene;
+  }
+
+  get mode(): BoardShadingMode {
+    return this.params.mode;
+  }
+
+  /** Matériau d'une famille (terrain, kit) : le greffon n'est posé que si le rendu du plateau est allumé. */
+  register(material: Material, family: BoardFamily): void {
+    if (this.entries.has(material)) return;
+    const e: Entry = { material, family, plugin: null, frozenBefore: material.isFrozen };
+    this.entries.set(material, e);
+    material.onDisposeObservable.addOnce(() => this.entries.delete(material));
+    this.apply(e);
+  }
+
+  /** Nouvelle carte (et mode de relief, à passer tel que le rendu l'utilise : rapport a1-plateau, écart 11). */
+  setMap(map: GeneratedMap, surface: SurfaceOptions): void {
+    this.map = map;
+    this.surface = { ...surface };
+    this.maps = null;
+    this.params.xform = boardUvTransform(map);
+    if (modeReadsMaps(this.params.mode)) this.ensureMaps();
+  }
+
+  setMode(mode: BoardShadingMode): void {
+    if (mode === this.params.mode) return;
+    this.params.mode = mode;
+    if (modeReadsMaps(mode)) this.ensureMaps();
+    for (const e of this.entries.values()) this.apply(e);
+  }
+
+  /** Temps de rendu transmis aux shaders (0 en temps figé). */
+  setTime(t: number): void {
+    this.params.time = t;
+  }
+
+  /**
+   * Une pose a été ajoutée ou retirée sur `rect` (tuiles) : recalcul partiel des cartes ([SPEC-BRD-001],
+   * OMB-1) et téléversement du seul rectangle sale. Sans cartes calculées, rien à faire (elles le seront à la
+   * demande, à jour).
+   */
+  placementsChanged(rect: TileRect): TexelRect | null {
+    if (!this.maps || !this.map) return null;
+    const dirty = updateBoardMaps(this.maps, this.map, rect);
+    this.textures?.applyDirty(dirty);
+    return dirty;
+  }
+
+  getMaps(): BoardMaps | null {
+    return this.maps;
+  }
+
+  getTextures(): BoardTextures | null {
+    return this.textures;
+  }
+
+  /** Greffon posé sur un matériau (null s'il ne l'a jamais été). */
+  pluginOf(material: Material): BoardShadingPlugin | null {
+    return this.entries.get(material)?.plugin ?? null;
+  }
+
+  registeredMaterials(): { material: Material; family: BoardFamily }[] {
+    return [...this.entries.values()].map(e => ({ material: e.material, family: e.family }));
+  }
+
+  dispose(): void {
+    this.textures?.dispose();
+    this.textures = null;
+  }
+
+  private ensureMaps(): void {
+    if (this.maps || !this.map || !this.surface) return;
+    const t0 = performance.now();
+    this.maps = computeBoardMaps(this.map, { surface: this.surface });
+    this.lastMapsMs = performance.now() - t0;
+    if (this.textures && this.textures.fits(this.maps)) this.textures.replace(this.maps);
+    else {
+      this.textures?.dispose();
+      this.textures = new BoardTextures(this.scene, this.maps);
+    }
+    this.params.overlay = this.textures.textures.overlay;
+    this.params.boardLight = this.textures.textures.boardLight;
+  }
+
+  private apply(e: Entry): void {
+    const on = this.params.mode !== 'actuel';
+    if (!on && !e.plugin) return; // jamais allumé : on ne touche à rien
+    e.plugin ??= new BoardShadingPlugin(e.material, e.family, this.params);
+    // un matériau gelé ne relit ni ses défines ni ses uniformes : dégelé tant que le greffon est actif
+    if (on && e.material.isFrozen) e.material.unfreeze();
+    e.plugin.enabled = on;
+    e.plugin.refresh();
+    if (!on && e.frozenBefore) e.material.freeze();
+    else e.material.markDirty(true);
+  }
+}

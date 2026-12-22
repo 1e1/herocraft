@@ -8,6 +8,7 @@ import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { SceneInstrumentation } from '@babylonjs/core/Instrumentation/sceneInstrumentation';
+import { EngineInstrumentation } from '@babylonjs/core/Instrumentation/engineInstrumentation';
 import { Color4, Color3 } from '@babylonjs/core/Maths/math.color';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 // Effet de bord : branche le lancer de rayon sur Scene, sans quoi `scene.pick` ne touche jamais rien.
@@ -23,6 +24,39 @@ import { KitRenderer } from './kit/kit-renderer';
 import { fetchKit } from './kit/kit-data';
 import { HERO_CHARACTER_PATH, loadHeroCharacter } from './hero-character';
 import { MapObjectRenderers, loadMapObjects, refreshMapProps } from './map-objects';
+import { RenderClock } from './render-clock';
+import { BoardShading } from './board/board-shading';
+import { BoardShadingMode } from './board/board-plugin';
+import type { TexelRect, TileRect } from '../core/board';
+import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+
+/** Options de la scène. */
+export interface DioramaSceneOptions {
+  /** Caméra du jeu (vue de suivi, vue de repérage) ; sinon vue canonique fixe (outils, bancs d'essai). */
+  followCamera?: boolean;
+  /** [SPEC-RND-006] Mode « temps figé » (captures de référence, REG-1). */
+  frozenTime?: boolean;
+  /** [SPEC-RND-005] Rendu du plateau (maquette A1) ; défaut `actuel`, le rendu d'avant. */
+  shading?: BoardShadingMode;
+  /** Sondes : chronométrer la compilation des shaders dès la création du moteur. */
+  measureShaders?: boolean;
+}
+
+/** Relevé des sondes du rendu du plateau (lecture seule). */
+export interface ShadingProbe {
+  mode: BoardShadingMode;
+  frozen: boolean;
+  /** Scène prête (tous les effets compilés), kit chargé sans repli, personnage chargé. */
+  ready: { scene: boolean; kit: boolean; hero: boolean; boardTextures: boolean };
+  /** Textures actives par matériau porté par un maillage actif. */
+  materials: { name: string; family: string | null; plugin: boolean; pluginEnabled: boolean; textures: string[] }[];
+  boardTextureBytes: number;
+  boardMapsMs: number;
+  uploads: { full: number; partial: number; texels: number } | null;
+  /** Temps cumulé de compilation des shaders (ms, si `measureShaders`) et nombre de programmes. */
+  shaderCompileMs: number | null;
+  shaderCompileCount: number | null;
+}
 
 export class DioramaScene {
   private engine: Engine;
@@ -45,6 +79,11 @@ export class DioramaScene {
   private snapCamera = true;
   private surface: SurfaceOptions = DEFAULT_SURFACE_OPTIONS;
   private instrumentation: SceneInstrumentation | null = null;
+  /** [SPEC-RND-006] Horloge de rendu (temps figé ou non). */
+  private readonly clock: RenderClock;
+  /** [SPEC-RND-005] Greffons et cartes du plateau (maquette A1). */
+  private readonly shading: BoardShading;
+  private engineInstrumentation: EngineInstrumentation | null = null;
 
   /**
    * `followCamera` : caméra du jeu (vue de suivi, vue de repérage) pilotée à chaque image. Absent ou faux
@@ -52,9 +91,10 @@ export class DioramaScene {
    */
   private readonly followEnabled: boolean;
 
-  constructor(canvas: HTMLCanvasElement, opts: { followCamera?: boolean } = {}) {
+  constructor(canvas: HTMLCanvasElement, opts: DioramaSceneOptions = {}) {
     this.canvas = canvas;
     this.followEnabled = opts.followCamera ?? false;
+    this.clock = new RenderClock(opts.frozenTime ?? false);
     this.engine = new Engine(canvas, true, {
       preserveDrawingBuffer: false,
       stencil: true,
@@ -80,6 +120,9 @@ export class DioramaScene {
     this.setFreeCamera(DEBUG_FREE_CAMERA_DEFAULT);
 
     this.kitRenderer = new KitRenderer(this.scene);
+    this.shading = new BoardShading(this.scene);
+    this.configure(opts);
+    this.kitRenderer.setMaterialHook(m => this.shading.register(m, 'kit'));
     // [V1-semis] le semis passe par le même rendu du kit que les poses : maillages sources partagés
     this.propsRenderer = new PropsRenderer(this.scene, this.kitRenderer);
     this.buildingRenderer = new BuildingRenderer(this.scene);
@@ -94,7 +137,10 @@ export class DioramaScene {
     });
 
     // [SPEC-SYS-001] La caméra suit l'action à angle fixe ; rien ne bouge en caméra libre de débogage.
-    this.scene.onBeforeRenderObservable.add(() => this.updateCamera());
+    this.scene.onBeforeRenderObservable.add(() => {
+      this.shading.setTime(this.clock.advance(this.frameDt()));
+      this.updateCamera();
+    });
 
     this.engine.runRenderLoop(() => {
       this.scene.render();
@@ -114,7 +160,7 @@ export class DioramaScene {
     if (!this.followEnabled || this.freeCamera || !this.follow) return;
     const aspect = this.engine.getAspectRatio(this.camera);
     const pois = this.pointsOfInterest();
-    const dt = Math.min(0.1, this.engine.getDeltaTime() / 1000);
+    const dt = this.frameDt();
     const pose = this.snapCamera ? this.follow.reset(pois, aspect) : this.follow.update(dt, pois, aspect);
     this.snapCamera = false;
     applyCameraPose(this.camera, pose);
@@ -135,6 +181,56 @@ export class DioramaScene {
   public setCameraView(view: CameraView): void {
     this.view = view;
     this.follow?.setView(view);
+    // [SPEC-RND-006] temps figé : pas de glissement, la vue est atteinte à l'image suivante
+    if (this.clock.frozen) this.snapCamera = true;
+  }
+
+  /**
+   * Options de rendu à appliquer avant la première image (le jeu les lit dans l'URL) : temps figé, rendu du
+   * plateau, chronométrage des shaders. Sans option, rien ne change.
+   */
+  public configure(opts: Pick<DioramaSceneOptions, 'frozenTime' | 'shading' | 'measureShaders'>): void {
+    if (opts.frozenTime !== undefined) this.clock.frozen = opts.frozenTime;
+    if (opts.shading) this.shading.setMode(opts.shading);
+    if (opts.measureShaders && !this.engineInstrumentation) {
+      this.engineInstrumentation = new EngineInstrumentation(this.engine);
+      this.engineInstrumentation.captureShaderCompilationTime = true;
+    }
+  }
+
+  /** [SPEC-RND-006] Pas de l'image courante (s) : fixe en temps figé, sinon mesuré et borné à 0,1 s. */
+  public frameDt(): number {
+    return this.clock.frameDt(this.engine.getDeltaTime());
+  }
+
+  /** [SPEC-RND-006] Pas des animations du héros (nul en temps figé tant qu'il ne bouge pas). */
+  public animationDt(moving: boolean): number {
+    return this.clock.animationDt(this.frameDt(), moving);
+  }
+
+  public isFrozenTime(): boolean {
+    return this.clock.frozen;
+  }
+
+  /** [SPEC-RND-005] Rendu du plateau : `actuel` (défaut), `toon`, `toon-cartes`, `controle`. */
+  public setShadingMode(mode: BoardShadingMode): void {
+    this.shading.setMode(mode);
+  }
+
+  public getShadingMode(): BoardShadingMode {
+    return this.shading.mode;
+  }
+
+  public getBoardShading(): BoardShading {
+    return this.shading;
+  }
+
+  /**
+   * [SPEC-RND-005] Une pose (ou un prop du semis) a changé sur `rect` (tuiles) : cartes du plateau recalculées
+   * et téléversées dans le seul rectangle sale. Sans effet tant que le rendu du plateau ne les a pas demandées.
+   */
+  public placementsChanged(rect: TileRect): TexelRect | null {
+    return this.shading.placementsChanged(rect);
   }
 
   public getCameraView(): CameraView {
@@ -167,6 +263,9 @@ export class DioramaScene {
     }
     // Construction du nouveau diorama
     this.currentTerrainMesh = TerrainMeshBuilder.createTerrainMesh(this.scene, mapData, mode, surface);
+    // [SPEC-RND-005] cartes du plateau de cette carte ; le greffon ne va qu'au diorama (pas aux calques de diagnostic)
+    this.shading.setMap(mapData, surface);
+    if (mode === 'BOTW_DIORAMA' && this.currentTerrainMesh.material) this.shading.register(this.currentTerrainMesh.material as StandardMaterial, 'terrain');
     loadMapObjects(this.objects(), mapData, mode, surface);
 
     // Nouvelle carte (ou nouveau mode) : contrôleur aux dimensions de la carte, recalé sans transition.
@@ -221,6 +320,36 @@ export class DioramaScene {
     return {
       alpha: this.camera.alpha, beta: this.camera.beta, radius: this.camera.radius, target: { x: t.x, y: t.y, z: t.z },
       view: this.view, free: this.freeCamera, drawCalls: this.instrumentation.drawCallsCounter.current, activeMeshes: this.scene.getActiveMeshes().length
+    };
+  }
+
+  /** [SPEC-RND-005] Sondes du rendu du plateau : état, textures par matériau, mémoire, compilation. */
+  public probeShading(): ShadingProbe {
+    const kit = this.kitRenderer.getStats();
+    const active = new Set<StandardMaterial>();
+    const list = this.scene.getActiveMeshes();
+    for (let i = 0; i < list.length; i++) { const m = list.data[i].material; if (m) active.add(m as StandardMaterial); }
+    const fam = new Map(this.shading.registeredMaterials().map(e => [e.material, e.family]));
+    const tex = this.shading.getTextures();
+    const c = this.engineInstrumentation?.shaderCompilationTimeCounter;
+    return {
+      mode: this.shading.mode,
+      frozen: this.clock.frozen,
+      ready: {
+        scene: this.scene.isReady(),
+        kit: !!this.currentMap && (this.currentMap.placements.length === 0 || (kit.sources > 0 && kit.fallbackSources === 0)),
+        hero: !!this.propsRenderer.getHeroCharacter(),
+        boardTextures: tex ? tex.isReady() : true
+      },
+      materials: [...active].map(m => {
+        const p = this.shading.pluginOf(m);
+        return { name: m.name, family: fam.get(m) ?? null, plugin: !!p, pluginEnabled: !!p?.enabled, textures: m.getActiveTextures().map(t => t.name) };
+      }).sort((a, b) => a.name.localeCompare(b.name)),
+      boardTextureBytes: tex?.bytes() ?? 0,
+      boardMapsMs: this.shading.lastMapsMs,
+      uploads: tex ? { ...tex.uploads } : null,
+      shaderCompileMs: c ? c.total : null,
+      shaderCompileCount: c ? c.count : null
     };
   }
 

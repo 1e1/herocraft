@@ -393,13 +393,40 @@ Pour valider l'emplacement d'une structure en $(x, y)$ :
   * Végétation : Arbres volumétriques stylisés low-poly avec feuillage touffu et dégradé zénithal.
 
 ### `[SPEC-RND-003]` Zelda BotW Cel-Shading & 3-Band Toon Lighting
+* **Statut** : **maquette, en attente de validation** (jalon A1, `tools/probes/reports/a1-shaders/`). Le rendu par défaut du jeu reste l'éclairage de Babylon (hémisphérique + soleil) ; le toon s'active par l'option de `[SPEC-RND-005]`.
 * **Luminance Quantization**: Le calcul d'éclairement Lambertien $N \cdot L$ est discrétisé en 3 échelons francs :
   $$I_{toon} = \begin{cases} 
   1.00 & \text{si } N \cdot L > 0.50 \text{ (Haute lumière)} \\
   0.72 & \text{si } 0.15 \le N \cdot L \le 0.50 \text{ (Teinte moyenne)} \\
   0.45 & \text{si } N \cdot L < 0.15 \text{ (Ombre franche)}
   \end{cases}$$
-* **Fresnel Rim Light**: Les crêtes et arêtes supérieures bénéficient d'un liseré doré doux renforçant l'impression de diorama sous le soleil couchant.
+  * $L$ = direction vers le soleil fixe, $(1, 2, 1)/\sqrt6$ (celle de la lumière `sunLight`, qui reste dans la scène) ; $N$ = normale monde du fragment (thin instances comprises).
+  * Couleur = albédo × $I_{toon}$, l'albédo gardant couleurs de sommet, atlas et couleur diffuse du matériau. Elle **remplace** l'éclairage de Babylon (aucune addition) ; niveaux en gris neutre dans la maquette (teintes à décider).
+  * Bords de bande anticrénelés sur une largeur de `fwidth(N·L)` : nets sur une face plane, adoucis sur les normales lissées.
+  * Mesuré (essai de dérisquage) : sur une sphère blanche, 3 niveaux exactement (255, 184, 115 = 1,00 / 0,72 / 0,45) ; faces de thin instances tournées : albédo × bande attendue, écart 0.
+  * Avec les cartes du plateau (`toon-cartes`) : ombre portée cuite (`overlay.G`, un point de cote $y$ à l'ombre si $y < S$, bord $\pm 0{,}05$) ramenée dans la bande basse ($N \cdot L \leftarrow \min(N \cdot L, 1 - sh)$) ; occlusion (`overlay.R`) appliquée **après** la quantification, à 60 % sur le terrain et 30 % sur le kit ; lumière ajoutée $= $ albédo × `boardLight.rgb`. Proportions de la maquette, à valider.
+* **Fresnel Rim Light**: Les crêtes et arêtes supérieures bénéficient d'un liseré doré doux renforçant l'impression de diorama sous le soleil couchant. **Non implémenté** en A1.
+* **Hors du toon en A1** : le héros (matériau PBR du glTF), les gabarits procéduraux du semis (filons, balise d'objectif), les bâtiments posés par le joueur et le ruban de chemin gardent l'éclairage de Babylon.
+
+### `[SPEC-RND-005]` Voie de shader du plateau : greffon par famille, bibliothèque GLSL commune
+* **Statut** : voie retenue par l'essai de dérisquage A1 (mesures dans `tools/probes/reports/a1-shaders/rapport.md`) ; rendu **maquette, en attente de validation**.
+* **Greffon** `BoardShadingPlugin` (`src/renderer/board/board-plugin.ts`, `MaterialPluginBase`), un par matériau des familles **terrain** (`terrain_mat`) et **kit** (`kit_atlas`, `kit_fallback`) ; l'eau (A3) sera la troisième famille, même greffon, même bibliothèque. Point d'accroche : `CUSTOM_FRAGMENT_BEFORE_FOG`, où la couleur est recalculée par `hcShade(baseColor.rgb * diffuseColor, normalW, vPositionW) + emissiveColor`. Actif, il coupe l'éclairage de Babylon sur le matériau (`disableLighting`) et force les normales. Le crochet `CUSTOMUSERLIGHTING` est **écarté** : appelé pour chaque lumière sans la distinguer, il quantifie aussi l'hémisphérique (6 niveaux et plus sur la sphère d'essai, image dépendante des lumières de Babylon).
+* **Bibliothèque commune** (`src/renderer/board/board-glsl.ts`, un seul source, `ShaderStore.IncludesShadersStore["hcBoardLib"]`, incluse une fois par shader) — **interface gelée en A1** :
+  * `hcBoardUV(posW)`, `hcToon3(ndl)`, `hcReadOverlay(uv)` → `{ ao, shadowHeight, path, shore }`, `hcCastShadow(o, y)`, `hcReadBoardLight(uv)`, `hcShade(albedo, n, posW)` ;
+  * réservés, corps neutres : `hcGroundLayers(albedo, uv, posW, n)` (A2), `hcCloudShadow(posW, t)`, `hcLegibilityCap(legibility)`, `hcHeightFog(color, posW, cap)` (A4) ;
+  * uniformes `vec4` du tampon du matériau : `hcSunDir`, `hcBoardXform`, `hcToonHi`, `hcToonMid`, `hcToonLo`, `hcToonThr`, `hcMapGains` (part d'occlusion, gain de lumière, bord d'ombre, plage d'ombre), `hcAtmos` (x temps de rendu ; y, z, w réservés A4) ;
+  * échantillonneurs : `hcOverlaySampler`, `hcBoardLightSampler` ; noms réservés : `hcSurfaceSampler` (A2), `hcGroundStateSampler` (A5).
+* **Cartes en textures** (`board-textures.ts`) : les quatre cartes de `[SPEC-BRD-001]` en `RawTexture` RGBA8 sans mipmaps, bord recopié, téléversées sans retournement ; bilinéaire sauf `surface` (au plus proche : indices de couche). Créées une fois par carte (réutilisées à taille égale), recalculées et téléversées **par rectangle sale** (`updateBoardMaps`, `texSubImage2D`) après la pose d'un bâtiment. 599 040 octets sur 72×40. Calculées seulement à la première demande d'un niveau qui les lit.
+* **Monde → texture** (`board-uv.ts`) : $u = x_w/(\text{CELL} \cdot W) + 1/2$, $v = -z_w/(\text{CELL} \cdot H) + 1/2$ ; le centre de la tuile $(g_x, g_y)$ tombe au centre de son bloc de texels, nord ($g_y = 0$) à $v = 0$. Vérifié par test et par capture (masque de chemin peint à l'écran : 92 à 94 % des tuiles de chemin retrouvées, contre 6 à 49 % sous les hypothèses de miroir).
+* **Option** : paramètre d'URL `toon` (`1` toon, `2` toon + cartes, `controle` toon + cartes + masque de chemin en couleur ; absent ou `0` : rendu actuel) et choix « Éclairage du plateau » du panneau de débogage. Jamais allumée, aucun greffon n'est posé (rendu identique au pixel près au dépôt d'avant, vérifié par capture) ; allumée puis éteinte, greffons inactifs (rendu identique au pixel près).
+* **Budgets mesurés** (6 graines) : 0 draw call ajouté ; textures par matériau 0 → 2 (terrain), 1 → 3 (kit) ; 14 programmes compilés dans les trois états.
+* **Témoins** : `src/renderer/__tests__/board-shading.test.ts` (NullEngine) ; captures `tools/probes/a1-shaders.ts`.
+
+### `[SPEC-RND-006]` Mode « temps figé » et captures de référence (REG-1)
+* **Activation** : paramètre d'URL `fige=1` (`DioramaScene.configure({ frozenTime })`).
+* **Horloge** (`src/renderer/render-clock.ts`) : pas d'image fixe de 1/60 s pour le déplacement et la caméra, quelle que soit la cadence réelle ; temps de rendu des shaders (`hcAtmos.x`) bloqué à 0 ; animations du héros à pas nul tant qu'il ne bouge pas (repos à la phase 0) ; changement de vue sans glissement (vue atteinte à l'image suivante). Hors temps figé, pas mesuré borné à 0,1 s, comme avant.
+* **Captures de référence** : 6 graines (s1, s3, s7, s10, s21, s42) × vue de jeu et vue entière, 1920×1080, rendu actuel, interface HTML masquée, dans `tools/probes/reports/a1-shaders/reference/actuel/` ; script `tools/probes/a1-shaders-reference.ts capture | compare` (code 1 si plus de 0,01 % des pixels s'écartent de plus de 2 niveaux). Références valables pour le rendu logiciel de Chromium sans tête de la machine qui les a produites.
+* **Limite** : après un déplacement, la pose de repos dépend du fondu atteint à l'arrêt (déterministe à suite de clics égale, pas encore témoigné).
 
 ### `[SPEC-TEX-001]` Multi-Texture Ground Splatting & Triplanar Projection
 * **Splatting Rules**: La surface du terrain échantillonne 5 textures de base selon l'usage topologique :
