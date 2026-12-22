@@ -36,8 +36,8 @@ export class AStarPathfinder {
     footprintSize = MAP_CONFIG.HERO_SIZE
   ): PathResult {
     const t0 = performance.now();
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = clearance[0].length;
+    const height = clearance.length;
 
     // Vérification de validité départ et arrivée
     const isTargetValid = (

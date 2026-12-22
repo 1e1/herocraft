@@ -29,8 +29,8 @@ export class FluidSimulator {
     lithology: LithologyType[][],
     waterLevel: number = MAP_CONFIG.WATER_LEVEL
   ): MultiFluidResult {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
 
     const fluidMap: FluidType[][] = Array.from({ length: height }, () => new Array(width).fill('NONE'));
     const fluidDepth: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));

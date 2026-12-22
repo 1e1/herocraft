@@ -25,8 +25,8 @@ export class HydrologyGenerator {
     heightmap: number[][],
     waterLevel: number = MAP_CONFIG.WATER_LEVEL
   ): HydrologyResult {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
 
     const waterMap: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));
     const shallowWaterMap: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));

@@ -31,12 +31,19 @@ const ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export class ReachabilityGuard {
   /**
    * Empreintes 2x2 (coin haut-gauche) qui touchent l'empreinte de l'objectif.
+   * `width` / `height` : dimensions de la carte ([SPEC-MAP-001]) ; les valeurs par défaut (54×30) ne
+   * servent qu'aux appelants hors cœur : le cœur passe toujours celles de la carte.
    */
-  public static objectiveApproaches(o: { x: number; y: number; width: number; height: number }, footprint = MAP_CONFIG.HERO_SIZE): Point[] {
+  public static objectiveApproaches(
+    o: { x: number; y: number; width: number; height: number },
+    footprint: number = MAP_CONFIG.HERO_SIZE,
+    width: number = MAP_CONFIG.WIDTH,
+    height: number = MAP_CONFIG.HEIGHT
+  ): Point[] {
     const goals: Point[] = [];
     for (let y = o.y - footprint; y <= o.y + o.height; y++) {
       for (let x = o.x - footprint; x <= o.x + o.width; x++) {
-        if (x >= 0 && y >= 0 && x <= MAP_CONFIG.WIDTH - footprint && y <= MAP_CONFIG.HEIGHT - footprint) {
+        if (x >= 0 && y >= 0 && x <= width - footprint && y <= height - footprint) {
           goals.push({ x, y });
         }
       }
@@ -49,8 +56,8 @@ export class ReachabilityGuard {
    * Équivalente à l'A* : un pas diagonal exige déjà que ses deux coins orthogonaux soient libres.
    */
   public static isReachable(clearance: number[][], start: Point, goals: Point[], footprint = MAP_CONFIG.HERO_SIZE): boolean {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = clearance[0].length;
+    const height = clearance.length;
     if ((clearance[start.y]?.[start.x] ?? 0) < footprint) return false;
 
     const goalSet = new Set(goals.map(g => g.y * width + g.x));
@@ -86,8 +93,8 @@ export class ReachabilityGuard {
     footprint = MAP_CONFIG.HERO_SIZE,
     costs: CarveCosts = DEFAULT_COSTS
   ): Point[] {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = blockers.solidProp[0].length;
+    const height = blockers.solidProp.length;
 
     const tileCost = (x: number, y: number): number => {
       let c = 0;

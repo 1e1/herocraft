@@ -16,7 +16,7 @@ export class DressingGuard {
     const hero = MAP_CONFIG.HERO_SIZE;
     const clearance = map.tiles.map(r => r.map(t => t.clearance));
     const goalSets: Point[][] = [
-      ReachabilityGuard.objectiveApproaches(map.objective),
+      ReachabilityGuard.objectiveApproaches(map.objective, hero, W, H),
       ...map.exits.map(e => [e.anchor]),
       ...map.rooms.map(r => r.cells.filter(c => c.x <= W - hero && c.y <= H - hero))
     ];

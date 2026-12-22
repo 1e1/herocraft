@@ -3,7 +3,7 @@
  * Supporte de 1 à 4 biomes avec blending pondéré (Zelda BotW / Warcraft III palette).
  */
 import { SimplexNoise } from '../math/noise';
-import { BiomeType, MAP_CONFIG } from '../types';
+import { BiomeType } from '../types';
 
 export interface BiomeResult {
   dominantBiome: BiomeType[][];
@@ -29,8 +29,8 @@ export class BiomeGenerator {
     chunkX = 0,
     chunkY = 0
   ): BiomeResult {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
 
     const dominantBiome: BiomeType[][] = Array.from({ length: height }, () => new Array(width));
     const weights: Record<BiomeType, number>[][] = Array.from({ length: height }, () => new Array(width));

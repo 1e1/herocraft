@@ -3,7 +3,7 @@
  * Habillage thématique selon les salles HeroQuest (coffres, autels, tonneaux, barricades, filons).
  */
 import { PRNG } from '../math/prng';
-import { BiomeType, FluidType, FunctionalRoom, MAP_CONFIG, PropType } from '../types';
+import { BiomeType, FluidType, FunctionalRoom, PropType } from '../types';
 import { NavigationAnalyzer } from '../navigation/clearance';
 
 export class PropsGenerator {
@@ -26,8 +26,8 @@ export class PropsGenerator {
     corridorMask: boolean[][],
     treeDensity = 0.12
   ): (PropType | null)[][] {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
     const props: (PropType | null)[][] = Array.from({ length: height }, () => new Array(width).fill(null));
 
     // 1. Habillage thématique spécifique de chaque salle HeroQuest [SPEC-PRP-001]

@@ -168,7 +168,7 @@ export class DressingSession {
 
     const W = this.width;
     const anchor = (p: Point) => p.x <= W - HERO && p.y <= this.height - HERO;
-    this.objectiveGoals = ReachabilityGuard.objectiveApproaches(map.objective).map(p => this.key(p));
+    this.objectiveGoals = ReachabilityGuard.objectiveApproaches(map.objective, HERO, this.width, this.height).map(p => this.key(p));
     this.exitGoals = map.exits.map(e => this.key(e.anchor));
     this.roomGoals = map.rooms.map(r => r.cells.filter(anchor).map(p => this.key(p)));
     this.dist = this.bfs();

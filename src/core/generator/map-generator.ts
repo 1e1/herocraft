@@ -18,6 +18,7 @@ import { DressingSession } from '../dressing/session';
 import { KIT_PIECES } from '../dressing/kit';
 import { POCKET_TOLERANCE, dressArchitecture, stripForDressing } from '../dressing/architecture';
 import { DEFAULT_SURFACE_OPTIONS } from '../terrain/surface';
+import { resolveBoard } from './board';
 import { 
   GEN_VERSION,
   GeneratedMap, 
@@ -44,16 +45,17 @@ export class MapGenerator {
     const prng = new PRNG(`${seed}:${chunkX},${chunkY}`);
     const noise = new SimplexNoise(prng);
 
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    // [SPEC-MAP-001] Plateau : préréglage (défaut `actuel`, 54×30) puis dimensions explicites.
+    const board = resolveBoard(options);
+    const { width, height } = board;
     const waterLevel = options.waterLevel ?? MAP_CONFIG.WATER_LEVEL;
     const activeBiomes = options.activeBiomes ?? ['PLAINS', 'FOREST', 'HIGHLANDS', 'SWAMP'];
     const thermalPasses = options.thermalErosionPasses ?? 8;
-    const hydraulicDrops = options.hydraulicDroplets ?? 3000;
+    const hydraulicDrops = options.hydraulicDroplets ?? board.hydraulicDroplets;
     const treeDensity = options.treeDensity ?? 0.12;
 
     // 1. [SPEC-TOP-001] Topologie fonctionnelle HeroQuest (Salles & Couloirs)
-    const topoGen = new FunctionalTopologyGenerator(prng);
+    const topoGen = new FunctionalTopologyGenerator(prng, board);
     const topology = topoGen.generateLayout();
 
     // 2. [SPEC-GEO-002] & [SPEC-GEO-006] Géologie, Lithologie et Cataclysme remarquable
@@ -63,7 +65,9 @@ export class MapGenerator {
       chunkX,
       chunkY,
       options.cataclysm,
-      options.roughness ?? 1.0
+      options.roughness ?? 1.0,
+      board.cataclysmScale,
+      board.cataclysmAtEpicenter
     );
     let elevation = geoResult.elevation;
     const lithology0 = geoResult.lithology;
@@ -237,7 +241,7 @@ export class MapGenerator {
     const navRepairs: NavRepairs = { objective: [], exits: [], rooms: [], afterDressing: [] };
     // Distances BFS du spawn en ancres 2x2, tenues à jour après chaque passage taillé
     let dist = NavSkeletonBuilder.distances(clearance, heroSpawn);
-    const approaches = ReachabilityGuard.objectiveApproaches(objective);
+    const approaches = ReachabilityGuard.objectiveApproaches(objective, MAP_CONFIG.HERO_SIZE, width, height);
     if (!ReachabilityGuard.isReachable(clearance, heroSpawn, approaches)) {
       navRepairs.objective = carveTowards(approaches);
     }
@@ -254,6 +258,11 @@ export class MapGenerator {
     for (const side of exitSides) {
       const candidates: Point[] = [];
       for (let y = 1; y < height - 2; y++) candidates.push({ x: side.anchorX, y });
+      // [SPEC-MAP-001] `middle` (plateaux carrés) : rangée la plus proche du milieu du bord, puis la plus haute.
+      if (board.exitRows === 'middle') {
+        const mid = (height - 2) / 2;
+        candidates.sort((a, b) => Math.abs(a.y - mid) - Math.abs(b.y - mid) || a.y - b.y);
+      }
       const firstReachable = () => candidates.find(c => dist[c.y * width + c.x] >= 0);
       let anchor = firstReachable();
       if (!anchor) {
