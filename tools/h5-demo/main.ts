@@ -37,7 +37,7 @@ const done = (v: Record<string, unknown>) => { (window as unknown as { __h5: unk
 
 async function main() {
   const cataclysm = (q.get('cataclysm') ?? undefined) as CataclysmType | undefined;
-  const surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+  const surface = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
   const map = MapGenerator.generate({ seed: SEED, cataclysm, architecture: q.get('architecture') !== '0' });
   hud.textContent = `seed ${SEED}${cataclysm ? ' ' + cataclysm : ''} : ${map.placements.length} poses, ${map.generationDurationMs.toFixed(1)} ms`;
   for (const r of map.architecture?.rooms ?? []) log(`salle ${r.id} ${r.variant} : ${r.level}${r.failures.length ? ' (' + r.failures.join(', ') + ')' : ''}`);

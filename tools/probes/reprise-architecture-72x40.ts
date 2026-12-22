@@ -2,7 +2,7 @@
  * Sonde « reprise du générateur d'architecture sur le plateau 72×40 avec eau » ([SPEC-DRS-003]).
  *
  * Usage (racine du dépôt) :
- *   npx vite-node tools/probes/reprise-architecture-72x40.ts mesure <étiquette> [--quick]
+ *   npx vite-node tools/probes/reprise-architecture-72x40.ts mesure <étiquette> [--quick] [--terrasses]
  *       → échantillons A (s0…s199 et s0…s49 × 4 cataclysmes) et B (s200…s399 et s200…s249 × 4 cataclysmes) :
  *         C1 à C5, budgets, solution, liberté de mouvement (s0…s199 et s200…s399), temps de génération, diagnostic
  *         des ouvertures ; écrit tools/probes/reports/reprise-architecture-72x40/mesures-<étiquette>.json
@@ -39,6 +39,8 @@ import { encodePng, decodePng } from '../kit/lib/png.mjs';
 
 const OUT = 'tools/probes/reports/reprise-architecture-72x40';
 const QUICK = process.argv.includes('--quick');
+/** `--terrasses` : relief en terrasses (le défaut du jeu est le relief organique depuis la fusion du relief). */
+const RELIEF: MapGenOptions = process.argv.includes('--terrasses') ? { terraceMode: true } : {};
 const CATACLYSMS = ['CRATER', 'VOLCANO', 'RIFT', 'NONE'] as const;
 
 // ---------------------------------------------------------------------------------------------
@@ -302,8 +304,8 @@ function measureCase(label: string, opts: MapGenOptions, isDefault: boolean, fre
 function specs(from: number, n: number, nForced: number): [string, MapGenOptions, boolean][] {
   const seeds = Array.from({ length: n }, (_, i) => `s${from + i}`);
   return [
-    ...seeds.map(s => [s, { seed: s }, true] as [string, MapGenOptions, boolean]),
-    ...CATACLYSMS.flatMap(c => seeds.slice(0, nForced).map(s => [`${s} ${c}`, { seed: s, cataclysm: c }, false] as [string, MapGenOptions, boolean]))
+    ...seeds.map(s => [s, { seed: s, ...RELIEF }, true] as [string, MapGenOptions, boolean]),
+    ...CATACLYSMS.flatMap(c => seeds.slice(0, nForced).map(s => [`${s} ${c}`, { seed: s, cataclysm: c, ...RELIEF }, false] as [string, MapGenOptions, boolean]))
   ];
 }
 
@@ -556,7 +558,7 @@ function render(m: GeneratedMap): { width: number; height: number; data: Uint8Ar
 function vues(tag: string, ref?: string) {
   mkdirSync(OUT, { recursive: true });
   for (const seed of VIEW_SEEDS) {
-    const m = generate({ seed });
+    const m = generate({ seed, ...RELIEF });
     const img = render(m);
     console.log(seed, tag, m.architecture!.rooms.map(r => {
       const room = m.rooms.find(x => x.id === r.id)!;

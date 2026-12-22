@@ -11,19 +11,37 @@ import { WorldGraph } from './core/generator/world-graph';
 import { DioramaScene } from './renderer/diorama-scene';
 import { DisplayMode } from './renderer/terrain-mesh';
 import { DEBUG_FREE_CAMERA_DEFAULT } from './renderer/camera';
-import { DEFAULT_TERRACE_STEPS, SurfaceOptions, surfaceY } from './core/terrain/surface';
+import { DEFAULT_SURFACE_OPTIONS, DEFAULT_TERRACE_STEPS, SurfaceOptions, surfaceY } from './core/terrain/surface';
 import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/types';
 import { BOARD_PRESETS, DEFAULT_BOARD } from './core/generator/board';
 import { HeroMotion } from './core/movement/hero-motion';
 import { terrainOf } from './core/movement/terrain';
+import { BOARD_SHADING_MODES, BoardShadingMode } from './renderer/board/board-plugin';
+
+/**
+ * Paramètres d'URL (tous facultatifs ; sans eux, le jeu est celui d'avant) :
+ * - `seed` : graine de la première carte ;
+ * - `relief` : `terrasses` ou `organique` (défaut, [SPEC-RND-004]) ;
+ * - `toon` : [SPEC-RND-005] rendu du plateau, maquette A1 — `1` toon à 3 bandes, `2` toon + cartes du plateau
+ *   (occlusion, ombres, lumière), `controle` (2 + masque de chemin en couleur) ; absent ou `0` : rendu actuel ;
+ * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
+ * - `mesure=1` : chronométrage de la compilation des shaders (sondes).
+ */
+const urlParams = new URLSearchParams(location.search);
+function shadingFromUrl(v: string | null): BoardShadingMode {
+  if (v === '1') return 'toon';
+  if (v === '2') return 'toon-cartes';
+  return BOARD_SHADING_MODES.includes(v as BoardShadingMode) ? (v as BoardShadingMode) : 'actuel';
+}
 
 // État global du workbench
 const state = {
-  seed: 'zelda-heroquest-crater-42',
+  seed: urlParams.get('seed') || 'zelda-heroquest-crater-42',
   chunkX: 0,
   chunkY: 0,
   cataclysmChoice: 'RANDOM',
-  terraceMode: true,
+  // [SPEC-RND-004] relief organique par défaut (décision du 22/12/2026) ; `?relief=terrasses` pour l'autre mode
+  terraceMode: urlParams.get('relief') === 'terrasses' ? true : urlParams.get('relief') === 'organique' ? false : DEFAULT_SURFACE_OPTIONS.terraceMode,
   terraceSteps: DEFAULT_TERRACE_STEPS,
   biomePreset: '4_BIOMES',
   waterLevel: 0.22,
@@ -33,6 +51,8 @@ const state = {
   treeDensity: 0.12,
   displayMode: 'BOTW_DIORAMA' as DisplayMode,
   debugFreeCamera: DEBUG_FREE_CAMERA_DEFAULT,
+  /** [SPEC-RND-005] Rendu du plateau (maquette A1, en attente de validation). */
+  shading: shadingFromUrl(urlParams.get('toon')),
   // Interaction & Construction [SPEC-BLD-003]
   actionMode: 'HERO_MOVE' as 'HERO_MOVE' | 'BUILD_MODE',
   selectedStructure: 'STRUCTURE_CAMP' as StructureType,
@@ -73,6 +93,8 @@ function surfaceOptions(): SurfaceOptions {
 const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
 // [SPEC-SYS-001] Caméra du jeu : vue de suivi à angle fixe, vue de repérage à la demande (touche V).
 const dioramaScene = new DioramaScene(canvas, { followCamera: true });
+// Options de l'URL, avant la première image : temps figé, rendu du plateau (maquette A1), mesure des shaders.
+dioramaScene.configure({ frozenTime: urlParams.get('fige') === '1', shading: state.shading, measureShaders: urlParams.get('mesure') === '1' });
 
 function getActiveBiomesFromPreset(preset: string): BiomeType[] {
   switch (preset) {
@@ -107,7 +129,10 @@ function regenerate(): void {
     thermalErosionPasses: state.thermalPasses,
     hydraulicDroplets: state.hydraulicDrops,
     roughness: state.roughness,
-    treeDensity: state.treeDensity
+    treeDensity: state.treeDensity,
+    // l'habillage mesure le dénivelé dans le mode de relief : la carte est générée pour le mode affiché
+    terraceMode: state.terraceMode,
+    terraceSteps: state.terraceSteps
   });
 
   heroPos = { ...currentMap.heroSpawn };
@@ -213,14 +238,9 @@ fGeo.add(state, 'cataclysmChoice', {
   '🏞️ Relief Naturel (Sans)': 'NONE'
 }).name('Événement Rare').onChange(regenerate);
 
-fGeo.add(state, 'terraceMode').name('Terrasses Warcraft III').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
-  heroMotion?.setTerrain(terrainOf(currentMap, surfaceOptions()));
-});
-fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
-  heroMotion?.setTerrain(terrainOf(currentMap, surfaceOptions()));
-});
+// [SPEC-RND-004] Changer de relief régénère la carte : l'habillage (dénivelé sous les poses) dépend du mode.
+fGeo.add(state, 'terraceMode').name('Terrasses Warcraft III').onChange(regenerate);
+fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(regenerate);
 
 // Dossier 4 : Biomes & Climat
 const fBio = gui.addFolder('4. Biomes & Climat');
@@ -257,6 +277,14 @@ fView.add(state, 'displayMode', {
   dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 });
 fView.add(state, 'toggleOverview').name('🗺️ Vue de repérage ↔ suivi (V)');
+fView.add(state, 'shading', {
+  'Actuel': 'actuel',
+  'Toon 3 bandes (maquette A1)': 'toon',
+  'Toon + ombres et lumière (maquette A1)': 'toon-cartes',
+  'Contrôle : masque de chemin': 'controle'
+}).name('🎨 Éclairage du plateau').onChange((mode: BoardShadingMode) => {
+  dioramaScene.setShadingMode(mode);
+});
 fView.add(state, 'debugFreeCamera').name('🐞 Caméra libre (débogage)').onChange((enabled: boolean) => {
   dioramaScene.setFreeCamera(enabled);
 });
@@ -313,6 +341,8 @@ canvas.addEventListener('pointerdown', (evt) => {
       dioramaScene.getBuildingRenderer().renderBuilding(placed, currentMap);
       // la pose peut changer tile.prop (palissade) : le semis se met à jour, sans rien recréer
       dioramaScene.refreshProps();
+      // [SPEC-RND-005] cartes du plateau (occlusion, ombres) recalculées dans le rectangle de la pose
+      dioramaScene.placementsChanged({ x0: placed.x, y0: placed.y, x1: placed.x + placed.width - 1, y1: placed.y + placed.height - 1 });
 
       const hudPath = document.getElementById('hud-path-time');
       if (hudPath) {
@@ -397,14 +427,15 @@ function placeHeroAt(p: { x: number; y: number }): void {
 // [SPEC-MOV-001] Déplacement continu, image par image, AVANT la caméra de suivi (même image, pas de retard).
 dioramaScene.getScene().onBeforeRenderObservable.add(() => {
   if (!heroMotion || !currentMap) return;
-  const dt = Math.min(0.1, dioramaScene.getScene().getEngine().getDeltaTime() / 1000);
+  // [SPEC-RND-006] pas fixe en temps figé, sinon temps mesuré borné à 0,1 s
+  const dt = dioramaScene.frameDt();
   heroMotion.update(dt);
   heroPos = { ...heroMotion.anchor };
   isHeroMoving = heroMotion.moving;
   const props = dioramaScene.getPropsRenderer();
   // à chaque image, même à l'arrêt : un rechargement de la scène (mode de vue, terrasses) replace le héros au spawn
   props.placeHero(heroMotion.pos.x, heroMotion.pos.y, heroMotion.heading, currentMap);
-  props.animateHero(dt, heroMotion.v, heroMotion.distance);
+  props.animateHero(dioramaScene.animationDt(heroMotion.moving), heroMotion.v, heroMotion.distance);
 }, undefined, true);
 
 // Première génération au chargement
@@ -439,6 +470,16 @@ regenerate();
     return { gap: low.gap, side: low === l ? 'l' : 'r', x: low.x, z: low.z };
   },
   camera: () => dioramaScene.probeCamera(),
+  /** [SPEC-RND-005] Rendu du plateau : état, textures par matériau, mémoire, compilation ; et bascule. */
+  shading: () => dioramaScene.probeShading(),
+  setShading: (mode: BoardShadingMode) => { state.shading = mode; dioramaScene.setShadingMode(mode); },
+  /** Octet B de `overlay` (chemin et lisibilité) au centre de chaque tuile, ou null sans cartes calculées. */
+  boardPath: () => {
+    const m = dioramaScene.getBoardShading().getMaps();
+    if (!m) return null;
+    const k = m.width / currentMap.width;
+    return Array.from({ length: currentMap.height }, (_, y) => Array.from({ length: currentMap.width }, (_, x) => m.overlay[((y * k + k / 2) * m.width + x * k + k / 2) * 4 + 2]));
+  },
   gridToScreen: (x: number, y: number) => dioramaScene.gridToScreen(x, y),
   hud: () => document.getElementById('hud-path-time')?.innerText ?? ''
 };

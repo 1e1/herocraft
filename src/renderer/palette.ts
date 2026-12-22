@@ -78,6 +78,8 @@ export const STEP_FACE_TINT = 1.65;
 export const CLIFF_FACE_TINT = 0.8;
 /** Dessus d'une tuile `isCliff` : roche nue (une dalle est pleinement éclairée). */
 export const CLIFF_TOP_TINT = 0.55;
+/** [SPEC-RND-004] Dessus de falaise en relief organique (pente continue, pas de paroi) : roche à peine assombrie. */
+export const ORGANIC_CLIFF_TINT = 0.9;
 
 /** Teinte HSV en degrés [0, 360) ; 0 pour un gris pur. */
 export function hueOf(c: Color3): number {

@@ -71,7 +71,7 @@ const camera = createDioramaCamera(scene);
 const instr = new SceneInstrumentation(scene);
 instr.captureFrameTime = false;
 
-const surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+const surface = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
 const map = MapGenerator.generate({ seed: SEED });
 if (V1) flattenMap(map);
 TerrainMeshBuilder.createTerrainMesh(scene, map, 'BOTW_DIORAMA', surface);

@@ -20,7 +20,7 @@ import { DioramaScene } from '../../../src/renderer/diorama-scene';
 
 const q = new URLSearchParams(location.search);
 const SEED = q.get('seed') ?? 's10';
-const TERRACE = q.get('terrace') !== '0';
+const TERRACE = q.get('terrace') === '1'; // [SPEC-RND-004] organique par défaut
 const VIEW = q.get('view') ?? 'canon';
 const CHAR = q.get('char') !== '0';
 const FRAME = q.get('frame');

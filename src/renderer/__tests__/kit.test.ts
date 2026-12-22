@@ -13,7 +13,7 @@ import { MapGenerator } from '../../core/generator/map-generator';
 import { GeneratedMap } from '../../core/types';
 import type { Placement, Rot } from '../../core/dressing/types';
 import { KIT_PIECES, kitPiece, kitSourceMeshOf, rotatedFootprint } from '../../core/dressing/kit';
-import { DEFAULT_TERRACE_STEPS, SurfaceOptions, footprintBaseY, footprintCenterWorld } from '../../core/terrain/surface';
+import { DEFAULT_TERRACE_STEPS, SurfaceOptions, footprintBaseY, footprintCenterWorld, pieceBaseY } from '../../core/terrain/surface';
 import { KitData, KitIndex, kitFromBuffers } from '../kit/kit-data';
 import { KitRenderer, KitSourceMetadata } from '../kit/kit-renderer';
 
@@ -102,7 +102,10 @@ function checkScene(r: KitRenderer, m: GeneratedMap, opts: SurfaceOptions, place
       const { pieceId, placement: p } = meta.instances[i];
       const def = kitPiece(pieceId)!;
       const fp = rotatedFootprint(def, p.rot);
-      const expected = footprintBaseY(m, p.x, p.y, fp.w, fp.h, opts) - def.sink;
+      // [SPEC-RND-004] assise : footprintBaseY en terrasses (inchangé), surface la plus basse de l'empreinte en organique
+      const expected = pieceBaseY(m, p.x, p.y, fp.w, fp.h, opts) - def.sink;
+      if (opts.terraceMode) expect(pieceBaseY(m, p.x, p.y, fp.w, fp.h, opts)).toBe(footprintBaseY(m, p.x, p.y, fp.w, fp.h, opts));
+      else expect(pieceBaseY(m, p.x, p.y, fp.w, fp.h, opts)).toBeLessThanOrEqual(footprintBaseY(m, p.x, p.y, fp.w, fp.h, opts) + 1e-9);
       const d = b.min.y - expected;
       expect(Math.abs(d), `${m.seed} ${pieceId} rot ${p.rot} base ${d}`).toBeLessThanOrEqual(BASE_TOL);
       const c = footprintCenterWorld(m, p.x, p.y, fp.w, fp.h);

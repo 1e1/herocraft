@@ -1,0 +1,85 @@
+{
+ "res": {
+  "s1-jeu": {
+   "tiles": 1561,
+   "counts": {
+    "chemin": 250,
+    "cle": 33,
+    "libre": 1278
+   },
+   "score": {
+    "identite": 98.53,
+    "miroirEO": 84.41,
+    "nordSud": 78.48,
+    "lesDeux": 78.36
+   },
+   "recall": {
+    "identite": 91.87,
+    "miroirEO": 49.33,
+    "nordSud": 25.25,
+    "lesDeux": 20.25
+   }
+  },
+  "s1-entiere": {
+   "tiles": 2714,
+   "counts": {
+    "chemin": 360,
+    "cle": 37,
+    "libre": 2317
+   },
+   "score": {
+    "identite": 99.08,
+    "miroirEO": 84.12,
+    "nordSud": 84.05,
+    "lesDeux": 80.58
+   },
+   "recall": {
+    "identite": 93.95,
+    "miroirEO": 38.29,
+    "nordSud": 30.98,
+    "lesDeux": 22.42
+   }
+  },
+  "s7-jeu": {
+   "tiles": 1035,
+   "counts": {
+    "chemin": 138,
+    "cle": 19,
+    "libre": 878
+   },
+   "score": {
+    "identite": 99.03,
+    "miroirEO": 74.88,
+    "nordSud": 86.81,
+    "lesDeux": 79.94
+   },
+   "recall": {
+    "identite": 93.63,
+    "miroirEO": 14.44,
+    "nordSud": 47.06,
+    "lesDeux": 7.41
+   }
+  },
+  "s7-entiere": {
+   "tiles": 2748,
+   "counts": {
+    "chemin": 276,
+    "cle": 37,
+    "libre": 2435
+   },
+   "score": {
+    "identite": 99.34,
+    "miroirEO": 82.86,
+    "nordSud": 83.73,
+    "lesDeux": 79.22
+   },
+   "recall": {
+    "identite": 94.25,
+    "miroirEO": 17.89,
+    "nordSud": 22.36,
+    "lesDeux": 6.07
+   }
+  }
+ },
+ "pageErrors": []
+}

@@ -69,7 +69,7 @@ export class Rig {
   readonly scene: Scene;
   readonly engine: Engine;
   readonly probe: Probe;
-  readonly surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+  readonly surface = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
   map: GeneratedMap | null = null;
   /** Graine de la carte chargée (null avant la première). */
   seed: string | null = null;

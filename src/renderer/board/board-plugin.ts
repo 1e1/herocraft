@@ -1,0 +1,192 @@
+/**
+ * [SPEC-RND-005] Greffon de matériau du plateau (`MaterialPluginBase`), un par matériau des familles terrain et
+ * kit, sur les `StandardMaterial` existants (verdict de l'essai de dérisquage A1 : `tools/probes/reports/a1-shaders/`).
+ *
+ * Point d'accroche : `CUSTOM_FRAGMENT_BEFORE_FOG`, après le calcul de `color` et avant brouillard et traitement
+ * d'image. La couleur y est RECALCULÉE par `hcShade(albedo, normalW, vPositionW)` de la bibliothèque commune :
+ * l'albédo garde couleurs de sommet, atlas et couleur diffuse du matériau (`baseColor.rgb * diffuseColor`), la
+ * normale est celle du sommet transformée par la matrice d'instance (thin instances comprises). Le crochet
+ * `CUSTOMUSERLIGHTING` (appelé pour chaque lumière, sans les distinguer) n'est PAS utilisé : il quantifie aussi
+ * l'hémisphérique et donne plus de trois niveaux (mesuré par l'essai).
+ *
+ * Actif, le greffon coupe l'éclairage de Babylon sur le matériau (`disableLighting`) : rien n'est calculé deux
+ * fois ; il force alors les normales (`_needNormals`), que Babylon ne demande plus sans lumière.
+ * Inactif (`enabled = false`), son code est retiré par les défines et l'éclairage d'origine rétabli.
+ */
+import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase';
+import type { Material } from '@babylonjs/core/Materials/material';
+import type { MaterialDefines } from '@babylonjs/core/Materials/materialDefines';
+import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer';
+import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import type { Scene } from '@babylonjs/core/scene';
+import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
+import type { SubMesh } from '@babylonjs/core/Meshes/subMesh';
+import type { Nullable } from '@babylonjs/core/types';
+import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
+import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
+
+export type BoardFamily = 'terrain' | 'kit';
+
+/** Niveau de rendu du plateau. `controle` : maquette + masque de chemin en couleur (orientation des cartes). */
+export type BoardShadingMode = 'actuel' | 'toon' | 'toon-cartes' | 'controle';
+export const BOARD_SHADING_MODES: readonly BoardShadingMode[] = ['actuel', 'toon', 'toon-cartes', 'controle'];
+
+export function modeReadsMaps(mode: BoardShadingMode): boolean {
+  return mode === 'toon-cartes' || mode === 'controle';
+}
+
+/** Paramètres partagés par tous les greffons d'une scène (une seule instance, lue à chaque liaison). */
+export interface BoardShadingParams {
+  mode: BoardShadingMode;
+  /** Vers le soleil, normalisé. */
+  sunDir: [number, number, number];
+  /** `boardUvTransform` de la carte courante. */
+  xform: readonly [number, number, number, number];
+  /** rgb = niveau × teinte des trois bandes. */
+  toonHi: [number, number, number];
+  toonMid: [number, number, number];
+  toonLo: [number, number, number];
+  /** Bande basse du kit (pièces sombres moins noires côté caméra) ; défaut : celle du terrain. */
+  toonLoKit: [number, number, number];
+  /** Seuils de N·L (0,50 et 0,15) et largeur d'anticrénelage (× fwidth). */
+  thresholds: [number, number, number];
+  /** Part de l'occlusion par famille (chapitre 07, f : 60 % sur le sol). */
+  aoStrength: Record<BoardFamily, number>;
+  lightGain: number;
+  /** Demi-largeur du bord d'ombre, unités monde. */
+  shadowSoftness: number;
+  /** Plage de la hauteur d'ombre codée sur un octet (SHADOW_RANGE). */
+  shadowRange: number;
+  /** Temps de rendu (s), 0 en temps figé. */
+  time: number;
+  /** Force de l'ombre portée (1 = bande basse pleine) et rayon du flou (texels). */
+  shadowStrength: number;
+  shadowBlur: number;
+  /** Ombre du héros : x, cote du sol, z (monde, centre de l'empreinte), rayon (0 = aucune). */
+  hero: [number, number, number, number];
+  overlay: BaseTexture | null;
+  boardLight: BaseTexture | null;
+}
+
+/** Enregistre la bibliothèque commune (idempotent : un seul source pour toutes les familles). */
+export function registerBoardGlsl(): void {
+  ShaderStore.IncludesShadersStore[BOARD_GLSL_INCLUDE] = BOARD_GLSL;
+}
+
+const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false };
+
+export class BoardShadingPlugin extends MaterialPluginBase {
+  readonly family: BoardFamily;
+  private readonly params: BoardShadingParams;
+  private _enabled = false;
+  private readonly lightingBefore: boolean;
+
+  constructor(material: Material, family: BoardFamily, params: BoardShadingParams) {
+    registerBoardGlsl();
+    // priorité haute (après les greffons de Babylon), ajouté à la liste, activé, includes résolus
+    super(material, 'HerocraftBoard', 200, { ...DEFINES }, true, true, true);
+    this.family = family;
+    this.params = params;
+    this.lightingBefore = (material as StandardMaterial).disableLighting ?? false;
+  }
+
+  get enabled(): boolean {
+    return this._enabled;
+  }
+
+  set enabled(v: boolean) {
+    if (this._enabled === v) return;
+    this._enabled = v;
+    const m = this._material as StandardMaterial;
+    if ('disableLighting' in m) m.disableLighting = v ? true : this.lightingBefore;
+    this.markAllDefinesAsDirty();
+  }
+
+  /** À appeler quand le mode partagé change (défines de lecture des cartes et de contrôle). */
+  refresh(): void {
+    this.markAllDefinesAsDirty();
+  }
+
+  override getClassName(): string {
+    return 'HerocraftBoardPlugin';
+  }
+
+  override prepareDefinesBeforeAttributes(defines: MaterialDefines, _scene: Scene, _mesh: AbstractMesh): void {
+    // sans lumière, Babylon ne demande plus les normales : le toon en a besoin
+    if (this._enabled) defines._needNormals = true;
+  }
+
+  override prepareDefines(defines: MaterialDefines, _scene: Scene, _mesh: AbstractMesh): void {
+    const maps = this._enabled && modeReadsMaps(this.params.mode);
+    defines['HC_BOARD'] = this._enabled;
+    defines['HC_BOARD_MAPS'] = maps;
+    defines['HC_BOARD_DEBUG_PATH'] = maps && this.params.mode === 'controle';
+  }
+
+  override isReadyForSubMesh(_defines: MaterialDefines, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): boolean {
+    if (!this._enabled || !modeReadsMaps(this.params.mode)) return true;
+    return !!this.params.overlay?.isReady() && !!this.params.boardLight?.isReady();
+  }
+
+  override getUniforms(): { ubo: { name: string; size: number; type: string }[]; fragment: string } {
+    return {
+      ubo: BOARD_UBO.map(name => ({ name, size: 4, type: 'vec4' })),
+      fragment: `#ifdef HC_BOARD\n${BOARD_UBO.map(n => `uniform vec4 ${n};`).join('\n')}\n#endif`
+    };
+  }
+
+  override getSamplers(samplers: string[]): void {
+    samplers.push(...BOARD_SAMPLERS);
+  }
+
+  override bindForSubMesh(ubo: UniformBuffer, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): void {
+    if (!this._enabled) return;
+    const p = this.params;
+    ubo.updateFloat4('hcSunDir', p.sunDir[0], p.sunDir[1], p.sunDir[2], 0);
+    ubo.updateFloat4('hcBoardXform', p.xform[0], p.xform[1], p.xform[2], p.xform[3]);
+    ubo.updateFloat4('hcToonHi', p.toonHi[0], p.toonHi[1], p.toonHi[2], 1);
+    ubo.updateFloat4('hcToonMid', p.toonMid[0], p.toonMid[1], p.toonMid[2], 1);
+    const lo = this.family === 'kit' ? p.toonLoKit : p.toonLo;
+    ubo.updateFloat4('hcToonLo', lo[0], lo[1], lo[2], 1);
+    ubo.updateFloat4('hcToonThr', p.thresholds[0], p.thresholds[1], p.thresholds[2], 0);
+    ubo.updateFloat4('hcMapGains', p.aoStrength[this.family], p.lightGain, p.shadowSoftness, p.shadowRange);
+    ubo.updateFloat4('hcAtmos', p.time, 0, 0, 0);
+    ubo.updateFloat4('hcShadowP', p.shadowStrength, p.shadowBlur, 0, 0);
+    ubo.updateFloat4('hcHero', p.hero[0], p.hero[1], p.hero[2], p.hero[3]);
+    if (modeReadsMaps(p.mode)) {
+      ubo.setTexture('hcOverlaySampler', p.overlay);
+      ubo.setTexture('hcBoardLightSampler', p.boardLight);
+    }
+  }
+
+  override getActiveTextures(active: BaseTexture[]): void {
+    if (!this._enabled || !modeReadsMaps(this.params.mode)) return;
+    if (this.params.overlay) active.push(this.params.overlay);
+    if (this.params.boardLight) active.push(this.params.boardLight);
+  }
+
+  override hasTexture(texture: BaseTexture): boolean {
+    return this._enabled && modeReadsMaps(this.params.mode) && (texture === this.params.overlay || texture === this.params.boardLight);
+  }
+
+  override getCustomCode(shaderType: string): Nullable<{ [pointName: string]: string }> {
+    if (shaderType !== 'fragment') return null;
+    return {
+      CUSTOM_FRAGMENT_DEFINITIONS: [
+        '#ifdef HC_BOARD',
+        '#ifdef HC_BOARD_MAPS',
+        ...BOARD_SAMPLERS.map(s => `uniform sampler2D ${s};`),
+        '#endif',
+        `#include<${BOARD_GLSL_INCLUDE}>`,
+        '#endif'
+      ].join('\n'),
+      CUSTOM_FRAGMENT_BEFORE_FOG: [
+        '#ifdef HC_BOARD',
+        'color.rgb = hcShade(baseColor.rgb * diffuseColor, normalW, vPositionW) + emissiveColor;',
+        '#endif'
+      ].join('\n')
+    };
+  }
+}

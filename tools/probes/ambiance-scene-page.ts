@@ -22,7 +22,7 @@ const done = (v: Record<string, unknown>) => { (window as unknown as { __ambianc
 const frame = () => new Promise(r => requestAnimationFrame(r));
 
 async function main() {
-  const surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+  const surface = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
   const map = MapGenerator.generate({ seed: SEED });
   const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
   const diorama = new DioramaScene(canvas);

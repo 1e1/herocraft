@@ -1,0 +1,224 @@
+{
+ "dependance": [
+  {
+   "seed": "s0",
+   "same": false,
+   "posesTer": 57,
+   "posesOrg": 59
+  },
+  {
+   "seed": "s1",
+   "same": false,
+   "posesTer": 53,
+   "posesOrg": 55
+  },
+  {
+   "seed": "s2",
+   "same": false,
+   "posesTer": 80,
+   "posesOrg": 100
+  },
+  {
+   "seed": "s3",
+   "same": false,
+   "posesTer": 64,
+   "posesOrg": 77
+  },
+  {
+   "seed": "s4",
+   "same": false,
+   "posesTer": 76,
+   "posesOrg": 89
+  },
+  {
+   "seed": "s5",
+   "same": false,
+   "posesTer": 74,
+   "posesOrg": 82
+  },
+  {
+   "seed": "s6",
+   "same": false,
+   "posesTer": 67,
+   "posesOrg": 80
+  },
+  {
+   "seed": "s7",
+   "same": false,
+   "posesTer": 68,
+   "posesOrg": 79
+  },
+  {
+   "seed": "s8",
+   "same": false,
+   "posesTer": 40,
+   "posesOrg": 40
+  },
+  {
+   "seed": "s9",
+   "same": false,
+   "posesTer": 53,
+   "posesOrg": 54
+  },
+  {
+   "seed": "s10",
+   "same": false,
+   "posesTer": 55,
+   "posesOrg": 70
+  },
+  {
+   "seed": "s11",
+   "same": false,
+   "posesTer": 72,
+   "posesOrg": 84
+  }
+ ],
+ "assise": {
+  "terrasses": {
+   "flotte": {
+    "n": 2092,
+    "p50": 0,
+    "p90": 0.475,
+    "p99": 0.475,
+    "max": 0.95
+   },
+   "enfonce": {
+    "n": 2092,
+    "p50": 0,
+    "p90": 0.475,
+    "p99": 0.475,
+    "max": 0.95
+   }
+  },
+  "avant": {
+   "flotte": {
+    "n": 2092,
+    "p50": 0.041,
+    "p90": 0.188,
+    "p99": 0.394,
+    "max": 0.613
+   },
+   "enfonce": {
+    "n": 2092,
+    "p50": 0.032,
+    "p90": 0.144,
+    "p99": 0.339,
+    "max": 0.593
+   }
+  },
+  "organique": {
+   "flotte": {
+    "n": 2416,
+    "p50": 0.039,
+    "p90": 0.164,
+    "p99": 0.363,
+    "max": 0.613
+   },
+   "enfonce": {
+    "n": 2416,
+    "p50": 0.035,
+    "p90": 0.149,
+    "p99": 0.312,
+    "max": 0.593
+   }
+  }
+ },
+ "pentes": {
+  "n": 142436,
+  "p50": 0.025,
+  "p90": 0.125,
+  "p99": 0.287,
+  "max": 0.654,
+  "part_sup_0_25": 0.017,
+  "part_sup_0_5": 0,
+  "part_sup_1": 0
+ },
+ "piedAncien": {
+  "flotte": {
+   "n": 25150,
+   "p50": 0.02,
+   "p90": 0.095,
+   "p99": 0.351,
+   "max": 0.633
+  },
+  "enterre": {
+   "n": 25150,
+   "p50": 0,
+   "p90": 0.012,
+   "p99": 0.079,
+   "max": 0.276
+  }
+ },
+ "piedNouveau": {
+  "r0": {
+   "flotte": {
+    "n": 25150,
+    "p50": 0.009,
+    "p90": 0.039,
+    "p99": 0.137,
+    "max": 0.271
+   },
+   "enterre": {
+    "n": 25150,
+    "p50": 0.01,
+    "p90": 0.04,
+    "p99": 0.142,
+    "max": 0.237
+   }
+  },
+  "r0.2": {
+   "flotte": {
+    "n": 25150,
+    "p50": 0.016,
+    "p90": 0.067,
+    "p99": 0.223,
+    "max": 0.379
+   },
+   "enterre": {
+    "n": 25150,
+    "p50": 0.003,
+    "p90": 0.013,
+    "p99": 0.048,
+    "max": 0.079
+   }
+  },
+  "r0.3": {
+   "flotte": {
+    "n": 25150,
+    "p50": 0.019,
+    "p90": 0.08,
+    "p99": 0.262,
+    "max": 0.451
+   },
+   "enterre": {
+    "n": 25150,
+    "p50": 0,
+    "p90": 0,
+    "p99": 0,
+    "max": 0
+   }
+  }
+ },
+ "trajets": {
+  "terrasses": {
+   "n": 230,
+   "medianeS": 9.817,
+   "p90S": 19.167
+  },
+  "organiqueAncien": {
+   "n": 230,
+   "medianeS": 9.9,
+   "p90S": 19.267
+  },
+  "organiqueNouveau": {
+   "n": 230,
+   "medianeS": 9.833,
+   "p90S": 19.25
+  },
+  "plat": {
+   "n": 230,
+   "medianeS": 9.383,
+   "p90S": 18.517
+  }
+ }
+}

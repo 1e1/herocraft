@@ -408,15 +408,16 @@ describe('C2 — règles de refus', () => {
   });
 
   it('dénivelé sous l’empreinte, en unités monde', async () => {
-    // Terrasses : 0,5 → 1,9 et 0,7 → 2,375, soit 0,475 > 0,2.
-    expect(session(syntheticMap()).tryPlace(at(WALL, 10, 24))).toEqual(refused('relief'));
-    expect(session(syntheticMap()).tryPlace(at(WALL, 9, 24))).toEqual(refused('relief'));
-    expect(session(syntheticMap()).tryPlace(at(WALL, 12, 24))).toEqual(OK);
+    // Terrasses (explicites depuis que le défaut est l'organique) : 0,5 → 1,9 et 0,7 → 2,375, soit 0,475 > 0,2.
+    const terraces = { surface: { terraceMode: true, terraceSteps: 8 } };
+    expect(session(syntheticMap(), terraces).tryPlace(at(WALL, 10, 24))).toEqual(refused('relief'));
+    expect(session(syntheticMap(), terraces).tryPlace(at(WALL, 9, 24))).toEqual(refused('relief'));
+    expect(session(syntheticMap(), terraces).tryPlace(at(WALL, 12, 24))).toEqual(OK);
     // Organique : 0,2 × 3,8 = 0,76.
     expect(session(syntheticMap(), { surface: { terraceMode: false, terraceSteps: 8 } }).tryPlace(at(WALL, 10, 24))).toEqual(refused('relief'));
     // Même mur avec une tolérance de 0,5 : passe sur la marche.
     const loose: PieceDef = { ...WALL, id: 'test.wall.loose', maxRelief: 0.5 };
-    expect(new DressingSession(syntheticMap(), [loose]).tryPlace(at(loose, 10, 24))).toEqual(OK);
+    expect(new DressingSession(syntheticMap(), [loose], terraces).tryPlace(at(loose, 10, 24))).toEqual(OK);
   });
 
   it('passage obligé : la porte doit laisser passer le héros 2×2', async () => {
