@@ -6,6 +6,7 @@
  * - Invariants globaux : « habilleur aléatoire » (80 tentatives) sur s0…s199 et s0…s49 par cataclysme forcé.
  */
 import { describe, expect, it, vi } from 'vitest';
+import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
 import { BuildingSystem, OBJECTIVE_STRUCTURE } from '../construction/building-system';
 import { NavigationAnalyzer } from '../navigation/clearance';
@@ -240,15 +241,19 @@ const CASES: { label: string; opts: MapGenOptions }[] = [
 
 interface Run { label: string; bare: GeneratedMap; dressed: GeneratedMap; draws: Placement[]; results: PlaceResult[] }
 let runsCache: Run[] | null = null;
-function runs(): Run[] {
-  return (runsCache ??= CASES.map(({ label, opts }) => {
+async function runs(): Promise<Run[]> {
+  if (runsCache) return runsCache;
+  const out: Run[] = [];
+  for (const { label, opts } of CASES) {
     const bare = MapGenerator.generate({ ...opts, architecture: false });
     const dressed = structuredClone(bare);
     const draws = dresserDraws(label);
     const s = session(dressed);
     const results = draws.map(d => s.tryPlace(d));
-    return { label, bare, dressed, draws, results };
-  }));
+    out.push({ label, bare, dressed, draws, results });
+    await breathe();
+  }
+  return (runsCache = out);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -258,7 +263,7 @@ function runs(): Run[] {
 describe('C1 — géométrie des pièces', () => {
   const L: PieceDef = { ...BLOCK, id: 'test.L', footprint: { w: 3, h: 2 }, pathMask: [1, 2, 0, 0, 0, 1], noBuildHalo: 1 };
 
-  it('tourne empreinte et masque par quarts de tour horaires', () => {
+  it('tourne empreinte et masque par quarts de tour horaires', async () => {
     expect(rotatedSize(L, 0)).toEqual({ w: 3, h: 2 });
     expect(rotatedSize(L, 1)).toEqual({ w: 2, h: 3 });
     expect(rotatedSize(L, 2)).toEqual({ w: 3, h: 2 });
@@ -269,7 +274,7 @@ describe('C1 — géométrie des pièces', () => {
     expect(rotatedMask(L, 3)).toEqual([0, 1, 2, 0, 1, 0]);
   });
 
-  it('donne cellules bloquées, passages et liseré d’une pose', () => {
+  it('donne cellules bloquées, passages et liseré d’une pose', async () => {
     const p = { pieceId: L.id, x: 10, y: 5, rot: 1 as Rot, variant: 0 };
     expect(footprintCells(L, p).map(c => [c.x, c.y, c.cell])).toEqual([[10, 5, 0], [11, 5, 1], [10, 6, 0], [11, 6, 2], [10, 7, 1], [11, 7, 0]]);
     expect(blockedCells(L, p)).toEqual([{ x: 11, y: 5 }, { x: 10, y: 7 }]);
@@ -281,14 +286,14 @@ describe('C1 — géométrie des pièces', () => {
 });
 
 describe('C1 — session de pose', () => {
-  it('énumère les raisons de refus', () => {
+  it('énumère les raisons de refus', async () => {
     expect([...REFUSAL_REASONS].sort()).toEqual(
       ['detour', 'objective', 'occlusion', 'out_of_bounds', 'overlap', 'passage', 'pocket', 'relief', 'reserved', 'support', 'unknown_piece', 'unreachable'].sort()
     );
     expect(session(syntheticMap()).tryPlace({ pieceId: 'nope', x: 10, y: 10, rot: 0, variant: 0 })).toEqual(refused('unknown_piece'));
   });
 
-  it('mute walkable, clearance, buildable, occupation et placements de façon cohérente', () => {
+  it('mute walkable, clearance, buildable, occupation et placements de façon cohérente', async () => {
     const m = syntheticMap();
     const s = session(m);
     expect(s.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
@@ -306,7 +311,7 @@ describe('C1 — session de pose', () => {
     expect(s.placements).toEqual(m.placements);
   });
 
-  it('rollback rend une carte strictement identique (graines réelles et carte synthétique)', () => {
+  it('rollback rend une carte strictement identique (graines réelles et carte synthétique)', async () => {
     for (const m of [syntheticMap(), ...['s0', 's1', 's2', 's3', 's4'].map(seed => MapGenerator.generate({ seed, architecture: false }))]) {
       const before = structuredClone(m);
       const s = session(m);
@@ -318,10 +323,11 @@ describe('C1 — session de pose', () => {
       expect(m.tiles, m.seed).toEqual(before.tiles);
       expect(m.dressingOccupancy, m.seed).toEqual(before.dressingOccupancy);
       expect(m.placements, m.seed).toEqual([]);
+      await breathe();
     }
   });
 
-  it('un refus laisse la carte intacte', () => {
+  it('un refus laisse la carte intacte', async () => {
     const m = MapGenerator.generate({ seed: 's7', architecture: false });
     const s = session(m);
     let refusals = 0;
@@ -331,11 +337,12 @@ describe('C1 — session de pose', () => {
         refusals++;
         expect({ tiles: m.tiles, occ: m.dressingOccupancy, placements: m.placements }).toEqual(before);
       }
+      await breathe();
     }
     expect(refusals).toBeGreaterThan(0);
   });
 
-  it('gère des groupes imbriqués : commit garde, rollback n’annule que le groupe courant', () => {
+  it('gère des groupes imbriqués : commit garde, rollback n’annule que le groupe courant', async () => {
     const m = syntheticMap();
     const s = session(m);
     s.begin();
@@ -356,14 +363,14 @@ describe('C1 — session de pose', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('C2 — règles de refus', () => {
-  it('hors carte', () => {
+  it('hors carte', async () => {
     expect(session(syntheticMap()).tryPlace(at(BLOCK, -1, 10))).toEqual(refused('out_of_bounds'));
     expect(session(syntheticMap()).tryPlace(at(BUILDING, W - 2, 20))).toEqual(refused('out_of_bounds'));
     expect(session(syntheticMap()).tryPlace(at(WALL, 10, H - 1, 1))).toEqual(refused('out_of_bounds'));
     expect(session(syntheticMap()).tryPlace(at(WALL, 10, H - 2, 1))).toEqual(OK);
   });
 
-  it('chevauchement d’une pose ou de son liseré, dans les deux sens', () => {
+  it('chevauchement d’une pose ou de son liseré, dans les deux sens', async () => {
     const s = session(syntheticMap());
     expect(s.tryPlace(at(BLOCK, 10, 20))).toEqual(OK);
     expect(s.tryPlace(at(BLOCK, 10, 20))).toEqual(refused('overlap'));
@@ -375,7 +382,7 @@ describe('C2 — règles de refus', () => {
     expect(s.tryPlace(at(BUILDING, 32, 24))).toEqual(OK);
   });
 
-  it('objectif et son liseré : ni empreinte ni liseré de pièce', () => {
+  it('objectif et son liseré : ni empreinte ni liseré de pièce', async () => {
     const s = session(syntheticMap());
     expect(s.tryPlace(at(RUG, 40, 8))).toEqual(refused('objective'));
     expect(s.tryPlace(at(RUG, 39, 7))).toEqual(refused('objective'));
@@ -383,14 +390,14 @@ describe('C2 — règles de refus', () => {
     expect(s.tryPlace(at(BUILDING, 45, 11))).toEqual(OK);
   });
 
-  it('cellule bloquée interdite sur une tuile réservée ; cellules libre et passage y sont permises', () => {
+  it('cellule bloquée interdite sur une tuile réservée ; cellules libre et passage y sont permises', async () => {
     expect(session(syntheticMap()).tryPlace(at(WALL, 15, 14))).toEqual(refused('reserved'));
     expect(session(syntheticMap()).tryPlace(at(BLOCK, 1, 5))).toEqual(refused('reserved'));
     expect(session(syntheticMap()).tryPlace(at(RUG, 15, 14))).toEqual(OK);
     expect(session(syntheticMap()).tryPlace(at(PORTAL5, 15, 12, 1))).toEqual(OK); // passages en (15,13..15)
   });
 
-  it('support : sec, rive, eau ; lave et falaise toujours refusées', () => {
+  it('support : sec, rive, eau ; lave et falaise toujours refusées', async () => {
     expect(session(syntheticMap()).tryPlace(at(BLOCK, 22, 4))).toEqual(refused('support'));
     expect(session(syntheticMap()).tryPlace(at(SHORE, 10, 10))).toEqual(refused('support'));
     expect(session(syntheticMap()).tryPlace(at(SHORE, 20, 7))).toEqual(OK);
@@ -399,7 +406,7 @@ describe('C2 — règles de refus', () => {
     expect(session(syntheticMap()).tryPlace(at(ANYWHERE, CLIFF_TILE.x, CLIFF_TILE.y))).toEqual(refused('support'));
   });
 
-  it('dénivelé sous l’empreinte, en unités monde', () => {
+  it('dénivelé sous l’empreinte, en unités monde', async () => {
     // Terrasses : 0,5 → 1,9 et 0,7 → 2,375, soit 0,475 > 0,2.
     expect(session(syntheticMap()).tryPlace(at(WALL, 10, 24))).toEqual(refused('relief'));
     expect(session(syntheticMap()).tryPlace(at(WALL, 9, 24))).toEqual(refused('relief'));
@@ -411,7 +418,7 @@ describe('C2 — règles de refus', () => {
     expect(new DressingSession(syntheticMap(), [loose]).tryPlace(at(loose, 10, 24))).toEqual(OK);
   });
 
-  it('passage obligé : la porte doit laisser passer le héros 2×2', () => {
+  it('passage obligé : la porte doit laisser passer le héros 2×2', async () => {
     expect(session(syntheticMap()).tryPlace(at(PORTAL3, 8, 20))).toEqual(refused('passage'));
     expect(session(syntheticMap()).tryPlace(at(PORTAL5, 8, 20))).toEqual(OK);
     expect(session(syntheticMap()).tryPlace(at(PORTAL5, 8, 20, 1))).toEqual(OK);
@@ -419,7 +426,7 @@ describe('C2 — règles de refus', () => {
     expect(session(syntheticMap()).tryPlace(at(PORTAL5, 20, 1))).toEqual(refused('passage'));
   });
 
-  it('occultation : rien de plus haut que le plafond devant du sol marchable', () => {
+  it('occultation : rien de plus haut que le plafond devant du sol marchable', async () => {
     expect(session(syntheticMap(), { occlusion: { protect: 'walkable' } }).tryPlace(at(HIGH, 10, 8))).toEqual(refused('occlusion'));
     expect(session(syntheticMap()).tryPlace(at(LOW, 10, 8))).toEqual(OK);
     expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 0))).toEqual(OK); // ombre hors carte
@@ -427,7 +434,7 @@ describe('C2 — règles de refus', () => {
     expect(session(syntheticMap(), { occlusion: { maxHeightInFrontOfWalkable: 3 } }).tryPlace(at(HIGH, 10, 8))).toEqual(OK);
   });
 
-  it('ombre de caméra : vers le nord (dérive ouest), longueur 1,5 × hauteur', () => {
+  it('ombre de caméra : vers le nord (dérive ouest), longueur 1,5 × hauteur', async () => {
     expect(DEFAULT_SHADOW_DIRECTION.dy).toBeLessThan(0);
     expect(Math.abs(DEFAULT_SHADOW_DIRECTION.dx)).toBeLessThan(Math.abs(DEFAULT_SHADOW_DIRECTION.dy));
     const keys = (pts: Point[]) => new Set(pts.map(p => `${p.x},${p.y}`));
@@ -445,18 +452,18 @@ describe('C2 — règles de refus', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('C3 — revalidation', () => {
-  it('(a) refuse une pose qui coupe un but, même hors squelette réservé', () => {
+  it('(a) refuse une pose qui coupe un but, même hors squelette réservé', async () => {
     // Mur vertical dans le goulot de la barrière : l'objectif et la sortie est deviennent inatteignables.
     expect(session(syntheticMap()).tryPlace(at(WALL, BARRIER_X, 14, 1))).toEqual(refused('reserved'));
     expect(session(withoutReserved(syntheticMap())).tryPlace(at(WALL, BARRIER_X, 14, 1))).toEqual(refused('unreachable'));
   });
 
-  it('(b) refuse une poche, mais pas la perte des ancres sous l’empreinte', () => {
+  it('(b) refuse une poche, mais pas la perte des ancres sous l’empreinte', async () => {
     expect(session(syntheticMap()).tryPlace(at(WALL, 44, 21))).toEqual(refused('pocket'));
     expect(session(syntheticMap()).tryPlace(at(BLOCK, 46, 23))).toEqual(OK);
   });
 
-  it('(c) refuse un détour sur spawn→objectif ou spawn→sortie', () => {
+  it('(c) refuse un détour sur spawn→objectif ou spawn→sortie', async () => {
     expect(session(withoutReserved(syntheticMap())).tryPlace(at(BLOCK, 15, 14))).toEqual(refused('detour'));
     expect(session(withoutReserved(syntheticMap())).tryPlace(at(BLOCK, 15, 20))).toEqual(OK);
   });
@@ -467,16 +474,17 @@ describe('C3 — revalidation', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('C4 — habilleur aléatoire (s0…s199 + s0…s49 × 4 cataclysmes)', () => {
-  it('pose réellement : au moins 15 poses acceptées en moyenne sur 80', () => {
-    const accepted = runs().map(r => r.results.filter(x => x.ok).length);
+  it('pose réellement : au moins 15 poses acceptées en moyenne sur 80', async () => {
+    const accepted = (await runs()).map(r => r.results.filter(x => x.ok).length);
     const mean = accepted.reduce((s, v) => s + v, 0) / accepted.length;
-    expect(runs()[0].draws).toHaveLength(DRESSER_ATTEMPTS);
+    expect((await runs())[0].draws).toHaveLength(DRESSER_ATTEMPTS);
     expect(mean).toBeGreaterThanOrEqual(15);
   });
 
-  it('ne casse aucun invariant : NAV-1…4, NAV-5 (garde), NAV-6, NAV-7, NAV-8, OBJ-1, cohérence carte ↔ poses', () => {
+  it('ne casse aucun invariant : NAV-1…4, NAV-5 (garde), NAV-6, NAV-7, NAV-8, OBJ-1, cohérence carte ↔ poses', async () => {
     const bad: string[] = [];
-    for (const r of runs()) {
+    for (const r of await runs()) {
+      await breathe();
       const broken = brokenInvariants(r.bare, r.dressed);
       if (broken.length) bad.push(`${r.label}: ${broken.join(', ')}`);
       expect(r.dressed.placements, r.label).toEqual(r.draws.filter((_, i) => r.results[i].ok));
@@ -487,8 +495,9 @@ describe('C4 — habilleur aléatoire (s0…s199 + s0…s49 × 4 cataclysmes)', 
     expect(bad).toEqual([]);
   });
 
-  it('NAV-5 : la garde ne taille rien après l’habillage (navRepairs.afterDressing vide)', () => {
-    for (const r of runs()) {
+  it('NAV-5 : la garde ne taille rien après l’habillage (navRepairs.afterDressing vide)', async () => {
+    for (const r of await runs()) {
+      await breathe();
       expect(r.bare.navRepairs.afterDressing, r.label).toEqual([]);
       expect(DressingGuard.audit(r.dressed), r.label).toEqual([]);
     }
@@ -500,11 +509,12 @@ describe('C4 — habilleur aléatoire (s0…s199 + s0…s49 × 4 cataclysmes)', 
 // ---------------------------------------------------------------------------------------------
 
 describe('C5 — tests de mutation', () => {
-  it('sans filet : les mêmes tirages posés directement cassent un invariant sur une part substantielle des cartes', () => {
+  it('sans filet : les mêmes tirages posés directement cassent un invariant sur une part substantielle des cartes', async () => {
     let brokenNav = 0;
     let brokenAny = 0;
     let auditBites = 0;
-    for (const r of runs()) {
+    for (const r of await runs()) {
+      await breathe();
       const m = structuredClone(r.bare);
       for (const d of r.draws) directPose(m, d);
       const broken = brokenInvariants(r.bare, m, { audit: false });
@@ -512,7 +522,7 @@ describe('C5 — tests de mutation', () => {
       if (broken.some(b => b.startsWith('NAV'))) brokenNav++;
       if (DressingGuard.audit(m).length > 0) auditBites++;
     }
-    const n = runs().length;
+    const n = (await runs()).length;
     // Mesuré par la sonde dressing-stress (s0…s199) : 100 % des cartes cassent NAV-1/2, 6 ou 7
     // (84 % ont un objectif ou une sortie coupés), audit de la garde non vide sur 86 %. Seuils avec marge.
     expect(brokenAny / n).toBeGreaterThanOrEqual(0.95);
@@ -520,7 +530,7 @@ describe('C5 — tests de mutation', () => {
     expect(auditBites / n).toBeGreaterThanOrEqual(0.75);
   });
 
-  it('fermer le portail qui est le seul passage coupe objectif et sortie est (NAV-1, NAV-2)', () => {
+  it('fermer le portail qui est le seul passage coupe objectif et sortie est (NAV-1, NAV-2)', async () => {
     const m = gateMap();
     const bare = structuredClone(m);
     const gate = at(PORTAL5, BARRIER_X, 12, 1);
@@ -535,7 +545,7 @@ describe('C5 — tests de mutation', () => {
     expect(broken).toContain('NAV-5');
   });
 
-  it('fermer le passage d’un portail en plein squelette impose un détour (NAV-6)', () => {
+  it('fermer le passage d’un portail en plein squelette impose un détour (NAV-6)', async () => {
     const m = syntheticMap();
     const bare = structuredClone(m);
     expect(session(m).tryPlace(at(PORTAL5, 15, 12, 1))).toEqual(OK);
@@ -546,10 +556,11 @@ describe('C5 — tests de mutation', () => {
     expect(brokenInvariants(bare, m, { audit: false })).toContain('NAV-6');
   });
 
-  it('fermer le passage d’un portail ancré posé sur le squelette casse un invariant NAV (graines réelles, part mesurée)', () => {
+  it('fermer le passage d’un portail ancré posé sur le squelette casse un invariant NAV (graines réelles, part mesurée)', async () => {
     let posed = 0;
     let broken = 0;
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const bare = MapGenerator.generate({ seed, architecture: false });
       const m = structuredClone(bare);
       const s = session(m);
@@ -593,8 +604,9 @@ describe('C5 — tests de mutation', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('C6 — déterminisme (DET-1)', () => {
-  it('mêmes graine et tirages → mêmes placements et mêmes tuiles', () => {
+  it('mêmes graine et tirages → mêmes placements et mêmes tuiles', async () => {
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const [a, b] = [0, 1].map(() => {
         const m = MapGenerator.generate({ seed, architecture: false });
         const s = session(m);
@@ -606,8 +618,9 @@ describe('C6 — déterminisme (DET-1)', () => {
     }
   });
 
-  it('un groupe annulé ne laisse aucune trace sur les groupes suivants', () => {
+  it('un groupe annulé ne laisse aucune trace sur les groupes suivants', async () => {
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const draws = dresserDraws(seed);
       const m1 = MapGenerator.generate({ seed, architecture: false });
       const s1 = session(m1);
@@ -623,9 +636,10 @@ describe('C6 — déterminisme (DET-1)', () => {
     }
   });
 
-  it('l’ordre des poses d’un groupe n’influence les groupes suivants que par l’occupation', () => {
+  it('l’ordre des poses d’un groupe n’influence les groupes suivants que par l’occupation', async () => {
     let compared = 0;
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const draws = dresserDraws(seed);
       const m1 = MapGenerator.generate({ seed, architecture: false });
       const s1 = session(m1);
@@ -654,8 +668,9 @@ describe('C6 — déterminisme (DET-1)', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('C7 — pipeline et garde en assertion', () => {
-  it('generate ouvre une session sans pose et expose un compteur de taille post-habillage vide', () => {
+  it('generate ouvre une session sans pose et expose un compteur de taille post-habillage vide', async () => {
     for (const seed of SEEDS.slice(0, 20)) {
+      await breathe();
       const m = MapGenerator.generate({ seed, architecture: false });
       expect(m.placements).toEqual([]);
       expect(m.navRepairs.afterDressing).toEqual([]);
@@ -663,7 +678,7 @@ describe('C7 — pipeline et garde en assertion', () => {
     }
   });
 
-  it('l’audit de la garde mord : une carte coupée y apparaît', () => {
+  it('l’audit de la garde mord : une carte coupée y apparaît', async () => {
     const m = withoutReserved(syntheticMap());
     directPose(m, at(WALL, BARRIER_X, 14, 1));
     expect(DressingGuard.audit(m).length).toBeGreaterThan(0);
@@ -675,7 +690,7 @@ describe('C7 — pipeline et garde en assertion', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('C8 — BuildingSystem et habillage', () => {
-  it('refuse une structure sur une pose (empreinte, cellule libre, liseré) ; accepte à côté', () => {
+  it('refuse une structure sur une pose (empreinte, cellule libre, liseré) ; accepte à côté', async () => {
     const m = syntheticMap();
     const s = session(m);
     expect(s.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
@@ -688,13 +703,14 @@ describe('C8 — BuildingSystem et habillage', () => {
     expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 21, 21, m).valid).toBe(true);
   });
 
-  it('accepte toujours le bâtiment d’objectif sur l’objectif après habillage', () => {
+  it('accepte toujours le bâtiment d’objectif sur l’objectif après habillage', async () => {
     const m = syntheticMap();
     const s = session(m);
     expect(s.tryPlace(at(BUILDING, 45, 11))).toEqual(OK);
     expect(BuildingSystem.canBuild(OBJECTIVE_STRUCTURE[m.objective.type], m.objective.x, m.objective.y, m).valid).toBe(true);
     let checked = 0;
-    for (const r of runs()) {
+    for (const r of await runs()) {
+      await breathe();
       const st = OBJECTIVE_STRUCTURE[r.bare.objective.type];
       if (!BuildingSystem.canBuild(st, r.bare.objective.x, r.bare.objective.y, r.bare).valid) continue;
       checked++;
@@ -703,7 +719,7 @@ describe('C8 — BuildingSystem et habillage', () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  it('le joueur n’est pas soumis au masque reserved (barricader un goulot est du jeu)', () => {
+  it('le joueur n’est pas soumis au masque reserved (barricader un goulot est du jeu)', async () => {
     const m = syntheticMap();
     expect(m.reserved[14][15] & RESERVED.PATH).toBeTruthy();
     expect(BuildingSystem.canBuild('STRUCTURE_PALISADE', 15, 14, m).valid).toBe(true);
@@ -718,7 +734,7 @@ describe('C8 — BuildingSystem et habillage', () => {
 describe('H5-M1 — occultation : protéger le squelette, pas tout le sol marchable', () => {
   const walkableMode = { occlusion: { protect: 'walkable' as const } };
 
-  it('pièce haute au nord du chemin acceptée ; au sud (ombre sur le chemin) refusée ; basse au sud acceptée', () => {
+  it('pièce haute au nord du chemin acceptée ; au sud (ombre sur le chemin) refusée ; basse au sud acceptée', async () => {
     // Chemin réservé sur les rangées 14 et 15. HIGH (2×2, h = 3) : ombre de 4,5 tuiles vers le nord.
     expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 12))).toEqual(OK);
     expect(session(syntheticMap()).tryPlace(at(HIGH, 10, 16))).toEqual(refused('occlusion'));
@@ -728,7 +744,7 @@ describe('H5-M1 — occultation : protéger le squelette, pas tout le sol marcha
     expect(session(syntheticMap()).tryPlace(at(BUILDING, 10, 16))).toEqual(OK);
   });
 
-  it('protège aussi l’objectif et les couloirs étroits ; pas une bordure seule', () => {
+  it('protège aussi l’objectif et les couloirs étroits ; pas une bordure seule', async () => {
     // Au sud de l'objectif (réservé jusqu'à la rangée 11) : l'ombre couvre son liseré.
     expect(session(syntheticMap()).tryPlace(at(HIGH, 40, 12))).toEqual(refused('occlusion'));
     // Couloir étroit au nord d'une pièce haute.
@@ -745,7 +761,7 @@ describe('H5-M1 — occultation : protéger le squelette, pas tout le sol marcha
     expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 3, 20))).toEqual(refused('occlusion'));
   });
 
-  it('mode protect: walkable : comportement d’origine (toute tuile marchable protégée)', () => {
+  it('mode protect: walkable : comportement d’origine (toute tuile marchable protégée)', async () => {
     expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 10, 12))).toEqual(refused('occlusion'));
     expect(session(syntheticMap(), walkableMode).tryPlace(at(HIGH, 10, 16))).toEqual(refused('occlusion'));
     expect(session(syntheticMap(), walkableMode).tryPlace(at(LOW, 10, 16))).toEqual(OK);
@@ -801,7 +817,7 @@ describe('H5-M2 — une pose dégage le semis de son empreinte', () => {
   const propSession = (m: GeneratedMap) => new DressingSession(m, [...TEST_CATALOGUE, WATER_RUG]);
   const poses = [at(BUILDING, 12, 18), at(RUG, 20, 20), at(PORTAL5, 4, 22), at(WATER_RUG, 22, 4)];
 
-  it('retire les props de toute l’empreinte (masques 0, 1, 2), pas du liseré ; marchabilité et clearance recalculées', () => {
+  it('retire les props de toute l’empreinte (masques 0, 1, 2), pas du liseré ; marchabilité et clearance recalculées', async () => {
     const m = seededMap();
     expect(walkableRecomputed(m, PROP_DEFS)).toEqual(m.tiles.map(r => r.map(t => t.walkable)));
     const s = propSession(m);
@@ -820,7 +836,7 @@ describe('H5-M2 — une pose dégage le semis de son empreinte', () => {
     expect(m.tiles.map(r => r.map(t => t.clearance))).toEqual(cl);
   });
 
-  it('rollback restaure les tuiles, props compris, à l’identique', () => {
+  it('rollback restaure les tuiles, props compris, à l’identique', async () => {
     const m = seededMap();
     const before = structuredClone(m);
     const s = propSession(m);
@@ -833,7 +849,7 @@ describe('H5-M2 — une pose dégage le semis de son empreinte', () => {
     expect(m.placements).toEqual([]);
   });
 
-  it('un refus (avant ou après application) laisse les props intacts', () => {
+  it('un refus (avant ou après application) laisse les props intacts', async () => {
     const m = seededMap();
     const before = structuredClone(m);
     const s = propSession(m);
@@ -845,10 +861,11 @@ describe('H5-M2 — une pose dégage le semis de son empreinte', () => {
     expect(m.tiles[9][41].prop).toBe('CAMP_FIRE_SITE');
   });
 
-  it('habilleur aléatoire (s0…s199 + cataclysmes) : aucun prop sous une empreinte ; marchabilité = recalcul ; foyer intact', () => {
+  it('habilleur aléatoire (s0…s199 + cataclysmes) : aucun prop sous une empreinte ; marchabilité = recalcul ; foyer intact', async () => {
     const bad: string[] = [];
     let cleared = 0;
-    for (const r of runs()) {
+    for (const r of await runs()) {
+      await breathe();
       bad.push(...propsUnderFootprints(r.dressed).map(e => `${r.label}: ${e}`));
       if (JSON.stringify(r.dressed.tiles.map(row => row.map(t => t.walkable))) !== JSON.stringify(walkableRecomputed(r.dressed))) {
         bad.push(`${r.label}: walkable ≠ recalcul`);
@@ -871,7 +888,7 @@ describe('H5-M2 — une pose dégage le semis de son empreinte', () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('H5-M4 — réouverture d’une session et mode organique', () => {
-  it('une session ouverte sur une carte déjà habillée reconstruit son occupation', () => {
+  it('une session ouverte sur une carte déjà habillée reconstruit son occupation', async () => {
     const m = syntheticMap();
     const s1 = session(m);
     expect(s1.tryPlace(at(BUILDING, 12, 18))).toEqual(OK);
@@ -895,11 +912,12 @@ describe('H5-M4 — réouverture d’une session et mode organique', () => {
     }
   });
 
-  it('habilleur aléatoire en mode organique (s0…s49) : aucun invariant cassé', () => {
+  it('habilleur aléatoire en mode organique (s0…s49) : aucun invariant cassé', async () => {
     const organic = { terraceMode: false, terraceSteps: 8 };
     const bad: string[] = [];
     let accepted = 0;
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const bare = MapGenerator.generate({ seed, ...organic, architecture: false });
       const dressed = structuredClone(bare);
       const s = session(dressed, { surface: organic });
@@ -939,7 +957,7 @@ describe('v1.2 — recoins morts tolérés (pocketTolerance)', () => {
   const shut = at(WALL, 10, 2);
   const nook = [3, 4, 5].map(y => y * W + 10);
 
-  it('recoin de 3 ancres sans intérêt : accepté avec la tolérance (et consigné), refusé sans', () => {
+  it('recoin de 3 ancres sans intérêt : accepté avec la tolérance (et consigné), refusé sans', async () => {
     expect(session(nookMap()).tryPlace(shut)).toEqual(refused('pocket'));
     const s = session(nookMap(), TOL);
     expect(s.tryPlace(shut)).toEqual(OK);
@@ -950,7 +968,7 @@ describe('v1.2 — recoins morts tolérés (pocketTolerance)', () => {
     expect(s0.toleratedPockets).toEqual([]);
   });
 
-  it('refusé même avec la tolérance : tuile de salle, tuile réservée, filon de minerai', () => {
+  it('refusé même avec la tolérance : tuile de salle, tuile réservée, filon de minerai', async () => {
     expect(session(nookMap(m => { m.tiles[4][10].roomId = 99; }), TOL).tryPlace(shut)).toEqual(refused('pocket'));
     expect(session(nookMap(m => { m.reserved[5][11] |= RESERVED.CORRIDOR_NARROW; }), TOL).tryPlace(shut)).toEqual(refused('pocket'));
     // Filon dans le recoin (tuile bloquée par le minerai) : le recoin ne compte plus que 2 ancres, mais il a de la valeur.
@@ -964,14 +982,14 @@ describe('v1.2 — recoins morts tolérés (pocketTolerance)', () => {
     expect(s.tryPlace(shut)).toEqual(refused('pocket'));
   });
 
-  it('recoin trop grand : refusé ; le réduit de 9 ancres passe avec maxAnchors 9', () => {
+  it('recoin trop grand : refusé ; le réduit de 9 ancres passe avec maxAnchors 9', async () => {
     expect(session(syntheticMap(), TOL).tryPlace(at(WALL, 44, 21))).toEqual(refused('pocket'));
     const s = session(syntheticMap(), { pocketTolerance: { maxAnchors: 9 } });
     expect(s.tryPlace(at(WALL, 44, 21))).toEqual(OK);
     expect(s.toleratedPockets.map(p => p.length)).toEqual([9]);
   });
 
-  it('rollback retire les recoins consignés par le groupe', () => {
+  it('rollback retire les recoins consignés par le groupe', async () => {
     const s = session(nookMap(), TOL);
     s.begin();
     expect(s.tryPlace(shut)).toEqual(OK);

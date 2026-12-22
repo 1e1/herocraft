@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
 import { AStarPathfinder } from '../navigation/pathfinding';
 import { BuildingSystem } from '../construction/building-system';
@@ -24,26 +25,34 @@ function heroReachesObjective(map: GeneratedMap): boolean {
 }
 
 describe('MapGenerator', () => {
-  it('est déterministe pour une même graine', () => {
+  it('est déterministe pour une même graine', async () => {
     const a = MapGenerator.generate({ architecture: false, seed: 'det' });
     const b = MapGenerator.generate({ architecture: false, seed: 'det' });
     expect(a.tiles).toEqual(b.tiles);
   });
 
-  it('relie toujours le spawn à l’objectif pour un héros 2x2 (200 graines)', () => {
-    const blocked = SEEDS.filter(seed => !heroReachesObjective(MapGenerator.generate({ architecture: false, seed })));
+  it('relie toujours le spawn à l’objectif pour un héros 2x2 (200 graines)', async () => {
+    const blocked: string[] = [];
+    for (const seed of SEEDS) {
+      if (!heroReachesObjective(MapGenerator.generate({ architecture: false, seed }))) blocked.push(seed);
+      await breathe();
+    }
     expect(blocked).toEqual([]);
   });
 
   it.each(['CRATER', 'VOLCANO', 'RIFT', 'NONE'] as const)(
     'relie toujours le spawn à l’objectif avec le cataclysme %s (200 graines)',
-    cataclysm => {
-      const blocked = SEEDS.filter(seed => !heroReachesObjective(MapGenerator.generate({ architecture: false, seed, cataclysm })));
+    async cataclysm => {
+      const blocked: string[] = [];
+      for (const seed of SEEDS) {
+        if (!heroReachesObjective(MapGenerator.generate({ architecture: false, seed, cataclysm }))) blocked.push(seed);
+        await breathe();
+      }
       expect(blocked).toEqual([]);
     }
   );
 
-  it('relie toujours le spawn à l’objectif aux réglages extrêmes des curseurs', () => {
+  it('relie toujours le spawn à l’objectif aux réglages extrêmes des curseurs', async () => {
     const extremes: MapGenOptions[] = [
       { waterLevel: 0.38, roughness: 1.8, treeDensity: 0.25 },
       { waterLevel: 0.12, roughness: 1.8, treeDensity: 0.25, thermalErosionPasses: 0, hydraulicDroplets: 0 },
@@ -53,20 +62,23 @@ describe('MapGenerator', () => {
     for (const opts of extremes) {
       for (const seed of SEEDS.slice(0, 100)) {
         if (!heroReachesObjective(MapGenerator.generate({ architecture: false, ...opts, seed }))) blocked.push(`${seed} ${JSON.stringify(opts)}`);
+        await breathe();
       }
     }
     expect(blocked).toEqual([]);
   });
 
-  it('place le héros sur une empreinte 2x2 praticable', () => {
+  it('place le héros sur une empreinte 2x2 praticable', async () => {
     for (const seed of SEEDS) {
       const map = MapGenerator.generate({ architecture: false, seed, waterLevel: 0.38, treeDensity: 0.25 });
       expect(map.tiles[map.heroSpawn.y][map.heroSpawn.x].clearance, seed).toBeGreaterThanOrEqual(2);
+      await breathe();
     }
   });
 
-  it('ne met jamais de lave sur le pont naturel du rift', () => {
+  it('ne met jamais de lave sur le pont naturel du rift', async () => {
     for (const seed of SEEDS.slice(0, 60)) {
+      await breathe();
       const map = MapGenerator.generate({ architecture: false, seed, cataclysm: 'RIFT' });
       const cy = map.cataclysm.centerY;
       for (let y = cy - 1; y <= cy + 1; y++) {
@@ -78,8 +90,9 @@ describe('MapGenerator', () => {
 });
 
 describe('BuildingSystem.canBuild', () => {
-  it('refuse une palissade sur de la lave', () => {
+  it('refuse une palissade sur de la lave', async () => {
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const map = MapGenerator.generate({ architecture: false, seed, cataclysm: 'VOLCANO' });
       for (const row of map.tiles) {
         for (const t of row) {
@@ -90,9 +103,10 @@ describe('BuildingSystem.canBuild', () => {
     }
   });
 
-  it('refuse un bâtiment sur un bâtiment déjà posé, mais accepte un terrain libre', () => {
+  it('refuse un bâtiment sur un bâtiment déjà posé, mais accepte un terrain libre', async () => {
     let placedCount = 0;
     for (const seed of SEEDS.slice(0, 50)) {
+      await breathe();
       const map = MapGenerator.generate({ architecture: false, seed });
       let placed = null;
       for (let y = 1; y < map.height - 4 && !placed; y++) {

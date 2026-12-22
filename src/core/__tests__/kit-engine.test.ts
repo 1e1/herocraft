@@ -5,6 +5,7 @@
  * garde muette, poses réelles, et chaque pièce du catalogue posable au moins une fois (terrasses).
  */
 import { describe, expect, it, vi } from 'vitest';
+import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
 import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
 import { ReachabilityGuard } from '../navigation/reachability';
@@ -62,30 +63,35 @@ function dress(seed: string, surface: SurfaceOptions): KitRun {
 const TERRACES = Array.from({ length: 50 }, (_, i) => `s${i}`);
 const ORGANIC = Array.from({ length: 20 }, (_, i) => `s${i}`);
 let terraceRuns: KitRun[] | null = null;
-const terraces = () => (terraceRuns ??= TERRACES.map(seed => dress(seed, DEFAULT_SURFACE_OPTIONS)));
+async function dressAll(seeds: string[], surface: SurfaceOptions): Promise<KitRun[]> {
+  const out: KitRun[] = [];
+  for (const seed of seeds) { out.push(dress(seed, surface)); await breathe(); }
+  return out;
+}
+const terraces = async () => (terraceRuns ??= await dressAll(TERRACES, DEFAULT_SURFACE_OPTIONS));
 
 describe('H5-M3 — kit réel sous l’habilleur aléatoire', () => {
-  it(`terrasses (s0…s49, ${KIT_DRESSER_ATTEMPTS} tentatives) : aucune carte cassée, audit vide`, () => {
+  it(`terrasses (s0…s49, ${KIT_DRESSER_ATTEMPTS} tentatives) : aucune carte cassée, audit vide`, async () => {
     expect(KIT_PIECES.length).toBeGreaterThan(0);
-    expect(terraces().flatMap(r => r.broken.map(b => `${r.seed}: ${b}`))).toEqual([]);
+    expect((await terraces()).flatMap(r => r.broken.map(b => `${r.seed}: ${b}`))).toEqual([]);
   });
 
-  it('terrasses : au moins 30 poses acceptées par carte en moyenne', () => {
-    const mean = terraces().reduce((s, r) => s + r.accepted.length, 0) / TERRACES.length;
+  it('terrasses : au moins 30 poses acceptées par carte en moyenne', async () => {
+    const mean = (await terraces()).reduce((s, r) => s + r.accepted.length, 0) / TERRACES.length;
     expect(mean).toBeGreaterThanOrEqual(30);
   });
 
-  it('terrasses : chaque pièce du catalogue est acceptée au moins une fois (exceptions nommées)', () => {
-    const seen = new Set(terraces().flatMap(r => r.accepted));
+  it('terrasses : chaque pièce du catalogue est acceptée au moins une fois (exceptions nommées)', async () => {
+    const seen = new Set((await terraces()).flatMap(r => r.accepted));
     const never = KIT_PIECES.map(p => p.id).filter(id => !seen.has(id) && !(id in NEVER_ACCEPTED_BY_DESIGN));
     expect(never).toEqual([]);
     // Une exception qui n'existe plus dans le kit ne doit pas traîner.
     expect(Object.keys(NEVER_ACCEPTED_BY_DESIGN).filter(id => !DEFS.has(id))).toEqual([]);
   });
 
-  it('organique (s0…s19) : aucune carte cassée, audit vide', () => {
+  it('organique (s0…s19) : aucune carte cassée, audit vide', async () => {
     const organic: SurfaceOptions = { terraceMode: false, terraceSteps: DEFAULT_SURFACE_OPTIONS.terraceSteps };
-    const runs = ORGANIC.map(seed => dress(seed, organic));
+    const runs = await dressAll(ORGANIC, organic);
     expect(runs.flatMap(r => r.broken.map(b => `${r.seed}: ${b}`))).toEqual([]);
     expect(runs.some(r => r.accepted.length > 0)).toBe(true);
   });

@@ -9,6 +9,8 @@ import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color4, Color3 } from '@babylonjs/core/Maths/math.color';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+// Effet de bord : branche le lancer de rayon sur Scene, sans quoi `scene.pick` ne touche jamais rien.
+import '@babylonjs/core/Culling/ray';
 import { GeneratedMap } from '../core/types';
 import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, worldToTileIndex } from '../core/terrain/surface';
 import { TerrainMeshBuilder, DisplayMode } from './terrain-mesh';
