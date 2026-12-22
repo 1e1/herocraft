@@ -39,17 +39,33 @@ export const BOARD_UBO = [
   /** Ombres : x force (1 = bande basse pleine), y rayon du flou en texels, z, w libres. */
   'hcShadowP',
   /** Ombre du héros (tache au sol) : x, z monde du centre de l'empreinte, y cote du sol, w rayon (0 = pas d'ombre). */
-  'hcHero'
+  'hcHero',
+  /**
+   * [SPEC-TEX-002] Sol net (A2, étape 1), lus seulement sous `HC_BOARD_GROUND` (voir `ground-sol.ts`, `SOL_LOOK`) :
+   * P : x, y taille de la carte en tuiles, z 1 en relief continu (0 en terrasses), w puissance du poids de classe ;
+   * Q : x, y écarts de couleur « même classe » / « autre classe », z fréquence et w amplitude du décalage du bord ;
+   * R : rgb couleur du chemin (`PATH_WAY`), w force du chemin ;
+   * S : x variation de luminance, y teinte de falaise, z force des strates, w trait de limite de falaise ;
+   * T : x période des strates (unités), y éclaircissement des points clés, z cerne des points clés, w liseré du chemin.
+   */
+  'hcGroundP',
+  'hcGroundQ',
+  'hcGroundR',
+  'hcGroundS',
+  'hcGroundT'
 ] as const;
 
 /** Échantillonneurs lus en A1 (déclarés seulement sous `HC_BOARD_MAPS`). */
 export const BOARD_SAMPLERS = ['hcOverlaySampler', 'hcBoardLightSampler'] as const;
+/** [SPEC-TEX-002] Palette par tuile du sol net (déclarée seulement sous `HC_BOARD_GROUND`, terrain seul). */
+export const BOARD_GROUND_SAMPLER = 'hcTileSampler';
 /** Échantillonneurs réservés (noms gelés, non déclarés en A1) : couches de sol (A2), état du sol (A5). */
 export const BOARD_RESERVED_SAMPLERS = ['hcSurfaceSampler', 'hcGroundStateSampler'] as const;
 
 /**
  * Corps de la bibliothèque. Défines lus : `HC_BOARD_MAPS` (lecture des cartes), `HC_BOARD_DEBUG_PATH` (contrôle
- * d'orientation : masque de chemin en magenta, points clés en cyan).
+ * d'orientation : masque de chemin en magenta, points clés en cyan), `HC_BOARD_GROUND` ([SPEC-TEX-002], sol net :
+ * famille terrain seulement, toujours avec `HC_BOARD_MAPS`).
  */
 export const BOARD_GLSL = /* glsl */ `
 // ${BOARD_GLSL_MARKER} — bibliothèque commune du plateau (terrain, kit ; eau en A3)
@@ -120,6 +136,93 @@ float hcLegibilityCap(float legibility) { return 1.0; }
 // A4 : brume de hauteur, appliquée après l'éclairage.
 vec3 hcHeightFog(vec3 color, vec3 posW, float cap) { return color; }
 
+#ifdef HC_BOARD_GROUND
+// ---- [SPEC-TEX-002] A2, étape 1 : sol net sans texture d'image (maquette) ----
+// Réseaux de bruit tournés par rapport à la grille des tuiles (36,9° et 73,7°) : la grille ne se devine pas.
+const mat2 hcRotA = mat2(0.8, -0.6, 0.6, 0.8);
+const mat2 hcRotB = mat2(0.28, 0.96, -0.96, 0.28);
+float hcHash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float hcVNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hcHash12(i), hcHash12(i + vec2(1.0, 0.0)), f.x), mix(hcHash12(i + vec2(0.0, 1.0)), hcHash12(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// Palette par tuile : rgb couleur de sommet du jeu, a nature (0 praticable, 1 falaise, 2 fluide). Lue sans filtrage.
+vec4 hcTile(ivec2 c) { return texelFetch(hcTileSampler, clamp(c, ivec2(0), ivec2(hcGroundP.xy) - 1), 0); }
+float hcKind(vec4 t) { return floor(t.a * 255.0 + 0.5); }
+
+// Albédo du dessus du terrain : répartition nette des couleurs de tuile, bruit, chemin peint, falaise lisible.
+// 4 lectures (texelFetch) de la palette ; le masque de chemin vient de la lecture d'overlay déjà faite par hcShade.
+vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
+  if (n.y < 0.05) return albedo; // tranches du diorama, faces de palier : couleurs de sommet inchangées
+  vec2 g = uv * hcGroundP.xy - 0.5; // coordonnées de tuile, centres aux entiers
+  float nA = hcVNoise(hcRotA * g * hcGroundQ.z + 3.7);
+  float nB = hcVNoise(hcRotB * g * hcGroundQ.z + 11.1);
+  vec3 dry;
+  float cliff, cliffB, fluid;
+  if (hcGroundP.z > 0.5) {
+    vec2 gw = g + (vec2(nA, nB) - 0.5) * hcGroundQ.w;
+    vec2 i0 = floor(gw);
+    vec2 f = gw - i0;
+    ivec2 b = ivec2(i0);
+    vec4 t[4];
+    t[0] = hcTile(b); t[1] = hcTile(b + ivec2(1, 0)); t[2] = hcTile(b + ivec2(0, 1)); t[3] = hcTile(b + ivec2(1, 1));
+    float w[4];
+    w[0] = (1.0 - f.x) * (1.0 - f.y); w[1] = f.x * (1.0 - f.y); w[2] = (1.0 - f.x) * f.y; w[3] = f.x * f.y;
+    dry = vec3(0.0);
+    float kSum = 0.0, kCliff = 0.0;
+    cliffB = 0.0; fluid = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float ki = hcKind(t[i]);
+      float s = 0.0;
+      for (int j = 0; j < 4; j++) {
+        float same = ki == hcKind(t[j]) ? 1.0 : 0.0;
+        s += w[j] * same * (1.0 - smoothstep(hcGroundQ.x, hcGroundQ.y, distance(t[i].rgb, t[j].rgb)));
+      }
+      float isFluid = ki > 1.5 ? 1.0 : 0.0;
+      float isCliff = abs(ki - 1.0) < 0.5 ? 1.0 : 0.0;
+      fluid += w[i] * isFluid;
+      cliffB += w[i] * isCliff;
+      float k = w[i] * pow(max(s, 1e-4), hcGroundP.w) * (1.0 - isFluid);
+      dry += k * t[i].rgb;
+      kSum += k;
+      kCliff += k * isCliff;
+    }
+    if (kSum <= 1e-6) return albedo;
+    dry /= kSum;
+    cliff = kCliff / kSum;
+  } else {
+    // terrasses : dalles déjà nettes, couleur de sommet gardée ; nature de la tuile la plus proche
+    float k = hcKind(hcTile(ivec2(floor(g + 0.5))));
+    dry = albedo;
+    fluid = k > 1.5 ? 1.0 : 0.0;
+    cliff = abs(k - 1.0) < 0.5 ? 1.0 : 0.0;
+    cliffB = cliff;
+  }
+  // variation de luminance (±hcGroundS.x), deux octaves sur des réseaux tournés
+  float v = 0.6 * hcVNoise(hcRotA * g * 0.45 + 7.3) + 0.4 * hcVNoise(hcRotB * g * 1.9 + 1.3);
+  float vary = 1.0 + (v - 0.5) * 2.0 * hcGroundS.x;
+  dry *= vary;
+  // falaise (infranchissable) : roche assombrie, strates horizontales selon la pente réelle, trait à la limite
+  float steep = smoothstep(0.08, 0.35, 1.0 - n.y); // SOL_LOOK.steepFrom, steepTo (témoin : board-shading.test.ts)
+  float strata = fract(posW.y / hcGroundT.x + (nA - 0.5) * 0.8);
+  float band = smoothstep(0.0, 0.1, strata) - smoothstep(0.2, 0.3, strata);
+  float outline = smoothstep(0.47, 0.52, cliffB) * (1.0 - smoothstep(0.6, 0.72, cliffB));
+  vec3 rock = dry * hcGroundS.y * (1.0 - hcGroundS.z * band * steep) * (1.0 - hcGroundS.w * outline);
+  dry = mix(dry, rock, cliff);
+  // chemin peint sur le squelette (rampe 0…170 d'overlay.B), bord découpé par un bruit ; points clés (255)
+  float pn = hcVNoise(hcRotB * g * 2.3 + 5.0);
+  float pathRamp = clamp(pathByte * (255.0 / 170.0), 0.0, 1.0);
+  float keyRamp = clamp((pathByte * 255.0 - 170.0) / 85.0, 0.0, 1.0);
+  float pm = smoothstep(0.42, 0.58, pathRamp + (pn - 0.5) * 0.35) * (1.0 - cliff);
+  float km = smoothstep(0.3, 0.7, keyRamp + (pn - 0.5) * 0.2) * (1.0 - cliff);
+  dry = mix(dry, hcGroundR.rgb * vary, pm * hcGroundR.w) * (1.0 - hcGroundT.w * 4.0 * pm * (1.0 - pm));
+  dry = mix(dry, min(hcGroundR.rgb * hcGroundT.y, vec3(1.0)), km) * (1.0 - hcGroundT.z * 4.0 * km * (1.0 - km));
+  // eau et lave (jalon A3) : couleur de sommet inchangée, fondue sur la part bilinéaire de fluide
+  return mix(dry, albedo, fluid);
+}
+#endif
+
 // Composition : REMPLACE l'éclairage de Babylon (aucune addition, donc pas de double éclairage).
 vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   vec2 uv = hcBoardUV(posW);
@@ -131,7 +234,11 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   cap = hcLegibilityCap(o.path);
   sh = max(max(hcSoftShadow(uv, posW.y), hcHeroShadow(posW)), hcCloudShadow(posW, hcAtmos.x) * cap);
 #endif
+#ifdef HC_BOARD_GROUND
+  vec3 a = hcGroundSol(albedo, uv, posW, n, o.path);
+#else
   vec3 a = hcGroundLayers(albedo, uv, posW, n);
+#endif
   vec3 c = a * hcToon3(ndl);
 #ifdef HC_BOARD_MAPS
   // l'ombre portée ramène vers la bande basse (chapitre 08, f), avec une force < 1 : ombre éclaircie

@@ -23,7 +23,8 @@ import { BOARD_SHADING_MODES, BoardShadingMode } from './renderer/board/board-pl
  * - `seed` : graine de la première carte ;
  * - `relief` : `terrasses` ou `organique` (défaut, [SPEC-RND-004]) ;
  * - `toon` : [SPEC-RND-005] rendu du plateau, maquette A1 — `1` toon à 3 bandes, `2` toon + cartes du plateau
- *   (occlusion, ombres, lumière), `controle` (2 + masque de chemin en couleur) ; absent ou `0` : rendu actuel ;
+ *   (occlusion, ombres, lumière), `controle` (2 + masque de chemin en couleur), `3` ou `toon-sol` (2 + sol net,
+ *   [SPEC-TEX-002], maquette A2), `4` ou `toon-sol-biomes` (3, couleur du biome dominant) ; absent ou `0` : actuel ;
  * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
  * - `mesure=1` : chronométrage de la compilation des shaders (sondes).
  */
@@ -31,6 +32,8 @@ const urlParams = new URLSearchParams(location.search);
 function shadingFromUrl(v: string | null): BoardShadingMode {
   if (v === '1') return 'toon';
   if (v === '2') return 'toon-cartes';
+  if (v === '3') return 'toon-sol';
+  if (v === '4') return 'toon-sol-biomes';
   return BOARD_SHADING_MODES.includes(v as BoardShadingMode) ? (v as BoardShadingMode) : 'actuel';
 }
 
@@ -281,6 +284,8 @@ fView.add(state, 'shading', {
   'Actuel': 'actuel',
   'Toon 3 bandes (maquette A1)': 'toon',
   'Toon + ombres et lumière (maquette A1)': 'toon-cartes',
+  'Toon + ombres + sol net (maquette A2)': 'toon-sol',
+  'Toon + ombres + sol net, biomes nets (maquette A2)': 'toon-sol-biomes',
   'Contrôle : masque de chemin': 'controle'
 }).name('🎨 Éclairage du plateau').onChange((mode: BoardShadingMode) => {
   dioramaScene.setShadingMode(mode);
@@ -481,5 +486,15 @@ regenerate();
     return Array.from({ length: currentMap.height }, (_, y) => Array.from({ length: currentMap.width }, (_, x) => m.overlay[((y * k + k / 2) * m.width + x * k + k / 2) * 4 + 2]));
   },
   gridToScreen: (x: number, y: number) => dioramaScene.gridToScreen(x, y),
+  /** Tuile vue au point (pixels du canvas) : lancer de rayon sur la scène (mesures sur captures). */
+  pickTile: (sx: number, sy: number) => dioramaScene.pickGridCoordinates(sx, sy),
+  /** [SPEC-TEX-002] Nature du sol par tuile : 0 praticable, 1 falaise, 2 fluide ; +4 si une pièce ou un prop l'occupe. */
+  groundKinds: () => currentMap.tiles.map(r => r.map(t => (t.isWater || t.fluid !== 'NONE' ? 2 : t.isCliff ? 1 : 0) + (!t.walkable && !t.isCliff && !(t.isWater || t.fluid !== 'NONE') ? 4 : 0))),
+  /** Biome dominant par tuile (choix des gros plans des maquettes). */
+  tileBiomes: () => currentMap.tiles.map(r => r.map(t => t.biome)),
+  /** Gros plan des maquettes : caméra sur la tuile (x, y) à `radius` unités ; `null` rend la main au suivi. */
+  closeUp: (x: number, y: number, radius: number | null) => dioramaScene.probeCloseUp(x, y, radius),
+  /** Mesure du sol seul : masque tout sauf le terrain (vrai) ou réaffiche (faux). */
+  groundOnly: (on: boolean) => dioramaScene.probeGroundOnly(on),
   hud: () => document.getElementById('hud-path-time')?.innerText ?? ''
 };

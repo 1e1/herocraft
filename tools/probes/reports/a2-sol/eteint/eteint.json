@@ -1,0 +1,52 @@
+{
+ "head": "5be78c0",
+ "res": {
+  "head-defaut-jeu": {
+   "differing": 0,
+   "maxDelta": 0,
+   "bbox": null
+  },
+  "head-defaut-entiere": {
+   "differing": 0,
+   "maxDelta": 0,
+   "bbox": null
+  },
+  "head-s1-jeu": {
+   "differing": 0,
+   "maxDelta": 0,
+   "bbox": null
+  },
+  "head-s1-entiere": {
+   "differing": 0,
+   "maxDelta": 0,
+   "bbox": null
+  },
+  "head-s7-jeu": {
+   "differing": 0,
+   "maxDelta": 0,
+   "bbox": null
+  },
+  "head-s7-entiere": {
+   "differing": 0,
+   "maxDelta": 0,
+   "bbox": null
+  },
+  "bascule-s1-jeu": {
+   "differing": 0,
+   "maxDelta": 0
+  },
+  "bascule-s1-entiere": {
+   "differing": 0,
+   "maxDelta": 0
+  },
+  "bascule-s7-jeu": {
+   "differing": 0,
+   "maxDelta": 0
+  },
+  "bascule-s7-entiere": {
+   "differing": 0,
+   "maxDelta": 0
+  }
+ },
+ "pageErrors": []
+}

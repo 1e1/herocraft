@@ -7,7 +7,8 @@
  *   maquette   2 graines × (vue de jeu, vue entière) × 3 états, côte à côte, 1920×1080
  *   budget     draw calls, textures par matériau, mémoire, compilation des shaders, 6 graines × 3 états
  *   eteint     option éteinte = rendu d'avant : capture du dépôt à HEAD (copie dans $TMPDIR) contre l'arbre
- *              de travail, et option allumée puis éteinte contre jamais allumée
+ *              de travail, et option allumée puis éteinte contre jamais allumée (`--bascule <mode>`, défaut
+ *              toon-cartes ; `--sortie <dossier>` : rapport ailleurs que dans eteint/)
  * Les captures de référence (REG-1) ont leur propre script : tools/probes/a1-shaders-reference.ts.
  * A1S_PORT (variable d'environnement) : port de Vite, défaut 5193 ; le port de débogage de Chromium en dérive.
  */
@@ -266,6 +267,7 @@ async function captureVirtual(b: Browser, base: string, seeds: string[], tag: st
 
 /** Option éteinte = rendu d'avant (dépôt à HEAD contre arbre de travail) ; allumée puis éteinte = jamais allumée. */
 async function eteint(b: Browser, base: string) {
+  const E = arg('--sortie') ?? 'eteint';
   const seeds = (arg('--seeds') ?? 'defaut,s1,s7').split(',');
   const res: Record<string, unknown> = {};
   const L: string[] = ['| comparaison | graine | vue | pixels différents | écart max |', '|---|---|---|---:|---:|'];
@@ -283,11 +285,11 @@ async function eteint(b: Browser, base: string) {
     for (const k of Object.keys(before)) {
       const d = diffImages(before[k], after[k]);
       res[`head-${k}`] = { differing: d.differing, maxDelta: d.maxDelta, bbox: d.bbox };
-      if (d.differing) { bad++; write(`eteint/diff-head-${k}.png`, encodePng(d.diff)); }
+      if (d.differing) { bad++; write(`${E}/diff-head-${k}.png`, encodePng(d.diff)); }
       const [seed, view] = k.split('-');
       L.push(`| HEAD ${headRev} contre arbre de travail, option éteinte | ${seed} | ${view} | ${d.differing} | ${d.maxDelta} |`);
     }
-    write('eteint/head-s1-jeu.png', encodePng(before['s1-jeu'] ?? Object.values(before)[0]));
+    if (E === 'eteint') write('eteint/head-s1-jeu.png', encodePng(before['s1-jeu'] ?? Object.values(before)[0]));
   } finally {
     await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: clock });
     await headServer.close();
@@ -297,18 +299,18 @@ async function eteint(b: Browser, base: string) {
     await openGame(b, base, `seed=${seed}&fige=1`);
     const never: Record<string, Image> = {};
     for (const view of ['suivi', 'reperage'] as View[]) { await setView(b, view); never[view] = (await b.shoot()).img; }
-    await setShading(b, 'toon-cartes');
+    await setShading(b, arg('--bascule') ?? 'toon-cartes'); // `--bascule toon-sol` : sol net (A2)
     await setShading(b, 'actuel');
     for (const view of ['suivi', 'reperage'] as View[]) {
       await setView(b, view);
       const d = diffImages(never[view], (await b.shoot()).img);
       res[`bascule-${seed}-${VIEW_NAME[view]}`] = { differing: d.differing, maxDelta: d.maxDelta };
-      if (d.differing) { bad++; write(`eteint/diff-bascule-${seed}-${VIEW_NAME[view]}.png`, encodePng(d.diff)); }
-      L.push(`| allumée (toon + cartes) puis éteinte, contre jamais allumée | ${seed} | ${VIEW_NAME[view]} | ${d.differing} | ${d.maxDelta} |`);
+      if (d.differing) { bad++; write(`${E}/diff-bascule-${seed}-${VIEW_NAME[view]}.png`, encodePng(d.diff)); }
+      L.push(`| allumée (${arg('--bascule') ?? 'toon-cartes'}) puis éteinte, contre jamais allumée | ${seed} | ${VIEW_NAME[view]} | ${d.differing} | ${d.maxDelta} |`);
     }
   }
-  write('eteint/eteint.json', JSON.stringify({ head: headRev, res, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
-  write('eteint/eteint.md', L.join('\n') + '\n');
+  write(`${E}/eteint.json`, JSON.stringify({ head: headRev, res, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
+  write(`${E}/eteint.md`, L.join('\n') + '\n');
   console.log(L.join('\n'));
   if (bad) throw new Error(`${bad} comparaison(s) avec des pixels différents`);
 }

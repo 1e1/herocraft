@@ -23,7 +23,8 @@ import type { GeneratedMap } from '../../core/types';
 import { BOARD_SUB, LIGHT_SUB, computeBoardMaps, placementRect } from '../../core/board';
 import { DEFAULT_SURFACE_OPTIONS, tileToWorld } from '../../core/terrain/surface';
 import { boardUvTransform, uvToTexel, worldToBoardUV } from '../board/board-uv';
-import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GLSL_MARKER } from '../board/board-glsl';
+import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GLSL_MARKER, BOARD_GROUND_SAMPLER } from '../board/board-glsl';
+import { SOL_LOOK, buildTilePalette } from '../board/ground-sol';
 import { BoardShading } from '../board/board-shading';
 import { BoardTextures, extractRect } from '../board/board-textures';
 import { FROZEN_STEP_S, RenderClock } from '../render-clock';
@@ -208,6 +209,89 @@ describe('greffon du plateau sous NullEngine', () => {
     shading.setMode('toon-cartes');
     expect(shading.getMaps()).not.toBeNull();
     scene.dispose();
+  });
+});
+
+describe('[SPEC-TEX-002] sol net (A2, étape 1) sous NullEngine', () => {
+  it('terrain seul : défine HC_BOARD_GROUND, palette par tuile déclarée ; le kit garde le shader de toon + cartes', async () => {
+    const scene = newScene();
+    const terrain = CreateBox('terrain', { size: 1 }, scene);
+    const kit = CreateBox('kit', { size: 1 }, scene);
+    const tm = new StandardMaterial('terrain_mat', scene);
+    const km = new StandardMaterial('kit_atlas', scene);
+    terrain.material = tm;
+    kit.material = km;
+    const shading = new BoardShading(scene);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    shading.register(tm, 'terrain');
+    shading.register(km, 'kit');
+    shading.setMode('toon-sol');
+    markReady(shading.params.overlay, shading.params.boardLight, shading.params.tiles);
+    const ft = await fragmentOf(terrain), fk = await fragmentOf(kit);
+    expect(defined(ft, 'HC_BOARD_GROUND')).toBe(true);
+    expect(defined(ft, 'HC_BOARD_MAPS')).toBe(true);
+    expect(defined(fk, 'HC_BOARD_GROUND')).toBe(false);
+    expect(defined(fk, 'HC_BOARD_MAPS')).toBe(true);
+    expect(ft).toContain(`uniform highp sampler2D ${BOARD_GROUND_SAMPLER}`);
+    expect(ft).toContain('vec3 a = hcGroundSol(albedo, uv, posW, n, o.path);');
+    expect(count(ft, BOARD_GLSL_MARKER)).toBe(1);
+    // retour au toon + cartes : le sol net est retiré par les défines, rien d'autre ne change
+    shading.setMode('toon-cartes');
+    expect(defined(await fragmentOf(terrain), 'HC_BOARD_GROUND')).toBe(false);
+    shading.setMode('actuel');
+    const off = await fragmentOf(terrain);
+    expect(defined(off, 'HC_BOARD')).toBe(false);
+    expect(defined(off, 'HC_BOARD_GROUND')).toBe(false);
+    expect(tm.disableLighting).toBe(false);
+    scene.dispose();
+  });
+
+  it('textures par matériau en sol net : 3 pour le terrain (overlay, boardLight, palette), 3 pour le kit', () => {
+    const scene = newScene();
+    const tm = new StandardMaterial('terrain_mat', scene);
+    const km = new StandardMaterial('kit_atlas', scene);
+    km.diffuseTexture = new Texture(null, scene);
+    CreateBox('t', {}, scene).material = tm;
+    CreateBox('k', {}, scene).material = km;
+    const shading = new BoardShading(scene);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    shading.register(tm, 'terrain');
+    shading.register(km, 'kit');
+    expect(shading.getTileTexture()).toBeNull(); // rien tant que le sol net n'est pas demandé
+    shading.setMode('toon-cartes');
+    expect(shading.getTileTexture()).toBeNull();
+    for (const mode of ['toon-sol', 'toon-sol-biomes'] as const) {
+      shading.setMode(mode);
+      expect(tm.getActiveTextures().map(t => t.name).sort()).toEqual(['board_boardLight', 'board_overlay', 'board_tiles']);
+      expect(km.getActiveTextures().length).toBe(3);
+      expect(tm.hasTexture(shading.getTileTexture()!)).toBe(true);
+      expect(km.hasTexture(shading.getTileTexture()!)).toBe(false);
+    }
+    scene.dispose();
+  });
+
+  it('palette par tuile : W × H RGBA8, au plus proche, sans retournement, contenu de buildTilePalette selon la variante', () => {
+    const scene = newScene();
+    const shading = new BoardShading(scene);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    shading.setMode('toon-sol');
+    const t = shading.getTileTexture()!;
+    expect(t.getSize()).toEqual({ width: map.width, height: map.height });
+    expect(t.samplingMode).toBe(Texture.NEAREST_SAMPLINGMODE);
+    expect(t.noMipmap).toBe(true);
+    expect(t.getInternalTexture()!.invertY).toBe(false);
+    // NullEngine garde les octets téléversés sur la texture interne
+    const read = () => (t.getInternalTexture() as unknown as { _bufferView: Uint8Array })._bufferView;
+    expect(read()).toEqual(buildTilePalette(map, 'organique'));
+    shading.setMode('toon-sol-biomes');
+    expect(shading.getTileTexture()).toBe(t); // même texture, contenu réécrit
+    expect(read()).toEqual(buildTilePalette(map, 'organique', false, true));
+    expect(shading.params.grid).toEqual({ width: map.width, height: map.height, organic: true });
+    scene.dispose();
+  });
+
+  it('la bibliothèque GLSL reprend les seuils de pente de SOL_LOOK', () => {
+    expect(BOARD_GLSL).toContain(`smoothstep(${SOL_LOOK.steepFrom.toFixed(2)}, ${SOL_LOOK.steepTo.toFixed(2)}, 1.0 - n.y)`);
   });
 });
 

@@ -421,7 +421,7 @@ Pour valider l'emplacement d'une structure en $(x, y)$ :
   * échantillonneurs : `hcOverlaySampler`, `hcBoardLightSampler` ; noms réservés : `hcSurfaceSampler` (A2), `hcGroundStateSampler` (A5).
 * **Cartes en textures** (`board-textures.ts`) : les quatre cartes de `[SPEC-BRD-001]` en `RawTexture` RGBA8 sans mipmaps, bord recopié, téléversées sans retournement ; bilinéaire sauf `surface` (au plus proche : indices de couche). Créées une fois par carte (réutilisées à taille égale), recalculées et téléversées **par rectangle sale** (`updateBoardMaps`, `texSubImage2D`) après la pose d'un bâtiment. 599 040 octets sur 72×40. Calculées seulement à la première demande d'un niveau qui les lit.
 * **Monde → texture** (`board-uv.ts`) : $u = x_w/(\text{CELL} \cdot W) + 1/2$, $v = -z_w/(\text{CELL} \cdot H) + 1/2$ ; le centre de la tuile $(g_x, g_y)$ tombe au centre de son bloc de texels, nord ($g_y = 0$) à $v = 0$. Vérifié par test et par capture (masque de chemin peint à l'écran : 92 à 94 % des tuiles de chemin retrouvées, contre 6 à 49 % sous les hypothèses de miroir).
-* **Option** : paramètre d'URL `toon` (`1` toon, `2` toon + cartes, `controle` toon + cartes + masque de chemin en couleur ; absent ou `0` : rendu actuel) et choix « Éclairage du plateau » du panneau de débogage. Jamais allumée, aucun greffon n'est posé (rendu identique au pixel près au dépôt d'avant, vérifié par capture) ; allumée puis éteinte, greffons inactifs (rendu identique au pixel près).
+* **Option** : paramètre d'URL `toon` (`1` toon, `2` toon + cartes, `controle` toon + cartes + masque de chemin en couleur, `3` / `4` sol net de `[SPEC-TEX-002]` ; absent ou `0` : rendu actuel) et choix « Éclairage du plateau » du panneau de débogage. Jamais allumée, aucun greffon n'est posé (rendu identique au pixel près au dépôt d'avant, vérifié par capture) ; allumée puis éteinte, greffons inactifs (rendu identique au pixel près).
 * **Budgets mesurés** (6 graines) : 0 draw call ajouté ; textures par matériau 0 → 2 (terrain), 1 → 3 (kit) ; 14 programmes compilés dans les trois états.
 * **Témoins** : `src/renderer/__tests__/board-shading.test.ts` (NullEngine) ; captures `tools/probes/a1-shaders.ts`.
 
@@ -438,6 +438,20 @@ Pour valider l'emplacement d'une structure en $(x, y)$ :
   3. *Terre battue / Gravier* : Couloirs HeroQuest et zones de circulation.
   4. *Sable & Galets mouillés* : Tuiles riveraines en contact avec l'eau.
   5. *Croûte de basalte & magma* : Zones d'impact et de failles volcaniques.
+* **Étape 1 sans texture d'image** : voir `[SPEC-TEX-002]`. Les couches peintes et le triplanaire ci-dessus restent l'étape 2 du jalon A2 (non faite).
+
+### `[SPEC-TEX-002]` Sol net sans texture d'image (relief continu)
+* **Statut** : **maquette, en attente de validation** (jalon A2, étape 1, `tools/probes/reports/a2-sol/rapport.md`). Derrière l'option de `[SPEC-RND-005]` : `?toon=3` (`toon-sol`) ou `?toon=4` (`toon-sol-biomes`), choix « Éclairage du plateau » du panneau. Éteinte, rendu inchangé au pixel près (prouvé par capture, REG-1 en code 0).
+* **Couleur** : sur le dessus du terrain (normale non horizontale), la couleur interpolée entre sommets est remplacée par une reconstruction au pixel (`hcGroundSol`, `board-glsl.ts`) à partir d'une **palette par tuile** (`board_tiles`, W × H RGBA8 au plus proche, `ground-sol.ts`) : RVB = couleur de sommet du jeu (`dioramaGroundColor`, palette `[SPEC-RND-002]` inchangée), A = nature du sol (0 praticable, 1 falaise `isCliff`, 2 fluide). Quatre lectures `texelFetch` par pixel. Les tuiles autour du point sont pondérées en bilinéaire puis par le poids cumulé de leur classe (même nature, couleur à moins de 0,06–0,14) élevé à la puissance 12 : dégradé bilinéaire dans une classe, limite nette entre classes (fondu < 0,2 tuile), sur la ligne de niveau 1/2 du champ bilinéaire (pas d'escalier), perturbée par un bruit lisse stable (±0,22 tuile, réseau tourné).
+* **Teinte de couloir** : la règle des couleurs de sommet « 30 % de `PATH_WAY` sur toute tuile praticable hors salle » est retirée de la palette par tuile ; le chemin est peint sur le squelette (`overlay.B`, rampe 0…170, `smoothstep(0,42 ; 0,58)` après bruit), `PATH_WAY` mêlé à 55 % au sol local, liseré de 8 % ; points clés (255 : spawn, objectif, ancres de sortie) en `PATH_WAY` × 1,12, cernés.
+* **Variante `toon-sol-biomes`** : couleur de chaque tuile prise sur son biome dominant (`tile.biome`) : limites de biome nettes, mais couleurs des biomes purs (vert vif, rouille, gris clair) que le jeu ne montre presque jamais. Choix laissé au propriétaire.
+* **Falaises** (infranchissables) : couleur de la tuile × 0,5 (0,45 × la roche), strates horizontales (période 0,3 unité, −22 %) selon la pente réelle (`1 − n.y` de 0,08 à 0,35), trait de limite −30 % côté falaise.
+* **Variation** : ±5 % de luminance, deux octaves de bruit de valeur sur des réseaux tournés (la grille ne se devine pas).
+* **Eau et lave** : non traitées (jalon A3) ; couleur de sommet gardée, fondue sur la part bilinéaire de fluide.
+* **Carte `surface`** : non lue à cette étape (ses couches ne portent ni les couleurs du jeu ni le sol météoritique ou volcanique ; écart expliqué au rapport).
+* **Lisibilité mesurée** (6 graines, sol seul) : COL-1 vert en test pur (`ground-sol.test.ts`) ; LIS-3 **non tenu** : 84 à 88 % des paires praticable / falaise voisine ≥ 1,5 (63 à 67 % avant).
+* **Budgets** : 0 draw call ajouté ; textures du terrain 2 → 3 ; +11 520 octets ; 11 lectures de texture par pixel du terrain (7 en toon + cartes).
+* **Témoins** : `src/renderer/__tests__/ground-sol.test.ts`, `board-shading.test.ts` ; captures `tools/probes/a2-sol.ts`.
 
 ### `[SPEC-AST-001]` Modular GLTF Asset Pipeline
 * **Model Formats**: Support natif des fichiers glTF 2.0 / GLB optimisés.

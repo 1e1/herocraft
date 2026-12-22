@@ -25,16 +25,26 @@ import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import type { SubMesh } from '@babylonjs/core/Meshes/subMesh';
 import type { Nullable } from '@babylonjs/core/types';
 import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
-import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
+import { BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
+import type { SolLook } from './ground-sol';
 
 export type BoardFamily = 'terrain' | 'kit';
 
-/** Niveau de rendu du plateau. `controle` : maquette + masque de chemin en couleur (orientation des cartes). */
-export type BoardShadingMode = 'actuel' | 'toon' | 'toon-cartes' | 'controle';
-export const BOARD_SHADING_MODES: readonly BoardShadingMode[] = ['actuel', 'toon', 'toon-cartes', 'controle'];
+/**
+ * Niveau de rendu du plateau. `controle` : maquette + masque de chemin en couleur (orientation des cartes).
+ * `toon-sol` : [SPEC-TEX-002] toon + cartes + sol net (A2, étape 1, maquette) ; `toon-sol-biomes` : idem, couleur de
+ * chaque tuile prise sur son biome dominant (limites de biome nettes, voir `ground-sol.ts`).
+ */
+export type BoardShadingMode = 'actuel' | 'toon' | 'toon-cartes' | 'controle' | 'toon-sol' | 'toon-sol-biomes';
+export const BOARD_SHADING_MODES: readonly BoardShadingMode[] = ['actuel', 'toon', 'toon-cartes', 'controle', 'toon-sol', 'toon-sol-biomes'];
 
 export function modeReadsMaps(mode: BoardShadingMode): boolean {
-  return mode === 'toon-cartes' || mode === 'controle';
+  return mode === 'toon-cartes' || mode === 'controle' || modeGround(mode);
+}
+
+/** [SPEC-TEX-002] Le sol net est-il actif dans ce mode ? (famille terrain seulement) */
+export function modeGround(mode: BoardShadingMode): boolean {
+  return mode === 'toon-sol' || mode === 'toon-sol-biomes';
 }
 
 /** Paramètres partagés par tous les greffons d'une scène (une seule instance, lue à chaque liaison). */
@@ -68,6 +78,12 @@ export interface BoardShadingParams {
   hero: [number, number, number, number];
   overlay: BaseTexture | null;
   boardLight: BaseTexture | null;
+  /** [SPEC-TEX-002] Palette par tuile (W × H, au plus proche) et réglages du sol net. */
+  tiles: BaseTexture | null;
+  /** Taille de la carte en tuiles et relief continu (vrai) ou terrasses. */
+  grid: { width: number; height: number; organic: boolean };
+  sol: SolLook;
+  pathColor: readonly [number, number, number];
 }
 
 /** Enregistre la bibliothèque commune (idempotent : un seul source pour toutes les familles). */
@@ -75,7 +91,7 @@ export function registerBoardGlsl(): void {
   ShaderStore.IncludesShadersStore[BOARD_GLSL_INCLUDE] = BOARD_GLSL;
 }
 
-const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false };
+const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false, HC_BOARD_GROUND: false };
 
 export class BoardShadingPlugin extends MaterialPluginBase {
   readonly family: BoardFamily;
@@ -118,15 +134,22 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     if (this._enabled) defines._needNormals = true;
   }
 
+  /** Sol net actif sur ce matériau : greffon actif, mode `toon-sol`, famille terrain. */
+  private get ground(): boolean {
+    return this._enabled && this.family === 'terrain' && modeGround(this.params.mode);
+  }
+
   override prepareDefines(defines: MaterialDefines, _scene: Scene, _mesh: AbstractMesh): void {
     const maps = this._enabled && modeReadsMaps(this.params.mode);
     defines['HC_BOARD'] = this._enabled;
     defines['HC_BOARD_MAPS'] = maps;
     defines['HC_BOARD_DEBUG_PATH'] = maps && this.params.mode === 'controle';
+    defines['HC_BOARD_GROUND'] = this.ground;
   }
 
   override isReadyForSubMesh(_defines: MaterialDefines, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): boolean {
     if (!this._enabled || !modeReadsMaps(this.params.mode)) return true;
+    if (this.ground && !this.params.tiles?.isReady()) return false;
     return !!this.params.overlay?.isReady() && !!this.params.boardLight?.isReady();
   }
 
@@ -139,6 +162,7 @@ export class BoardShadingPlugin extends MaterialPluginBase {
 
   override getSamplers(samplers: string[]): void {
     samplers.push(...BOARD_SAMPLERS);
+    if (this.family === 'terrain') samplers.push(BOARD_GROUND_SAMPLER);
   }
 
   override bindForSubMesh(ubo: UniformBuffer, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): void {
@@ -159,16 +183,27 @@ export class BoardShadingPlugin extends MaterialPluginBase {
       ubo.setTexture('hcOverlaySampler', p.overlay);
       ubo.setTexture('hcBoardLightSampler', p.boardLight);
     }
+    if (this.ground) {
+      const s = p.sol;
+      ubo.updateFloat4('hcGroundP', p.grid.width, p.grid.height, p.grid.organic ? 1 : 0, s.sharpness);
+      ubo.updateFloat4('hcGroundQ', s.simNear, s.simFar, s.warpFreq, s.warpAmp);
+      ubo.updateFloat4('hcGroundR', p.pathColor[0], p.pathColor[1], p.pathColor[2], s.pathStrength);
+      ubo.updateFloat4('hcGroundS', s.variation, s.cliffTint, s.strataStrength, s.cliffOutline);
+      ubo.updateFloat4('hcGroundT', s.strataPeriod, s.keyLighten, s.keyRing, s.pathRim);
+      ubo.setTexture(BOARD_GROUND_SAMPLER, p.tiles);
+    }
   }
 
   override getActiveTextures(active: BaseTexture[]): void {
     if (!this._enabled || !modeReadsMaps(this.params.mode)) return;
     if (this.params.overlay) active.push(this.params.overlay);
     if (this.params.boardLight) active.push(this.params.boardLight);
+    if (this.ground && this.params.tiles) active.push(this.params.tiles);
   }
 
   override hasTexture(texture: BaseTexture): boolean {
-    return this._enabled && modeReadsMaps(this.params.mode) && (texture === this.params.overlay || texture === this.params.boardLight);
+    if (!this._enabled || !modeReadsMaps(this.params.mode)) return false;
+    return texture === this.params.overlay || texture === this.params.boardLight || (this.ground && texture === this.params.tiles);
   }
 
   override getCustomCode(shaderType: string): Nullable<{ [pointName: string]: string }> {
@@ -178,6 +213,9 @@ export class BoardShadingPlugin extends MaterialPluginBase {
         '#ifdef HC_BOARD',
         '#ifdef HC_BOARD_MAPS',
         ...BOARD_SAMPLERS.map(s => `uniform sampler2D ${s};`),
+        '#endif',
+        '#ifdef HC_BOARD_GROUND',
+        `uniform highp sampler2D ${BOARD_GROUND_SAMPLER};`,
         '#endif',
         `#include<${BOARD_GLSL_INCLUDE}>`,
         '#endif'

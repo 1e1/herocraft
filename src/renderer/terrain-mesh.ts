@@ -48,8 +48,10 @@ export function stepFaceColor(high: TileData, low: TileData): Color3 {
  * Couleur du dessus d'une tuile en mode diorama (eau, lave, sol, falaise).
  * `organique` ([SPEC-RND-004]) : une falaise n'y est pas une paroi mais une pente continue ; sa roche n'est éclaircie
  * que de `ORGANIC_CLIFF_TINT` (la teinte des terrasses, 0,55, y dessinait de longues traînées presque noires).
+ * `corridorTint` (vrai par défaut, couleurs de sommet du jeu) : 30 % de `PATH_WAY` sur toute tuile praticable hors
+ * salle ; le sol net de `[SPEC-TEX-002]` le retire et peint le chemin sur le squelette à la place.
  */
-export function dioramaGroundColor(tile: TileData, relief: 'terrasses' | 'organique' = 'terrasses'): Color3 {
+export function dioramaGroundColor(tile: TileData, relief: 'terrasses' | 'organique' = 'terrasses', corridorTint = true): Color3 {
   // Écoulements de fluides [SPEC-FLU-001]
   if (tile.fluid === 'LAVA') return COMMON_COLORS.LAVA_GLOW;
   if (tile.fluid === 'WATER') return tile.isShallowWater ? COMMON_COLORS.WATER_SHALLOW : COMMON_COLORS.WATER_DEEP;
@@ -80,7 +82,7 @@ export function dioramaGroundColor(tile: TileData, relief: 'terrasses' | 'organi
   }
 
   // Si c'est un couloir battu
-  if (tile.walkable && tile.roomId === undefined) {
+  if (corridorTint && tile.walkable && tile.roomId === undefined) {
     const pathTint = COMMON_COLORS.PATH_WAY;
     r = r * 0.7 + pathTint.r * 0.3;
     g = g * 0.7 + pathTint.g * 0.3;

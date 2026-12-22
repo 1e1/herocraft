@@ -52,6 +52,9 @@ export interface ShadingProbe {
   materials: { name: string; family: string | null; plugin: boolean; pluginEnabled: boolean; textures: string[] }[];
   boardTextureBytes: number;
   boardMapsMs: number;
+  /** [SPEC-TEX-002] Palette par tuile du sol net : octets (0 si jamais demandée) et durée de calcul (ms). */
+  groundTextureBytes: number;
+  groundTilesMs: number;
   uploads: { full: number; partial: number; texels: number } | null;
   /** Temps cumulé de compilation des shaders (ms, si `measureShaders`) et nombre de programmes. */
   shaderCompileMs: number | null;
@@ -350,10 +353,29 @@ export class DioramaScene {
       }).sort((a, b) => a.name.localeCompare(b.name)),
       boardTextureBytes: tex?.bytes() ?? 0,
       boardMapsMs: this.shading.lastMapsMs,
+      groundTextureBytes: (() => { const t = this.shading.getTileTexture(); return t ? t.getSize().width * t.getSize().height * 4 : 0; })(),
+      groundTilesMs: this.shading.lastTilesMs,
       uploads: tex ? { ...tex.uploads } : null,
       shaderCompileMs: c ? c.total : null,
       shaderCompileCount: c ? c.count : null
     };
+  }
+
+  /**
+   * Sondes (gros plans des maquettes) : caméra figée sur le dessus de la tuile (gx, gy), à `radius` unités, même
+   * angle que la vue de jeu ; `null` rend la main au suivi. Sans effet sur le jeu tant qu'aucune sonde ne l'appelle.
+   */
+  public probeCloseUp(gx: number, gy: number, radius: number | null): void {
+    if (radius === null || !this.currentMap) { this.setFreeCamera(false); return; }
+    this.freeCamera = true;
+    const w = tileToWorld(this.currentMap, gx, gy);
+    this.camera.target = new Vector3(w.x, tileTopY(this.currentMap, gx, gy, this.surface), w.z);
+    this.camera.radius = radius;
+  }
+
+  /** Sondes (mesure de LIS-3 sur le sol seul) : masque ou réaffiche tout ce qui n'est pas le terrain. */
+  public probeGroundOnly(on: boolean): void {
+    for (const m of this.scene.meshes) if (m !== this.currentTerrainMesh) m.isVisible = !on;
   }
 
   /** Sondes : position écran (pixels CSS du canvas) du dessus de la tuile (x, y), ou null hors écran. */

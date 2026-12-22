@@ -15,7 +15,10 @@ import type { GeneratedMap } from '../../core/types';
 import type { SurfaceOptions } from '../../core/terrain/surface';
 import { BoardTextures } from './board-textures';
 import { boardUvTransform } from './board-uv';
-import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, modeReadsMaps } from './board-plugin';
+import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, modeGround, modeReadsMaps } from './board-plugin';
+import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import { SOL_PATH_COLOR, buildTilePalette, defaultSolLook } from './ground-sol';
 
 /** Direction vers le soleil : celle de la lumière `sunLight` de `diorama-scene.ts` ((−1, −2, −1) inversée). */
 export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
@@ -49,7 +52,11 @@ export function defaultBoardParams(): BoardShadingParams {
     shadowBlur: SHADOW_LOOK.blur,
     hero: [0, 0, 0, 0],
     overlay: null,
-    boardLight: null
+    boardLight: null,
+    tiles: null,
+    grid: { width: 1, height: 1, organic: true },
+    sol: defaultSolLook(),
+    pathColor: SOL_PATH_COLOR
   };
 }
 
@@ -63,8 +70,13 @@ export class BoardShading {
   private surface: SurfaceOptions | null = null;
   private maps: BoardMaps | null = null;
   private textures: BoardTextures | null = null;
+  /** [SPEC-TEX-002] Palette par tuile du sol net (créée à la première demande du mode `toon-sol`). */
+  private tiles: RawTexture | null = null;
+  private tilesFor: { map: GeneratedMap; biomeSharp: boolean } | null = null;
   /** Durée du dernier calcul complet des cartes (ms). */
   lastMapsMs = 0;
+  /** Durée du dernier calcul de la palette par tuile (ms). */
+  lastTilesMs = 0;
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -89,13 +101,16 @@ export class BoardShading {
     this.surface = { ...surface };
     this.maps = null;
     this.params.xform = boardUvTransform(map);
+    this.params.grid = { width: map.width, height: map.height, organic: !surface.terraceMode };
     if (modeReadsMaps(this.params.mode)) this.ensureMaps();
+    if (modeGround(this.params.mode)) this.ensureTiles();
   }
 
   setMode(mode: BoardShadingMode): void {
     if (mode === this.params.mode) return;
     this.params.mode = mode;
     if (modeReadsMaps(mode)) this.ensureMaps();
+    if (modeGround(mode)) this.ensureTiles();
     for (const e of this.entries.values()) this.apply(e);
   }
 
@@ -129,6 +144,11 @@ export class BoardShading {
     return this.textures;
   }
 
+  /** [SPEC-TEX-002] Palette par tuile du sol net, ou null si le mode `toon-sol` n'a jamais été demandé. */
+  getTileTexture(): RawTexture | null {
+    return this.tiles;
+  }
+
   /** Greffon posé sur un matériau (null s'il ne l'a jamais été). */
   pluginOf(material: Material): BoardShadingPlugin | null {
     return this.entries.get(material)?.plugin ?? null;
@@ -141,6 +161,31 @@ export class BoardShading {
   dispose(): void {
     this.textures?.dispose();
     this.textures = null;
+    this.tiles?.dispose();
+    this.tiles = null;
+  }
+
+  /**
+   * Palette par tuile (`buildTilePalette`) : couleurs de sommet du jeu et nature du sol, W × H texels RGBA8, au plus
+   * proche, bord recopié, sans retournement (ligne 0 au nord). Ne dépend que des tuiles : pas de mise à jour par pose.
+   */
+  private ensureTiles(): void {
+    const biomeSharp = this.params.mode === 'toon-sol-biomes';
+    if (!this.map || !this.surface || (this.tilesFor?.map === this.map && this.tilesFor.biomeSharp === biomeSharp)) return;
+    const t0 = performance.now();
+    const data = buildTilePalette(this.map, this.surface.terraceMode ? 'terrasses' : 'organique', undefined, biomeSharp);
+    const { width: w, height: h } = this.map;
+    if (this.tiles && this.tiles.getSize().width === w && this.tiles.getSize().height === h) this.tiles.update(data);
+    else {
+      this.tiles?.dispose();
+      this.tiles = RawTexture.CreateRGBATexture(data, w, h, this.scene, false, false, Texture.NEAREST_SAMPLINGMODE);
+      this.tiles.name = 'board_tiles';
+      this.tiles.wrapU = Texture.CLAMP_ADDRESSMODE;
+      this.tiles.wrapV = Texture.CLAMP_ADDRESSMODE;
+    }
+    this.tilesFor = { map: this.map, biomeSharp };
+    this.lastTilesMs = performance.now() - t0;
+    this.params.tiles = this.tiles;
   }
 
   private ensureMaps(): void {
