@@ -1,0 +1,4144 @@
+{
+ "seed": "s46",
+ "jobs": {
+  "planche-large-S2-fixe": {
+   "params": "board=large&seed=s1&scenario=S2&mode=fixe",
+   "notes": [
+    "salle 0 → centre (35,20) → salle 4, 34 pas"
+   ],
+   "frames": 158,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000054518574851187683
+    },
+    {
+     "f": 14,
+     "t": 0.4666666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000054518574851187683
+    },
+    {
+     "f": 29,
+     "t": 0.9666666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00009055621066803806
+    },
+    {
+     "f": 43,
+     "t": 1.4333333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006769007755686096
+    },
+    {
+     "f": 57,
+     "t": 1.9,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005311791906857863
+    },
+    {
+     "f": 71,
+     "t": 2.3666666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003994505718810728
+    },
+    {
+     "f": 86,
+     "t": 2.8666666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00001180255892852482
+    },
+    {
+     "f": 100,
+     "t": 3.3333333333333335,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000043488937769471215
+    },
+    {
+     "f": 114,
+     "t": 3.8,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003206916330548897
+    },
+    {
+     "f": 128,
+     "t": 4.266666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000050123238495109886
+    },
+    {
+     "f": 143,
+     "t": 4.766666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003517889698789136
+    },
+    {
+     "f": 157,
+     "t": 5.233333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000016238445753033713
+    }
+   ]
+  },
+  "planche-large-S4-fixe-bary-dezoom": {
+   "params": "board=large&seed=s1&scenario=S4&mode=fixe&poi=bary-dezoom",
+   "notes": [
+    "4 héros vers les salles 2, 0, 5, 4 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ],
+   "frames": 1044,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005542411681795088
+    },
+    {
+     "f": 95,
+     "t": 3.1666666666666665,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000023935336757379937
+    },
+    {
+     "f": 190,
+     "t": 6.333333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000020872771318569967
+    },
+    {
+     "f": 284,
+     "t": 9.466666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000026494973911728845
+    },
+    {
+     "f": 379,
+     "t": 12.633333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000014732321381031366
+    },
+    {
+     "f": 474,
+     "t": 15.799999999999999,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.column.full"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000035059701335052016
+    },
+    {
+     "f": 569,
+     "t": 18.966666666666665,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003276585272937375
+    },
+    {
+     "f": 664,
+     "t": 22.133333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000031368076494726726
+    },
+    {
+     "f": 759,
+     "t": 25.3,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 30.7682268592285,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000534240051187858
+    },
+    {
+     "f": 853,
+     "t": 28.433333333333334,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.003376701423306,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000025216216928505334
+    },
+    {
+     "f": 948,
+     "t": 31.599999999999998,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.000000187068387,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00001727874489554321
+    },
+    {
+     "f": 1043,
+     "t": 34.766666666666666,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.000000000007528,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000025180388598141465
+    }
+   ]
+  },
+  "planche-large-S2-continu": {
+   "params": "board=large&seed=s1&scenario=S2&mode=continu",
+   "notes": [
+    "salle 0 → centre (35,20) → salle 4, 34 pas"
+   ],
+   "frames": 158,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": 150.5241109967543,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003134286898606862
+    },
+    {
+     "f": 14,
+     "t": 0.4666666666666667,
+     "theta": 150.5241109967543,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003134286898606862
+    },
+    {
+     "f": 29,
+     "t": 0.9666666666666667,
+     "theta": 150.05831645964753,
+     "omega": 2.4330195650941424,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005070701397851601
+    },
+    {
+     "f": 43,
+     "t": 1.4333333333333333,
+     "theta": 148.85749790725384,
+     "omega": 1.5053511111781175,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000016069581226205675
+    },
+    {
+     "f": 57,
+     "t": 1.9,
+     "theta": 147.6022965799232,
+     "omega": 2.3399847962567955,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000023404397384033653
+    },
+    {
+     "f": 71,
+     "t": 2.3666666666666667,
+     "theta": 147.24548205174295,
+     "omega": 1.519446006028352,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000015084703866514737
+    },
+    {
+     "f": 86,
+     "t": 2.8666666666666667,
+     "theta": 145.6563228862746,
+     "omega": 2.220582308458361,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000029072527610717698
+    },
+    {
+     "f": 100,
+     "t": 3.3333333333333335,
+     "theta": 145.20118858145133,
+     "omega": 0.3729181292651859,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000030414163185272312
+    },
+    {
+     "f": 114,
+     "t": 3.8,
+     "theta": 124.83290973484868,
+     "omega": 79.47137096142536,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000262997692497764
+    },
+    {
+     "f": 128,
+     "t": 4.266666666666667,
+     "theta": 85.03155275209674,
+     "omega": 87.08076823552835,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.column.full"
+      }
+     ],
+     "projErrPx": 0.000019752980556411858
+    },
+    {
+     "f": 143,
+     "t": 4.766666666666667,
+     "theta": 41.370386444593784,
+     "omega": 87.39284541772774,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004924569085562467
+    },
+    {
+     "f": 157,
+     "t": 5.233333333333333,
+     "theta": 2.4993119316430854,
+     "omega": 70.18846865014623,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000036322443224555035
+    }
+   ]
+  },
+  "planche-large-S4-continu-bary-dezoom": {
+   "params": "board=large&seed=s1&scenario=S4&mode=continu&poi=bary-dezoom",
+   "notes": [
+    "4 héros vers les salles 2, 0, 5, 4 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ],
+   "frames": 1044,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -135.97102193107918,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003214422505608121
+    },
+    {
+     "f": 95,
+     "t": 3.1666666666666665,
+     "theta": -140.40972640400733,
+     "omega": 0.6888428254087056,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005011143552678167
+    },
+    {
+     "f": 190,
+     "t": 6.333333333333333,
+     "theta": -144.2018293507613,
+     "omega": 4.699031680756686,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002155109219159187
+    },
+    {
+     "f": 284,
+     "t": 9.466666666666667,
+     "theta": -138.43838861467682,
+     "omega": 1.1778353476394021,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003102839137712018
+    },
+    {
+     "f": 379,
+     "t": 12.633333333333333,
+     "theta": -140.8008908141706,
+     "omega": 7.015769299425162,
+     "radius": 29.54884222756075,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000027838493476273228
+    },
+    {
+     "f": 474,
+     "t": 15.799999999999999,
+     "theta": -137.51646607178955,
+     "omega": 0.0013838794071337063,
+     "radius": 41.08310328920315,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000052894839546214
+    },
+    {
+     "f": 569,
+     "t": 18.966666666666665,
+     "theta": -137.51603891265123,
+     "omega": 6.818931125995618e-8,
+     "radius": 41.9764001982271,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000018856216958421833
+    },
+    {
+     "f": 664,
+     "t": 22.133333333333333,
+     "theta": 5.27811275044678,
+     "omega": 4.534834513972157,
+     "radius": 28.25805692976074,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "dgn.rubble"
+      }
+     ],
+     "projErrPx": 0.000042173165239136316
+    },
+    {
+     "f": 759,
+     "t": 25.3,
+     "theta": 11.899180796927707,
+     "omega": 6.483392006050847,
+     "radius": 30.54439112837272,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000044399261490261904
+    },
+    {
+     "f": 853,
+     "t": 28.433333333333334,
+     "theta": 23.81439450317659,
+     "omega": 0.8534137179139514,
+     "radius": 28.001851112497746,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000051104530317445
+    },
+    {
+     "f": 948,
+     "t": 31.599999999999998,
+     "theta": 45.570119977217594,
+     "omega": 1.6065164686789721,
+     "radius": 28.00000009854528,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": true,
+       "by": "gen.column.full"
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      }
+     ],
+     "projErrPx": 0.00004418151114643474
+    },
+    {
+     "f": 1043,
+     "t": 34.766666666666666,
+     "theta": 74.4420611639586,
+     "omega": 0.8860317920365114,
+     "radius": 28.00000000000391,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      }
+     ],
+     "projErrPx": 0.000018558769500166397
+    }
+   ]
+  },
+  "planche-large-S2-cran90": {
+   "params": "board=large&seed=s1&scenario=S2&mode=cran90",
+   "notes": [
+    "salle 0 → centre (35,20) → salle 4, 34 pas"
+   ],
+   "frames": 158,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00007803382135352013
+    },
+    {
+     "f": 14,
+     "t": 0.4666666666666667,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00007803382135352013
+    },
+    {
+     "f": 29,
+     "t": 0.9666666666666667,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006640533007133028
+    },
+    {
+     "f": 43,
+     "t": 1.4333333333333333,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000013268324637135419
+    },
+    {
+     "f": 57,
+     "t": 1.9,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004252967585629742
+    },
+    {
+     "f": 71,
+     "t": 2.3666666666666667,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003237323484206139
+    },
+    {
+     "f": 86,
+     "t": 2.8666666666666667,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000012352973125188804
+    },
+    {
+     "f": 100,
+     "t": 3.3333333333333335,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00001156584107724874
+    },
+    {
+     "f": 114,
+     "t": 3.8,
+     "theta": -147.9532417212087,
+     "omega": 79.44987617726403,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000028094156967378134
+    },
+    {
+     "f": 128,
+     "t": 4.266666666666667,
+     "theta": -108.15455898749684,
+     "omega": 87.07989426381528,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000040773795250704844
+    },
+    {
+     "f": 143,
+     "t": 4.766666666666667,
+     "theta": -64.49350235649973,
+     "omega": 87.39281714834942,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000016791010959410333
+    },
+    {
+     "f": 157,
+     "t": 5.233333333333333,
+     "theta": -24.592111322958278,
+     "omega": 76.8806539227055,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000026456939259369668
+    }
+   ]
+  },
+  "planche-large-S4-cran90-bary-dezoom": {
+   "params": "board=large&seed=s1&scenario=S4&mode=cran90&poi=bary-dezoom",
+   "notes": [
+    "4 héros vers les salles 2, 0, 5, 4 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ],
+   "frames": 1044,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003756009067764528
+    },
+    {
+     "f": 95,
+     "t": 3.1666666666666665,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003329979133050423
+    },
+    {
+     "f": 190,
+     "t": 6.333333333333333,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000223785536587454
+    },
+    {
+     "f": 284,
+     "t": 9.466666666666667,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 28.043141604067504,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0001265338749941816
+    },
+    {
+     "f": 379,
+     "t": 12.633333333333333,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 32.94039176921705,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000022032245188108066
+    },
+    {
+     "f": 474,
+     "t": 15.799999999999999,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 43.477704021868234,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002862374650561728
+    },
+    {
+     "f": 569,
+     "t": 18.966666666666665,
+     "theta": -168.2608695652174,
+     "omega": 0,
+     "radius": 47.19957581581588,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006054905598629199
+    },
+    {
+     "f": 664,
+     "t": 22.133333333333333,
+     "theta": 10.695284774707627,
+     "omega": 3.135705684479435,
+     "radius": 28.121152849962193,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "dgn.rubble"
+      }
+     ],
+     "projErrPx": 0.00007457666752657408
+    },
+    {
+     "f": 759,
+     "t": 25.3,
+     "theta": 11.739062504964798,
+     "omega": 0.00022492230655433634,
+     "radius": 30.392052543404436,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006757409256772104
+    },
+    {
+     "f": 853,
+     "t": 28.433333333333334,
+     "theta": 11.739130431600001,
+     "omega": 1.0784942869374639e-8,
+     "radius": 28.002205404668157,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002498260064862643
+    },
+    {
+     "f": 948,
+     "t": 31.599999999999998,
+     "theta": 11.739130434782489,
+     "omega": 4.2937488199757484e-13,
+     "radius": 28.000000118876798,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000018740315217197894
+    },
+    {
+     "f": 1043,
+     "t": 34.766666666666666,
+     "theta": 100.32792604419934,
+     "omega": 4.199281073066933,
+     "radius": 28.000000000004743,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      }
+     ],
+     "projErrPx": 0.00001471312667532944
+    }
+   ]
+  },
+  "zoom-large-entier-S1": {
+   "params": "board=large&seed=s1&scenario=S1&mode=continu&zoom=entier",
+   "frame": 54,
+   "info": {
+    "f": 54,
+    "t": 1.8,
+    "theta": -148.64729447737633,
+    "omega": 22.451947673844547,
+    "radius": 88.56985149258593,
+    "dead": false,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.00003279494817526921
+   }
+  },
+  "zoom-large-moyen-S1": {
+   "params": "board=large&seed=s1&scenario=S1&mode=continu&zoom=moyen",
+   "frame": 54,
+   "info": {
+    "f": 54,
+    "t": 1.8,
+    "theta": -148.64729447737633,
+    "omega": 22.451947673844547,
+    "radius": 28,
+    "dead": false,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.00004034829409444639
+   }
+  },
+  "zoom-large-proche-S1": {
+   "params": "board=large&seed=s1&scenario=S1&mode=continu&zoom=proche",
+   "frame": 54,
+   "info": {
+    "f": 54,
+    "t": 1.8,
+    "theta": -148.64729447737633,
+    "omega": 22.451947673844547,
+    "radius": 18,
+    "dead": false,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.00005603484862469127
+   }
+  },
+  "planche-carre-S2-fixe": {
+   "params": "board=carre&seed=s1&scenario=S2&mode=fixe",
+   "notes": [
+    "salle 0 → centre (31,32) → salle 8, 52 pas"
+   ],
+   "frames": 217,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00008510456964364938
+    },
+    {
+     "f": 20,
+     "t": 0.6666666666666666,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006385319398144022
+    },
+    {
+     "f": 39,
+     "t": 1.3,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00011489680129855265
+    },
+    {
+     "f": 59,
+     "t": 1.9666666666666666,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005163175590885474
+    },
+    {
+     "f": 79,
+     "t": 2.6333333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00007183763593182235
+    },
+    {
+     "f": 98,
+     "t": 3.2666666666666666,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000021461855150740727
+    },
+    {
+     "f": 118,
+     "t": 3.933333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002301271549430793
+    },
+    {
+     "f": 137,
+     "t": 4.566666666666666,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000024551652274359826
+    },
+    {
+     "f": 157,
+     "t": 5.233333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000022818230048543187
+    },
+    {
+     "f": 177,
+     "t": 5.9,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004976173411211623
+    },
+    {
+     "f": 196,
+     "t": 6.533333333333333,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00007304402251175198
+    },
+    {
+     "f": 216,
+     "t": 7.2,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000655424105646207
+    }
+   ]
+  },
+  "planche-carre-S4-fixe-bary-dezoom": {
+   "params": "board=carre&seed=s1&scenario=S4&mode=fixe&poi=bary-dezoom",
+   "notes": [
+    "4 héros vers les salles 8, 6, 2, 7 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ],
+   "frames": 1480,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00028078359297240425
+    },
+    {
+     "f": 134,
+     "t": 4.466666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000610656857214427
+    },
+    {
+     "f": 269,
+     "t": 8.966666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004139671015783132
+    },
+    {
+     "f": 403,
+     "t": 13.433333333333334,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005588845956181634
+    },
+    {
+     "f": 538,
+     "t": 17.933333333333334,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003400175307140414
+    },
+    {
+     "f": 672,
+     "t": 22.4,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 29.43196889917537,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000053626738038882475
+    },
+    {
+     "f": 807,
+     "t": 26.9,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 34.58087895460339,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00001984718183032858
+    },
+    {
+     "f": 941,
+     "t": 31.366666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 30.19509383936035,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000027627853579663065
+    },
+    {
+     "f": 1076,
+     "t": 35.86666666666667,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.017428418006027,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000022619658419404093
+    },
+    {
+     "f": 1210,
+     "t": 40.333333333333336,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.00000021054421,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005452553142894881
+    },
+    {
+     "f": 1345,
+     "t": 44.833333333333336,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.000000000000124,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000451148075439914
+    },
+    {
+     "f": 1479,
+     "t": 49.3,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.00000000000001,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      }
+     ],
+     "projErrPx": 0.00003426142140559774
+    }
+   ]
+  },
+  "planche-carre-S2-continu": {
+   "params": "board=carre&seed=s1&scenario=S2&mode=continu",
+   "notes": [
+    "salle 0 → centre (31,32) → salle 8, 52 pas"
+   ],
+   "frames": 217,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": 128.65980825409008,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002319999027921213
+    },
+    {
+     "f": 20,
+     "t": 0.6666666666666666,
+     "theta": 128.6468006901329,
+     "omega": 0.06416854805215416,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003567657289198884
+    },
+    {
+     "f": 39,
+     "t": 1.3,
+     "theta": 128.85761453316917,
+     "omega": 0.39368288427753756,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005303815430090227
+    },
+    {
+     "f": 59,
+     "t": 1.9666666666666666,
+     "theta": 131.95932832492161,
+     "omega": 9.178624676484434,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000013506293992506027
+    },
+    {
+     "f": 79,
+     "t": 2.6333333333333333,
+     "theta": 135.5516039101729,
+     "omega": 0.25451447439211844,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000004622197628771337
+    },
+    {
+     "f": 98,
+     "t": 3.2666666666666666,
+     "theta": 135.21817298273717,
+     "omega": 0.5014017393101521,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002969604581045175
+    },
+    {
+     "f": 118,
+     "t": 3.933333333333333,
+     "theta": 145.25078736160268,
+     "omega": 67.50064901979874,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000019320372661898344
+    },
+    {
+     "f": 137,
+     "t": 4.566666666666666,
+     "theta": -161.94147540738072,
+     "omega": 87.14543880520755,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000025115109047033596
+    },
+    {
+     "f": 157,
+     "t": 5.233333333333333,
+     "theta": -103.70571755543791,
+     "omega": 87.40061996007775,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": false,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000028985057341027794
+    },
+    {
+     "f": 177,
+     "t": 5.9,
+     "theta": -58.61779982673078,
+     "omega": 41.42103146980294,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000045688284095290994
+    },
+    {
+     "f": 196,
+     "t": 6.533333333333333,
+     "theta": -43.857957178007815,
+     "omega": 12.518427842513312,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000039666857839025335
+    },
+    {
+     "f": 216,
+     "t": 7.2,
+     "theta": -39.81930906669665,
+     "omega": 2.4145399138673636,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000010770774527933446
+    }
+   ]
+  },
+  "planche-carre-S4-continu-bary-dezoom": {
+   "params": "board=carre&seed=s1&scenario=S4&mode=continu&poi=bary-dezoom",
+   "notes": [
+    "4 héros vers les salles 8, 6, 2, 7 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ],
+   "frames": 1480,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": 128.5092283655243,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0001289659491566212
+    },
+    {
+     "f": 134,
+     "t": 4.466666666666667,
+     "theta": 128.83283161064827,
+     "omega": 1.5049174853336482,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003598690024342668
+    },
+    {
+     "f": 269,
+     "t": 8.966666666666667,
+     "theta": 130.01478858456602,
+     "omega": 1.3781308257080764,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000045226410526753946
+    },
+    {
+     "f": 403,
+     "t": 13.433333333333334,
+     "theta": 132.79869095135047,
+     "omega": 2.881825137427278,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006308695008503494
+    },
+    {
+     "f": 538,
+     "t": 17.933333333333334,
+     "theta": 147.97084441463235,
+     "omega": 9.816540450880172,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000819802555642902
+    },
+    {
+     "f": 672,
+     "t": 22.4,
+     "theta": 158.6954333440748,
+     "omega": 0.012168659551443067,
+     "radius": 31.757803782775834,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005912232382844403
+    },
+    {
+     "f": 807,
+     "t": 26.9,
+     "theta": -66.86153800771346,
+     "omega": 13.279902357847066,
+     "radius": 34.22607942677741,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005907654403416164
+    },
+    {
+     "f": 941,
+     "t": 31.366666666666667,
+     "theta": -65.82428466824972,
+     "omega": 4.72763511496326,
+     "radius": 28.18785012663758,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000044160428375946034
+    },
+    {
+     "f": 1076,
+     "t": 35.86666666666667,
+     "theta": -64.42598470796584,
+     "omega": 2.4755630878645647,
+     "radius": 28.000000289606856,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.tent.large"
+      }
+     ],
+     "projErrPx": 0.00001732123287671903
+    },
+    {
+     "f": 1210,
+     "t": 40.333333333333336,
+     "theta": -38.40476554773145,
+     "omega": 8.699126634505314,
+     "radius": 28.035138338820452,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002780134707017575
+    },
+    {
+     "f": 1345,
+     "t": 44.833333333333336,
+     "theta": 4.354764150469947,
+     "omega": 7.264254662335331,
+     "radius": 28.00000003240486,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004461353214206716
+    },
+    {
+     "f": 1479,
+     "t": 49.3,
+     "theta": 31.471044600021955,
+     "omega": 1.0385652423512812,
+     "radius": 28.000000000000018,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": true,
+       "torso": true,
+       "by": "gen.tower"
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": true,
+       "by": "gen.tower"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000003679121265676751
+    }
+   ]
+  },
+  "planche-carre-S2-cran90": {
+   "params": "board=carre&seed=s1&scenario=S2&mode=cran90",
+   "notes": [
+    "salle 0 → centre (31,32) → salle 8, 52 pas"
+   ],
+   "frames": 217,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00009948475859915792
+    },
+    {
+     "f": 20,
+     "t": 0.6666666666666666,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003093589961983989
+    },
+    {
+     "f": 39,
+     "t": 1.3,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000041220800939567275
+    },
+    {
+     "f": 59,
+     "t": 1.9666666666666666,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.0000492086902807738
+    },
+    {
+     "f": 79,
+     "t": 2.6333333333333333,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003475920159352751
+    },
+    {
+     "f": 98,
+     "t": 3.2666666666666666,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000046710874679446126
+    },
+    {
+     "f": 118,
+     "t": 3.933333333333333,
+     "theta": 111.93685251746615,
+     "omega": 67.54532255144905,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000016627821832868948
+    },
+    {
+     "f": 137,
+     "t": 4.566666666666666,
+     "theta": 164.75030826418927,
+     "omega": 87.14601755058305,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000019143807153879947
+    },
+    {
+     "f": 157,
+     "t": 5.233333333333333,
+     "theta": -137.01385960170663,
+     "omega": 87.40062592465057,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": false,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003617918137129366
+    },
+    {
+     "f": 177,
+     "t": 5.9,
+     "theta": -92.67814344599635,
+     "omega": 37.284646720499374,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": false,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00006597907903043839
+    },
+    {
+     "f": 196,
+     "t": 6.533333333333333,
+     "theta": -80.93910329759986,
+     "omega": 7.793120765383483,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": false,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00007300944058782513
+    },
+    {
+     "f": 216,
+     "t": 7.2,
+     "theta": -78.65804011320614,
+     "omega": 1.2205147025594891,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000017832257667470424
+    }
+   ]
+  },
+  "planche-carre-S4-cran90-bary-dezoom": {
+   "params": "board=carre&seed=s1&scenario=S4&mode=cran90&poi=bary-dezoom",
+   "notes": [
+    "4 héros vers les salles 8, 6, 2, 7 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ],
+   "frames": 1480,
+   "shots": [
+    {
+     "f": 0,
+     "t": 0,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002583512838248434
+    },
+    {
+     "f": 134,
+     "t": 4.466666666666667,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000036293277796776745
+    },
+    {
+     "f": 269,
+     "t": 8.966666666666667,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004813502004879692
+    },
+    {
+     "f": 403,
+     "t": 13.433333333333334,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00004335531687416212
+    },
+    {
+     "f": 538,
+     "t": 17.933333333333334,
+     "theta": 101.7391304347826,
+     "omega": 0,
+     "radius": 28,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002491966887515022
+    },
+    {
+     "f": 672,
+     "t": 22.4,
+     "theta": -168.3360949048853,
+     "omega": 0.23729148181086626,
+     "radius": 35.90008312568701,
+     "dead": true,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00003695532212503353
+    },
+    {
+     "f": 807,
+     "t": 26.9,
+     "theta": -79.225115326859,
+     "omega": 2.901380906164388,
+     "radius": 32.45098131352638,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000019377829378973822
+    },
+    {
+     "f": 941,
+     "t": 31.366666666666667,
+     "theta": -78.26087058867817,
+     "omega": 0.0000034314110086333456,
+     "radius": 28.013024284703892,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00008322977931589662
+    },
+    {
+     "f": 1076,
+     "t": 35.86666666666667,
+     "theta": -78.26086956521792,
+     "omega": 1.90833280887811e-12,
+     "radius": 29.665666254005842,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": false,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005542707795761048
+    },
+    {
+     "f": 1210,
+     "t": 40.333333333333336,
+     "theta": -78.2608695652174,
+     "omega": 0,
+     "radius": 28.974360038706692,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.000028848707917885674
+    },
+    {
+     "f": 1345,
+     "t": 44.833333333333336,
+     "theta": 11.724158777310961,
+     "omega": 0.048043181844022315,
+     "radius": 28.000178217936238,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": true,
+       "torso": false,
+       "by": "gen.stall"
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00005139502680576676
+    },
+    {
+     "f": 1479,
+     "t": 49.3,
+     "theta": 11.739130423062068,
+     "omega": 3.963845785640945e-8,
+     "radius": 28.000000000134698,
+     "dead": false,
+     "heroes": [
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      },
+      {
+       "vis": true,
+       "foot": false,
+       "torso": false,
+       "by": null
+      }
+     ],
+     "projErrPx": 0.00002233243376611816
+    }
+   ]
+  },
+  "zoom-carre-entier-S1": {
+   "params": "board=carre&seed=s1&scenario=S1&mode=continu&zoom=entier",
+   "frame": 69,
+   "info": {
+    "f": 69,
+    "t": 2.3,
+    "theta": 113.54605518936026,
+    "omega": 16.237302400501807,
+    "radius": 95.03943786388793,
+    "dead": false,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.000036913925500537675
+   }
+  },
+  "zoom-carre-moyen-S1": {
+   "params": "board=carre&seed=s1&scenario=S1&mode=continu&zoom=moyen",
+   "frame": 69,
+   "info": {
+    "f": 69,
+    "t": 2.3,
+    "theta": 113.54605518936026,
+    "omega": 16.237302400501807,
+    "radius": 28,
+    "dead": false,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.0000494806237368377
+   }
+  },
+  "zoom-carre-proche-S1": {
+   "params": "board=carre&seed=s1&scenario=S1&mode=continu&zoom=proche",
+   "frame": 69,
+   "info": {
+    "f": 69,
+    "t": 2.3,
+    "theta": 113.54605518936026,
+    "omega": 16.237302400501807,
+    "radius": 18,
+    "dead": false,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.00006580099484719632
+   }
+  },
+  "entier-actuel": {
+   "params": "board=actuel&seed=s1&scenario=S4&mode=fixe&zoom=entier&poi=barycentre",
+   "frame": 343,
+   "info": {
+    "f": 343,
+    "t": 11.433333333333334,
+    "theta": -78.2608695652174,
+    "omega": 0,
+    "radius": 48.523799213224265,
+    "dead": true,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.000022031938256751518
+   }
+  },
+  "entier-large": {
+   "params": "board=large&seed=s1&scenario=S4&mode=fixe&zoom=entier&poi=barycentre",
+   "frame": 469,
+   "info": {
+    "f": 469,
+    "t": 15.633333333333333,
+    "theta": -78.2608695652174,
+    "omega": 0,
+    "radius": 64.69839895116456,
+    "dead": true,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": true,
+      "torso": false,
+      "by": "gen.column.full"
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.00003971293021716876
+   }
+  },
+  "entier-carre": {
+   "params": "board=carre&seed=s1&scenario=S4&mode=fixe&zoom=entier&poi=barycentre",
+   "frame": 666,
+   "info": {
+    "f": 666,
+    "t": 22.2,
+    "theta": -78.2608695652174,
+    "omega": 0,
+    "radius": 82.20390889586997,
+    "dead": true,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.000025420248131307206
+   }
+  },
+  "entier-grandCarre": {
+   "params": "board=grandCarre&seed=s1&scenario=S4&mode=fixe&zoom=entier&poi=barycentre",
+   "frame": 804,
+   "info": {
+    "f": 804,
+    "t": 26.8,
+    "theta": -78.2608695652174,
+    "omega": 0,
+    "radius": 102.75488611962646,
+    "dead": true,
+    "heroes": [
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     },
+     {
+      "vis": true,
+      "foot": false,
+      "torso": false,
+      "by": null
+     }
+    ],
+    "projErrPx": 0.000025812543597803106
+   }
+  }
+ },
+ "projection": {
+  "checks": 154,
+  "withoutVisiblePoint": 0,
+  "maxErrorPx": 0.00028078359297240425
+ }
+}

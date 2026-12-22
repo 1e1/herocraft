@@ -1,6 +1,6 @@
 /**
  * MAQUETTE caméra — sonde des mesures (sans navigateur ; la projection reproduit Babylon, vérifiée par la page).
- * Usage (racine du dépôt) : npx vite-node tools/camera-demo/probe.ts [--seeds s1,s46] [--agg 100] [--out tools/probes/reports/explo-camera]
+ * Usage (racine du dépôt) : npx vite-node tools/camera-demo/probe.ts [--board actuel] [--seeds s1,s46] [--agg 100] [--out tools/probes/reports/explo-camera]
  * Écrit metrics.json et tableau.md : tableau scénario × mode (zoom moyen, réglages par défaut) pour chaque graine,
  * sensibilité des réglages, taille des tuiles, agrégat d'occultation sur s0…s{agg-1}, plateau agrandi (C5).
  * Graines : s1 (graine par défaut de la démo) et s46 (la carte de s0…s99 qui porte le plus de variantes `.tall`,
@@ -9,6 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { MapGenerator } from '../../src/core/generator/map-generator';
+import type { BoardPresetName } from '../../src/core/generator/board';
 import type { GeneratedMap } from '../../src/core/types';
 import { CameraSettings, DEFAULT_SETTINGS, POI_MODES, PolarCamera, ROTATION_MODES, ZOOM_LEVELS, tilePixels } from './polar-camera';
 import { SCENARIOS, buildScenario, heroWorld, meanGround, Timeline } from './scenarios';
@@ -18,6 +19,8 @@ import { mirrorMosaic } from './mosaic';
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const SEEDS = (arg('--seeds') ?? 's1,s46').split(',');
+/** Préréglage de plateau du cœur (`src/core/generator/board.ts`) ; défaut `actuel`. */
+const BOARD = (arg('--board') ?? 'actuel') as BoardPresetName;
 const SEED = SEEDS[0];
 const AGG = Number(arg('--agg') ?? 100);
 const out = resolve(arg('--out') ?? 'tools/probes/reports/explo-camera');
@@ -40,7 +43,7 @@ function runAll(map: GeneratedMap, label: string, tls: Timeline[], combos: (tl: 
 
 const t0 = performance.now();
 const perSeed = SEEDS.map(seed => {
-  const m = MapGenerator.generate({ seed });
+  const m = MapGenerator.generate({ seed, board: BOARD });
   const t = SCENARIOS.map(id => buildScenario(m, id));
   const rows = runAll(m, seed, t, tl => ROTATION_MODES.flatMap(rotation =>
     (tl.heroes > 1 ? POI_MODES : ['actif' as const]).map(poi => ({ ...DEFAULT_SETTINGS, rotation, poi, zoom: 'moyen' as const }))));
@@ -59,7 +62,7 @@ const agg: Record<string, { n: number; foot: number; torso: number; footLow: num
 const aggTall: typeof agg = {};
 const occBy = new Map<string, number>();
 for (let i = 0; i < AGG; i++) {
-  const m = MapGenerator.generate({ seed: `s${i}` });
+  const m = MapGenerator.generate({ seed: `s${i}`, board: BOARD });
   const hasTall = m.placements.some(p => p.pieceId.endsWith('.tall'));
   const rows = runAll(m, `s${i}`, (['S1', 'S3'] as const).map(id => buildScenario(m, id)), () => ROTATION_MODES.map(rotation => ({ ...DEFAULT_SETTINGS, rotation, zoom: 'moyen' as const })));
   for (const r of rows) for (const bucket of hasTall ? [agg, aggTall] : [agg]) {

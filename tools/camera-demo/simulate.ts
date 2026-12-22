@@ -7,7 +7,7 @@ import { CameraPose, CameraSettings, PolarCamera, PoiInput, eyeOf, onScreen, til
 import { DT, Timeline, heroWorld, meanGround } from './scenarios';
 import { Occluder, heroOcclusion } from './occlusion-any';
 
-export interface Step { pose: CameraPose; input: PoiInput; inDeadZone: boolean; cran: number }
+export interface Step { pose: CameraPose; input: PoiInput; inDeadZone: boolean; cran: number; poi: { x: number; z: number } }
 
 /** Rejoue toute la timeline ; renvoie une pose par image. */
 export function simulate(map: GeneratedMap, tl: Timeline, settings: Partial<CameraSettings>): Step[] {
@@ -16,7 +16,7 @@ export function simulate(map: GeneratedMap, tl: Timeline, settings: Partial<Came
   tl.frames.forEach((fr, i) => {
     const input: PoiInput = { heroes: fr.pos.map(p => heroWorld(map, p)), active: fr.active, leader: 0 };
     const pose = i === 0 ? cam.reset(input) : cam.update(DT, input);
-    out.push({ pose: { ...pose, target: { ...pose.target } }, input, inDeadZone: cam.state.inDeadZone, cran: cam.state.cran });
+    out.push({ pose: { ...pose, target: { ...pose.target } }, input, inDeadZone: cam.state.inDeadZone, cran: cam.state.cran, poi: { x: cam.state.poi.x - cam.cx, z: cam.state.poi.z - cam.cz } });
   });
   return out;
 }
@@ -43,6 +43,8 @@ export interface RunMetrics {
   /** Pièces les plus souvent en cause (poses, variantes hautes conservées) : pied, torse. */
   topFoot: string | null; topTorso: string | null;
   tilePx: { min: number; max: number };
+  /** Distance moyenne (tuiles) du point d'intérêt au centre du plateau, et part du temps dans la zone morte. */
+  meanCenterDist: number; deadZoneShare: number;
 }
 
 const pct = (a: number[], q: number) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1)))]; };
@@ -96,6 +98,8 @@ export function measure(map: GeneratedMap, tl: Timeline, steps: Step[], occ: Occ
     occFoot: foot / n, occTorso: torso / n, occFootLow: footL / n, occTorsoLow: torsoL / n, occTorsoSemis: torsoS / n,
     topFoot: [...whoF.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     topTorso: [...who.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
-    tilePx: { min: Math.min(...px), max: Math.max(...px) }
+    tilePx: { min: Math.min(...px), max: Math.max(...px) },
+    meanCenterDist: steps.reduce((a, s) => a + Math.hypot(s.poi.x, s.poi.z), 0) / n,
+    deadZoneShare: steps.filter(s => s.inDeadZone).length / n
   };
 }

@@ -1,6 +1,8 @@
 /**
  * MAQUETTE caméra — planches et captures : lance Vite (tools/camera-demo) et Chromium headless.
- * Usage (racine du dépôt) : npx vite-node tools/camera-demo/capture.ts [--chrome <chemin>] [--out <dossier>] [--seed s46] [--only S2]
+ * Usage (racine du dépôt) : npx vite-node tools/camera-demo/capture.ts [--set base|plateaux] [--chrome <chemin>] [--out <dossier>] [--seed s46] [--only S2]
+ *   --set plateaux : essai croisé avec les plateaux du cœur (large et carré : S2 et S4 en fixe, continu, cran90 ;
+ *                    trois zooms ; vue entière de actuel, large, carre, grandCarre), graine s1 par défaut
  *   CAM_PORT (variable d'environnement) : port de Vite, défaut 5177 ; le port de débogage de Chromium en dérive.
  * Sortie (défaut tools/probes/reports/explo-camera) :
  *   planche-<scénario>-<mode>[-<PI>].jpg   12 images à intervalles réguliers (1280×720 chacune, réduites en grille)
@@ -27,20 +29,35 @@ const PORT = Number(process.env.CAM_PORT ?? 5177), DBG = PORT + 4160;
 
 interface Job { name: string; params: string; kind: 'planche' | 'zoom' | 'occ' | 'direct'; at?: number }
 const MODES = ['fixe', 'continu', 'cran90', 'cran60'];
+const SET = arg('--set') ?? 'base';
 const jobs: Job[] = [];
-for (const s of ['S1', 'S2', 'S3', 'S4']) for (const m of MODES) jobs.push({ name: `planche-${s}-${m}${s === 'S4' ? '-barycentre' : ''}`, params: `seed=${SEED}&scenario=${s}&mode=${m}${s === 'S4' ? '&poi=barycentre' : ''}`, kind: 'planche' });
-jobs.push({ name: 'planche-S4-continu-bary-dezoom', params: `seed=${SEED}&scenario=S4&mode=continu&poi=bary-dezoom`, kind: 'planche' });
-jobs.push({ name: 'planche-S4-continu-actif', params: `seed=${SEED}&scenario=S4&mode=continu&poi=actif`, kind: 'planche' });
-jobs.push({ name: 'planche-mosaique-S2-continu', params: `seed=s1&big=1&scenario=S2&mode=continu`, kind: 'planche' });
-for (const z of ['entier', 'moyen', 'proche']) {
-  jobs.push({ name: `zoom-${z}-S1`, params: `seed=${SEED}&scenario=S1&mode=continu&zoom=${z}`, kind: 'zoom', at: 0.5 });
-  jobs.push({ name: `zoom-${z}-S4`, params: `seed=${SEED}&scenario=S4&mode=continu&poi=bary-dezoom&zoom=${z}`, kind: 'zoom', at: 0.45 });
+if (SET === 'plateaux') {
+  // Essai croisé avec les plateaux du cœur : graine s1 (choisie avant de regarder), large et carré
+  const BS = arg('--boards')?.split(',') ?? ['large', 'carre'];
+  const SD = arg('--seed') ?? 's1';
+  for (const b of BS) {
+    for (const m of ['fixe', 'continu', 'cran90']) {
+      jobs.push({ name: `planche-${b}-S2-${m}`, params: `board=${b}&seed=${SD}&scenario=S2&mode=${m}`, kind: 'planche' });
+      jobs.push({ name: `planche-${b}-S4-${m}-bary-dezoom`, params: `board=${b}&seed=${SD}&scenario=S4&mode=${m}&poi=bary-dezoom`, kind: 'planche' });
+    }
+    for (const z of ['entier', 'moyen', 'proche']) jobs.push({ name: `zoom-${b}-${z}-S1`, params: `board=${b}&seed=${SD}&scenario=S1&mode=continu&zoom=${z}`, kind: 'zoom', at: 0.5 });
+  }
+  for (const b of ['actuel', 'large', 'carre', 'grandCarre']) jobs.push({ name: `entier-${b}`, params: `board=${b}&seed=${SD}&scenario=S4&mode=fixe&zoom=entier&poi=barycentre`, kind: 'zoom', at: 0.45 });
+} else {
+  for (const s of ['S1', 'S2', 'S3', 'S4']) for (const m of MODES) jobs.push({ name: `planche-${s}-${m}${s === 'S4' ? '-barycentre' : ''}`, params: `seed=${SEED}&scenario=${s}&mode=${m}${s === 'S4' ? '&poi=barycentre' : ''}`, kind: 'planche' });
+  jobs.push({ name: 'planche-S4-continu-bary-dezoom', params: `seed=${SEED}&scenario=S4&mode=continu&poi=bary-dezoom`, kind: 'planche' });
+  jobs.push({ name: 'planche-S4-continu-actif', params: `seed=${SEED}&scenario=S4&mode=continu&poi=actif`, kind: 'planche' });
+  jobs.push({ name: 'planche-mosaique-S2-continu', params: `seed=s1&big=1&scenario=S2&mode=continu`, kind: 'planche' });
+  for (const z of ['entier', 'moyen', 'proche']) {
+    jobs.push({ name: `zoom-${z}-S1`, params: `seed=${SEED}&scenario=S1&mode=continu&zoom=${z}`, kind: 'zoom', at: 0.5 });
+    jobs.push({ name: `zoom-${z}-S4`, params: `seed=${SEED}&scenario=S4&mode=continu&poi=bary-dezoom&zoom=${z}`, kind: 'zoom', at: 0.45 });
+  }
+  jobs.push({ name: 'zoom-entier-mosaique', params: `seed=s1&big=1&scenario=S1&mode=fixe&zoom=entier`, kind: 'zoom', at: 0.3 });
+  jobs.push({ name: 'occultation-S3-continu', params: `seed=${SEED}&scenario=S3&mode=continu`, kind: 'occ' });
+  jobs.push({ name: 'occultation-S1-cran60', params: `seed=${SEED}&scenario=S1&mode=cran60`, kind: 'occ' });
+  // Essai du mode direct : 4 héros, touches et clic envoyés par le protocole de débogage
+  jobs.push({ name: 'direct-4-heros', params: `seed=${SEED}&heros=4&mode=continu&poi=bary-dezoom`, kind: 'direct' });
 }
-jobs.push({ name: 'zoom-entier-mosaique', params: `seed=s1&big=1&scenario=S1&mode=fixe&zoom=entier`, kind: 'zoom', at: 0.3 });
-jobs.push({ name: 'occultation-S3-continu', params: `seed=${SEED}&scenario=S3&mode=continu`, kind: 'occ' });
-jobs.push({ name: 'occultation-S1-cran60', params: `seed=${SEED}&scenario=S1&mode=cran60`, kind: 'occ' });
-// Essai du mode direct : 4 héros, touches et clic envoyés par le protocole de débogage
-jobs.push({ name: 'direct-4-heros', params: `seed=${SEED}&heros=4&mode=continu&poi=bary-dezoom`, kind: 'direct' });
 const todo = ONLY ? jobs.filter(j => j.name.includes(ONLY)) : jobs;
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -167,7 +184,7 @@ figcaption{height:22px;padding:2px 4px;white-space:nowrap;overflow:hidden;font-s
     }
   }
   report.projection = { checks: projChecks, withoutVisiblePoint: noProj, maxErrorPx: maxProj };
-  writeFileSync(join(out, ONLY ? `capture-${ONLY}.json` : 'capture.json'), JSON.stringify(report, null, 1) + '\n');
+  writeFileSync(join(out, ONLY ? `capture-${ONLY}.json` : SET === 'plateaux' ? 'capture-plateaux.json' : 'capture.json'), JSON.stringify(report, null, 1) + '\n');
   console.log('écart de projection maquette / Babylon, max :', maxProj.toFixed(4), 'px sur', projChecks - noProj, 'images vérifiées');
   ws.close();
 } catch (e) {

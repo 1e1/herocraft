@@ -359,3 +359,144 @@ Ce qui ne se voit pas : l'effet d'un déplacement de toute l'image sur un écran
 - Les héros se traversent : pas de collision entre héros.
 - Le plateau agrandi est une mosaïque en miroir, pas une carte générée. Le cœur, dans cette branche, ne sait pas produire une autre taille : `AStarPathfinder` et `computeClearanceField` lisent `MAP_CONFIG.WIDTH / HEIGHT`. La maquette a son propre A*.
 - Le confort n'est pas mesuré.
+
+## Essai croisé avec les plateaux du cœur (22/12/2026)
+
+Le cœur génère désormais d'autres plateaux (`src/core/generator/board.ts`). La maquette prend le préréglage en paramètre : `board=` dans l'URL de la page, `--board` pour `probe.ts`, `--boards` pour `compare-boards.ts` et `capture.ts --set plateaux`. La mosaïque en miroir (`big=1`) est gardée pour mémoire, mais n'a plus d'utilité : les mesures ci-dessous portent sur de vraies cartes générées.
+
+**Ce qui a été adapté, et ce qui ne l'a pas été :**
+- **Contrôleur** : rien à changer. Il lisait déjà `map.width` et `map.height`.
+- **Zoom `entier`** : son rayon est calculé pour cadrer les quatre coins du plateau lu dans la carte.
+- **Zooms `moyen` et `proche`** : ils gardent un rayon fixe (28 et 18), donc la même taille de tuile à l'écran sur tous les plateaux. C'est ce qui compte sur un téléviseur.
+- **Zone morte** : gardée **en tuiles** (4), pas en fraction du rayon du plateau. Le disque où la caméra ne peut plus suivre vaut v / ω_max (environ 5,7 tuiles à 90°/s pour un héros à 9 tuiles/s) : il dépend de la vitesse du héros, pas de la taille du plateau. Une zone morte proportionnelle grossirait sans raison sur `grandCarre` (près de 7 tuiles) et gèlerait le barycentre encore plus souvent.
+
+**Protocole** : `npx vite-node tools/camera-demo/compare-boards.ts`, code de sortie 0, 291 s.
+- Graines s1 à s5, fixées avant tout résultat.
+- Plateaux `actuel`, `large`, `carre` et `grandCarre`.
+- Scénarios S1 à S4, modes fixe, continu, cran90 et cran60, réglages par défaut (zoom moyen, zone morte 4, lissage 0,6 s, 90°/s).
+- S4 est mesuré avec le barycentre et avec le barycentre + dézoom.
+- Sorties : `comparatif.md` et `metrics-plateaux.json`.
+
+### Tableau comparatif par plateau (5 graines par plateau)
+
+| mesure | `actuel` | `large` | `carre` | `grandCarre` |
+|---|---|---|---|---|
+| dimensions | 54×30 | 72×40 | 64×64 | 80×80 |
+| S2 : distance minimale au centre (tuiles), moy. | 0.5 | 0.8 | 0.3 | 0.3 |
+| S2 continu : rotation totale (°), moy. [min–max] | 163 [97–209] | 189 [149–222] | 178 [140–193] | 178 [130–202] |
+| S2 continu : rotations brusques, total sur 5 graines | 5 | 5 | 5 | 5 |
+| S2 cran90 : rotation totale (°), moy. [min–max] | 153 [80–179] | 196 [144–297] | 141 [80–180] | 167 [115–180] |
+| S2 cran90 : rotations brusques, total sur 5 graines | 5 | 7 | 6 | 6 |
+| S2 cran60 : rotation totale (°), moy. [min–max] | 141 [80–180] | 172 [144–180] | 173 [153–180] | 164 [115–227] |
+| S2 cran60 : rotations brusques, total sur 5 graines | 5 | 4 | 5 | 5 |
+| S4 continu (barycentre) : rotation totale (°), moy. | 244 | 288 | 301 | 321 |
+| S4 continu (barycentre) : rotations brusques, total | 4 | 4 | 3 | 3 |
+| S4 cran90 (barycentre) : rotation totale (°), moy. | 214 | 216 | 216 | 252 |
+| S4 cran90 (barycentre) : rotations brusques, total | 10 | 9 | 12 | 11 |
+| S4 cran60 (barycentre) : rotation totale (°), moy. | 202 | 215 | 275 | 264 |
+| S4 cran60 (barycentre) : rotations brusques, total | 4 | 4 | 4 | 4 |
+| S4 fixe barycentre : héros le moins vu, part à l'écran moy. [pire graine] | 93 % [67 %] | 68 % [36 %] | 59 % [41 %] | 48 % [40 %] |
+| S4 fixe bary-dezoom : héros le moins vu, part à l'écran moy. [pire graine] | 99 % [97 %] | 97 % [95 %] | 95 % [92 %] | 96 % [92 %] |
+| S4 continu barycentre : héros le moins vu, part à l'écran moy. [pire graine] | 88 % [75 %] | 67 % [39 %] | 68 % [55 %] | 61 % [47 %] |
+| S4 continu bary-dezoom : héros le moins vu, part à l'écran moy. [pire graine] | 98 % [96 %] | 96 % [94 %] | 97 % [96 %] | 97 % [96 %] |
+| S4 cran90 barycentre : héros le moins vu, part à l'écran moy. [pire graine] | 84 % [68 %] | 64 % [33 %] | 69 % [51 %] | 58 % [46 %] |
+| S4 cran90 bary-dezoom : héros le moins vu, part à l'écran moy. [pire graine] | 98 % [95 %] | 96 % [93 %] | 97 % [95 %] | 97 % [96 %] |
+| S4 cran60 barycentre : héros le moins vu, part à l'écran moy. [pire graine] | 89 % [67 %] | 67 % [39 %] | 70 % [58 %] | 61 % [49 %] |
+| S4 cran60 bary-dezoom : héros le moins vu, part à l'écran moy. [pire graine] | 98 % [95 %] | 96 % [95 %] | 97 % [96 %] | 97 % [96 %] |
+| S4 fixe bary-dezoom : tuile à l'écran au plus petit (px, 1080p), moy. [pire] | 42 [27] | 33 [24] | 27 [22] | 21 [17] |
+| S4 continu bary-dezoom : tuile à l'écran au plus petit (px, 1080p), moy. [pire] | 38 [31] | 26 [19] | 26 [21] | 21 [17] |
+| S4 cran90 bary-dezoom : tuile à l'écran au plus petit (px, 1080p), moy. [pire] | 36 [26] | 26 [20] | 26 [23] | 22 [19] |
+| S4 cran60 bary-dezoom : tuile à l'écran au plus petit (px, 1080p), moy. [pire] | 38 [27] | 27 [20] | 25 [21] | 21 [17] |
+| occultation pied / torse, fixe (S1–S4, moy.) | 5 % / 1 % | 2 % / 0 % | 3 % / 0 % | 4 % / 1 % |
+| occultation pied / torse, continu (S1–S4, moy.) | 5 % / 1 % | 5 % / 0 % | 8 % / 1 % | 7 % / 3 % |
+| occultation pied / torse, cran90 (S1–S4, moy.) | 7 % / 2 % | 5 % / 0 % | 6 % / 1 % | 5 % / 1 % |
+| occultation pied / torse, cran60 (S1–S4, moy.) | 6 % / 1 % | 6 % / 1 % | 8 % / 1 % | 6 % / 2 % |
+| occultation pied / torse sans .tall, continu | 5 % / 1 % | 5 % / 0 % | 7 % / 1 % | 7 % / 3 % |
+| occultation pied / torse sans .tall, cran90 | 7 % / 2 % | 5 % / 0 % | 6 % / 1 % | 5 % / 1 % |
+| occultation pied / torse sans .tall, cran60 | 6 % / 1 % | 6 % / 1 % | 7 % / 1 % | 6 % / 2 % |
+| tuile à l'écran, zoom entier (px, fixe / continu) | 26 / 21 | 20 / 17 | 16 / 15 | 12 / 12 |
+| tuile à l'écran, zoom moyen (px, fixe / continu) | 46 / 46 | 46 / 46 | 46 / 46 | 46 / 46 |
+| tuile à l'écran, zoom proche (px, fixe / continu) | 71 / 71 | 71 / 71 | 71 / 71 | 71 / 71 |
+| S1 : distance moyenne action–centre (tuiles) | 12.0 | 15.7 | 14.3 | 18.6 |
+| S2 : distance moyenne action–centre (tuiles) | 11.0 | 16.4 | 17.3 | 21.2 |
+| S3 : distance moyenne action–centre (tuiles) | 13.3 | 19.1 | 21.8 | 27.3 |
+| S4 : distance moyenne action–centre (tuiles) (barycentre) | 8.1 | 10.7 | 10.6 | 13.4 |
+| S1–S3 : part du temps dans la zone morte (< 4 tuiles du centre, angle gelé), continu | 8 % | 5 % | 7 % | 6 % |
+| S4 barycentre : part du temps gelé dans la zone morte, continu | 24 % | 12 % | 10 % | 12 % |
+| S1–S4 continu : v. ang. p95 (°/s), moy. | 65 | 54 | 44 | 41 |
+| S1–S4 : héros le moins vu, fixe vs continu (zoom moyen, PI par défaut / barycentre) | 98 % / 97 % | 92 % / 91 % | 90 % / 91 % | 87 % / 90 % |
+
+### Réponses
+
+**(a) Sur un plateau agrandi, la rotation devient-elle plus défendable ?** En croisière, un peu ; au passage du centre, non. Le mode `fixe` reste meilleur ou égal sur tout ce qui se mesure.
+- **En croisière** : l'action s'éloigne du centre. Distance moyenne dans S3 : 13 tuiles sur `actuel`, 19 à 27 sur les grands plateaux. La vitesse angulaire au 95e centile en continu baisse donc : 65°/s sur `actuel`, 54 sur `large`, 44 sur `carre`, 41 sur `grandCarre`.
+- **Au passage du centre** : la bascule de S2 ne change pas. 163 à 189° de rotation en moyenne, et une rotation brusque par graine sur chaque plateau (5 sur 5 graines en continu).
+- **Comparaison avec `fixe`** :
+  - occultation : 2 à 5 % de pied caché et 0 à 1 % de torse en fixe, contre 5 à 8 % et 0 à 3 % en continu ;
+  - à 4 héros avec dézoom, les deux font jeu égal (95 à 99 % contre 96 à 98 % pour le héros le moins vu).
+
+**(b) Le plateau carré apporte-t-il quelque chose si l'on ne tourne pas ?** Pour la caméra, non : il coûte.
+- **Vue entière** : un plateau carré remplit mal un écran 16:9, et la perspective comprime le fond. 16 pixels par tuile sur `carre`, contre 20 sur `large` qui couvre pourtant 70 % de sa surface (2 880 tuiles contre 4 096).
+- **Caméra fixe à 4 héros sans dézoom** : le héros le moins vu n'est à l'écran que 59 % du temps sur `carre`, contre 68 % sur `large`. Avec dézoom, 95 % contre 97 %.
+- **Objectif au centre** : sans rotation, il n'apporte rien à l'image. Avec rotation, il pose le regroupement final exactement sur le point singulier. Sur la planche `carre` S4 continu, à t = 49 s, deux héros ont le torse caché par la tour de la salle centrale.
+- Ses atouts (9 salles, liberté de mouvement) relèvent de l'autre exploration, pas de la caméra.
+
+**(c) À 4 héros sur un grand plateau, avec le dézoom automatique, que voit-on ?**
+- **Taille des tuiles** : au plus fort de la dispersion, environ 26 pixels par tuile en moyenne sur `large` et `carre` (pire graine : 19 à 23), et 21 sur `grandCarre` (pire : 17). Au zoom moyen, c'est 46. Un héros de 2,5 de haut fait alors environ 65 pixels de haut, 40 dans le pire cas : on le reconnaît à son anneau de couleur plus qu'à sa silhouette.
+- **Héros perdus de vue** : le héros le moins vu reste à l'écran 95 à 97 % du temps en moyenne (pire graine 92 %). Les pertes sont des moments isolés, pas un héros oublié. Sur les planches : héros 1 hors cadre à t = 35,9 s en `carre` cran90.
+- **Sans dézoom** : on perd réellement des héros, avec 36 à 58 % du temps à l'écran pour le moins vu sur la pire graine.
+
+**(d) Ce que je recommande de montrer, et ce que j'écarte.**
+- **À montrer au propriétaire** : `large` + caméra `fixe` avec glissement, point d'intérêt barycentre + dézoom, zoom moyen. C'est la meilleure combinaison mesurée : aucune rotation, occultation la plus basse, 97 % pour le héros le moins vu, au moins 26 pixels par tuile.
+- **En contrepoint, à juger à l'œil** : `large` + `continu` à `vmax=45`, pour qu'il voie la bascule au centre.
+- **À écarter** :
+  - `grandCarre` : 12 pixels par tuile en vue entière, 17 dans le pire cas au dézoom, et aucun gain mesuré pour la caméra ;
+  - les crans de 90° sur grand plateau : S4 cran90 fait 9 à 12 rotations brusques sur 5 graines ; sur la planche `carre` S2, le héros est hors cadre sur trois vignettes de suite ;
+  - le point d'intérêt `actif`, déjà écarté au premier essai ;
+  - `carre`, sauf si la rotation est retenue pour d'autres raisons. Même dans ce cas, il faut alors poser un habillage bas autour de la salle centrale.
+
+### Planches de l'essai croisé (graine s1, regardées une à une)
+
+Fichiers :
+- `planche-{large,carre}-S2-{fixe,continu,cran90}.jpg` ;
+- `planche-{large,carre}-S4-{fixe,continu,cran90}-bary-dezoom.jpg` ;
+- `zoom-{large,carre}-{entier,moyen,proche}-S1.jpg` ;
+- `entier-{actuel,large,carre,grandCarre}.jpg` ;
+- légendes et vérification de projection dans `capture-plateaux.json` (écart maximal 0,0003 px sur 154 images).
+
+**`large` S2** (le centre est un grand cratère brun, peu lisible comme repère) :
+- **fixe** : le héros traverse le cratère en restant dans le cadre ; aucun saut.
+- **continu** : gelé de 2,9 à 3,3 s, puis θ passe de 145° à 2° entre 3,3 et 5,2 s, à 70–87°/s. Le héros reste dans le cadre mais part vers le bord gauche, et le décor entier tourne.
+- **cran90** : de −168° à −25° en 1,4 s à 79–87°/s. Le héros finit décentré à droite.
+
+**`carre` S2** :
+- **fixe** : héros dans le cadre sur les 12 vignettes, au-dessus du centre de l'image au début.
+- **continu** : héros hors cadre à t = 5,2 s, pendant une rotation à 87°/s.
+- **cran90** : héros hors cadre sur trois vignettes de suite (t = 5,2, 5,9 et 6,5 s). C'est le pire cas vu.
+
+**`large` S4 bary-dezoom** :
+- les quatre héros sont dans le cadre sur les 12 vignettes, dans les trois modes ;
+- **fixe** : la caméra ne fait que glisser et l'image reste stable ;
+- **continu** et **cran90** : gelés de 12 à 19 s (barycentre au centre), puis une bascule d'environ 140° avant le regroupement ;
+- les héros dispersés sont petits mais repérables à leurs anneaux.
+
+**`carre` S4 bary-dezoom** :
+- **fixe** : tous visibles, des pieds cachés par des étals ;
+- **continu** : au regroupement dans la salle centrale (t = 49,3 s), les héros 1 et 2 ont le **torse caché** par la tour ;
+- **cran90** : héros 1 hors cadre à t = 35,9 s.
+
+**Vues entières** (`entier-*`, caméra fixe) :
+- `actuel` : 26 px par tuile, les héros sont lisibles.
+- `large` : 20 px, les héros sont petits mais on les reconnaît.
+- `carre` : 16 px, les héros ne sont plus que des anneaux de couleur. Le plateau carré laisse des bandes vides à gauche et à droite.
+- `grandCarre` : 12 px, les héros se devinent ; les décors (tentes, étals) deviennent illisibles.
+- Avec rotation (`zoom-carre-entier-S1.jpg`) : 13 px.
+
+**Zooms moyen et proche** (`zoom-large-moyen-S1.jpg`, …) : identiques aux plateaux actuels (46 et 71 px), le chevalier est lisible.
+
+### Non vérifié dans cet essai croisé
+
+- Planches sur une seule graine (s1) ; mesures sur 5 graines seulement.
+- `actuelOuvert` non mesuré.
+- Collisions entre héros ignorées, comme avant.
+- Confort réel sur téléviseur toujours non jugé.

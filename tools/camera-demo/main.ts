@@ -17,6 +17,7 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { DioramaScene } from '../../src/renderer/diorama-scene';
 import { HERO_CHARACTER_PATH, loadHeroCharacter } from '../../src/renderer/hero-character';
 import { MapGenerator } from '../../src/core/generator/map-generator';
+import type { BoardPresetName } from '../../src/core/generator/board';
 import { surfaceY } from '../../src/core/terrain/surface';
 import type { GeneratedMap } from '../../src/core/types';
 import {
@@ -47,11 +48,13 @@ const settings: CameraSettings = {
   hysteresis: num('hyst', DEFAULT_SETTINGS.hysteresis)
 };
 const SEED = q.get('seed') ?? 's46';
+/** Préréglage de plateau du cœur : actuel, actuelOuvert, large, carre, grandCarre. */
+const BOARD = (q.get('board') ?? 'actuel') as BoardPresetName;
 const SCENARIO = q.get('scenario') as ScenarioId | null;
 const HERO_COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#eab308'];
 
 function makeMap(): GeneratedMap {
-  let m = MapGenerator.generate({ seed: SEED });
+  let m = MapGenerator.generate({ seed: SEED, board: BOARD });
   if (q.get('big') === '1') m = mirrorMosaic(m);
   if (q.get('low') === '1') m = { ...m, placements: lowerPlacements(m.placements) };
   return m;
@@ -156,7 +159,7 @@ async function main() {
   function hudText(pose: CameraPose, w: number, extra: string, info: ReturnType<typeof heroInfo>, dead: boolean, cran: number) {
     const st = settings;
     return [
-      `${SEED}${q.get('big') === '1' ? ' mosaïque' : ''}${q.get('low') === '1' ? ' sans .tall' : ''} ${map.width}×${map.height}  ${extra}`,
+      `${SEED} ${BOARD}${q.get('big') === '1' ? ' mosaïque' : ''}${q.get('low') === '1' ? ' sans .tall' : ''} ${map.width}×${map.height}  ${extra}`,
       `mode ${st.rotation}${st.rotation.startsWith('cran') ? ` (cran ${cran})` : ''}   zoom ${st.zoom}   cadrage ${st.framing}   PI ${st.poi}`,
       `θ ${toDeg(wrap(pose.alpha)).toFixed(0).padStart(4)}°   ω ${w.toFixed(0).padStart(4)}°/s   rayon ${pose.radius.toFixed(1)}   tuile ${tilePixels(pose).toFixed(0)} px @1080p`,
       `zone morte ${st.deadZone} t ${dead ? '[GELÉ]' : ''}   lissage ${st.smoothTime} s   ω max ${st.maxAngSpeed}°/s   hyst ${st.hysteresis}°`,
