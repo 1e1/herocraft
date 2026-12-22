@@ -13,6 +13,11 @@
  *       durée de génération (`generationDurationMs`) sous Node, s0…s(n-1), après 3 cartes de chauffe
  *   npx vite-node tools/probes/a1-hydrologie.ts tableaux <avant.json> <après.json> <temps-avant.json…> apres: <temps-après.json…>
  *       [--sortie <fichier.md> <titre…>] : écrit tools/probes/reports/a1-hydrologie/mesures.md (ou <fichier.md>)
+ *   npx vite-node tools/probes/a1-hydrologie.ts vues <étiquette> <graines…> [--dossier a1-lacs]
+ *       vues de dessus schématiques (6 px par tuile), vue-<graine>-<étiquette>.png
+ *   npx vite-node tools/probes/a1-hydrologie.ts planches <haut> <bas> <graines…> [--dossier a1-lacs]
+ *       planche-<graine>.png : vue <haut> au-dessus de la vue <bas>
+ *   option commune --dossier <nom> : dossier du rapport (défaut a1-hydrologie)
  * Procédure complète : tools/probes/reports/a1-hydrologie/rapport.md, § « Rejouer ».
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,8 +30,12 @@ import { terrainOf } from '../../src/core/movement/terrain';
 import { gateChecks, hasEnclosure, perimeterClosure, perimeterOpenings, STRONG_THEME_POIS } from '../../src/core/dressing/architecture/audit';
 import type { GeneratedMap, MapGenOptions, Point, TileData } from '../../src/core/types';
 import { measureMap, solutionBreaks } from './movement-freedom-measure';
+import { lakeShape, type LakeShape } from '../../src/core/generator/lake-shape';
+import { decodePng, encodePng } from '../kit/lib/png.mjs';
 
 const [, , mode, ...args] = process.argv;
+/** `--dossier <nom>` : sous-dossier de tools/probes/reports (défaut a1-hydrologie). */
+const REPORT = `tools/probes/reports/${args.includes('--dossier') ? args[args.indexOf('--dossier') + 1] : 'a1-hydrologie'}`;
 const QUICK = args.includes('--quick');
 /** `--depart N` : graines sN…, pour un second échantillon indépendant (défaut 0). */
 const START = args.includes('--depart') ? Number(args[args.indexOf('--depart') + 1]) : 0;
@@ -43,6 +52,32 @@ const LAKE_MIN_TILES = 6;
 
 const isWater = (t: TileData) => t.fluid === 'WATER' || t.isWater;
 const isCalm = (t: TileData) => isWater(t) && !t.isRiver;
+
+function componentCells(m: GeneratedMap, pred: (t: TileData) => boolean): Point[][] {
+  const seen = new Uint8Array(m.width * m.height);
+  const out: Point[][] = [];
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
+    if (seen[y * m.width + x] || !pred(m.tiles[y][x])) continue;
+    const comp: Point[] = [];
+    const stack = [y * m.width + x];
+    seen[stack[0]] = 1;
+    while (stack.length) {
+      const k = stack.pop()!;
+      const cx = k % m.width, cy = (k - cx) / m.width;
+      comp.push({ x: cx, y: cy });
+      for (const [dx, dy] of N4) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= m.width || ny >= m.height) continue;
+        const nk = ny * m.width + nx;
+        if (seen[nk] || !pred(m.tiles[ny][nx])) continue;
+        seen[nk] = 1;
+        stack.push(nk);
+      }
+    }
+    out.push(comp);
+  }
+  return out;
+}
 
 function componentSizes(m: GeneratedMap, pred: (t: TileData) => boolean): number[] {
   const seen = new Uint8Array(m.width * m.height);
@@ -73,6 +108,8 @@ function componentSizes(m: GeneratedMap, pred: (t: TileData) => boolean): number
 interface Composition {
   water: number; calm: number; deep: number; river: number; lava: number; cliff: number;
   lakes: number; lakeTiles: number[]; deepInLake: number;
+  /** Forme de chaque lac (composante d'eau calme d'au moins LAKE_MIN_TILES tuiles), `lake-shape.ts`. */
+  shapes: LakeShape[];
   /** Tuiles de salle et de couloir sous l'eau (toutes, puis profondes). */
   roomWater: number; corridorWater: number; skeletonDeep: number;
 }
@@ -93,6 +130,7 @@ function composition(m: GeneratedMap): Composition {
     cliff: tiles.filter(t => t.isCliff).length / n,
     lakes: lakes.length,
     lakeTiles: lakes,
+    shapes: componentCells(m, isCalm).filter(c => c.length >= LAKE_MIN_TILES).map(lakeShape),
     deepInLake: tiles.filter(t => isCalm(t) && !t.isShallowWater).length,
     roomWater: tiles.filter(t => t.roomId !== undefined && isWater(t)).length,
     corridorWater: tiles.filter(t => corridor.has(t.y * m.width + t.x) && isWater(t)).length,
@@ -281,6 +319,14 @@ function tables(avantFile: string, apresFile: string, timeA: string[], timeB: st
   both('Cartes sans lac', d => `${comp(d).filter((x: Composition) => x.lakes === 0).length} / ${d.base.length}`);
   both('Lacs par carte (moyenne ; max)', d => { const c = comp(d).map((x: Composition) => x.lakes); return `${fr(mean(c), 2)} ; ${Math.max(...c)}`; });
   both('Taille d\'un lac en tuiles (médiane ; p95)', d => { const c = comp(d).flatMap((x: Composition) => x.lakeTiles); return c.length ? `${quant(c, 0.5)} ; ${quant(c, 0.95)}` : '—'; });
+  const shp = (d: any) => comp(d).flatMap((x: Composition) => x.shapes ?? []) as LakeShape[];
+  const q3 = (xs: number[], d = 2) => xs.length ? `${fr(quant(xs, 0.1), d)} ; ${fr(quant(xs, 0.5), d)} ; ${fr(quant(xs, 0.9), d)}` : '—';
+  both('Forme : part de la rive en segments droits ≥ 4 arêtes (p10 ; médiane ; p90)', d => q3(shp(d).map(x => x.straightShare)));
+  both('Forme : remplissage de la boîte englobante (p10 ; médiane ; p90)', d => q3(shp(d).map(x => x.bboxFill)));
+  both('Forme : plus long segment droit, arêtes (médiane ; p90 ; max)', d => { const c = shp(d).map(x => x.longestRun); return c.length ? `${quant(c, 0.5)} ; ${quant(c, 0.9)} ; ${Math.max(...c)}` : '—'; });
+  both('Lacs « rectangulaires » (remplissage ≥ 0,9 et segments droits ≥ 0,6)', d => { const c = shp(d); return `${c.filter(x => x.bboxFill >= 0.9 && x.straightShare >= 0.6).length} / ${c.length}`; });
+  both('Cartes dont le plus grand lac a ≥ 60 tuiles', d => `${comp(d).filter((x: Composition) => Math.max(0, ...x.lakeTiles) >= 60).length} / ${d.base.length}`);
+  both('Plus grand lac d\'une carte, tuiles (p10 ; médiane ; p90)', d => q3(comp(d).map((x: Composition) => Math.max(0, ...x.lakeTiles)), 0));
   both('Lacs avec un cœur profond (cartes)', d => `${comp(d).filter((x: Composition) => x.deepInLake > 0).length} / ${d.base.length}`);
   both('Lave, part de la carte (moyenne ; max)', d => { const c = comp(d).map((x: Composition) => x.lava); return `${pc(mean(c), 2)} ; ${pc(Math.max(...c), 2)}`; });
   both('Tuiles de falaise, part de la carte (moyenne)', d => pc(mean(comp(d).map((x: Composition) => x.cliff)), 2));
@@ -332,15 +378,15 @@ function tables(avantFile: string, apresFile: string, timeA: string[], timeB: st
   both('… complets', d => share(rooms(d).filter(r => r.strong).map(r => r.level === 'full')));
   both('Salles nues (toutes)', d => share(rooms(d).map(r => r.level === 'bare')));
   both('Enceintes complètes bâties (toutes cartes)', d => String(dr(d).reduce((a: number, x: Dressing) => a + x.openings.length, 0)));
-  both('… avec au plus 2 ouvertures (C1 : seuil 0,40, puis 0,36 à GEN_VERSION 6)', d => { const o = dr(d).flatMap((x: Dressing) => x.openings); return share(o.map(v => v <= 2)); });
-  both('… fermeture moyenne du pourtour (C1, seuil 0,70)', d => fr(mean(dr(d).flatMap((x: Dressing) => x.closure)), 3));
-  both('Portes jugées ; largeur moyenne (C1, seuil 6)', d => { const w = dr(d).flatMap((x: Dressing) => x.gateWidths); return `${w.length} ; ${fr(mean(w), 2)}`; });
+  both('… avec au plus 2 ouvertures (C1, seuil 0,60)', d => { const o = dr(d).flatMap((x: Dressing) => x.openings); return share(o.map(v => v <= 2)); });
+  both('… fermeture moyenne du pourtour (C1, seuil 0,75)', d => fr(mean(dr(d).flatMap((x: Dressing) => x.closure)), 3));
+  both('Portes jugées ; largeur moyenne (C1, seuil 5)', d => { const w = dr(d).flatMap((x: Dressing) => x.gateWidths); return `${w.length} ; ${fr(mean(w), 2)}`; });
 
   const load = (fs: string[]) => fs.map(f => JSON.parse(readFileSync(f, 'utf8')).ms as number[]);
   const ta = load(timeA), tb = load(timeB);
   if (ta.length === 0 || tb.length === 0) {
-    mkdirSync('tools/probes/reports/a1-hydrologie', { recursive: true });
-    writeFileSync(`tools/probes/reports/a1-hydrologie/${outName}`, L.join('\n') + '\n');
+    mkdirSync(REPORT, { recursive: true });
+    writeFileSync(`${REPORT}/${outName}`, L.join('\n') + '\n');
     console.log(L.join('\n'));
     return;
   }
@@ -352,18 +398,71 @@ function tables(avantFile: string, apresFile: string, timeA: string[], timeB: st
   L.push(`| Moyenne globale ; médiane ; p95 (ms) | ${fr(mean(ta.flat()))} ; ${fr(quant(ta.flat(), 0.5))} ; ${fr(quant(ta.flat(), 0.95))} | ${fr(mean(tb.flat()))} ; ${fr(quant(tb.flat(), 0.5))} ; ${fr(quant(tb.flat(), 0.95))} |`);
   L.push(`| Rapport après / avant (moyennes globales) | | ×${fr(mean(tb.flat()) / mean(ta.flat()), 2)} |`);
   L.push('');
-  mkdirSync('tools/probes/reports/a1-hydrologie', { recursive: true });
-  writeFileSync(`tools/probes/reports/a1-hydrologie/${outName}`, L.join('\n'));
+  mkdirSync(REPORT, { recursive: true });
+  writeFileSync(`${REPORT}/${outName}`, L.join('\n'));
   console.log(L.join('\n'));
 }
 
+/** Vue de dessus schématique, 6 px par tuile : relief ombré, salles, couloirs, eau peu profonde / profonde, rivières, falaises. */
+function view(m: GeneratedMap, file: string): void {
+  const S = 6, Wp = m.width * S, Hp = m.height * S;
+  const data = new Uint8Array(Wp * Hp * 4);
+  const corridor = new Set(m.corridors.flatMap(c => c.cells.map(p => p.y * m.width + p.x)));
+  const lo = Math.min(...m.tiles.flat().map(t => t.elevation)), hi = Math.max(...m.tiles.flat().map(t => t.elevation));
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
+    const t = m.tiles[y][x];
+    const v = (t.elevation - lo) / Math.max(1e-6, hi - lo);
+    // ombrage par la pente vers le nord-ouest (relief lisible)
+    const nw = m.tiles[Math.max(0, y - 1)][Math.max(0, x - 1)].elevation;
+    const shade = Math.max(-40, Math.min(40, (t.elevation - nw) * 400));
+    let c = [95 + 110 * v + shade, 135 + 90 * v + shade, 80 + 70 * v + shade];
+    if (t.roomId !== undefined) c = [225 + shade / 2, 215 + shade / 2, 185 + shade / 2];
+    else if (corridor.has(y * m.width + x)) c = [190 + shade / 2, 165 + shade / 2, 120 + shade / 2];
+    if (t.isCliff) c = [90, 70, 55];
+    if (t.fluid === 'LAVA') c = [220, 70, 30];
+    else if (t.isWater) {
+      const depth = Math.min(1, t.fluidDepth / 0.16);
+      c = t.isRiver ? [70, 140, 215] : [150 - 120 * depth, 200 - 120 * depth, 235 - 60 * depth];
+    }
+    for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+      const i = ((y * S + py) * Wp + x * S + px) * 4;
+      data[i] = Math.max(0, Math.min(255, c[0])); data[i + 1] = Math.max(0, Math.min(255, c[1])); data[i + 2] = Math.max(0, Math.min(255, c[2])); data[i + 3] = 255;
+    }
+  }
+  writeFileSync(file, encodePng({ width: Wp, height: Hp, data }));
+}
+
 if (mode === 'mesure') await measureAll(args[0]);
+else if (mode === 'planches') {
+  // planches <étiquette du haut> <étiquette du bas> <graines…> : planche-<graine>.png, les deux vues l'une sur l'autre
+  const [top, bottom] = args;
+  for (const seed of args.slice(2).filter(a => /^s\d+$/.test(a))) {
+    const a = decodePng(readFileSync(`${REPORT}/vue-${seed}-${top}.png`)), b = decodePng(readFileSync(`${REPORT}/vue-${seed}-${bottom}.png`));
+    const gap = 8, w = Math.max(a.width, b.width), h = a.height + gap + b.height;
+    const data = new Uint8Array(w * h * 4).fill(255);
+    for (let y = 0; y < a.height; y++) data.set(a.data.subarray(y * a.width * 4, (y + 1) * a.width * 4), y * w * 4);
+    for (let y = 0; y < b.height; y++) data.set(b.data.subarray(y * b.width * 4, (y + 1) * b.width * 4), (a.height + gap + y) * w * 4);
+    writeFileSync(`${REPORT}/planche-${seed}.png`, encodePng({ width: w, height: h, data }));
+  }
+} else if (mode === 'vues') {
+  // vues <étiquette> <graines…> : vue-<graine>-<étiquette>.png dans le dossier du rapport
+  mkdirSync(REPORT, { recursive: true });
+  const seedsV = args.slice(1).filter(a => /^s\d+$/.test(a));
+  for (const seed of seedsV) {
+    const m = MapGenerator.generate({ seed });
+    view(m, `${REPORT}/vue-${seed}-${args[0]}.png`);
+    const lakes = componentCells(m, isCalm).filter(c => c.length >= LAKE_MIN_TILES).map(lakeShape);
+    console.log(seed, args[0], lakes.map(l => `${l.area} t, droits ${l.straightShare.toFixed(2)}, boîte ${l.bboxFill.toFixed(2)}`).join(' | '));
+  }
+}
 else if (mode === 'temps') timeAll(args[0]);
 else if (mode === 'tableaux') {
   const sep = args.indexOf('apres:');
   const out = args.indexOf('--sortie');
-  const end = out >= 0 ? out : args.length;
-  tables(args[0], args[1], args.slice(2, sep), args.slice(sep + 1, end), out >= 0 ? args[out + 1] : undefined, out >= 0 ? args.slice(out + 2).join(' ') : undefined);
+  const dos = args.indexOf('--dossier');
+  const end = Math.min(...[out, dos, args.length].filter(i => i >= 0));
+  const titleEnd = dos > out ? dos : args.length;
+  tables(args[0], args[1], args.slice(2, sep), args.slice(sep + 1, end), out >= 0 ? args[out + 1] : undefined, out >= 0 ? args.slice(out + 2, titleEnd).join(' ') : undefined);
 } else {
   console.error('usage : a1-hydrologie.ts mesure <sortie.json> | temps <sortie.json> [--n 40] | tableaux <avant.json> <après.json> <temps-avant…> apres: <temps-après…>');
   process.exit(2);

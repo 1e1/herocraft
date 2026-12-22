@@ -13,6 +13,7 @@
 import { PRNG } from '../math/prng';
 import { CataclysmFeature, MAP_CONFIG, Point, RiverTrace, WaterBody } from '../types';
 import { BORDER_COLUMNS } from '../navigation/nav-skeleton';
+import { LakeShape, lakeShape } from './lake-shape';
 
 /** Distance de Tchebychev minimale entre une tuile de lac et une salle ou un couloir. */
 export const LAKE_MARGIN = 3;
@@ -24,13 +25,19 @@ export const LAKE_MARGIN = 3;
 export const ROOM_WATER_MARGIN = 3;
 /** Berges : dénivelé maximal entre deux tuiles voisines autour de l'eau (seuil de falaise : 0,18). */
 export const BANK_STEP = 0.12;
-/** Poids de la distance au centre dans la croissance d'un lac (altitude par tuile). */
-export const LAKE_COMPACTNESS = 0.03;
+/** Rayon minimal d'un lac (tuiles), et taille minimale (tuiles). */
+export const LAKE_MIN_RADIUS = 2.5;
+export const LAKE_MIN_TILES = 8;
+/** Formes essayées pour le grand lac. */
+export const LAKE_BIG_TRIES = 5;
+/** Rangées et colonnes gardées sans lac le long de tous les bords. */
+export const LAKE_BORDER_MARGIN = 2;
 /** Colonnes gardées sans lac le long des bords est et ouest (sorties, couloirs de sortie, bande `BORDER`). */
-export const LAKE_EDGE_MARGIN_X = 6;
-/** Profondeur sous la surface : bord du lac (1re couronne), 2e couronne, puis +0,03 par couronne jusqu'au plafond. */
+export const LAKE_EDGE_MARGIN_X = 4;
+/** Profondeur sous la surface au bord du lac (gué), et plafond. */
 export const LAKE_SHORE_DEPTH = 0.03;
-export const LAKE_INNER_DEPTH = 0.08;
+/** Profondeur gagnée par tuile de distance à la rive (le cœur profond commence vers 1,5 tuile du bord). */
+export const LAKE_DEPTH_SLOPE = 0.045;
 export const LAKE_MAX_DEPTH = 0.16;
 /** Profondeur d'une rivière : gué près des chemins, chenal profond ailleurs. */
 export const RIVER_FORD_DEPTH = 0.03;
@@ -207,28 +214,89 @@ export class HydrologyGenerator {
       return false;
     };
     const lakeable = (x: number, y: number) =>
-      dPath(idx(x, y)) >= LAKE_MARGIN && dRoom(idx(x, y)) > ROOM_WATER_MARGIN && border(x, y) >= 3 && x >= LAKE_EDGE_MARGIN_X && x < W - LAKE_EDGE_MARGIN_X && !lavaZone(x, y) && !nearWater(x, y);
+      dPath(idx(x, y)) >= LAKE_MARGIN && dRoom(idx(x, y)) > ROOM_WATER_MARGIN && border(x, y) >= LAKE_BORDER_MARGIN && x >= LAKE_EDGE_MARGIN_X && x < W - LAKE_EDGE_MARGIN_X && !lavaZone(x, y) && !nearWater(x, y);
+    // Nombre de lacs, puis rayon de chacun : le premier est « grand » (rayon 4,5 à 7), les autres petits ou moyens
+    // (2,6 à 4,2). Un lac ne se pose que là où sa forme tient ENTIÈRE dans la zone permise (aucune rive coupée en
+    // ligne droite par une marge) ; sinon son rayon diminue par pas de 0,5 jusqu'à `LAKE_MIN_RADIUS`.
     const maxLakes = Math.max(1, Math.round(N / 1100));
     const wantLakes = this.prng.rangeInt(Math.ceil(maxLakes / 2), maxLakes);
-    const centers: Point[] = [];
-    const candidates: { k: number; score: number }[] = [];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const k = idx(x, y);
-      if (dPath(k) >= LAKE_MARGIN + 1 && lakeable(x, y)) candidates.push({ k, score: Math.min(dPath(k), 6) - 4 * elev[y][x] });
-    }
-    candidates.sort((a, b) => b.score - a.score || a.k - b.k);
-    for (let attempt = 0; attempt < 4 * wantLakes && centers.length < wantLakes; attempt++) {
-      const free = candidates.filter(({ k }) => {
-        const x = k % W, y = (k - x) / W;
-        return !water[k] && lakeable(x, y) && centers.every(p => Math.hypot(p.x - x, p.y - y) >= 12);
-      }).slice(0, 8);
-      if (free.length === 0) break;
-      const pick = this.prng.pick(free);
-      const cx = pick.k % W, cy = (pick.k - cx) / W;
-      centers.push({ x: cx, y: cy });
-      const lake = this.growLake(elev, W, H, pick.k, this.prng.rangeInt(18, 42), lakeable);
-      if (lake.length < 8) continue;
-      this.digLake(lake, elev, W, H, water, surface, bodyOf, bodies);
+    const allowed = new Uint8Array(N);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (lakeable(x, y)) allowed[idx(x, y)] = 1;
+    // Distance de Tchebychev de chaque tuile permise à la plus proche tuile interdite (ou au bord) : filtre des centres.
+    const dAllow = new Int32Array(N);
+    const refreshAllow = () => {
+      dAllow.fill(-1);
+      const q: number[] = [];
+      for (let k = 0; k < N; k++) if (!allowed[k]) { dAllow[k] = 0; q.push(k); }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (allowed[idx(x, y)] && (x === 0 || y === 0 || x === W - 1 || y === H - 1)) { dAllow[idx(x, y)] = 1; q.push(idx(x, y)); }
+      for (let i = 0; i < q.length; i++) {
+        const k = q[i], x = k % W, y = (k - x) / W;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H || dAllow[idx(nx, ny)] >= 0) continue;
+          dAllow[idx(nx, ny)] = dAllow[k] + 1;
+          q.push(idx(nx, ny));
+        }
+      }
+    };
+    /** Tuiles permises par distance à l'interdit décroissante (puis indice) : seules les premières peuvent porter un grand lac. */
+    let freest: number[] = [];
+    const refreshOrder = () => {
+      refreshAllow();
+      // tri par seaux (distances entières petites) : décroissant, puis indice croissant
+      let top = 0;
+      for (let k = 0; k < N; k++) top = Math.max(top, dAllow[k]);
+      const buckets: number[][] = Array.from({ length: top + 1 }, () => []);
+      for (let k = 0; k < N; k++) if (dAllow[k] > 0) buckets[dAllow[k]].push(k);
+      freest = [];
+      for (let d = top; d > 0; d--) for (const k of buckets[d]) freest.push(k);
+    };
+    refreshOrder();
+    for (let l = 0; l < wantLakes; l++) {
+      const big = l === 0;
+      // Le grand lac essaie plusieurs formes (étirement, orientation) : celle qui tient au plus grand rayon gagne.
+      const shapes = Array.from({ length: big ? LAKE_BIG_TRIES : 2 }, () => this.drawLakeShape(big));
+      const top = Math.max(...shapes.map(sh => sh.radius));
+      let placed = false;
+      for (let R = top; R >= LAKE_MIN_RADIUS && !placed; R -= 0.5) {
+        const fits: { k: number; cells: number[]; score: number }[] = [];
+        for (const shape of shapes) {
+          if (shape.radius < R) continue;
+          // Filtre sans tramage : le carré de Tchebychev inscrit dans la forme au rayon R doit tenir quelque part.
+          if (freest.length === 0 || this.inscribedSquare(shape, R) >= dAllow[freest[0]]) continue;
+          const offsets = this.rasterLake(shape, R);
+          if (offsets.length < LAKE_MIN_TILES || tooBlocky(lakeShape(offsets.map(([x, y]) => ({ x, y }))))) continue;
+          // Plus grand carré (rayon de Tchebychev) contenu dans la forme : un centre qui convient en est au moins à cette distance de l'interdit.
+          const rin = this.inscribedSquare(shape, R);
+          for (const k of freest) {
+            if (dAllow[k] <= rin) break;
+            const x = k % W, y = (k - x) / W;
+            const cells: number[] = [];
+            let sum = 0;
+            let ok = true;
+            for (const [dx, dy] of offsets) {
+              const nx = x + dx, ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= W || ny >= H || !allowed[idx(nx, ny)]) { ok = false; break; }
+              cells.push(idx(nx, ny));
+              sum += elev[ny][nx];
+            }
+            if (ok) fits.push({ k, cells: cells.sort((a, b) => a - b), score: -sum / cells.length });
+          }
+        }
+        if (fits.length === 0) continue;
+        fits.sort((a, b) => b.score - a.score || a.k - b.k);
+        const pick = this.prng.pick(fits.slice(0, 6));
+        this.digLake(pick.cells, elev, W, H, water, surface, bodyOf, bodies);
+        for (const c of pick.cells) { // marge de 2 tuiles autour du lac posé (`nearWater` de `lakeable`)
+          const x = c % W, y = (c - x) / W;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && ny >= 0 && nx < W && ny < H) allowed[idx(nx, ny)] = 0;
+          }
+        }
+        refreshOrder();
+        placed = true;
+      }
     }
 
     // --- 3. Rivières : routage par inondation prioritaire depuis les exutoires (eau, bords) ----------------
@@ -327,67 +395,139 @@ export class HydrologyGenerator {
   }
 
   /**
-   * Lac : tuiles gagnées par clé croissante depuis le centre, clé = altitude + `LAKE_COMPACTNESS` × distance au
-   * centre (lac ramassé plutôt qu'un chapelet le long d'un talweg), sans remonter de plus de 0,12.
+   * Forme d'un lac, tirée une fois : rayon de base, étirement (ellipse, 1 à 1,7) et orientation, et trois
+   * harmoniques du contour (ordres 2, 3 et 5, amplitudes jusqu'à 0,16 / 0,12 / 0,07, phases tirées) : rive sinueuse,
+   * jamais d'angle droit sur la grille au-delà de la marche d'escalier du tramage.
    */
-  private growLake(elev: number[][], W: number, H: number, start: number, target: number, ok: (x: number, y: number) => boolean): number[] {
-    const sx = start % W, sy = (start - sx) / W;
-    const h0 = elev[sy][sx];
-    const seen = new Set<number>([start]);
-    const heap = new MinHeap();
-    heap.push(h0, start);
-    const out: number[] = [];
-    while (heap.size > 0 && out.length < target) {
-      const { id: k } = heap.pop();
-      if (elev[(k - (k % W)) / W][k % W] > h0 + 0.12) continue;
-      out.push(k);
-      const x = k % W, y = (k - x) / W;
+  private drawLakeShape(big: boolean): LakeShapeSpec {
+    const radius = big ? this.prng.rangeFloat(4.5, 7) : this.prng.rangeFloat(2.6, 4.2);
+    const stretch = this.prng.rangeFloat(1, 1.7);
+    const angle = this.prng.rangeFloat(0, Math.PI);
+    const harmonics = ([[2, 0.16], [3, 0.12], [5, 0.07]] as const).map(([order, amp]) => ({
+      order, amp: this.prng.rangeFloat(0.3, 1) * amp, phase: this.prng.rangeFloat(0, 2 * Math.PI)
+    }));
+    const maxStretch = Math.sqrt(stretch) * (1 + harmonics.reduce((s, h) => s + h.amp, 0));
+    return { radius, stretch, angle, harmonics, maxStretch };
+  }
+
+  /**
+   * Décalages (dx, dy) des tuiles d'un lac de forme `spec` et de rayon `R` autour de son centre : centre de tuile dans
+   * le contour ρ(φ) < R·(1 + Σ aₖ cos(kφ + pₖ)), dans le repère tourné et étiré ; seule la composante 4-connexe du
+   * centre est gardée, trous bouchés. Ordre : ligne par ligne.
+   */
+  /** Rayon k du plus grand carré de Tchebychev (côté 2k + 1) entièrement dans la forme au rayon R. */
+  private inscribedSquare(spec: LakeShapeSpec, R: number): number {
+    this.normOf(spec);
+    let k = 0;
+    while (k + 1 < spec.ringMax!.length && spec.ringMax![k + 1] < R) k++;
+    return k;
+  }
+
+  /** Remplit le cache de la forme : rayon normalisé de chaque décalage, et son maximum cumulé par couronne de Tchebychev. */
+  private normOf(spec: LakeShapeSpec): void {
+    if (spec.norm) return;
+    const reach0 = Math.ceil(spec.radius * spec.maxStretch) + 1;
+    const ca = Math.cos(spec.angle), sa = Math.sin(spec.angle), st = Math.sqrt(spec.stretch);
+    const bw0 = 2 * reach0 + 1;
+    spec.reach = reach0;
+    spec.norm = new Float64Array(bw0 * bw0);
+    spec.ringMax = new Array<number>(reach0 + 1).fill(0);
+    for (let dy = -reach0; dy <= reach0; dy++) for (let dx = -reach0; dx <= reach0; dx++) {
+      const u = (dx * ca + dy * sa) / st, v = (-dx * sa + dy * ca) * st;
+      const phi = Math.atan2(v, u);
+      let r = 1;
+      for (const h of spec.harmonics) r += h.amp * Math.cos(h.order * phi + h.phase);
+      const n = Math.hypot(u, v) / r;
+      spec.norm[(dy + reach0) * bw0 + dx + reach0] = n;
+      const ring = Math.max(Math.abs(dx), Math.abs(dy));
+      spec.ringMax[ring] = Math.max(spec.ringMax[ring], n);
+    }
+    for (let i = 1; i < spec.ringMax.length; i++) spec.ringMax[i] = Math.max(spec.ringMax[i], spec.ringMax[i - 1]);
+  }
+
+  private rasterLake(spec: LakeShapeSpec, R: number): [number, number][] {
+    this.normOf(spec);
+    const reach = spec.reach!;
+    const bw = 2 * reach + 1;
+    const at = (dx: number, dy: number) => (dy + reach) * bw + dx + reach;
+    const inS = new Uint8Array(bw * bw);
+    const norm = spec.norm!;
+    for (let i = 0; i < bw * bw; i++) if (norm[i] < R) inS[i] = 1;
+    if (!inS[at(0, 0)]) return [];
+    // composante 4-connexe du centre
+    const keep = new Uint8Array(bw * bw);
+    const stack = [at(0, 0)];
+    keep[stack[0]] = 1;
+    while (stack.length) {
+      const k = stack.pop()!, x = k % bw, y = (k - x) / bw;
       for (const [dx, dy] of N4) {
         const nx = x + dx, ny = y + dy;
-        const nk = ny * W + nx;
-        if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen.has(nk) || !ok(nx, ny)) continue;
-        seen.add(nk);
-        heap.push(elev[ny][nx] + LAKE_COMPACTNESS * Math.hypot(nx - sx, ny - sy), nk);
+        if (nx < 0 || ny < 0 || nx >= bw || ny >= bw) continue;
+        const nk = ny * bw + nx;
+        if (keep[nk] || !inS[nk]) continue;
+        keep[nk] = 1;
+        stack.push(nk);
       }
     }
+    // trous bouchés : ce qui n'est pas atteint depuis le bord de la boîte sans traverser le lac
+    const outside = new Uint8Array(bw * bw);
+    const q: number[] = [];
+    for (let y = 0; y < bw; y++) for (let x = 0; x < bw; x++) {
+      if ((x === 0 || y === 0 || x === bw - 1 || y === bw - 1) && !keep[y * bw + x]) { outside[y * bw + x] = 1; q.push(y * bw + x); }
+    }
+    for (let i = 0; i < q.length; i++) {
+      const k = q[i], x = k % bw, y = (k - x) / bw;
+      for (const [dx, dy] of N4) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= bw || ny >= bw) continue;
+        const nk = ny * bw + nx;
+        if (outside[nk] || keep[nk]) continue;
+        outside[nk] = 1;
+        q.push(nk);
+      }
+    }
+    const out: [number, number][] = [];
+    for (let y = 0; y < bw; y++) for (let x = 0; x < bw; x++) if (!outside[y * bw + x]) out.push([x - reach, y - reach]);
     return out;
   }
 
-  /** Creuse le lac : surface juste sous la rive la plus basse, profondeur selon la couronne. */
+  /**
+   * Creuse le lac : surface juste sous la rive la plus basse ; profondeur fonction de la distance euclidienne d au
+   * centre de la plus proche tuile de terre (1 au bord) : 0,03 + 0,045 × (d − 1), au plus 0,16. Le bord (d ≤ √2) reste
+   * un gué ; le cœur profond suit la rive, décalé d'une tuile et demie environ.
+   */
   private digLake(
     lake: number[], elev: number[][], W: number, H: number,
     water: Uint8Array, surface: Float64Array, bodyOf: Int32Array, bodies: WaterBody[]
   ): void {
     const inLake = new Set(lake);
     let rim = Infinity;
-    const ring = new Map<number, number>();
-    const q: number[] = [];
+    const land: { x: number; y: number }[] = [];
+    const seenLand = new Set<number>();
     for (const k of lake) {
       const x = k % W, y = (k - x) / W;
-      for (const [dx, dy] of N4) {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const nx = x + dx, ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-        if (!inLake.has(ny * W + nx)) {
-          rim = Math.min(rim, elev[ny][nx]);
-          if (!ring.has(k)) { ring.set(k, 1); q.push(k); }
-        }
+        const nk = ny * W + nx;
+        if (inLake.has(nk)) continue;
+        if (dx === 0 || dy === 0) rim = Math.min(rim, elev[ny][nx]);
+        if (!seenLand.has(nk)) { seenLand.add(nk); land.push({ x: nx, y: ny }); }
       }
     }
-    for (let i = 0; i < q.length; i++) { // couronnes : distance 4-voisine à la rive
-      const k = q[i], x = k % W, y = (k - x) / W;
-      for (const [dx, dy] of N4) {
-        const nk = (y + dy) * W + x + dx;
-        if (!inLake.has(nk) || ring.has(nk)) continue;
-        ring.set(nk, ring.get(k)! + 1);
-        q.push(nk);
-      }
+    const ring = new Map<number, number>();
+    for (const k of lake) {
+      const x = k % W, y = (k - x) / W;
+      let d = Infinity;
+      for (const p of land) d = Math.min(d, Math.hypot(p.x - x, p.y - y));
+      ring.set(k, d);
     }
     const S = rim - 0.01;
     const id = bodies.length;
     for (const k of lake) {
       const x = k % W, y = (k - x) / W;
       const d = ring.get(k)!;
-      const depth = d === 1 ? LAKE_SHORE_DEPTH : Math.min(LAKE_MAX_DEPTH, LAKE_INNER_DEPTH + 0.03 * (d - 2));
+      const depth = Math.min(LAKE_MAX_DEPTH, LAKE_SHORE_DEPTH + LAKE_DEPTH_SLOPE * (d - 1));
       elev[y][x] = S - depth; // lit au profil exact (une cuvette naturelle plus basse est comblée)
       water[k] = 1;
       surface[k] = S;
@@ -473,6 +613,26 @@ export class HydrologyGenerator {
     const mouth: RiverPlan['mouth'] = outlet < 0 ? 'edge' : riverTile[outlet] >= 0 ? 'river' : 'lake';
     return { path, surface: s, outlet, mouth, out };
   }
+}
+
+/**
+ * Forme écartée au tramage : trop proche d'un rectangle (boîte remplie à 85 % ou plus et 45 % de rive droite ou plus).
+ * Plus strict que `looksLikeBasin` (90 % et 60 %), que juge le témoin : une petite forme ronde tramée sur 3 × 4 tuiles
+ * se lit comme un bloc.
+ */
+const tooBlocky = (s: LakeShape) => s.bboxFill >= 0.85 && s.straightShare >= 0.45;
+
+interface LakeShapeSpec {
+  radius: number;
+  stretch: number;
+  angle: number;
+  harmonics: { order: number; amp: number; phase: number }[];
+  /** Majorant du rayon effectif rapporté à R (étirement et harmoniques compris). */
+  maxStretch: number;
+  /** Cache : demi-côté de la boîte et rayon normalisé de chaque décalage (rempli au premier tramage). */
+  reach?: number;
+  norm?: Float64Array;
+  ringMax?: number[];
 }
 
 interface RiverPlan {

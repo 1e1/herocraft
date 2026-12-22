@@ -10,9 +10,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { breathe } from './breathe';
 import { MapGenerator } from '../generator/map-generator';
 import { HydrologyGenerator, LAKE_MARGIN, RIVER_MIN_DROP } from '../generator/water';
+import { LakeShape, lakeShape, looksLikeBasin } from '../generator/lake-shape';
 import { RESERVED } from '../navigation/nav-skeleton';
 import { PRNG } from '../math/prng';
-import { GeneratedMap, MAP_CONFIG, MapGenOptions, TileData } from '../types';
+import { GeneratedMap, MAP_CONFIG, MapGenOptions, Point, TileData } from '../types';
 
 vi.setConfig({ testTimeout: 300_000 });
 
@@ -130,15 +131,84 @@ describe('WAT-1 — l’aval ne remonte jamais', () => {
   });
 });
 
+/** Tuiles de chaque lac (étendue `lake`) d'une carte. */
+const lakeCells = (m: GeneratedMap): Point[][] => m.hydrology.bodies.filter(b => b.kind === 'lake')
+  .map(b => m.tiles.flat().filter(t => t.waterBodyId === b.id).map(t => ({ x: t.x, y: t.y })));
+
+/** Seuils de forme (`GEN_VERSION` 8), mesurés sur s0…s99, cataclysmes et `actuel` : voir tools/probes/reports/a1-lacs. */
+const SHAPE = { medianStraight: 0.4, rectangularShare: 0.02, longestRunP90: 8 };
+const isRectangular = looksLikeBasin;
+
+/** Oracle de forme : un lot de lacs qui se lit comme des bassins rectangulaires renvoie la liste des écarts. */
+export function shapeViolations(shapes: LakeShape[]): string[] {
+  const q = (xs: number[], p: number) => { const v = [...xs].sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.floor((v.length - 1) * p + 0.5))]; };
+  const out: string[] = [];
+  const straight = q(shapes.map(x => x.straightShare), 0.5);
+  const rect = shapes.filter(isRectangular).length / shapes.length;
+  const run = q(shapes.map(x => x.longestRun), 0.9);
+  if (straight > SHAPE.medianStraight) out.push(`rive droite médiane ${straight.toFixed(2)} > ${SHAPE.medianStraight}`);
+  if (rect > SHAPE.rectangularShare) out.push(`lacs rectangulaires ${(100 * rect).toFixed(1)} % > ${100 * SHAPE.rectangularShare} %`);
+  if (run > SHAPE.longestRunP90) out.push(`plus long segment droit, p90 ${run} > ${SHAPE.longestRunP90}`);
+  return out;
+}
+
+describe('Forme — les lacs ne sont pas des bassins rectangulaires', () => {
+  it('contour sinueux : peu de rive en segments droits, presque aucun lac rectangulaire (lacs ≥ 12 tuiles)', () => {
+    const shapes = all.flatMap(c => lakeCells(c.map)).filter(c => c.length >= 12).map(lakeShape);
+    const q = (xs: number[], p: number) => { const v = [...xs].sort((a, b) => a - b); return v[Math.floor((v.length - 1) * p + 0.5)]; };
+    console.log('FORME lacs', shapes.length, 'rive droite p10/méd/p90', [0.1, 0.5, 0.9].map(p => q(shapes.map(x => x.straightShare), p).toFixed(2)).join('/'),
+      'boîte p10/méd/p90', [0.1, 0.5, 0.9].map(p => q(shapes.map(x => x.bboxFill), p).toFixed(2)).join('/'),
+      'segment max p90', q(shapes.map(x => x.longestRun), 0.9), 'rectangulaires', shapes.filter(isRectangular).length);
+    expect(shapes.length).toBeGreaterThan(200);
+    expect(shapeViolations(shapes)).toEqual([]);
+  });
+
+  it('mutation : remplacer chaque lac par sa boîte englobante fait échouer le témoin', () => {
+    const boxes = all.flatMap(c => lakeCells(c.map)).filter(c => c.length >= 12).map(cells => {
+      const xs = cells.map(p => p.x), ys = cells.map(p => p.y);
+      const box: Point[] = [];
+      for (let y = Math.min(...ys); y <= Math.max(...ys); y++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) box.push({ x, y });
+      return lakeShape(box);
+    });
+    expect(shapeViolations(boxes).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('tailles variées : un grand lac (≥ 60 tuiles) sur au moins 40 % des cartes s0…s99', () => {
+    const biggest = defaults.map(c => Math.max(0, ...lakeCells(c.map).map(l => l.length)));
+    const share = biggest.filter(n => n >= 60).length / biggest.length;
+    console.log('FORME grand lac ≥ 60 tuiles', (100 * share).toFixed(0), '% des cartes ; plus grand lac médian', [...biggest].sort((a, b) => a - b)[50]);
+    expect(share).toBeGreaterThanOrEqual(0.4);
+  });
+
+  it('le cœur profond suit la rive : peu profond à √2 tuile ou moins de la terre, profond au-delà de 2 tuiles', () => {
+    for (const c of defaults.slice(0, 40)) {
+      const m = c.map;
+      for (const cells of lakeCells(m)) {
+        const set = new Set(cells.map(p => `${p.x},${p.y}`));
+        const land: Point[] = [];
+        for (const p of cells) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!set.has(`${p.x + dx},${p.y + dy}`)) land.push({ x: p.x + dx, y: p.y + dy });
+        for (const p of cells) {
+          const t = m.tiles[p.y][p.x];
+          if (t.lithology === 'LITHO_VOLCANIC') continue; // trempe : gué de basalte
+          const d = Math.min(...land.map(l => Math.hypot(l.x - p.x, l.y - p.y)));
+          if (d <= Math.SQRT2 + 1e-9) expect(t.isShallowWater, `${c.label} (${p.x}, ${p.y})`).toBe(true);
+          if (d >= 2 - 1e-9) expect(t.isShallowWater, `${c.label} (${p.x}, ${p.y})`).toBe(false);
+        }
+      }
+    }
+  });
+});
+
 describe('WAT-3 — des étendues d’eau calme existent', () => {
-  it('s0…s99 : au moins 98 % des cartes ont un lac (≥ 6 tuiles d’eau calme) à cœur profond ; eau calme ≥ 1,5 % de la carte en moyenne', () => {
+  it('s0…s99 : au moins 98 % des cartes ont un lac (≥ 6 tuiles d’eau calme) à cœur profond ; eau calme ≥ 2,5 % de la carte en moyenne', () => {
     const lakes = (m: GeneratedMap) => m.hydrology.bodies.filter(b => b.kind === 'lake' && b.tiles >= 6);
     const withLake = defaults.filter(c => lakes(c.map).some(b => c.map.tiles.flat().some(t => t.waterBodyId === b.id && !t.isShallowWater))).length;
     const calm = defaults.map(c => c.map.tiles.flat().filter(isCalm).length / (c.map.width * c.map.height));
     const mean = calm.reduce((a, b) => a + b, 0) / calm.length;
     console.log('WAT-3 cartes avec lac à cœur profond', withLake, '/', defaults.length, 'eau calme moyenne', (100 * mean).toFixed(2), '%', 'min', (100 * Math.min(...calm)).toFixed(2), '%');
     expect(withLake / defaults.length).toBeGreaterThanOrEqual(0.98);
-    expect(mean).toBeGreaterThanOrEqual(0.015);
+    // Seuil 1,5 % jusqu'à `GEN_VERSION` 7 (mesuré 2,47 %) ; relevé à 2,5 % avec les lacs de forme naturelle (mesuré 3,4 %).
+    expect(mean).toBeGreaterThanOrEqual(0.025);
   });
 
   it('profondeur variable : un lac a un bord peu profond (gué) et un cœur profond ; la profondeur est surface − lit', () => {
@@ -221,7 +291,7 @@ describe('DET-1 — déterminisme de l’hydrologie', () => {
 });
 
 describe('PERF-1 — coût de génération', () => {
-  it('hydrologie seule ≤ 10 ms en moyenne ; génération complète rapportée', () => {
+  it('hydrologie seule ≤ 5 % de la génération complète mesurée dans la même suite ; génération complète rapportée', () => {
     const m = defaults[0].map;
     const heightmap = m.tiles.map(r => r.map(t => t.elevation));
     const roomMask = m.tiles.map(r => r.map(t => t.roomId ?? -1));
@@ -234,8 +304,10 @@ describe('PERF-1 — coût de génération', () => {
     const gen = defaults.map(c => c.map.generationDurationMs);
     const mean = gen.reduce((a, b) => a + b, 0) / gen.length;
     console.log(`PERF-1 hydrologie ${hydro.toFixed(2)} ms/carte ; génération complète (s0…s99, dans la suite) moyenne ${mean.toFixed(1)} ms`);
-    // Mesuré 1,9 ms seule, 4 à 5 ms sous la charge de la suite complète : marge pour une machine chargée.
-    expect(hydro).toBeLessThanOrEqual(10);
+    // Jusqu'à `GEN_VERSION` 7 : ≤ 10 ms en absolu (mesuré 1,9 ms seule, 4 à 5 ms dans la suite). `GEN_VERSION` 8 (lacs de
+    // forme naturelle) : la machine partagée variait du simple au quadruple d'une passe à l'autre ; le seuil devient
+    // relatif à la génération complète mesurée dans la même suite (avant : 1,3 % ; après : 2,4 % sous forte charge).
+    expect(hydro / mean).toBeLessThanOrEqual(0.05);
     // La génération complète n'est pas plafonnée ici : sous la charge de la suite, elle varie du simple au triple
     // (voir A10, `architecture.test.ts`). La mesure à charge égale est dans tools/probes/reports/a1-hydrologie/.
     expect(Number.isFinite(mean) && mean > 0).toBe(true);

@@ -26,8 +26,10 @@ export const MAP_CONFIG = {
  *     `board: 'actuel'` et `architecture: false` compris.
  * 7 : architecture v1.3 (reprise du générateur pour 72×40 avec eau) ; cartes habillées changées, `board: 'actuel'`
  *     compris ; avec `architecture: false`, carte identique à la version 6.
+ * 8 : lacs de forme naturelle (contour sinueux, tailles variées, profondeur selon la distance à la rive) ; toutes les
+ *     cartes changent, `board: 'actuel'` et `architecture: false` compris.
  */
-export const GEN_VERSION = 7;
+export const GEN_VERSION = 8;
 
 export interface Point { x: number; y: number; }
 

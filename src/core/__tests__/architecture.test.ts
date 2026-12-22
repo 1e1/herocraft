@@ -114,22 +114,22 @@ async function mapHash(m: GeneratedMap): Promise<string> {
 
 /**
  * Empreintes des cartes nues (`architecture: false`) : l'option garde la carte d'avant l'habillage. Calculées à
- * GEN_VERSION 3 avant le générateur d'architecture v1.1, puis refigées à GEN_VERSION 6 (hydrologie, jalon A1), qui
+ * GEN_VERSION 3 avant le générateur d'architecture v1.1, puis refigées à GEN_VERSION 6 (hydrologie, jalon A1) et 8 (lacs de forme naturelle), qui
  * change aussi la carte nue.
  */
 const BASELINE_HASHES: Record<string, [MapGenOptions, string]> = {
-  s0: [{ seed: 's0' }, 'e4c2a822db5470db'],
-  s1: [{ seed: 's1' }, 'e9901fa15c46bb17'],
-  s2: [{ seed: 's2' }, '7a7db7558746826d'],
-  s3: [{ seed: 's3' }, '8fa1a7a19c0c733e'],
-  s7: [{ seed: 's7' }, '273a70fa11c28f95'],
-  s10: [{ seed: 's10' }, '102db91d19f445c5'],
-  s21: [{ seed: 's21' }, 'bb1ce9fc450a29f0'],
-  s42: [{ seed: 's42' }, 'ad604bd2bb770a9c'],
-  's5 CRATER': [{ seed: 's5', cataclysm: 'CRATER' }, '969700bfcd6a16f7'],
-  's5 VOLCANO': [{ seed: 's5', cataclysm: 'VOLCANO' }, '6cf79a4f92aadf28'],
-  's5 RIFT': [{ seed: 's5', cataclysm: 'RIFT' }, '51709f4dce6c03a8'],
-  's3 organique': [{ seed: 's3', terraceMode: false }, '8fa1a7a19c0c733e']
+  s0: [{ seed: 's0' }, '6a37ce5068e418c7'],
+  s1: [{ seed: 's1' }, 'e6d9e33a2a78bb23'],
+  s2: [{ seed: 's2' }, '3ca902ff343eb3a0'],
+  s3: [{ seed: 's3' }, '2d01ffb8a2912e98'],
+  s7: [{ seed: 's7' }, 'e2b5c965dc386a28'],
+  s10: [{ seed: 's10' }, '1203a3313fc9bbcd'],
+  s21: [{ seed: 's21' }, '650d9ca823e9235c'],
+  s42: [{ seed: 's42' }, '5483c522d45b08e8'],
+  's5 CRATER': [{ seed: 's5', cataclysm: 'CRATER' }, 'bffbe0ff6a4dc3d4'],
+  's5 VOLCANO': [{ seed: 's5', cataclysm: 'VOLCANO' }, 'c89c1aa6cc63f038'],
+  's5 RIFT': [{ seed: 's5', cataclysm: 'RIFT' }, '7004a76ac4b00556'],
+  's3 organique': [{ seed: 's3', terraceMode: false }, '2d01ffb8a2912e98']
 };
 
 // ---------------------------------------------------------------------------------------------

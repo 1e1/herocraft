@@ -5,8 +5,8 @@
  *    tuiles, salles, couloirs, poses, occupation, compte rendu d'architecture hors durées). Jusqu'à `GEN_VERSION` 5,
  *    elles étaient celles de `main` avant la taille paramétrable (version ramenée à 4) ; `GEN_VERSION` 6 (hydrologie
  *    du jalon A1, qui s'applique à tous les plateaux) les change : elles sont refigées, version comprise ; de même
- *    `GEN_VERSION` 7 (générateur d'architecture v1.3).
- * 2. Plateau par défaut `large` 72×40 (`GEN_VERSION` 7) : empreintes figées des mêmes 12 cas.
+ *    `GEN_VERSION` 7 (générateur d'architecture v1.3) et `GEN_VERSION` 8 (lacs de forme naturelle).
+ * 2. Plateau par défaut `large` 72×40 (`GEN_VERSION` 8) : empreintes figées des mêmes 12 cas.
  */
 import { describe, expect, it } from 'vitest';
 import { MapGenerator } from '../generator/map-generator';
@@ -37,42 +37,43 @@ export const IDENTITY_CASES: Record<string, MapGenOptions> = {
 };
 
 /**
- * Refigées à `GEN_VERSION` 7 (générateur d'architecture v1.3) ; à 6, celles de l'hydrologie (jalon A1) ; à 4 et 5, celles
+ * Refigées à `GEN_VERSION` 8 (lacs de forme naturelle) ; à 7, celles du générateur d'architecture v1.3 ; à 6, celles de
+ * l'hydrologie (jalon A1) ; à 4 et 5, celles
  * de `main` 06ae37d.
  */
 const EXPECTED_ACTUEL: Record<string, string> = {
-  s0: '55f4ee36349f8754',
-  s1: 'ec5e3c1f2acd90d5',
-  s2: '13f5cab5b7f0fcea',
-  s3: 'f8a47638f0ffc651',
-  s7: '18d08b169b9e7109',
-  s10: '68c69a450a99a597',
-  s21: '2effd724154f1eeb',
-  s42: '0614e0f7d82f3f4e',
-  s99: 'd7fa64ec4897e009',
-  s150: 'f4a102c994b4a99a',
-  's5 CRATER': '6c93f8fdd29c1507',
-  's8 VOLCANO': '97008a9bcdca9452'
+  s0: '47e4bd4cc15d4d31',
+  s1: '8414e4e9e5cea5a7',
+  s2: 'c6b93dfc66aecf2d',
+  s3: 'd68abf9ffe9e03a2',
+  s7: 'b23eaded1da468ae',
+  s10: '5c16553a81a12798',
+  s21: '19bbcdc003fe0370',
+  s42: 'd121f103ab4855f5',
+  s99: '7b00474953283997',
+  s150: '2c56223bc48f9c70',
+  's5 CRATER': 'b7cdf9c7465849b8',
+  's8 VOLCANO': '43ee15040d6584c4'
 };
 
-/** Plateau par défaut `large` 72×40 : refigées à `GEN_VERSION` 7 (générateur d'architecture v1.3). */
+/** Plateau par défaut `large` 72×40 : refigées à `GEN_VERSION` 8 (lacs de forme naturelle). */
 const EXPECTED_DEFAULT: Record<string, string> = {
-  s0: '1d1c219d47aaa1be',
-  s1: '3e75f6134f7f8491',
-  s2: '85559226d4a770a7',
-  s3: '8d7fcdde0cc5dd40',
-  s7: '60d558ed96339a65',
-  s10: '4c72a9953f699506',
-  s21: '9c9fdeaba6bac10c',
-  s42: '75719900883b8604',
-  s99: '7ab4e1ec74b854a0',
-  s150: '57cceb90ef908c6f',
-  's5 CRATER': 'b72ae1cf6c629cf4',
-  's8 VOLCANO': 'aaeb8ca710221991'
+  s0: '0b6ef02eb33d2b30',
+  s1: 'a6bee0efde6c8d82',
+  s2: 'c887b06885ebad83',
+  s3: 'b7d6f6cd883e1877',
+  s7: 'c2b65979bf01c468',
+  s10: '4bf4fd3c30cd8ce4',
+  s21: 'b9ccfa093e753c15',
+  s42: 'e1fa293a9aa6ba51',
+  s99: '89f9ecbaf54c486c',
+  s150: '3236281b8269fe7e',
+  's5 CRATER': '5342c162986b3fb7',
+  's8 VOLCANO': 'f2d69c671fb87e56'
 };
 
 describe('[SPEC-MAP-001] témoin d’identité — ancien plateau 54×30 (`actuel`)', () => {
-  it('`board: \'actuel\'` produit 12 cartes complètes aux empreintes figées (`GEN_VERSION` 7)', async () => {
+  it('`board: \'actuel\'` produit 12 cartes complètes aux empreintes figées (`GEN_VERSION` 8)', async () => {
     const got: Record<string, string> = {};
     for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
       const m = MapGenerator.generate({ ...opts, board: 'actuel' });
