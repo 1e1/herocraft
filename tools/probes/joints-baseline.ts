@@ -172,7 +172,7 @@ const o3: O3Row[] = [];
 for (const seed of SEEDS.slice(0, 50)) {
   const m = MapGenerator.generate({ seed });
   const o = m.objective;
-  const approaches = ReachabilityGuard.objectiveApproaches(o);
+  const approaches = ReachabilityGuard.objectiveApproaches(o, 2, m.width, m.height);
   const clr = () => m.tiles.map(r => r.map(t => t.clearance));
   const reachBefore = ReachabilityGuard.isReachable(clr(), m.heroSpawn, approaches);
   const occupied = new Set<string>();

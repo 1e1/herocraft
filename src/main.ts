@@ -13,6 +13,7 @@ import { DisplayMode } from './renderer/terrain-mesh';
 import { DEBUG_FREE_CAMERA_DEFAULT } from './renderer/camera';
 import { DEFAULT_TERRACE_STEPS, SurfaceOptions } from './core/terrain/surface';
 import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/types';
+import { BOARD_PRESETS, DEFAULT_BOARD } from './core/generator/board';
 
 // État global du workbench
 const state = {
@@ -25,7 +26,7 @@ const state = {
   biomePreset: '4_BIOMES',
   waterLevel: 0.22,
   thermalPasses: 8,
-  hydraulicDrops: 3000,
+  hydraulicDrops: BOARD_PRESETS[DEFAULT_BOARD].hydraulicDroplets, // défaut du plateau (5333 sur 72×40 : 3000 × 2880 / 1620)
   roughness: 1.0,
   treeDensity: 0.12,
   displayMode: 'BOTW_DIORAMA' as DisplayMode,
@@ -41,8 +42,9 @@ const state = {
     guiControllers.seed.updateDisplay();
     regenerate();
   },
-  resetCamera: () => {
-    dioramaScene.resetToDefaultView();
+  // [SPEC-SYS-001] Vue de repérage (plateau entier) ↔ vue de suivi ; aussi sur la touche V.
+  toggleOverview: () => {
+    dioramaScene.toggleOverview();
   },
   nextChunkEast: () => {
     evacuateToNextMap('EAST');
@@ -53,7 +55,8 @@ const state = {
 };
 
 let currentMap: GeneratedMap;
-let heroPos = { x: 4, y: 15 };
+// Remplacé par `currentMap.heroSpawn` dès la première génération (aucune taille de plateau supposée).
+let heroPos = { x: 0, y: 0 };
 let isHeroMoving = false;
 
 /** Mode et paliers courants : seule source transmise au terrain et aux objets. */
@@ -63,7 +66,8 @@ function surfaceOptions(): SurfaceOptions {
 
 // Initialisation de la scène Babylon.js
 const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
-const dioramaScene = new DioramaScene(canvas);
+// [SPEC-SYS-001] Caméra du jeu : vue de suivi à angle fixe, vue de repérage à la demande (touche V).
+const dioramaScene = new DioramaScene(canvas, { followCamera: true });
 
 function getActiveBiomesFromPreset(preset: string): BiomeType[] {
   switch (preset) {
@@ -109,6 +113,8 @@ function regenerate(): void {
   dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 
   // Mise à jour HUD
+  const hudGrid = document.getElementById('hud-grid');
+  if (hudGrid) hudGrid.innerText = `${currentMap.width} × ${currentMap.height} (${currentMap.width * currentMap.height} cases)`;
   const hudGen = document.getElementById('hud-gen-time');
   if (hudGen) {
     const cataName = currentMap.cataclysm.type !== 'NONE' ? ` [${currentMap.cataclysm.type}]` : '';
@@ -242,9 +248,16 @@ fView.add(state, 'displayMode', {
 }).name('Mode de Vue').onChange(() => {
   dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
 });
-fView.add(state, 'resetCamera').name('🎥 Vue TV Plein Écran');
+fView.add(state, 'toggleOverview').name('🗺️ Vue de repérage ↔ suivi (V)');
 fView.add(state, 'debugFreeCamera').name('🐞 Caméra libre (débogage)').onChange((enabled: boolean) => {
   dioramaScene.setFreeCamera(enabled);
+});
+
+// [SPEC-SYS-001] Touche V : vue de repérage (plateau entier) ↔ vue de suivi
+window.addEventListener('keydown', (evt) => {
+  if (evt.repeat || evt.ctrlKey || evt.metaKey || evt.altKey) return;
+  if (evt.target instanceof HTMLInputElement || evt.target instanceof HTMLSelectElement) return;
+  if (evt.key === 'v' || evt.key === 'V') state.toggleOverview();
 });
 
 // Gestion du survol de souris pour le curseur fantôme en mode construction
@@ -378,3 +391,13 @@ canvas.addEventListener('pointerdown', (evt) => {
 
 // Première génération au chargement
 regenerate();
+
+// Accès en lecture seule pour les sondes de navigateur (`tools/probes/integration-large-capture.ts`) ; sans effet sur le jeu.
+(window as unknown as { __herocraft?: unknown }).__herocraft = {
+  hero: () => ({ ...heroPos }),
+  moving: () => isHeroMoving,
+  map: () => ({ width: currentMap.width, height: currentMap.height, seed: currentMap.seed, clearance: currentMap.tiles.map(r => r.map(t => t.clearance)) }),
+  camera: () => dioramaScene.probeCamera(),
+  gridToScreen: (x: number, y: number) => dioramaScene.gridToScreen(x, y),
+  hud: () => document.getElementById('hud-path-time')?.innerText ?? ''
+};

@@ -3,13 +3,14 @@
  */
 
 import type { Placement } from './dressing/types';
+import { BOARD_PRESETS, DEFAULT_BOARD } from './generator/board';
 import type { BoardLayout, BoardPresetName } from './generator/board';
 
 export const MAP_CONFIG = {
-  // [SPEC-MAP-001] Taille du plateau de RÉFÉRENCE (défaut de `MapGenOptions.width/height`). Le cœur lit
-  // `map.width/height` ou les dimensions de ses grilles ; ces deux valeurs ne servent plus que de défaut.
-  WIDTH: 54,           // [SPEC-MAP-001] 54 colonnes (3840 / 72 = 53.33)
-  HEIGHT: 30,          // [SPEC-MAP-001] 30 lignes (2160 / 72 = 30)
+  // [SPEC-MAP-001] Taille du plateau par défaut, dérivée de `DEFAULT_BOARD` (`large`). Le cœur lit
+  // `map.width/height` ou les dimensions de ses grilles ; ces deux valeurs ne servent que de défaut.
+  WIDTH: BOARD_PRESETS[DEFAULT_BOARD].width,   // [SPEC-MAP-001] 72 colonnes
+  HEIGHT: BOARD_PRESETS[DEFAULT_BOARD].height, // [SPEC-MAP-001] 40 lignes
   TILE_SIZE_PX: 72,    // Taille native en pixels 4K
   HERO_SIZE: 2,        // [SPEC-MAP-003] Empreinte du héros 2x2
   WATER_LEVEL: 0.22,   // [SPEC-WAT-001] Seuil niveau de la mer/eau
@@ -19,8 +20,9 @@ export const MAP_CONFIG = {
 /**
  * [SPEC-NAV-004] Version du générateur : incrémentée quand une même graine peut donner une autre carte.
  * 4 : architecture v1.2 (cartes habillées changées ; avec `architecture: false`, carte identique à la version 3).
+ * 5 : plateau par défaut `large` 72×40 (avec `board: 'actuel'`, carte identique à la version 4, numéro excepté).
  */
-export const GEN_VERSION = 4;
+export const GEN_VERSION = 5;
 
 export interface Point { x: number; y: number; }
 
@@ -270,13 +272,13 @@ export interface GeneratedMap {
 export interface MapGenOptions {
   seed?: string | number;
   /**
-   * [SPEC-MAP-001] EXPLORATION non décidée : préréglage de plateau (dimensions et mise à l'échelle de la
-   * topologie, `generator/board.ts`). Défaut : `actuel` (54×30, 6 salles), strictement l'ancien générateur.
+   * [SPEC-MAP-001] Préréglage de plateau (dimensions et mise à l'échelle de la topologie,
+   * `generator/board.ts`). Défaut : `large` (72×40, 6 salles). `actuel` : l'ancien plateau 54×30.
    */
   board?: BoardPresetName | BoardLayout;
-  /** [SPEC-MAP-001] Largeur en tuiles (défaut : celle du préréglage, 54). Seules les dimensions changent. */
+  /** [SPEC-MAP-001] Largeur en tuiles (défaut : celle du préréglage, 72). Seules les dimensions changent. */
   width?: number;
-  /** [SPEC-MAP-001] Hauteur en tuiles (défaut : celle du préréglage, 30). */
+  /** [SPEC-MAP-001] Hauteur en tuiles (défaut : celle du préréglage, 40). */
   height?: number;
   chunkX?: number;
   chunkY?: number;

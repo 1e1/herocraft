@@ -163,7 +163,7 @@ describe.each(MODES)('B2 — le mesh du terrain EST surfaceY (%s)', { timeout: S
 });
 
 describe('B2 — terrasses : dalles plates, faces verticales, budget', { timeout: SLOW }, () => {
-  it('normales des dalles vers le haut, faces de falaise horizontales, ≤ 15 000 triangles', async () => {
+  it('normales des dalles vers le haut, faces de falaise horizontales, ≤ 10 000 triangles (budget du terrain, plateau 72×40)', async () => {
     let maxTris = 0;
     for (const m of maps) {
       await breathe();
@@ -194,7 +194,8 @@ describe('B2 — terrasses : dalles plates, faces verticales, budget', { timeout
       scene.dispose();
     }
     console.log(`[H2] triangles du terrain en mode terrasses, max sur 20 graines : ${maxTris}`);
-    expect(maxTris).toBeLessThanOrEqual(15000);
+    // Plafond 15 000 sur 54×30 (≈ 4 500 mesurés) ; resserré au budget du terrain, 10 000, sur 72×40 (≈ 8 150 au p95).
+    expect(maxTris).toBeLessThanOrEqual(10000);
   });
 });
 

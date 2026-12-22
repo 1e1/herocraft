@@ -32,7 +32,7 @@ function reach(m: GeneratedMap) {
   const dist = NavSkeletonBuilder.distances(m.tiles.map(r => r.map(t => t.clearance)), m.heroSpawn);
   const ok = (x: number, y: number) => dist[y * W + x] >= 0;
   return {
-    objective: ReachabilityGuard.objectiveApproaches(m.objective).some(g => ok(g.x, g.y)),
+    objective: ReachabilityGuard.objectiveApproaches(m.objective, 2, m.width, m.height).some(g => ok(g.x, g.y)),
     exits: m.exits.map(e => ok(e.anchor.x, e.anchor.y)),
     rooms: m.rooms.map(r => r.cells.some(c => c.x <= W - 2 && c.y <= H - 2 && ok(c.x, c.y)))
   };
@@ -76,9 +76,10 @@ describe('H5-M3 — kit réel sous l’habilleur aléatoire', () => {
     expect((await terraces()).flatMap(r => r.broken.map(b => `${r.seed}: ${b}`))).toEqual([]);
   });
 
-  it('terrasses : au moins 30 poses acceptées par carte en moyenne', async () => {
+  it('terrasses : au moins 30 poses acceptées pour 150 tentatives par carte en moyenne (seuil au prorata des tentatives)', async () => {
     const mean = (await terraces()).reduce((s, r) => s + r.accepted.length, 0) / TERRACES.length;
-    expect(mean).toBeGreaterThanOrEqual(30);
+    // Seuil d'origine 30 / 150 (54×30) ; les tentatives suivent la surface du plateau, le seuil aussi.
+    expect(mean).toBeGreaterThanOrEqual((30 * KIT_DRESSER_ATTEMPTS) / 150);
   });
 
   it('terrasses : chaque pièce du catalogue est acceptée au moins une fois (exceptions nommées)', async () => {

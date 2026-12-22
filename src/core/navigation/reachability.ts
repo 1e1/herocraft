@@ -31,14 +31,13 @@ const ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export class ReachabilityGuard {
   /**
    * Empreintes 2x2 (coin haut-gauche) qui touchent l'empreinte de l'objectif.
-   * `width` / `height` : dimensions de la carte ([SPEC-MAP-001]) ; les valeurs par défaut (54×30) ne
-   * servent qu'aux appelants hors cœur : le cœur passe toujours celles de la carte.
+   * `width` / `height` : dimensions de la carte ([SPEC-MAP-001]), obligatoires (aucune taille par défaut).
    */
   public static objectiveApproaches(
     o: { x: number; y: number; width: number; height: number },
-    footprint: number = MAP_CONFIG.HERO_SIZE,
-    width: number = MAP_CONFIG.WIDTH,
-    height: number = MAP_CONFIG.HEIGHT
+    footprint: number,
+    width: number,
+    height: number
   ): Point[] {
     const goals: Point[] = [];
     for (let y = o.y - footprint; y <= o.y + o.height; y++) {

@@ -1,0 +1,131 @@
+{
+ "map": {
+  "width": 72,
+  "height": 40,
+  "seed": "zelda-heroquest-crater-42"
+ },
+ "chargement": {
+  "hero": {
+   "x": 63,
+   "y": 28
+  },
+  "moving": false,
+  "camera": {
+   "alpha": -1.3659098493868667,
+   "beta": 0.9817477042468103,
+   "radius": 28,
+   "target": {
+    "x": 17.3944832716396,
+    "y": 1.4249999999999998,
+    "z": -9
+   },
+   "view": "suivi",
+   "free": false,
+   "drawCalls": 13292,
+   "activeMeshes": 31
+  },
+  "hud": "- ms"
+ },
+ "vueEntiere": {
+  "hero": {
+   "x": 63,
+   "y": 28
+  },
+  "moving": false,
+  "camera": {
+   "alpha": -1.3659098493868667,
+   "beta": 0.9817477042468103,
+   "radius": 64.69753748318621,
+   "target": {
+    "x": 0.0004083227270689586,
+    "y": 2.0070262675954025,
+    "z": -0.00021126839390580104
+   },
+   "view": "reperage",
+   "free": false,
+   "drawCalls": 32,
+   "activeMeshes": 34
+  },
+  "hud": "- ms"
+ },
+ "retourSuivi": {
+  "hero": {
+   "x": 63,
+   "y": 28
+  },
+  "moving": false,
+  "camera": {
+   "alpha": -1.3659098493868667,
+   "beta": 0.9817477042468103,
+   "radius": 28.0008617324751,
+   "target": {
+    "x": 17.394074823545104,
+    "y": 1.4250136671550884,
+    "z": -8.999788666740308
+   },
+   "view": "suivi",
+   "free": false,
+   "drawCalls": 29,
+   "activeMeshes": 31
+  },
+  "hud": "- ms"
+ },
+ "clic": {
+  "avant": {
+   "x": 63,
+   "y": 28
+  },
+  "apres": {
+   "x": 63,
+   "y": 18
+  },
+  "cible": {
+   "x": 63,
+   "y": 18
+  },
+  "ecran": {
+   "x": 1401.0575972037238,
+   "y": 372.4959074991515
+  },
+  "hud": "0.30 ms (11 pas)",
+  "essais": [
+   {
+    "tile": {
+     "x": 63,
+     "y": 18,
+     "d": 0
+    },
+    "screen": {
+     "x": 1401.0575972037238,
+     "y": 372.4959074991515
+    },
+    "hud": "0.30 ms (11 pas)",
+    "moving": true
+   }
+  ],
+  "deplace": true
+ },
+ "apresClic": {
+  "hero": {
+   "x": 63,
+   "y": 18
+  },
+  "moving": false,
+  "camera": {
+   "alpha": -1.3659098493868667,
+   "beta": 0.9817477042468103,
+   "radius": 28.00000000003711,
+   "target": {
+    "x": 17.394483271621997,
+    "y": 1.425000000000588,
+    "z": -2.0000379164643434
+   },
+   "view": "suivi",
+   "free": false,
+   "drawCalls": 27,
+   "activeMeshes": 29
+  },
+  "hud": "0.30 ms (11 pas)"
+ },
+ "erreursPage": []
+}

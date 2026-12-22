@@ -45,7 +45,7 @@ export class MapGenerator {
     const prng = new PRNG(`${seed}:${chunkX},${chunkY}`);
     const noise = new SimplexNoise(prng);
 
-    // [SPEC-MAP-001] Plateau : préréglage (défaut `actuel`, 54×30) puis dimensions explicites.
+    // [SPEC-MAP-001] Plateau : préréglage (défaut `large`, 72×40) puis dimensions explicites.
     const board = resolveBoard(options);
     const { width, height } = board;
     const waterLevel = options.waterLevel ?? MAP_CONFIG.WATER_LEVEL;

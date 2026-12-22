@@ -1,10 +1,10 @@
 /**
- * [SPEC-MAP-001] EXPLORATION — plateaux candidats (`generator/board.ts`). Rien n'est décidé : ces témoins
- * garantissent seulement que chaque préréglage agrandi se génère et garde la solution, sur 30 graines.
+ * [SPEC-MAP-001] Préréglages de plateau (`generator/board.ts`). Le défaut est `large` (72×40) ; ces témoins
+ * garantissent que chaque préréglage agrandi se génère et garde la solution, sur 30 graines.
  */
 import { describe, expect, it } from 'vitest';
 import { MapGenerator } from '../generator/map-generator';
-import { BOARD_PRESETS, BoardPresetName, boardConnections, resolveBoard } from '../generator/board';
+import { BOARD_PRESETS, BoardPresetName, DEFAULT_BOARD, boardConnections, resolveBoard } from '../generator/board';
 import { NavSkeletonBuilder } from '../navigation/nav-skeleton';
 import { ReachabilityGuard } from '../navigation/reachability';
 import { DressingGuard } from '../dressing';
@@ -30,15 +30,19 @@ function solutionBreaks(m: GeneratedMap): string[] {
   return out;
 }
 
-describe('[SPEC-MAP-001] plateaux candidats (exploration)', () => {
-  it('le préréglage par défaut est le plateau de référence 54×30 à 6 salles et 8 couloirs', () => {
+describe('[SPEC-MAP-001] préréglages de plateau', () => {
+  it('le préréglage par défaut est `large` : 72×40 à 6 salles et 8 couloirs, aligné sur MAP_CONFIG', () => {
+    expect(DEFAULT_BOARD).toBe('large');
     const b = resolveBoard({});
+    expect([b.width, b.height]).toEqual([72, 40]);
     expect([b.width, b.height]).toEqual([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT]);
     expect(b.roomCols * b.roomRows).toBe(6);
     expect(boardConnections(b)).toHaveLength(8);
     const m = MapGenerator.generate({ seed: 's1', architecture: false });
-    const n = MapGenerator.generate({ seed: 's1', architecture: false, board: 'actuel' });
+    const n = MapGenerator.generate({ seed: 's1', architecture: false, board: 'large' });
     expect(n.tiles).toEqual(m.tiles);
+    const old = MapGenerator.generate({ seed: 's1', architecture: false, board: 'actuel' });
+    expect([old.width, old.height]).toEqual([54, 30]);
   });
 
   it('les dimensions explicites priment sur le préréglage ; un plateau trop petit est refusé', () => {

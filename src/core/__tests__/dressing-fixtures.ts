@@ -55,7 +55,13 @@ export const TEST_CATALOGUE: PieceDef[] = [BLOCK, BUILDING, WALL, PORTAL3, PORTA
 /** Pièces tirées par l'habilleur aléatoire (le tapis, toujours posable, gonflerait le compte des poses). */
 export const DRESSER_PIECES: PieceDef[] = [BLOCK, BUILDING, WALL, PORTAL3, PORTAL5, LOW, HIGH, SHORE];
 
-export const DRESSER_ATTEMPTS = 80;
+/**
+ * Densité de tirages : 80 tentatives sur l'ancien plateau 54×30 (1 620 tuiles), calibrage d'origine des témoins.
+ * Sur le plateau par défaut, le nombre suit la surface (même densité par tuile) : 142 sur 72×40.
+ */
+export const REFERENCE_TILES = 54 * 30;
+const scaleToBoard = (n: number) => Math.round((n * MAP_CONFIG.WIDTH * MAP_CONFIG.HEIGHT) / REFERENCE_TILES);
+export const DRESSER_ATTEMPTS = scaleToBoard(80);
 
 /**
  * Tirages de l'habilleur aléatoire : pièce, rotation et position quelconques (débordements compris).
@@ -75,7 +81,7 @@ export function dresserDraws(seed: string, attempts = DRESSER_ATTEMPTS, pieces: 
 }
 
 /** Jalon H5 — habilleur aléatoire sur le kit réel : tentatives par carte (témoin `kit-engine.test.ts` et sonde). */
-export const KIT_DRESSER_ATTEMPTS = 150;
+export const KIT_DRESSER_ATTEMPTS = scaleToBoard(150); // 150 sur 54×30, 267 sur 72×40
 
 /** Tirages de l'habilleur aléatoire sur un catalogue réel (même loi que `dresserDraws`, graine distincte). */
 export function kitDraws(seed: string, pieces: readonly PieceDef[], attempts = KIT_DRESSER_ATTEMPTS): Placement[] {

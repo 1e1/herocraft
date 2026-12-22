@@ -1,9 +1,9 @@
 /**
- * [SPEC-MAP-001] EXPLORATION — taille du plateau et mise à l'échelle de la topologie.
+ * [SPEC-MAP-001] Taille du plateau et mise à l'échelle de la topologie.
  *
- * Rien n'est décidé : le préréglage `actuel` est le plateau de référence (54×30, 6 salles) et reproduit
- * l'ancien générateur au bit près (témoin `board-identity.test.ts`). Les autres préréglages servent à
- * comparer des plateaux agrandis avec les mêmes sondes (`tools/probes/movement-freedom.ts`).
+ * Plateau du jeu : `large` (72×40, 6 salles, `DEFAULT_BOARD`). Le préréglage `actuel` (ancien plateau 54×30)
+ * reproduit l'ancien générateur au bit près, version de générateur exceptée (témoin `board-identity.test.ts`).
+ * Les autres préréglages restent comparables avec les mêmes sondes (`tools/probes/movement-freedom.ts`).
  */
 import type { CorridorType } from '../types';
 
@@ -101,12 +101,15 @@ export const BOARD_PRESETS = {
 
 export type BoardPresetName = keyof typeof BOARD_PRESETS;
 
+/** [SPEC-MAP-001] Plateau du jeu : seul point qui fixe la taille par défaut (`MAP_CONFIG.WIDTH/HEIGHT` en dérivent). */
+export const DEFAULT_BOARD = 'large' satisfies BoardPresetName;
+
 /**
- * Plateau effectif : préréglage (défaut `actuel`), puis `width` / `height` explicites. Seules les dimensions
+ * Plateau effectif : préréglage (défaut `DEFAULT_BOARD`, `large` 72×40), puis `width` / `height` explicites. Seules les dimensions
  * changent alors ; la topologie (grille, rayons, couloirs) reste celle du préréglage.
  */
 export function resolveBoard(opts: { board?: BoardPresetName | BoardLayout; width?: number; height?: number }): BoardLayout {
-  const base: BoardLayout = typeof opts.board === 'object' ? opts.board : cloneLayout(BOARD_PRESETS[opts.board ?? 'actuel']);
+  const base: BoardLayout = typeof opts.board === 'object' ? opts.board : cloneLayout(BOARD_PRESETS[opts.board ?? DEFAULT_BOARD]);
   const width = opts.width ?? base.width;
   const height = opts.height ?? base.height;
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 20 || height < 16) {

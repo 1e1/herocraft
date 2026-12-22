@@ -9,9 +9,13 @@ Formalism: Rule-Based Formal Specifications (`[SPEC-<DOMAIN>-<ID>]`)
 ## 1. System & Display Specifications (`SPEC-SYS`)
 
 ### `[SPEC-SYS-001]` Display Target & Aspect Ratio
-* **Definition**: Le jeu s'affiche sur un écran fixe 16:9 sans défilement de caméra (*Fixed Single-Screen Diorama*).
+* **Definition**: Le jeu s'affiche sur un écran 16:9 partagé (*Diorama*), caméra à angle fixe.
 * **Reference Resolution**: $3840 \times 2160$ px (Ultra HD 4K).
-* **Viewport Constraint**: Le plateau entier doit être visible en permanence par tous les joueurs (1 à 4) sur le téléviseur.
+* **Viewport Constraint**: La vue entière du plateau est disponible à la demande (« vue de repérage », touche V ou bouton du panneau). La vue par défaut (« vue de suivi ») suit l'action à angle fixe, sans rotation.
+  * **Angle** : `alpha` $= -\pi/2{,}3$ et `beta` $= \pi/3{,}2$ (`CANONICAL_VIEW`, source unique `CAMERA_ALPHA` / `CAMERA_BETA` de `src/core/dressing/occlusion.ts`) ne changent jamais, hors option de débogage « caméra libre » ; l'ombre de caméra de `[SPEC-DRS-002]` en dépend.
+  * **Vue de suivi** (contrôleur pur `src/renderer/camera-follow.ts`) : zoom moyen (rayon 28, ≈ 46 px par tuile en 1920×1080) ; la cible suit les points d'intérêt avec une zone morte (carré de 3 tuiles de demi-côté) et un lissage par amortissement critique (0,6 s) ; elle est bornée pour que le sol vu aux milieux des bords gauche, droit et bas de l'écran, et à mi-hauteur de sa moitié haute, ne dépasse pas le plateau de plus de 2 tuiles, sauf si un point d'intérêt sortait alors du cadre (il prime).
+  * **Plusieurs points d'intérêt** : cible au barycentre ; à partir de deux, dézoom automatique jusqu'à cadrer tous les points (pieds et têtes), au plus jusqu'à la vue entière.
+  * **Vue de repérage** : cible au centre du plateau, rayon le plus petit qui cadre ses quatre coins.
 
 ### `[SPEC-SYS-002]` Graphic Pipeline Standard
 * **Engine**: Babylon.js.
@@ -31,17 +35,17 @@ Formalism: Rule-Based Formal Specifications (`[SPEC-<DOMAIN>-<ID>]`)
 
 ### `[SPEC-MAP-001]` Discrete Tile Grid Dimension
 * **Unit Size**: 1 unité de grille = 72 pixels natifs en résolution 4K.
-* **Grid Width ($W$)**: $\lfloor 3840 / 72 \rfloor = 53{,}33 \rightarrow$ **54 colonnes** ($x \in [0, 53]$).
-* **Grid Height ($H$)**: $2160 / 72 =$ **30 lignes** ($y \in [0, 29]$).
-* **Total Tile Count**: $54 \times 30 = 1\,620$ tuiles par carte.
-* **Taille paramétrable — EXPLORATION, non décidée** (branche `explo/plateau`) : 54×30 reste la taille de référence et le défaut. `MapGenOptions.width` / `height` (défaut 54 / 30) et `MapGenOptions.board` (préréglage nommé ou objet `BoardLayout`, `src/core/generator/board.ts`) permettent de générer d'autres plateaux. Le cœur lit `map.width` / `map.height` ou les dimensions de ses grilles ; `MAP_CONFIG.WIDTH/HEIGHT` ne servent plus que de défaut. Avec les options par défaut, les cartes sont identiques au bit près à celles d'avant (témoin `board-identity.test.ts`, 12 cartes habillées) ; `GEN_VERSION` est inchangé.
-  * **Préréglages à l'essai** : `actuel` (54×30, grille 3×2, référence) ; `actuelOuvert` (54×30, couloirs de 5 et couloirs de sortie : témoin sans agrandissement) ; `large` (72×40, 3×2, salles et couloirs agrandis) ; `carre` (64×64, 3×3) ; `grandCarre` (80×80, 3×3). Un préréglage fixe la grille de salles, les rayons, la largeur des couloirs, la bande de bord, le rayon des cataclysmes, le nombre de gouttes d'érosion, la place de l'objectif (salle centrale sur les carrés), la règle des sorties (plus haute rangée, ou rangée la plus proche du milieu des bords) et des couloirs de sortie optionnels. Au-delà de 6 salles, les salles en surnombre sont des clairières (`ROOM_AMBUSH_GLADE`).
-  * Mesures comparées : `tools/probes/reports/explo-plateau/` (sonde `tools/probes/movement-freedom.ts`). Le rendu (caméra, budget de triangles du terrain) n'a pas été adapté aux grands plateaux.
+* **Grid Width ($W$)**: **72 colonnes** ($x \in [0, 71]$).
+* **Grid Height ($H$)**: **40 lignes** ($y \in [0, 39]$).
+* **Total Tile Count**: $72 \times 40 = 2\,880$ tuiles par carte. Le plateau ne tient plus en entier à 72 px par tuile en 4K : la caméra suit l'action (`[SPEC-SYS-001]`).
+* **Taille paramétrable** : le plateau par défaut est le préréglage `large` (`DEFAULT_BOARD`, `src/core/generator/board.ts`), dont dérivent `MAP_CONFIG.WIDTH/HEIGHT`. `MapGenOptions.board` (préréglage nommé ou objet `BoardLayout`) et `MapGenOptions.width` / `height` (défaut : celles du préréglage) permettent de générer d'autres plateaux. Le cœur lit `map.width` / `map.height` ou les dimensions de ses grilles ; aucune fonction du cœur n'a de taille par défaut. `GEN_VERSION` 5. Témoins `board-identity.test.ts` : 12 cartes habillées 72×40 aux empreintes figées ; avec `board: 'actuel'`, les 12 cartes 54×30 d'avant restent identiques au bit près (numéro de version excepté).
+  * **Préréglages** : `large` (72×40, grille 3×2, salles et couloirs agrandis, couloirs de 5 et 7 tuiles, couloirs de sortie ; **défaut**) ; `actuel` (ancien plateau 54×30, 3×2) ; `actuelOuvert` (54×30, couloirs de 5 et couloirs de sortie) ; `carre` (64×64, 3×3) ; `grandCarre` (80×80, 3×3). Un préréglage fixe la grille de salles, les rayons, la largeur des couloirs, la bande de bord, le rayon des cataclysmes, le nombre de gouttes d'érosion, la place de l'objectif (salle centrale sur les carrés), la règle des sorties (plus haute rangée, ou rangée la plus proche du milieu des bords) et des couloirs de sortie optionnels. Au-delà de 6 salles, les salles en surnombre sont des clairières (`ROOM_AMBUSH_GLADE`).
+  * Mesures comparées : `tools/probes/reports/explo-plateau/` (sonde `tools/probes/movement-freedom.ts`) ; mesures du défaut 72×40 : `tools/probes/reports/integration-large/`.
 
 ### `[SPEC-MAP-002]` Coordinate System
-* **Grid Coordinates**: $(x, y) \in \mathbb{N}^2, 0 \le x < 54, 0 \le y < 30$. Origine $(0,0)$ au coin supérieur gauche.
+* **Grid Coordinates**: $(x, y) \in \mathbb{N}^2, 0 \le x < W, 0 \le y < H$ (72 × 40 par défaut). Origine $(0,0)$ au coin supérieur gauche.
 * **World Coordinates (Babylon.js)**:
-  * Centre de la tuile $(x, y)$ : $X_w = (x - 26.5) \cdot s$, $Z_w = -(y - 14.5) \cdot s$, où $s$ est le pas d'échelle 3D ($s = 1.0$).
+  * Centre de la tuile $(x, y)$ : $X_w = (x - (W-1)/2) \cdot s$, $Z_w = -(y - (H-1)/2) \cdot s$, où $s$ est le pas d'échelle 3D ($s = 1.0$) ; sur 72×40 : $X_w = x - 35{,}5$, $Z_w = -(y - 19{,}5)$.
   * Axe $Y_w$ : Altitude verticale calculée à partir de la heightmap.
 
 ### `[SPEC-MAP-003]` Entity Footprints
@@ -237,15 +241,15 @@ Pour gérer les entités $2 \times 2$ unités sans ralentir l'algorithme A* :
 
 ### `[SPEC-NAV-004]` Guaranteed Objective, Exits & Rooms (Traced Repairs)
 * Après placement du spawn et de l'objectif, la garde vérifie dans l'ordre : l'objectif, la sortie `EAST`, la sortie `WEST`, puis chaque salle par id croissant. Accessibilité = parcours orthogonal des ancres $2 \times 2$ de clearance $\ge 2$ depuis le spawn.
-* **Sorties** : exactement une `EAST` et une `WEST`. `MapExit.anchor` = ancre $2 \times 2$ collée au bord ($x = 52$ à l'est, $x = 0$ à l'ouest) pour $y \in [1, 27]$. Règle : la plus petite rangée $y$ dont l'ancre est atteignable ; à défaut, un passage est taillé (`findCarvePath`, coût minimal) vers l'une de ces ancres, puis la règle est réappliquée.
+* **Sorties** : exactement une `EAST` et une `WEST`. `MapExit.anchor` = ancre $2 \times 2$ collée au bord ($x = W - 2$ à l'est, $x = 0$ à l'ouest) pour $y \in [1, H - 3]$. Règle (`BoardLayout.exitRows`) : la plus petite rangée $y$ dont l'ancre est atteignable (`top`, ancien plateau) ou la rangée atteignable la plus proche du milieu (`middle`, plateau `large` par défaut) ; à défaut, un passage est taillé (`findCarvePath`, coût minimal) vers l'une de ces ancres, puis la règle est réappliquée.
 * **Salles** : une salle est atteinte si une ancre atteignable a sa tuile haut-gauche dans la salle ; à défaut, passage taillé vers la salle.
 * **Taille** : props solides abattus, lave figée en basalte, eau profonde changée en gué, falaise taillée en rampe. Aucun tirage PRNG.
 * **Traçabilité** : `GeneratedMap.navRepairs = { objective, exits, rooms }` liste les tuiles effectivement modifiées (vides si rien n'a été taillé) ; chaque tuile listée est marchable.
-* `GeneratedMap.genVersion` (`GEN_VERSION = 3`) : incrémenté quand une même graine peut produire une autre carte (3 : types de salle tirés par la graine, `[SPEC-TOP-002]`).
+* `GeneratedMap.genVersion` (`GEN_VERSION = 5`) : incrémenté quand une même graine peut produire une autre carte (3 : types de salle tirés par la graine, `[SPEC-TOP-002]` ; 4 : architecture v1.2 ; 5 : plateau par défaut `large` 72×40, `[SPEC-MAP-001]`).
 
 ### `[SPEC-NAV-005]` Protected Navigation Skeleton
 * `GeneratedMap.reserved[y][x]` : masque de bits (`RESERVED`, `nav-skeleton.ts`) des tuiles que l'habillage ne doit pas obstruer ; `0` = libre.
-  * `PATH` (1) : union des empreintes $2 \times 2$ des plus courts chemins orthogonaux spawn → objectif, spawn → ancre de chaque sortie, spawn → chaque salle. Égalités (but, puis prédécesseur) départagées par le plus petit indice de tuile $y \cdot 54 + x$.
+  * `PATH` (1) : union des empreintes $2 \times 2$ des plus courts chemins orthogonaux spawn → objectif, spawn → ancre de chaque sortie, spawn → chaque salle. Égalités (but, puis prédécesseur) départagées par le plus petit indice de tuile $y \cdot W + x$.
   * `SPAWN` (2) : empreinte $2 \times 2$ du spawn. `OBJECTIVE` (4) : empreinte de l'objectif et liseré d'une tuile.
   * `BORDER` (8) : 3 colonnes de chaque bord est et ouest. `CORRIDOR_NARROW` (16) : cellules des couloirs de largeur $\le 3$.
 * **Invariant « pire habillage »** : si toutes les tuiles marchables avec `reserved = 0` deviennent infranchissables, le spawn atteint encore l'objectif, l'ancre de chaque sortie et chaque salle.
