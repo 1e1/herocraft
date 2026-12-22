@@ -209,7 +209,21 @@ Chaque jalon suit le contrat d'acceptation : témoins écrits et relus avant le 
 
 **Décisions du propriétaire, le 21/12/2026 : les neuf options recommandées sont validées.** Pour D8, il lancera lui-même la page d'essai, sur une autre machine, une fois le travail commité et poussé ; la page d'essai (jalon A0) est donc construite en premier.
 
-**Question ouverte le même jour, qui suspend le jalon A1** : faut-il passer à un plateau hexagonal à cases hexagonales, avec une caméra qui tourne autour du centre de la carte et glisse le long du rayon pour suivre l'action ? L'hydrologie et les cartes de plateau du socle dépendent de la grille : A1 ne démarre pas avant la réponse, pour ne pas être construit deux fois. Le jalon A0 n'en dépend pas.
+**Question du plateau et de la caméra, tranchée le 22/12/2026 (A1 n'est plus suspendu).** Après deux explorations mesurées (`tools/probes/reports/explo-plateau/`, `tools/probes/reports/explo-camera/`), le propriétaire retient : grille carrée conservée ; plateau **72×40** par défaut (préréglage `large`, `GEN_VERSION` 5) ; caméra à **angle fixe qui glisse** pour suivre l'action au zoom moyen, avec dézoom sur le barycentre à plusieurs héros et vue entière à la demande. Le plateau hexagonal et la caméra tournante sont écartés : la rotation bascule de 163 à 189° chaque fois que l'action traverse le centre, quelle que soit la taille du plateau. L'angle ne changeant jamais, la règle d'occultation de l'habillage reste valable.
+
+Conséquences pour ce plan, les chiffres du § 2 ayant été mesurés sur 54×30 :
+
+| Donnée | Sur 54×30 | Sur 72×40 | Source |
+|---|---|---|---|
+| Taille d'une tuile à 1080p | ~35 px (plein écran), 26 px mesurés en vue entière | **46 px** en vue de jeu, 20 px en vue entière | maquette de caméra |
+| Cartes `surface`, `overlay`, `groundState` (4×4 par tuile) | 216×120 | **288×160** | calcul |
+| Carte `boardLight` (2×2 par tuile) | 108×60 | **144×80** | calcul |
+| Draw calls estimés, 30 graines | 25 à 34 | 26 à 35 | `tools/probes/reports/integration-large/` |
+| Triangles du terrain | – | 7 558 à 8 210 (budget 10 000) | idem |
+| Triangles du kit et du semis | 32 000 au plus | 37 165 au plus (budget 45 000) | idem |
+| Génération d'une carte | 36 ms | environ 1,9 fois plus, à charge égale | mesure du 22/12/2026 |
+
+Le masque de lisibilité (A4) et les tests LIS doivent être jugés dans la vue de jeu (46 px par tuile) ET dans la vue entière (20 px). Sources sonores, lumières, part d'eau et sols sous les chemins n'ont pas été remesurés sur 72×40 : à refaire au début de A1.
 
 ## 9. Risques
 

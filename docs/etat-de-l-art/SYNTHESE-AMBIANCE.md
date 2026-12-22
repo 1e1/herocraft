@@ -82,10 +82,10 @@ Quatre textures de données, toutes produites par le cœur. C'est le socle commu
 
 | Carte | Résolution | Contenu des quatre canaux | Change quand | Lue par |
 |---|---|---|---|---|
-| `surface` | 216×120 (4×4 par tuile) | couche A, couche B, poids du mélange, variation | génération ; construction ou destruction | terrain |
-| `overlay` | 216×120 | occlusion ambiante, hauteur d'ombre, distance signée au rivage, masque de chemin et de lisibilité | génération ; construction ou destruction | terrain, kit, eau |
-| `groundState` | 216×120 | usure, humidité, couverture (neige ou cendre), brûlure | en jeu, 10 fois par seconde au plus | terrain |
-| `boardLight` | 108×60 (2×2 par tuile) | lumière rouge, verte, bleue ; libre | en jeu, 15 fois par seconde au plus | terrain, kit, eau |
+| `surface` | 288×160 sur le plateau 72×40 (4×4 par tuile ; 216×120 sur 54×30) | couche A, couche B, poids du mélange, variation | génération ; construction ou destruction | terrain |
+| `overlay` | 288×160 | occlusion ambiante, hauteur d'ombre, distance signée au rivage, masque de chemin et de lisibilité | génération ; construction ou destruction | terrain, kit, eau |
+| `groundState` | 288×160 | usure, humidité, couverture (neige ou cendre), brûlure | en jeu, 10 fois par seconde au plus | terrain |
+| `boardLight` | 144×80 (2×2 par tuile) | lumière rouge, verte, bleue ; libre | en jeu, 15 fois par seconde au plus | terrain, kit, eau |
 
 Poids total : 363 Ko non compressés. Les ombres de nuages se calculent par bruit dans le shader, sans texture. Le shader du terrain lit donc 5 textures au plus (les quatre cartes et le tableau de couches), celui du kit 3.
 
