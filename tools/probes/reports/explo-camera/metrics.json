@@ -1,0 +1,4792 @@
+{
+ "seeds": [
+  "s1",
+  "s46"
+ ],
+ "board": {
+  "width": 54,
+  "height": 30
+ },
+ "defaults": {
+  "rotation": "continu",
+  "deadZone": 4,
+  "smoothTime": 0.6,
+  "maxAngSpeed": 90,
+  "hysteresis": 10,
+  "zoom": "moyen",
+  "framing": "centre",
+  "poi": "actif"
+ },
+ "scenarios": [
+  {
+   "id": "S1",
+   "heroes": 1,
+   "frames": 105,
+   "minCenterDist": 3.6536206679549617,
+   "notes": [
+    "spawn (15,24) → objectif (27,10), 18 pas"
+   ]
+  },
+  {
+   "id": "S2",
+   "heroes": 1,
+   "frames": 135,
+   "minCenterDist": 1.7763568394002505e-14,
+   "notes": [
+    "salle 0 → centre (26,14) → salle 4, 27 pas"
+   ]
+  },
+  {
+   "id": "S3",
+   "heroes": 1,
+   "frames": 352,
+   "minCenterDist": 3.002447731156828,
+   "notes": [
+    "tour des 6 salles (3 → 0 → 1 → 2 → 5 → 4), 93 pas"
+   ]
+  },
+  {
+   "id": "S4",
+   "heroes": 4,
+   "frames": 764,
+   "minCenterDist": 2.000229555237485,
+   "notes": [
+    "4 héros vers les salles 2, 0, 4, 5 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "map": "s1",
+   "scenario": "S1",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 105,
+    "durationS": 3.5,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.658515298148544,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S1",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 105,
+    "durationS": 3.5,
+    "totalRotationDeg": 136.11996016430135,
+    "maxAngSpeed": 86.78086957373124,
+    "p95AngSpeed": 85.83060961300784,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.893169918518574,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S1",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 105,
+    "durationS": 3.5,
+    "totalRotationDeg": 83.2650156255791,
+    "maxAngSpeed": 85.62870732970762,
+    "p95AngSpeed": 83.3990689697853,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 10.131669181317973,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.6150038150399,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S1",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 105,
+    "durationS": 3.5,
+    "totalRotationDeg": 112.18328594383559,
+    "maxAngSpeed": 84.8632712839585,
+    "p95AngSpeed": 81.92879174335576,
+    "abruptRotations": 1,
+    "cranChanges": 2,
+    "maxSlideSpeed": 12.753292907323635,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S1",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 105,
+    "durationS": 3.5,
+    "totalRotationDeg": 128.67767143124135,
+    "maxAngSpeed": 84.85798734240444,
+    "p95AngSpeed": 82.05827880623647,
+    "abruptRotations": 1,
+    "cranChanges": 3,
+    "maxSlideSpeed": 12.481897511910704,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.855513331514643,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 120.91551019694562,
+    "maxAngSpeed": 87.39328134903327,
+    "p95AngSpeed": 87.3537048524984,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.877248472951205,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.02962962962962963,
+    "occTorso": 0,
+    "occFootLow": 0.02962962962962963,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 167.17878712366613,
+    "maxAngSpeed": 86.9557543265284,
+    "p95AngSpeed": 85.63769588404544,
+    "abruptRotations": 1,
+    "cranChanges": 2,
+    "maxSlideSpeed": 10.133531661886632,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.08148148148148149,
+    "occTorso": 0,
+    "occFootLow": 0.08148148148148149,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.61500381504014
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 103.76736720871762,
+    "maxAngSpeed": 87.39281714834942,
+    "p95AngSpeed": 87.35140275543014,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 9.708509420047209,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.6150038150399,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 103.76736720871742,
+    "maxAngSpeed": 87.39281714834904,
+    "p95AngSpeed": 87.35140275542938,
+    "abruptRotations": 1,
+    "cranChanges": 2,
+    "maxSlideSpeed": 9.821191078670733,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S3",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 352,
+    "durationS": 11.733333333333333,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.793253124440103,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.04261363636363636,
+    "occTorso": 0,
+    "occFootLow": 0.04261363636363636,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S3",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 352,
+    "durationS": 11.733333333333333,
+    "totalRotationDeg": 360.09899948068244,
+    "maxAngSpeed": 87.05415965400104,
+    "p95AngSpeed": 85.26335634259259,
+    "abruptRotations": 2,
+    "cranChanges": 0,
+    "maxSlideSpeed": 13.069550271965149,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.048295454545454544,
+    "occTorso": 0.011363636363636364,
+    "occFootLow": 0.048295454545454544,
+    "occTorsoLow": 0.011363636363636364,
+    "occTorsoSemis": 0.011363636363636364,
+    "topFoot": "gen.column.full",
+    "topTorso": "gen.column.full",
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S3",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 352,
+    "durationS": 11.733333333333333,
+    "totalRotationDeg": 358.28802577883107,
+    "maxAngSpeed": 87.39518294920413,
+    "p95AngSpeed": 87.0887153985891,
+    "abruptRotations": 2,
+    "cranChanges": 4,
+    "maxSlideSpeed": 14.302722040176215,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.056818181818181816,
+    "occTorso": 0.011363636363636364,
+    "occFootLow": 0.056818181818181816,
+    "occTorsoLow": 0.011363636363636364,
+    "occTorsoSemis": 0.011363636363636364,
+    "topFoot": "gen.column.full",
+    "topTorso": "gen.column.full",
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S3",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 352,
+    "durationS": 11.733333333333333,
+    "totalRotationDeg": 358.41310973076,
+    "maxAngSpeed": 87.24066129669193,
+    "p95AngSpeed": 85.38972619438402,
+    "abruptRotations": 2,
+    "cranChanges": 5,
+    "maxSlideSpeed": 15.694320894400656,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.05397727272727273,
+    "occTorso": 0.011363636363636364,
+    "occFootLow": 0.05397727272727273,
+    "occTorsoLow": 0.011363636363636364,
+    "occTorsoSemis": 0.011363636363636364,
+    "topFoot": "gen.column.full",
+    "topTorso": "gen.column.full",
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S3",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 352,
+    "durationS": 11.733333333333333,
+    "totalRotationDeg": 402.4018024674012,
+    "maxAngSpeed": 87.35241437790735,
+    "p95AngSpeed": 85.4266378978923,
+    "abruptRotations": 2,
+    "cranChanges": 8,
+    "maxSlideSpeed": 16.020733359589922,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.04261363636363636,
+    "occTorso": 0.011363636363636364,
+    "occFootLow": 0.04261363636363636,
+    "occTorsoLow": 0.011363636363636364,
+    "occTorsoSemis": 0.011363636363636364,
+    "topFoot": "gen.column.full",
+    "topTorso": "gen.column.full",
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 31.348452392542924,
+    "heroOnScreen": [
+     0.9607329842931938,
+     1,
+     0.9829842931937173,
+     0.9201570680628273
+    ],
+    "occFoot": 0.03926701570680628,
+    "occTorso": 0,
+    "occFootLow": 0.03926701570680628,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503989,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 6.869123894112569,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.007853403141361256,
+    "occTorso": 0,
+    "occFootLow": 0.007853403141361256,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.369592271862418,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.013089005235602094,
+    "occTorso": 0,
+    "occFootLow": 0.013089005235602094,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.369592271862418,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.013089005235602094,
+    "occTorso": 0,
+    "occFootLow": 0.013089005235602094,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 1039.397751693419,
+    "maxAngSpeed": 87.33479387867914,
+    "p95AngSpeed": 86.55529914204085,
+    "abruptRotations": 6,
+    "cranChanges": 0,
+    "maxSlideSpeed": 29.482268540169287,
+    "heroOnScreen": [
+     1,
+     0.9947643979057592,
+     1,
+     1
+    ],
+    "occFoot": 0.1950261780104712,
+    "occTorso": 0,
+    "occFootLow": 0.1950261780104712,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 283.51637875267147,
+    "maxAngSpeed": 87.396657447941,
+    "p95AngSpeed": 74.8359275636193,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.816449745520398,
+    "heroOnScreen": [
+     1,
+     0.912303664921466,
+     1,
+     0.9869109947643979
+    ],
+    "occFoot": 0.112565445026178,
+    "occTorso": 0,
+    "occFootLow": 0.112565445026178,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 248.1534743747054,
+    "maxAngSpeed": 87.3901285946151,
+    "p95AngSpeed": 69.4846222409,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 6.823689430772337,
+    "heroOnScreen": [
+     1,
+     0.8678010471204188,
+     1,
+     0.9594240837696335
+    ],
+    "occFoot": 0.17146596858638743,
+    "occTorso": 0,
+    "occFootLow": 0.17146596858638743,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 248.1534743747054,
+    "maxAngSpeed": 87.3901285946151,
+    "p95AngSpeed": 69.4846222409,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 6.823689430772337,
+    "heroOnScreen": [
+     1,
+     0.9869109947643979,
+     1,
+     0.975130890052356
+    ],
+    "occFoot": 0.17539267015706805,
+    "occTorso": 0,
+    "occFootLow": 0.17539267015706805,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 39.223178461300606,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 934.3458177150695,
+    "maxAngSpeed": 87.2726634298348,
+    "p95AngSpeed": 85.1378849302335,
+    "abruptRotations": 6,
+    "cranChanges": 16,
+    "maxSlideSpeed": 31.447919256692373,
+    "heroOnScreen": [
+     1,
+     1,
+     0.975130890052356,
+     0.9057591623036649
+    ],
+    "occFoot": 0.09947643979057591,
+    "occTorso": 0,
+    "occFootLow": 0.09947643979057591,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.615003815040225
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 269.9544479922424,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 84.81687955443765,
+    "abruptRotations": 2,
+    "cranChanges": 2,
+    "maxSlideSpeed": 11.40689662074177,
+    "heroOnScreen": [
+     1,
+     0.8756544502617801,
+     1,
+     0.9777486910994765
+    ],
+    "occFoot": 0.08376963350785341,
+    "occTorso": 0,
+    "occFootLow": 0.08376963350785341,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stall",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 260.4457417154842,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 84.81687955443765,
+    "abruptRotations": 2,
+    "cranChanges": 2,
+    "maxSlideSpeed": 6.525869205040413,
+    "heroOnScreen": [
+     1,
+     0.8206806282722513,
+     1,
+     0.9672774869109948
+    ],
+    "occFoot": 0.11910994764397906,
+    "occTorso": 0,
+    "occFootLow": 0.11910994764397906,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503986,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 260.4457417154842,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 84.81687955443765,
+    "abruptRotations": 2,
+    "cranChanges": 2,
+    "maxSlideSpeed": 6.525869205040413,
+    "heroOnScreen": [
+     1,
+     0.9895287958115183,
+     1,
+     0.9856020942408377
+    ],
+    "occFoot": 0.11649214659685864,
+    "occTorso": 0,
+    "occFootLow": 0.11649214659685864,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 35.194515345478386,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 975.3851994001727,
+    "maxAngSpeed": 87.37171074328991,
+    "p95AngSpeed": 86.98351571958155,
+    "abruptRotations": 7,
+    "cranChanges": 18,
+    "maxSlideSpeed": 31.58328636082192,
+    "heroOnScreen": [
+     0.9803664921465969,
+     1,
+     1,
+     0.975130890052356
+    ],
+    "occFoot": 0.21727748691099477,
+    "occTorso": 0,
+    "occFootLow": 0.21727748691099477,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 236.33341080620508,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 82.36987003351787,
+    "abruptRotations": 1,
+    "cranChanges": 2,
+    "maxSlideSpeed": 11.32634447767893,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     0.9869109947643979
+    ],
+    "occFoot": 0.04712041884816754,
+    "occTorso": 0,
+    "occFootLow": 0.04712041884816754,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stall",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 179.9999999925111,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 82.36987003351787,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 6.906832023823151,
+    "heroOnScreen": [
+     1,
+     0.9424083769633508,
+     1,
+     0.9594240837696335
+    ],
+    "occFoot": 0.07591623036649214,
+    "occTorso": 0,
+    "occFootLow": 0.07591623036649214,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 179.9999999925111,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 82.36987003351787,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 6.906832023823151,
+    "heroOnScreen": [
+     1,
+     0.9869109947643979,
+     1,
+     0.975130890052356
+    ],
+    "occFoot": 0.07460732984293193,
+    "occTorso": 0,
+    "occFootLow": 0.07460732984293193,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 39.74043286971502,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 1040.341893897327,
+    "maxAngSpeed": 87.33769849248998,
+    "p95AngSpeed": 86.88892915758169,
+    "abruptRotations": 7,
+    "cranChanges": 23,
+    "maxSlideSpeed": 28.98083343432263,
+    "heroOnScreen": [
+     1,
+     0.9895287958115183,
+     1,
+     1
+    ],
+    "occFoot": 0.193717277486911,
+    "occTorso": 0,
+    "occFootLow": 0.193717277486911,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 311.8272083509217,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 82.36987003351787,
+    "abruptRotations": 1,
+    "cranChanges": 4,
+    "maxSlideSpeed": 11.445373556167494,
+    "heroOnScreen": [
+     1,
+     0.8756544502617801,
+     1,
+     0.9777486910994765
+    ],
+    "occFoot": 0.056282722513089,
+    "occTorso": 0,
+    "occFootLow": 0.056282722513089,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stall",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 179.9994847551533,
+    "maxAngSpeed": 87.35140275543014,
+    "p95AngSpeed": 56.025271978704744,
+    "abruptRotations": 1,
+    "cranChanges": 2,
+    "maxSlideSpeed": 6.801695872604581,
+    "heroOnScreen": [
+     1,
+     0.9908376963350786,
+     1,
+     0.9581151832460733
+    ],
+    "occFoot": 0.1531413612565445,
+    "occTorso": 0,
+    "occFootLow": 0.1531413612565445,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 179.9994847551533,
+    "maxAngSpeed": 87.35140275543014,
+    "p95AngSpeed": 56.025271978704744,
+    "abruptRotations": 1,
+    "cranChanges": 2,
+    "maxSlideSpeed": 6.801695872604581,
+    "heroOnScreen": [
+     1,
+     0.9947643979057592,
+     1,
+     0.9620418848167539
+    ],
+    "occFoot": 0.1531413612565445,
+    "occTorso": 0,
+    "occFootLow": 0.1531413612565445,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 43.15682128960955,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S1",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 95,
+    "durationS": 3.1666666666666665,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.345852824400136,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503995,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S1",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 95,
+    "durationS": 3.1666666666666665,
+    "totalRotationDeg": 58.48975648720635,
+    "maxAngSpeed": 50.871505699920306,
+    "p95AngSpeed": 50.19237284959689,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.895388134210728,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S1",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 95,
+    "durationS": 3.1666666666666665,
+    "totalRotationDeg": 89.63358795427847,
+    "maxAngSpeed": 85.62870732970762,
+    "p95AngSpeed": 83.87324092177734,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 12.869762990912012,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039906,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S1",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 95,
+    "durationS": 3.1666666666666665,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 6.5153952409498865,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.042105263157894736,
+    "occTorso": 0.021052631578947368,
+    "occFootLow": 0.042105263157894736,
+    "occTorsoLow": 0.021052631578947368,
+    "occTorsoSemis": 0.021052631578947368,
+    "topFoot": "gen.tower",
+    "topTorso": "gen.tower",
+    "tilePx": {
+     "min": 45.61500381503991,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S1",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 95,
+    "durationS": 3.1666666666666665,
+    "totalRotationDeg": 44.7756839932291,
+    "maxAngSpeed": 55.01110573139721,
+    "p95AngSpeed": 52.453925802900415,
+    "abruptRotations": 0,
+    "cranChanges": 1,
+    "maxSlideSpeed": 10.488335299692869,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503991,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S2",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 164,
+    "durationS": 5.466666666666667,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.88483407628922,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 164,
+    "durationS": 5.466666666666667,
+    "totalRotationDeg": 167.23224114151168,
+    "maxAngSpeed": 87.39803284246554,
+    "p95AngSpeed": 87.36218070044387,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 19.872938521356378,
+    "heroOnScreen": [
+     0.9451219512195121
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040104
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S2",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 164,
+    "durationS": 5.466666666666667,
+    "totalRotationDeg": 172.07557817539552,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 87.3901285946151,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 16.943741333022185,
+    "heroOnScreen": [
+     0.9207317073170732
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.012195121951219513,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039906,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S2",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 164,
+    "durationS": 5.466666666666667,
+    "totalRotationDeg": 172.07557817539552,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 87.3901285946151,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 17.77880822589603,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.006097560975609756,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S2",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 164,
+    "durationS": 5.466666666666667,
+    "totalRotationDeg": 172.07557817539552,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 87.3901285946151,
+    "abruptRotations": 1,
+    "cranChanges": 1,
+    "maxSlideSpeed": 16.943741333022185,
+    "heroOnScreen": [
+     0.9207317073170732
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.012195121951219513,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039906,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S3",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 402,
+    "durationS": 13.4,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.501584370742608,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.05721393034825871,
+    "occTorso": 0,
+    "occFootLow": 0.05721393034825871,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S3",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 402,
+    "durationS": 13.4,
+    "totalRotationDeg": 359.17041277891235,
+    "maxAngSpeed": 87.12181302866657,
+    "p95AngSpeed": 78.70157293174961,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 14.273437766290243,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.11940298507462686,
+    "occTorso": 0.022388059701492536,
+    "occFootLow": 0.11940298507462686,
+    "occTorsoLow": 0.022388059701492536,
+    "occTorsoSemis": 0.022388059701492536,
+    "topFoot": "gen.stele",
+    "topTorso": "gen.tower",
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.615003815040225
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S3",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 402,
+    "durationS": 13.4,
+    "totalRotationDeg": 269.9999772210465,
+    "maxAngSpeed": 85.90546760049567,
+    "p95AngSpeed": 83.39906896978378,
+    "abruptRotations": 3,
+    "cranChanges": 3,
+    "maxSlideSpeed": 14.976351708840255,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.0945273631840796,
+    "occTorso": 0.024875621890547265,
+    "occFootLow": 0.0945273631840796,
+    "occTorsoLow": 0.024875621890547265,
+    "occTorsoSemis": 0.024875621890547265,
+    "topFoot": "gen.stele",
+    "topTorso": "gen.tower",
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.61500381504023
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S3",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 402,
+    "durationS": 13.4,
+    "totalRotationDeg": 359.9962350888013,
+    "maxAngSpeed": 87.24046730168828,
+    "p95AngSpeed": 81.01113644309036,
+    "abruptRotations": 1,
+    "cranChanges": 5,
+    "maxSlideSpeed": 18.628502629790248,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.0945273631840796,
+    "occTorso": 0.017412935323383085,
+    "occFootLow": 0.0945273631840796,
+    "occTorsoLow": 0.017412935323383085,
+    "occTorsoSemis": 0.017412935323383085,
+    "topFoot": "gen.stele",
+    "topTorso": "gen.tower",
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.6150038150402
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S3",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 402,
+    "durationS": 13.4,
+    "totalRotationDeg": 359.97206437516473,
+    "maxAngSpeed": 87.35140275542938,
+    "p95AngSpeed": 84.2178238859051,
+    "abruptRotations": 1,
+    "cranChanges": 7,
+    "maxSlideSpeed": 17.08886018317164,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.13930348258706468,
+    "occTorso": 0.024875621890547265,
+    "occFootLow": 0.13930348258706468,
+    "occTorsoLow": 0.024875621890547265,
+    "occTorsoSemis": 0.024875621890547265,
+    "topFoot": "gen.stele",
+    "topTorso": "gen.tower",
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "actif",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 41.92806526069711,
+    "heroOnScreen": [
+     0.8321536905965622,
+     0.9271991911021233,
+     0.9767441860465116,
+     0.9261880687563195
+    ],
+    "occFoot": 0.15470171890798787,
+    "occTorso": 0,
+    "occFootLow": 0.15470171890798787,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.007077856420626896,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 8.040754316386364,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     0.8928210313447927
+    ],
+    "occFoot": 0.19009100101112233,
+    "occTorso": 0,
+    "occFootLow": 0.19009100101112233,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.008088978766430738,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503995,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.1020698953660966,
+    "heroOnScreen": [
+     0.9959555106167847,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.14155712841253792,
+    "occTorso": 0,
+    "occFootLow": 0.14155712841253792,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.008088978766430738,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.615003815039934,
+     "max": 45.615003815040076
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "fixe",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "fixe",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 0,
+    "maxAngSpeed": 0,
+    "p95AngSpeed": 0,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.1020698953660966,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.14155712841253792,
+    "occTorso": 0,
+    "occFootLow": 0.14155712841253792,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.008088978766430738,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 43.94347323406518,
+     "max": 45.61500381504007
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 1797.498884017044,
+    "maxAngSpeed": 87.4006880753289,
+    "p95AngSpeed": 87.34689377645152,
+    "abruptRotations": 12,
+    "cranChanges": 0,
+    "maxSlideSpeed": 22.888451099928844,
+    "heroOnScreen": [
+     0.865520728008089,
+     1,
+     0.942366026289181,
+     0.897876643073812
+    ],
+    "occFoot": 0.1122345803842265,
+    "occTorso": 0,
+    "occFootLow": 0.1122345803842265,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.0010111223458038423,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 323.06434227884205,
+    "maxAngSpeed": 87.39012874241931,
+    "p95AngSpeed": 44.53741535850393,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 7.98823813741574,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.21435793731041455,
+    "occTorso": 0,
+    "occFootLow": 0.21435793731041455,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 318.8673636281101,
+    "maxAngSpeed": 87.39665744793946,
+    "p95AngSpeed": 68.0852613555853,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 5.5189387050727525,
+    "heroOnScreen": [
+     0.7795753286147624,
+     0.9605662285136501,
+     1,
+     0.9110212335692619
+    ],
+    "occFoot": 0.16582406471183014,
+    "occTorso": 0,
+    "occFootLow": 0.16582406471183014,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 318.8673636281101,
+    "maxAngSpeed": 87.39665744793946,
+    "p95AngSpeed": 68.0852613555853,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 5.5189387050727525,
+    "heroOnScreen": [
+     0.9706774519716885,
+     0.9787664307381193,
+     1,
+     0.9777553083923155
+    ],
+    "occFoot": 0.16683518705763398,
+    "occTorso": 0,
+    "occFootLow": 0.16683518705763398,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 33.77645431494449,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 1742.19711335975,
+    "maxAngSpeed": 87.38872978391782,
+    "p95AngSpeed": 87.18078869571488,
+    "abruptRotations": 13,
+    "cranChanges": 25,
+    "maxSlideSpeed": 23.308302211176287,
+    "heroOnScreen": [
+     0.8827098078867543,
+     1,
+     0.9312436804853387,
+     0.910010111223458
+    ],
+    "occFoot": 0.1243680485338726,
+    "occTorso": 0,
+    "occFootLow": 0.1243680485338726,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.0010111223458038423,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504023
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 269.9970862951376,
+    "maxAngSpeed": 85.62870733005876,
+    "p95AngSpeed": 71.60575020262802,
+    "abruptRotations": 3,
+    "cranChanges": 3,
+    "maxSlideSpeed": 13.892267171656911,
+    "heroOnScreen": [
+     1,
+     1,
+     0.9898887765419616,
+     1
+    ],
+    "occFoot": 0.019211324570273004,
+    "occTorso": 0,
+    "occFootLow": 0.019211324570273004,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 269.9999999999994,
+    "maxAngSpeed": 85.66609513757926,
+    "p95AngSpeed": 71.60575020262802,
+    "abruptRotations": 3,
+    "cranChanges": 3,
+    "maxSlideSpeed": 7.759598622581233,
+    "heroOnScreen": [
+     0.9130434782608695,
+     0.9373104145601617,
+     1,
+     1
+    ],
+    "occFoot": 0.023255813953488372,
+    "occTorso": 0,
+    "occFootLow": 0.023255813953488372,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503988,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran90",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "cran90",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 269.9999999999994,
+    "maxAngSpeed": 85.66609513757926,
+    "p95AngSpeed": 71.60575020262802,
+    "abruptRotations": 3,
+    "cranChanges": 3,
+    "maxSlideSpeed": 7.759598622581233,
+    "heroOnScreen": [
+     0.980788675429727,
+     0.967644084934277,
+     1,
+     1
+    ],
+    "occFoot": 0.023255813953488372,
+    "occTorso": 0,
+    "occFootLow": 0.023255813953488372,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 37.18528728859652,
+     "max": 45.615003815040026
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 1673.8121829437418,
+    "maxAngSpeed": 87.40294466491844,
+    "p95AngSpeed": 87.38959738891207,
+    "abruptRotations": 10,
+    "cranChanges": 29,
+    "maxSlideSpeed": 22.30953277375125,
+    "heroOnScreen": [
+     0.846309403437816,
+     1,
+     0.9191102123356926,
+     0.8634984833164813
+    ],
+    "occFoot": 0.10313447927199192,
+    "occTorso": 0,
+    "occFootLow": 0.10313447927199192,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.0020222446916076846,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.615003815040225
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 299.99961361035236,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 72.27748326041856,
+    "abruptRotations": 1,
+    "cranChanges": 3,
+    "maxSlideSpeed": 12.215380901851484,
+    "heroOnScreen": [
+     1,
+     1,
+     0.9929221435793731,
+     1
+    ],
+    "occFoot": 0.12537917087967643,
+    "occTorso": 0,
+    "occFootLow": 0.12537917087967643,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 299.99999997156334,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 74.84958303935795,
+    "abruptRotations": 1,
+    "cranChanges": 3,
+    "maxSlideSpeed": 5.962818186641378,
+    "heroOnScreen": [
+     0.7623862487360971,
+     1,
+     1,
+     0.8958543983822043
+    ],
+    "occFoot": 0.19312436804853386,
+    "occTorso": 0,
+    "occFootLow": 0.19312436804853386,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503973,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran60",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "cran60",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 299.99999997156334,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 74.84958303935795,
+    "abruptRotations": 1,
+    "cranChanges": 3,
+    "maxSlideSpeed": 5.962818186641378,
+    "heroOnScreen": [
+     0.961577350859454,
+     1,
+     1,
+     0.9696663296258847
+    ],
+    "occFoot": 0.19312436804853386,
+    "occTorso": 0,
+    "occFootLow": 0.19312436804853386,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 30.239485358549054,
+     "max": 45.61500381504014
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "actif",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 1782.2479043967749,
+    "maxAngSpeed": 87.39705346045362,
+    "p95AngSpeed": 87.28150581131287,
+    "abruptRotations": 11,
+    "cranChanges": 37,
+    "maxSlideSpeed": 23.358067912602255,
+    "heroOnScreen": [
+     0.8766430738119313,
+     1,
+     0.9443882709807887,
+     0.897876643073812
+    ],
+    "occFoot": 0.1122345803842265,
+    "occTorso": 0,
+    "occFootLow": 0.1122345803842265,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0.0010111223458038423,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "meneur",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "meneur"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 314.775680943715,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 66.63824220786776,
+    "abruptRotations": 1,
+    "cranChanges": 5,
+    "maxSlideSpeed": 12.492280108216036,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.21536905965621841,
+    "occTorso": 0,
+    "occFootLow": 0.21536905965621841,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 314.90758770361714,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 81.07613679020409,
+    "abruptRotations": 2,
+    "cranChanges": 3,
+    "maxSlideSpeed": 14.742694144994337,
+    "heroOnScreen": [
+     0.7714863498483316,
+     1,
+     1,
+     0.8796764408493428
+    ],
+    "occFoot": 0.1263902932254803,
+    "occTorso": 0,
+    "occFootLow": 0.1263902932254803,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s46",
+   "scenario": "S4",
+   "mode": "cran45",
+   "poi": "bary-dezoom",
+   "settings": {
+    "rotation": "cran45",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "bary-dezoom"
+   },
+   "m": {
+    "frames": 989,
+    "durationS": 32.96666666666667,
+    "totalRotationDeg": 314.90758770361714,
+    "maxAngSpeed": 87.40159932760008,
+    "p95AngSpeed": 81.07613679020409,
+    "abruptRotations": 2,
+    "cranChanges": 3,
+    "maxSlideSpeed": 14.742694144994337,
+    "heroOnScreen": [
+     0.9595551061678463,
+     1,
+     1,
+     0.9706774519716885
+    ],
+    "occFoot": 0.1243680485338726,
+    "occTorso": 0,
+    "occFootLow": 0.1243680485338726,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 30.368351436716974,
+     "max": 45.615003815040126
+    }
+   }
+  }
+ ],
+ "sensitivity": [
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 0,
+    "smoothTime": 0.3,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 173.77851103538552,
+    "maxAngSpeed": 85.11286929750915,
+    "p95AngSpeed": 85.11283242094952,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.804965204950172,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.23703703703703705,
+    "occTorso": 0,
+    "occFootLow": 0.23703703703703705,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 0,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 163.5216958293119,
+    "maxAngSpeed": 87.38133070155594,
+    "p95AngSpeed": 87.29443835099487,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.706861251169181,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.22962962962962963,
+    "occTorso": 0,
+    "occFootLow": 0.22962962962962963,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 0,
+    "smoothTime": 1.2,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 137.2451636157689,
+    "maxAngSpeed": 84.75274171053637,
+    "p95AngSpeed": 83.25368085812583,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.939233699494263,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.15555555555555556,
+    "occTorso": 0,
+    "occFootLow": 0.15555555555555556,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.3,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 126.85246999509822,
+    "maxAngSpeed": 85.11287003727819,
+    "p95AngSpeed": 85.1128527369873,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.804965204950172,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.06666666666666667,
+    "occTorso": 0,
+    "occFootLow": 0.06666666666666667,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 120.91551019694562,
+    "maxAngSpeed": 87.39328134903327,
+    "p95AngSpeed": 87.3537048524984,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.877248472951205,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.02962962962962963,
+    "occTorso": 0,
+    "occFootLow": 0.02962962962962963,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 1.2,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 102.73148141833174,
+    "maxAngSpeed": 84.92718894037003,
+    "p95AngSpeed": 83.49241085293778,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 8.270609588083621,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0.007407407407407408,
+    "occTorso": 0,
+    "occFootLow": 0.007407407407407408,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "dgn.rubble",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.3,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 6.869373434563302,
+    "maxAngSpeed": 9.476236156858542,
+    "p95AngSpeed": 7.63359427683517,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 10.837617400518969,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 5.675193918177439,
+    "maxAngSpeed": 5.475658902167792,
+    "p95AngSpeed": 5.050822874969916,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.882068722611043,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 1.2,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 4.810184864591522,
+    "maxAngSpeed": 2.8433087701047817,
+    "p95AngSpeed": 2.782169393707716,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 8.040110019286022,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 30,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 51.73726539113394,
+    "maxAngSpeed": 29.131403250133598,
+    "p95AngSpeed": 29.119436348878303,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.877248472951205,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 45,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 69.03182659258678,
+    "maxAngSpeed": 43.69687277485857,
+    "p95AngSpeed": 43.678003474783324,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.877248472951205,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503982,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 30,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 5.675193918177439,
+    "maxAngSpeed": 5.475658902167792,
+    "p95AngSpeed": 5.050822874969916,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.882068722611043,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S2",
+   "mode": "continu",
+   "poi": "actif",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 45,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "actif"
+   },
+   "m": {
+    "frames": 135,
+    "durationS": 4.5,
+    "totalRotationDeg": 5.675193918177439,
+    "maxAngSpeed": 5.475658902167792,
+    "p95AngSpeed": 5.050822874969916,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 9.882068722611043,
+    "heroOnScreen": [
+     1
+    ],
+    "occFoot": 0,
+    "occTorso": 0,
+    "occFootLow": 0,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": null,
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503983,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 0,
+    "smoothTime": 0.3,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 490.1267030642403,
+    "maxAngSpeed": 85.11287060312921,
+    "p95AngSpeed": 84.57991886117792,
+    "abruptRotations": 2,
+    "cranChanges": 0,
+    "maxSlideSpeed": 3.745305187550922,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.11910994764397906,
+    "occTorso": 0,
+    "occFootLow": 0.11910994764397906,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 0,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 407.86080605855074,
+    "maxAngSpeed": 87.36183071887216,
+    "p95AngSpeed": 71.77203869586367,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.529325108562979,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.11125654450261781,
+    "occTorso": 0,
+    "occFootLow": 0.11125654450261781,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 0,
+    "smoothTime": 1.2,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 302.14760176818106,
+    "maxAngSpeed": 76.071628716614,
+    "p95AngSpeed": 54.53568859371394,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 1.8710309025309013,
+    "heroOnScreen": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "occFoot": 0.061518324607329845,
+    "occTorso": 0,
+    "occFootLow": 0.061518324607329845,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504023
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.3,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 268.6722409634898,
+    "maxAngSpeed": 85.11287066714547,
+    "p95AngSpeed": 83.5689565172021,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 8.49300362595209,
+    "heroOnScreen": [
+     1,
+     0.8730366492146597,
+     1,
+     0.9803664921465969
+    ],
+    "occFoot": 0.16361256544502617,
+    "occTorso": 0,
+    "occFootLow": 0.16361256544502617,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 248.1534743747054,
+    "maxAngSpeed": 87.3901285946151,
+    "p95AngSpeed": 69.4846222409,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 6.823689430772337,
+    "heroOnScreen": [
+     1,
+     0.8678010471204188,
+     1,
+     0.9594240837696335
+    ],
+    "occFoot": 0.17146596858638743,
+    "occTorso": 0,
+    "occFootLow": 0.17146596858638743,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 1.2,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 224.99974913649908,
+    "maxAngSpeed": 84.35578256101982,
+    "p95AngSpeed": 54.57059364523057,
+    "abruptRotations": 1,
+    "cranChanges": 0,
+    "maxSlideSpeed": 4.909006188242077,
+    "heroOnScreen": [
+     1,
+     0.925392670157068,
+     1,
+     0.9515706806282722
+    ],
+    "occFoot": 0.12958115183246074,
+    "occTorso": 0,
+    "occFootLow": 0.12958115183246074,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.3,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 11.562621448059344,
+    "maxAngSpeed": 7.50677713231051,
+    "p95AngSpeed": 3.5311165245007126,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 3.0115178648841767,
+    "heroOnScreen": [
+     1,
+     0.9502617801047121,
+     1,
+     1
+    ],
+    "occFoot": 0.10602094240837696,
+    "occTorso": 0,
+    "occFootLow": 0.10602094240837696,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 9.654937128329315,
+    "maxAngSpeed": 6.272809652146026,
+    "p95AngSpeed": 2.6678711031212066,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.367438809606101,
+    "heroOnScreen": [
+     1,
+     0.9607329842931938,
+     1,
+     1
+    ],
+    "occFoot": 0.10602094240837696,
+    "occTorso": 0,
+    "occFootLow": 0.10602094240837696,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 1.2,
+    "maxAngSpeed": 90,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 7.283588634576503,
+    "maxAngSpeed": 4.245772141667009,
+    "p95AngSpeed": 1.9049435775655879,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 1.8349621835090018,
+    "heroOnScreen": [
+     1,
+     0.981675392670157,
+     1,
+     1
+    ],
+    "occFoot": 0.10602094240837696,
+    "occTorso": 0,
+    "occFootLow": 0.10602094240837696,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503973,
+     "max": 45.615003815040154
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 30,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 234.7353559218695,
+    "maxAngSpeed": 29.134425751180057,
+    "p95AngSpeed": 29.134425751179865,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 3.356831413639166,
+    "heroOnScreen": [
+     1,
+     0.8573298429319371,
+     1,
+     1
+    ],
+    "occFoot": 0.16361256544502617,
+    "occTorso": 0,
+    "occFootLow": 0.16361256544502617,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 4,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 45,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 238.7405737968346,
+    "maxAngSpeed": 43.701638626307506,
+    "p95AngSpeed": 43.701635163765864,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 3.612804509489595,
+    "heroOnScreen": [
+     1,
+     0.862565445026178,
+     1,
+     0.9856020942408377
+    ],
+    "occFoot": 0.20026178010471204,
+    "occTorso": 0,
+    "occFootLow": 0.20026178010471204,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.well",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503981,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 30,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 9.654937128329315,
+    "maxAngSpeed": 6.272809652146026,
+    "p95AngSpeed": 2.6678711031212066,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.367438809606101,
+    "heroOnScreen": [
+     1,
+     0.9607329842931938,
+     1,
+     1
+    ],
+    "occFoot": 0.10602094240837696,
+    "occTorso": 0,
+    "occFootLow": 0.10602094240837696,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  },
+  {
+   "map": "s1",
+   "scenario": "S4",
+   "mode": "continu",
+   "poi": "barycentre",
+   "settings": {
+    "rotation": "continu",
+    "deadZone": 8,
+    "smoothTime": 0.6,
+    "maxAngSpeed": 45,
+    "hysteresis": 10,
+    "zoom": "moyen",
+    "framing": "centre",
+    "poi": "barycentre"
+   },
+   "m": {
+    "frames": 764,
+    "durationS": 25.466666666666665,
+    "totalRotationDeg": 9.654937128329315,
+    "maxAngSpeed": 6.272809652146026,
+    "p95AngSpeed": 2.6678711031212066,
+    "abruptRotations": 0,
+    "cranChanges": 0,
+    "maxSlideSpeed": 2.367438809606101,
+    "heroOnScreen": [
+     1,
+     0.9607329842931938,
+     1,
+     1
+    ],
+    "occFoot": 0.10602094240837696,
+    "occTorso": 0,
+    "occFootLow": 0.10602094240837696,
+    "occTorsoLow": 0,
+    "occTorsoSemis": 0,
+    "topFoot": "gen.stele",
+    "topTorso": null,
+    "tilePx": {
+     "min": 45.61500381503974,
+     "max": 45.61500381504024
+    }
+   }
+  }
+ ],
+ "tilePx": {
+  "entier": {
+   "fixe": 26.3,
+   "fixe_radius": 48.5,
+   "continu": 19.6,
+   "continu_radius": 65.3
+  },
+  "moyen": {
+   "fixe": 45.6,
+   "fixe_radius": 28,
+   "continu": 45.6,
+   "continu_radius": 28
+  },
+  "proche": {
+   "fixe": 71,
+   "fixe_radius": 18,
+   "continu": 71,
+   "continu_radius": 18
+  }
+ },
+ "occlusionAggregate": {
+  "seeds": 100,
+  "all": {
+   "fixe": {
+    "n": 200,
+    "foot": 3.9502758555664483,
+    "torso": 0.32531134998200417,
+    "footLow": 3.9214939828029696,
+    "torsoLow": 0.32531134998200417,
+    "torsoSemis": 0.962616232031438,
+    "anyFoot": 92,
+    "anyTorso": 25
+   },
+   "continu": {
+    "n": 200,
+    "foot": 7.92879851277268,
+    "torso": 0.9758150532981609,
+    "footLow": 7.837263066313173,
+    "torsoLow": 0.9730526223589344,
+    "torsoSemis": 1.2197759234792447,
+    "anyFoot": 120,
+    "anyTorso": 46
+   },
+   "cran90": {
+    "n": 200,
+    "foot": 7.098248168237358,
+    "torso": 0.8513902455416801,
+    "footLow": 6.995578376515694,
+    "torsoLow": 0.8513902455416801,
+    "torsoSemis": 1.1086981086907548,
+    "anyFoot": 111,
+    "anyTorso": 36
+   },
+   "cran60": {
+    "n": 200,
+    "foot": 8.971228993868701,
+    "torso": 1.2541910284210895,
+    "footLow": 8.873974343402288,
+    "torsoLow": 1.2541910284210895,
+    "torsoSemis": 1.5064956273970946,
+    "anyFoot": 125,
+    "anyTorso": 42
+   },
+   "cran45": {
+    "n": 200,
+    "foot": 7.004033204220377,
+    "torso": 0.960255668653517,
+    "footLow": 6.948756490842809,
+    "torsoLow": 0.960255668653517,
+    "torsoSemis": 1.131899501917186,
+    "anyFoot": 110,
+    "anyTorso": 43
+   }
+  },
+  "withTall": {
+   "fixe": {
+    "n": 74,
+    "foot": 1.340960983098934,
+    "torso": 0.08233462114951835,
+    "footLow": 1.3121791103354548,
+    "torsoLow": 0.08233462114951835,
+    "torsoSemis": 0.2367951406955768,
+    "anyFoot": 33,
+    "anyTorso": 6
+   },
+   "continu": {
+    "n": 74,
+    "foot": 2.6321196532824507,
+    "torso": 0.5316459451793133,
+    "footLow": 2.5405842068229445,
+    "torsoLow": 0.5288835142400867,
+    "torsoSemis": 0.6466951645561213,
+    "anyFoot": 45,
+    "anyTorso": 21
+   },
+   "cran90": {
+    "n": 74,
+    "foot": 2.693938984456544,
+    "torso": 0.4040486349394865,
+    "footLow": 2.5912691927348805,
+    "torsoLow": 0.4040486349394865,
+    "torsoSemis": 0.5525544029144693,
+    "anyFoot": 43,
+    "anyTorso": 17
+   },
+   "cran60": {
+    "n": 74,
+    "foot": 3.410458122373144,
+    "torso": 0.5355304059854923,
+    "footLow": 3.3132034719067316,
+    "torsoLow": 0.5355304059854923,
+    "torsoSemis": 0.6461112291289093,
+    "anyFoot": 48,
+    "anyTorso": 18
+   },
+   "cran45": {
+    "n": 74,
+    "foot": 2.4654289064153887,
+    "torso": 0.5168983493830243,
+    "footLow": 2.4101521930378196,
+    "torsoLow": 0.5168983493830243,
+    "torsoSemis": 0.5930624880249834,
+    "anyFoot": 43,
+    "anyTorso": 21
+   }
+  },
+  "topFoot": {
+   "fixe:gen.stele": 40,
+   "continu:gen.column.full": 11,
+   "cran90:gen.column.full": 10,
+   "cran60:gen.column.full": 11,
+   "cran45:gen.column.full": 9,
+   "fixe:gen.totem": 4,
+   "continu:gen.stele": 36,
+   "cran90:gen.stele": 38,
+   "cran60:gen.stele": 41,
+   "cran45:gen.stele": 36,
+   "fixe:gen.column.full": 10,
+   "fixe:gen.tent": 10,
+   "continu:gen.tent": 14,
+   "cran60:gen.tent": 12,
+   "cran90:gen.tent": 9,
+   "cran45:gen.tent": 12,
+   "fixe:dgn.rubble": 2,
+   "continu:gen.tower": 8,
+   "cran60:gen.tower": 8,
+   "cran45:gen.tower": 7,
+   "cran90:gen.tower": 6,
+   "continu:gen.stall": 18,
+   "cran60:gen.stall": 17,
+   "fixe:gen.banner": 1,
+   "cran90:gen.stall": 14,
+   "cran45:gen.stall": 15,
+   "fixe:gen.tower": 2,
+   "fixe:gen.stall": 10,
+   "continu:hlw.shrine": 5,
+   "cran90:hlw.shrine": 8,
+   "cran45:hlw.shrine": 6,
+   "continu:gen.house.2": 5,
+   "cran90:gen.house.2": 4,
+   "cran60:gen.house.2": 4,
+   "cran45:gen.house.2": 3,
+   "fixe:gen.shelter": 4,
+   "continu:gen.shelter": 2,
+   "cran90:gen.shelter": 2,
+   "cran45:gen.shelter": 5,
+   "cran60:gen.shelter": 5,
+   "continu:gen.totem": 2,
+   "cran90:gen.totem": 1,
+   "cran60:gen.totem": 4,
+   "cran45:gen.totem": 2,
+   "continu:gen.banner": 3,
+   "cran90:gen.banner": 6,
+   "cran60:gen.banner": 6,
+   "cran90:gen.tent.large": 10,
+   "cran45:gen.tent.large": 12,
+   "cran60:hlw.shrine": 4,
+   "cran45:gen.banner": 1,
+   "fixe:gen.tent.large": 7,
+   "continu:gen.tent.large": 12,
+   "cran60:gen.tent.large": 11,
+   "fixe:gen.house.3": 1,
+   "continu:gen.house.3": 1,
+   "cran90:gen.house.3": 1,
+   "cran60:gen.house.3": 1,
+   "cran45:gen.house.3": 1,
+   "continu:dgn.rubble": 2,
+   "cran60:dgn.wall.broken.tall": 1,
+   "cran90:dgn.rubble": 2,
+   "continu:dgn.pillar.tall": 1,
+   "fixe:hlw.fence.straight.tall": 1,
+   "cran45:hlw.fence.straight.tall": 1
+  }
+ },
+ "enlarged": {
+  "board": {
+   "width": 108,
+   "height": 60
+  },
+  "entier": {
+   "fixe_radius": 97,
+   "fixe_tilePx": 13.2,
+   "continu_radius": 124.8,
+   "continu_tilePx": 10.2
+  },
+  "scenarios": [
+   {
+    "id": "S1",
+    "frames": 300,
+    "minCenterDist": 7.2279556249378105,
+    "notes": [
+     "spawn (15,24) → objectif (80,49), 77 pas"
+    ]
+   },
+   {
+    "id": "S2",
+    "frames": 372,
+    "minCenterDist": 0.12856486930652808,
+    "notes": [
+     "salle 0 → centre (54,30) → salle 18, 99 pas"
+    ]
+   },
+   {
+    "id": "S3",
+    "frames": 1590,
+    "minCenterDist": 12.384155581153628,
+    "notes": [
+     "tour des 24 salles (3 → 5 → 0 → 4 → 1 → 2 → 8 → 7 → 10 → 6 → 11 → 9 → 21 → 18 → 22 → 23 → 19 → 20 → 14 → 17 → 13 → 16 → 12 → 15), 468 pas"
+    ]
+   },
+   {
+    "id": "S4",
+    "frames": 2033,
+    "minCenterDist": 0.15151515151514872,
+    "notes": [
+     "4 héros vers les salles 18, 8, 14, 6 puis l'objectif ; tours de 6 pas, 0,3 s entre deux tours"
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S1",
+    "mode": "fixe",
+    "poi": "actif",
+    "settings": {
+     "rotation": "fixe",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 300,
+     "durationS": 10,
+     "totalRotationDeg": 0,
+     "maxAngSpeed": 0,
+     "p95AngSpeed": 0,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 10.645123216524523,
+     "heroOnScreen": [
+      1
+     ],
+     "occFoot": 0.10666666666666667,
+     "occTorso": 0,
+     "occFootLow": 0.10666666666666667,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.02,
+     "topFoot": "gen.stall",
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.6150038150399,
+      "max": 45.61500381504012
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S1",
+    "mode": "continu",
+    "poi": "actif",
+    "settings": {
+     "rotation": "continu",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 300,
+     "durationS": 10,
+     "totalRotationDeg": 150.7158638915646,
+     "maxAngSpeed": 54.56697512240758,
+     "p95AngSpeed": 50.16308917262989,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 11.493810854378491,
+     "heroOnScreen": [
+      1
+     ],
+     "occFoot": 0,
+     "occTorso": 0,
+     "occFootLow": 0,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.016666666666666666,
+     "topFoot": null,
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.61500381503981,
+      "max": 45.615003815040225
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S1",
+    "mode": "cran90",
+    "poi": "actif",
+    "settings": {
+     "rotation": "cran90",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 300,
+     "durationS": 10,
+     "totalRotationDeg": 89.99993072117849,
+     "maxAngSpeed": 85.62870732970762,
+     "p95AngSpeed": 73.42396626968073,
+     "abruptRotations": 1,
+     "cranChanges": 1,
+     "maxSlideSpeed": 11.817672099932244,
+     "heroOnScreen": [
+      0.8566666666666667
+     ],
+     "occFoot": 0.10666666666666667,
+     "occTorso": 0,
+     "occFootLow": 0.10666666666666667,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.03333333333333333,
+     "topFoot": "gen.stall",
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.615003815039906,
+      "max": 45.615003815040154
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S2",
+    "mode": "fixe",
+    "poi": "actif",
+    "settings": {
+     "rotation": "fixe",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 372,
+     "durationS": 12.4,
+     "totalRotationDeg": 0,
+     "maxAngSpeed": 0,
+     "p95AngSpeed": 0,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 11.872930049223534,
+     "heroOnScreen": [
+      1
+     ],
+     "occFoot": 0.002688172043010753,
+     "occTorso": 0,
+     "occFootLow": 0.002688172043010753,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.01881720430107527,
+     "topFoot": "gen.totem",
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.615003815039856,
+      "max": 45.61500381504012
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S2",
+    "mode": "continu",
+    "poi": "actif",
+    "settings": {
+     "rotation": "continu",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 372,
+     "durationS": 12.4,
+     "totalRotationDeg": 239.6229522927152,
+     "maxAngSpeed": 87.40194194048682,
+     "p95AngSpeed": 87.30020403292191,
+     "abruptRotations": 1,
+     "cranChanges": 0,
+     "maxSlideSpeed": 22.663862615602966,
+     "heroOnScreen": [
+      0.956989247311828
+     ],
+     "occFoot": 0.06720430107526881,
+     "occTorso": 0,
+     "occFootLow": 0.06720430107526881,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0,
+     "topFoot": "gen.totem",
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.61500381503965,
+      "max": 45.61500381504031
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S2",
+    "mode": "cran90",
+    "poi": "actif",
+    "settings": {
+     "rotation": "cran90",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 372,
+     "durationS": 12.4,
+     "totalRotationDeg": 179.9998432138683,
+     "maxAngSpeed": 87.40159932760008,
+     "p95AngSpeed": 87.27375764000918,
+     "abruptRotations": 1,
+     "cranChanges": 1,
+     "maxSlideSpeed": 22.882827888699435,
+     "heroOnScreen": [
+      0.6236559139784946
+     ],
+     "occFoot": 0,
+     "occTorso": 0,
+     "occFootLow": 0,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0,
+     "topFoot": null,
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.6150038150399,
+      "max": 45.615003815040154
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S3",
+    "mode": "fixe",
+    "poi": "actif",
+    "settings": {
+     "rotation": "fixe",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 1590,
+     "durationS": 53,
+     "totalRotationDeg": 0,
+     "maxAngSpeed": 0,
+     "p95AngSpeed": 0,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 11.521752791025115,
+     "heroOnScreen": [
+      1
+     ],
+     "occFoot": 0.029559748427672956,
+     "occTorso": 0.0025157232704402514,
+     "occFootLow": 0.029559748427672956,
+     "occTorsoLow": 0.0025157232704402514,
+     "occTorsoSemis": 0.006918238993710692,
+     "topFoot": "gen.well",
+     "topTorso": "gen.column.full",
+     "tilePx": {
+      "min": 45.615003815039906,
+      "max": 45.61500381504012
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S3",
+    "mode": "continu",
+    "poi": "actif",
+    "settings": {
+     "rotation": "continu",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 1590,
+     "durationS": 53,
+     "totalRotationDeg": 426.57914978588605,
+     "maxAngSpeed": 31.594674289872728,
+     "p95AngSpeed": 28.959298940364096,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 11.543356036708243,
+     "heroOnScreen": [
+      1
+     ],
+     "occFoot": 0.02578616352201258,
+     "occTorso": 0.0006289308176100629,
+     "occFootLow": 0.02578616352201258,
+     "occTorsoLow": 0.0006289308176100629,
+     "occTorsoSemis": 0.0006289308176100629,
+     "topFoot": "gen.column.full",
+     "topTorso": "gen.column.full",
+     "tilePx": {
+      "min": 45.61500381503965,
+      "max": 45.61500381504032
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S3",
+    "mode": "cran90",
+    "poi": "actif",
+    "settings": {
+     "rotation": "cran90",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "actif"
+    },
+    "m": {
+     "frames": 1590,
+     "durationS": 53,
+     "totalRotationDeg": 359.9999999999928,
+     "maxAngSpeed": 85.62936797501831,
+     "p95AngSpeed": 63.18190421605354,
+     "abruptRotations": 4,
+     "cranChanges": 4,
+     "maxSlideSpeed": 30.285508437070927,
+     "heroOnScreen": [
+      0.8301886792452831
+     ],
+     "occFoot": 0.01761006289308176,
+     "occTorso": 0,
+     "occFootLow": 0.01761006289308176,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.0031446540880503146,
+     "topFoot": "gen.well",
+     "topTorso": null,
+     "tilePx": {
+      "min": 45.61500381503982,
+      "max": 45.615003815040154
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S4",
+    "mode": "fixe",
+    "poi": "bary-dezoom",
+    "settings": {
+     "rotation": "fixe",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "bary-dezoom"
+    },
+    "m": {
+     "frames": 2033,
+     "durationS": 67.76666666666667,
+     "totalRotationDeg": 0,
+     "maxAngSpeed": 0,
+     "p95AngSpeed": 0,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 2.340214305064771,
+     "heroOnScreen": [
+      0.9758976881455976,
+      1,
+      0.9498278406296115,
+      1
+     ],
+     "occFoot": 0.26463354648303,
+     "occTorso": 0.000983767830791933,
+     "occFootLow": 0.26463354648303,
+     "occTorsoLow": 0.000983767830791933,
+     "occTorsoSemis": 0.14313821938022628,
+     "topFoot": "gen.stall",
+     "topTorso": "gen.stele",
+     "tilePx": {
+      "min": 26.474049453866048,
+      "max": 45.615003815040076
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S4",
+    "mode": "continu",
+    "poi": "bary-dezoom",
+    "settings": {
+     "rotation": "continu",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "bary-dezoom"
+    },
+    "m": {
+     "frames": 2033,
+     "durationS": 67.76666666666667,
+     "totalRotationDeg": 234.79295302074155,
+     "maxAngSpeed": 23.64206940272923,
+     "p95AngSpeed": 14.0706195938272,
+     "abruptRotations": 0,
+     "cranChanges": 0,
+     "maxSlideSpeed": 2.3304100415794253,
+     "heroOnScreen": [
+      1,
+      0.9768814559763895,
+      1,
+      0.9729463846532218
+     ],
+     "occFoot": 0.08509591736350221,
+     "occTorso": 0,
+     "occFootLow": 0.08509591736350221,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.005902606984751598,
+     "topFoot": "gen.stall",
+     "topTorso": null,
+     "tilePx": {
+      "min": 24.63949584180009,
+      "max": 45.61500381504005
+     }
+    }
+   },
+   {
+    "map": "s1-mosaique-108x60",
+    "scenario": "S4",
+    "mode": "cran90",
+    "poi": "bary-dezoom",
+    "settings": {
+     "rotation": "cran90",
+     "deadZone": 4,
+     "smoothTime": 0.6,
+     "maxAngSpeed": 90,
+     "hysteresis": 10,
+     "zoom": "moyen",
+     "framing": "centre",
+     "poi": "bary-dezoom"
+    },
+    "m": {
+     "frames": 2033,
+     "durationS": 67.76666666666667,
+     "totalRotationDeg": 179.99999999999986,
+     "maxAngSpeed": 85.62870998377413,
+     "p95AngSpeed": 9.059106850850206,
+     "abruptRotations": 2,
+     "cranChanges": 2,
+     "maxSlideSpeed": 7.485254673490728,
+     "heroOnScreen": [
+      0.9793408755533693,
+      0.9793408755533693,
+      0.9990162321692081,
+      0.9827840629611412
+     ],
+     "occFoot": 0.05656665027053615,
+     "occTorso": 0,
+     "occFootLow": 0.05656665027053615,
+     "occTorsoLow": 0,
+     "occTorsoSemis": 0.007870142646335464,
+     "topFoot": "dgn.rubble",
+     "topTorso": null,
+     "tilePx": {
+      "min": 22.147578846852095,
+      "max": 45.61500381504003
+     }
+    }
+   }
+  ]
+ }
+}
