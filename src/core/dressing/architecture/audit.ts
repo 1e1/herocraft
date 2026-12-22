@@ -151,15 +151,21 @@ export const RECT_SHIFT = 2;
  * la boîte englobante des cellules de la salle élargie d'une tuile (rognés à la carte et à la bande réservée des
  * bords, intérieur d'au moins 5×5 contenant le centre de la salle et au moins 70 % de ses cellules), celui qui
  * se FERME le mieux :
- *  1. le moins de tuiles de ligne forcément ouvertes (`lineCost` : tuile marchable réservée ou d'une autre
- *     salle, et 3 tuiles par traversée d'un couloir non réservé, la porte qu'il y faudra) ;
+ *  1. le moins de tuiles de ligne forcément ouvertes (`lineCost` : tuile marchable réservée, d'une autre salle ou,
+ *     v1.3, d'eau peu profonde, et 3 tuiles par traversée d'un couloir non réservé, la porte qu'il y faudra) ;
  *  2. à égalité, la plus grande longueur murable ;
  *  3. puis le plus proche de la ligne par défaut, puis l'ordre d'énumération.
- * Un côté sur du terrain infranchissable ne coûte rien (il compte comme fermé). Le choix ne lit que des données
- * que l'habillage ne modifie pas (cellules, réservations, terrain) : l'oracle le retrouve sur la carte habillée.
- * Mis en cache par carte (clé : le tableau `reserved`, propre à chaque passe) et par salle.
+ * v1.3 : parmi les `RECT_POCKET_CANDIDATES` premiers dans cet ordre, le premier dont la ligne murée n'isole pas plus de
+ * `RECT_POCKET_MAX` ancres (`pocketAnchors`) ; à défaut, le premier.
+ * Un côté sur du terrain infranchissable ne coûte rien (il compte comme fermé). Le choix lit la carte AVANT
+ * l'habillage (cellules, réservations, terrain et, v1.3, semis) ; sur une carte habillée, l'oracle relit le rectangle
+ * retenu dans le compte rendu (`architecture.rooms[].rect`). Mis en cache par carte (clé : le tableau `reserved`,
+ * propre à chaque passe) et par salle.
  */
 export function enclosureRect(map: GeneratedMap, room: FunctionalRoom): Rect {
+  // v1.3 : sur une carte habillée, le rectangle retenu par le générateur (compte rendu d'architecture).
+  const stored = map.architecture?.rooms.find(r => r.id === room.id)?.rect;
+  if (stored) return stored;
   let cache = RECT_CACHE.get(map.reserved);
   if (!cache) { cache = new Map(); RECT_CACHE.set(map.reserved, cache); }
   let r = cache.get(room.id);
@@ -194,8 +200,10 @@ export function lineCost(map: GeneratedMap, room: FunctionalRoom, r: Rect): Rect
   const flush = () => { if (run > 0) corridorRuns.push(run); run = 0; };
   for (const t of line) {
     if (terrainBlocked(map, t.x, t.y)) { terrain++; flush(); continue; }
-    const other = cells.rooms.has(t.k) && map.tiles[t.y][t.x].roomId !== room.id;
-    if (map.reserved[t.y][t.x] !== 0 || other) { open++; flush(); continue; }
+    const tile = map.tiles[t.y][t.x];
+    const other = cells.rooms.has(t.k) && tile.roomId !== room.id;
+    // v1.3 : l'eau peu profonde (gué, berge noyée) ne porte pas de mur : forcément ouverte.
+    if (map.reserved[t.y][t.x] !== 0 || other || tile.isWater || tile.fluid !== 'NONE') { open++; flush(); continue; }
     if (cells.corridors.has(t.k)) run++;
     else flush();
     wallable++;
@@ -231,8 +239,97 @@ function roomForAnchors(map: GeneratedMap, room: FunctionalRoom, r: Rect): boole
   return free >= RECT_MIN_FREE && (!hasObjective || near >= RECT_MIN_FREE_NEAR_OBJECTIVE);
 }
 
-/** Choix du rectangle (voir `enclosureRect`), avec son évaluation. */
+/**
+ * v1.3 — ancres 2×2 atteignables depuis le départ que la ligne, murée partout où elle peut l'être, isolerait (recoin
+ * entre le mur et le terrain infranchissable, le semis ou le bord de la carte, que le moteur refuserait de fermer au-delà
+ * de sa tolérance). Lit la carte telle qu'elle est au moment du choix, AVANT l'habillage : terrain, semis, réservations,
+ * cellules, départ. Les tuiles de couloir, d'eau, réservées et d'autres salles restent ouvertes (une porte y ira ou rien
+ * n'y sera bâti).
+ */
+export function pocketAnchors(map: GeneratedMap, room: FunctionalRoom, r: Rect): number {
+  const W = map.width;
+  const cells = staticCells(map);
+  const { free, reach: base } = openGround(map);
+  const tiles = free.slice();
+  for (const t of rectPerimeter(W, r)) {
+    if (!free[t.k]) continue;
+    const tile = map.tiles[t.y][t.x];
+    const other = cells.rooms.has(t.k) && tile.roomId !== room.id;
+    if (map.reserved[t.y][t.x] !== 0 || other || tile.isWater || tile.fluid !== 'NONE' || cells.corridors.has(t.k)) continue;
+    tiles[t.k] = 0;
+  }
+  const reach = anchorReach(map, tiles);
+  let lost = 0;
+  for (let k = 0; k < W * map.height; k++) {
+    if (base[k] && !reach[k] && tiles[k] && tiles[k + 1] && tiles[k + W] && tiles[k + W + 1]) lost++;
+  }
+  return lost;
+}
+
+/** Tuiles libres (terrain et semis) et ancres atteignables depuis le départ avant toute ligne (cache par carte). */
+const OPEN_GROUND = new WeakMap<object, { free: Uint8Array; reach: Uint8Array }>();
+function openGround(map: GeneratedMap): { free: Uint8Array; reach: Uint8Array } {
+  let g = OPEN_GROUND.get(map.reserved);
+  if (!g) {
+    const W = map.width;
+    const free = new Uint8Array(W * map.height);
+    for (let y = 0; y < map.height; y++) for (let x = 0; x < W; x++) free[y * W + x] = map.tiles[y][x].walkable && !terrainBlocked(map, x, y) ? 1 : 0;
+    g = { free, reach: anchorReach(map, free) };
+    OPEN_GROUND.set(map.reserved, g);
+  }
+  return g;
+}
+
+/** BFS orthogonal d'ancres 2×2 depuis le départ sur les tuiles libres `free`. */
+function anchorReach(map: GeneratedMap, free: Uint8Array): Uint8Array {
+  const W = map.width;
+  const H = map.height;
+  const valid = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x > W - 2 || y > H - 2) return false;
+    const k = y * W + x;
+    return free[k] === 1 && free[k + 1] === 1 && free[k + W] === 1 && free[k + W + 1] === 1;
+  };
+  const seen = new Uint8Array(W * H);
+  const s = map.heroSpawn;
+  if (!valid(s.x, s.y)) return seen;
+  const queue = new Int32Array(W * H);
+  let n = 0;
+  queue[n++] = s.y * W + s.x;
+  seen[queue[0]] = 1;
+  for (let i = 0; i < n; i++) {
+    const k = queue[i];
+    const x = k % W;
+    const y = (k - x) / W;
+    for (const [dx, dy] of ORTHO) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!valid(nx, ny) || seen[ny * W + nx]) continue;
+      seen[ny * W + nx] = 1;
+      queue[n++] = ny * W + nx;
+    }
+  }
+  return seen;
+}
+
+/** v1.3 — recoin toléré au choix du rectangle (ancres isolées par la ligne murée), comme le moteur (`POCKET_TOLERANCE`). */
+export const RECT_POCKET_MAX = 8;
+/** v1.3 — rectangles candidats, dans l'ordre de préférence, dont on vérifie les recoins. */
+export const RECT_POCKET_CANDIDATES = 12;
+
+const better = (a: { c: RectChoice; dist: number }, b: { c: RectChoice; dist: number }) =>
+  a.c.open - b.c.open || b.c.wallable - a.c.wallable || a.dist - b.dist;
+
+/** Choix du rectangle (voir `enclosureRect`), avec son évaluation (cache par carte et par salle). */
 export function chooseRect(map: GeneratedMap, room: FunctionalRoom): RectChoice {
+  let cache = CHOICE_CACHE.get(map.reserved);
+  if (!cache) { cache = new Map(); CHOICE_CACHE.set(map.reserved, cache); }
+  let c = cache.get(room.id);
+  if (!c) { c = computeRect(map, room); cache.set(room.id, c); }
+  return c;
+}
+const CHOICE_CACHE = new WeakMap<object, Map<number, RectChoice>>();
+
+function computeRect(map: GeneratedMap, room: FunctionalRoom): RectChoice {
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
   for (const c of room.cells) {
     if (c.x < bx0) bx0 = c.x;
@@ -249,8 +346,7 @@ export function chooseRect(map: GeneratedMap, room: FunctionalRoom): RectChoice 
   const base = clip(bx0 - 1, by0 - 1, bx1 + 1, by1 + 1);
   const S = RECT_SHIFT;
   const seen = new Set<string>();
-  let best: { c: RectChoice; dist: number } | null = null;
-  const fallback = lineCost(map, room, base);
+  const all: { c: RectChoice; dist: number }[] = [];
   for (let a = -S; a <= S; a++) for (let b = -S; b <= S; b++) for (let c = -S; c <= S; c++) for (let d = -S; d <= S; d++) {
     // Décalage positif = vers l'extérieur.
     const r = clip(bx0 - 1 - a, by0 - 1 - b, bx1 + 1 + c, by1 + 1 + d);
@@ -262,12 +358,17 @@ export function chooseRect(map: GeneratedMap, room: FunctionalRoom): RectChoice 
     const kept = room.cells.filter(p => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1).length;
     if (kept < 0.7 * room.cells.length) continue;
     if (!roomForAnchors(map, room, r)) continue;
-    const cost = lineCost(map, room, r);
     const dist = Math.abs(r.x0 - base.x0) + Math.abs(r.y0 - base.y0) + Math.abs(r.x1 - base.x1) + Math.abs(r.y1 - base.y1);
-    if (!best || cost.open < best.c.open || (cost.open === best.c.open && (cost.wallable > best.c.wallable ||
-        (cost.wallable === best.c.wallable && dist < best.dist)))) best = { c: cost, dist };
+    all.push({ c: lineCost(map, room, r), dist });
   }
-  return best ? best.c : fallback;
+  if (all.length === 0) return lineCost(map, room, base);
+  // Ordre d'énumération conservé à égalité (tri stable).
+  all.sort(better);
+  // v1.3 : parmi les meilleurs, le premier dont la ligne murée n'isole pas de recoin (le moteur y refuserait le mur).
+  for (const cand of all.slice(0, RECT_POCKET_CANDIDATES)) {
+    if (pocketAnchors(map, room, cand.c.rect) <= RECT_POCKET_MAX) return cand.c;
+  }
+  return all[0].c;
 }
 
 /** Cellules de salles et de couloirs, mises en cache par carte (elles ne changent pas après la topologie). */
@@ -669,9 +770,11 @@ export function gateChecks(
         const seeds = line.map((t, i) => (corr.has(t.k) ? i : -1)).filter(i => i >= 0);
         const j = judge(seeds);
         j.comps.flat().forEach(i => judged.add(i));
-        // Aucune pose sur l'embouchure (certaines de ses cellules peuvent être de l'eau ou une falaise :
-        // c'est la traversée 2×2 qui juge le passage).
-        const mouthOpen = mouth.cells.every(c => !blockedByPose(c.y * W + c.x));
+        // L'embouchure n'est pas entièrement bouchée par des poses (certaines de ses cellules peuvent être de l'eau
+        // ou une falaise : c'est la traversée 2×2 qui juge le passage). v1.3 : quand la ligne d'enceinte longe
+        // l'embouchure d'un couloir large, le mur peut en prendre une partie de part et d'autre de la porte, comme
+        // sur un couloir large qui croise la ligne ; la traversée 2×2 reste exigée.
+        const mouthOpen = !mouth.cells.every(c => blockedByPose(c.y * W + c.x));
         const crossing = mouthOpen && crossingThrough(map, realClearance, room, corridor);
         const crossingWithoutDressing = crossing || crossingThrough(map, bare(), room, corridor);
         // v1.2 : un couloir large peut être muré de part et d'autre de sa porte ; il est bouché si toutes ses

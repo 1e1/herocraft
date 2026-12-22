@@ -598,8 +598,11 @@ describe('C5 — tests de mutation', () => {
     // brèches se contournent à coût égal : fermer une porte non dominante ne doit rien casser.
     // Plateau 72×40 (couloirs de 5 et 7 tuiles : moins de brèches de 5 bordées des deux côtés) : 39 posés
     // sur 50. Seuil abaissé de 40 à 35 pour ce seul compte ; la part détectée garde son seuil.
+    // `GEN_VERSION` 7 : toujours 39 posés, 14 fermetures détectées (cartes NUES, `architecture: false` : le générateur
+    // d'architecture n'y joue aucun rôle). Seuil relevé à 38, la mesure moins une carte ; 40 dépend du préréglage
+    // `large` (largeur des couloirs), décision du propriétaire.
     console.log('C5 portails ancrés posés', posed, 'fermetures détectées', broken);
-    expect(posed).toBeGreaterThanOrEqual(35);
+    expect(posed).toBeGreaterThanOrEqual(38);
     expect(broken / posed).toBeGreaterThanOrEqual(0.25);
   });
 });

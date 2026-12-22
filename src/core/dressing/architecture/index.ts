@@ -10,6 +10,9 @@
  * départagés par score + bruit de la sous-graine, puis par indice de tuile et rotation.
  * Budget VIS-2 (semis + poses ≤ 35 maillages sources) : la liste des maillages permis est fixée d'avance pour la
  * carte (`MeshBudget`) ; une pièce hors de cette liste n'est pas tentée.
+ * v1.3 (plateau 72×40 avec eau) : salle-carrefour quand le plan d'enceinte prévoit plus de 2 ouvertures ; contrôle
+ * des goulets et de la capacité à 4 héros après l'enceinte et après les props (`chokepoints.ts`) ; aucune pièce
+ * bloquante près du départ.
  */
 import { PRNG } from '../../math/prng';
 import type { SurfaceOptions } from '../../terrain/surface';
@@ -21,6 +24,7 @@ import { legacyBudget, legacyPropPieces, semisAllowance } from '../legacy-props'
 import { OCCLUSION_PROTECTED, type DressingSession } from '../session';
 import type { PieceDef, Placement, Rot } from '../types';
 import { EnclosureKind, NATURE_PROPS, OLD_THEMED_PROPS, RECT_SHIFT, Rect, chooseRect, gateChecks, isAnchorPiece, isBlockingProp, isWallPiece } from './audit';
+import { heroCuts, holdsFourMobile, newCuts, roomWalkable } from './chokepoints';
 import { PlaceStats, RoomContext } from './context';
 import { EnclosureBuilder, EnclosurePlan, FAMILIES, sideMask } from './enclosure';
 import { AmbientSpec, ClusterSpec, StageSpec, THEMES, Variant, themeOf } from './themes';
@@ -31,6 +35,8 @@ export { OLD_THEMED_PROPS } from './audit';
 
 /** Part maximale des tuiles d'une salle bloquées par ses props et ancres (hors enceinte). */
 const MAX_BLOCKED_RATIO = 0.25;
+/** v1.3 — distance de Tchebychev au carré 2×2 du départ en deçà de laquelle aucune pièce bloquante n'est proposée. */
+export const SPAWN_CLEARANCE = 3;
 /** Tentatives du moteur par pièce recherchée. */
 const TRIES = 24;
 
@@ -47,7 +53,7 @@ export interface ArchitectureOptions {
 export interface ArchitectureResult {
   levels: RoomDressingLevel[];
   stats: PlaceStats;
-  rooms: { id: number; theme: string; variant: string; enclosure: EnclosureKind; level: RoomDressingLevel; failures: string[] }[];
+  rooms: { id: number; theme: string; variant: string; enclosure: EnclosureKind; level: RoomDressingLevel; failures: string[]; rect: Rect }[];
 }
 
 /** v1.2 — recoins morts tolérés par le moteur pendant l'habillage d'architecture (taille maximale en ancres 2×2). */
@@ -58,6 +64,12 @@ export const POCKET_TOLERANCE = Object.freeze({ maxAnchors: 8 });
  * variante à enceinte complète soit tentée ; en dessous, la salle-carrefour prend la variante ouverte du thème.
  */
 export const CLOSABLE_MIN = 0.8;
+/**
+ * v1.3 — nombre maximal d'ouvertures que prévoit le plan de l'enceinte complète sur la carte avant habillage (portes
+ * des couloirs et du squelette, tuiles qui ne portent pas de mur) pour que la variante soit tentée ; au-delà, la salle
+ * est un carrefour et prend la variante ouverte de son thème.
+ */
+export const MAX_PLANNED_OPENINGS = 2;
 /** Variante ouverte de chaque variante à enceinte complète. */
 const OPEN_VARIANT: Record<string, string> = { 'camp.fort': 'camp.open', 'sanctuary.closed': 'sanctuary.circle' };
 
@@ -106,13 +118,30 @@ export function stripForDressing(props: (PropType | null)[][], rooms: readonly F
 /**
  * v1.2 — variante retenue : la variante tirée, sauf une variante à enceinte complète dont aucun rectangle ne se
  * ferme assez (`CLOSABLE_MIN`) : la salle-carrefour prend alors délibérément la variante ouverte du thème.
+ * v1.3 : aussi quand le plan de son enceinte, sur la carte avant habillage, prévoit plus de `MAX_PLANNED_OPENINGS`
+ * ouvertures (salle traversée par trois couloirs ou chemins du squelette, ou plus).
  */
-export function settleVariant(map: GeneratedMap, room: FunctionalRoom, drawn: Variant): Variant {
+export function settleVariant(map: GeneratedMap, room: FunctionalRoom, drawn: Variant, ctx?: RoomContext): Variant {
   const open = OPEN_VARIANT[drawn.id];
   if (!open) return drawn;
   const c = chooseRect(map, room);
-  if ((c.wallable + c.terrain) / c.perimeter >= CLOSABLE_MIN) return drawn;
+  const closable = (c.wallable + c.terrain) / c.perimeter >= CLOSABLE_MIN;
+  if (closable && (!ctx || plannedOpenings(ctx, drawn) <= MAX_PLANNED_OPENINGS)) return drawn;
   return THEMES[themeOf(room.poi)].variants.find(v => v.id === open)!;
+}
+
+/** v1.3 — ouvertures (suites cycliques de tuiles qui ne seront ni mur ni terrain) du plan d'une enceinte complète. */
+function plannedOpenings(ctx: RoomContext, v: Variant): number {
+  const status = new EnclosureBuilder(ctx, v.enclosure!, ctx.line.map(() => true)).plan().status;
+  const closed = status.map(st => st === 'H' || st === 'T');
+  const first = closed.indexOf(true);
+  if (first < 0) return closed.length > 0 ? 1 : 0;
+  let runs = 0;
+  for (let s = 1; s <= closed.length; s++) {
+    const i = (first + s) % closed.length;
+    if (!closed[i] && closed[(i - 1 + closed.length) % closed.length]) runs++;
+  }
+  return runs;
 }
 
 /** Pièces qu'une variante demande en priorité (ancres, enceinte, dépendances, premier prop) : budget v1.2. */
@@ -180,7 +209,9 @@ export function dressArchitecture(map: GeneratedMap, session: DressingSession, o
   const lanes = new Set([...contexts.values()].flatMap(c => [...c.lanes]));
   const cellsOfRooms = new Set(map.rooms.flatMap(r => r.cells.map(c => c.y * W + c.x)));
   const cellsOfCorridors = new Set(map.corridors.flatMap(c => c.cells.map(p => p.y * W + p.x)));
-  for (const c of contexts.values()) { c.lanes = lanes; c.cellsOfRooms = cellsOfRooms; c.cellsOfCorridors = cellsOfCorridors; }
+  // v1.3 : franchissabilité avant tout habillage, base des contrôles de goulets (indépendants des autres salles).
+  const baseWalkable = map.tiles.map(r => r.map(t => t.walkable));
+  for (const c of contexts.values()) { c.lanes = lanes; c.cellsOfRooms = cellsOfRooms; c.cellsOfCorridors = cellsOfCorridors; c.baseWalkable = baseWalkable; }
   const planned = new Map<number, { open: number[]; frames: number[] }>();
   for (const [id, c] of contexts) planned.set(id, new EnclosureBuilder(c, { family: FAMILIES.stone, kind: 'complete', sides: 'all', tallNorth: false, minCoverage: 0 }, c.line.map(() => true)).staticOpenings());
   // Lignes d'enceinte de toutes les salles comprises : une pièce bloquante d'une salle voisine n'y va pas.
@@ -194,7 +225,7 @@ export function dressArchitecture(map: GeneratedMap, session: DressingSession, o
     }
     c.doorTiles = doorTiles;
   }
-  const variants = new Map(ordered.map(r => [r.id, settleVariant(map, r, drawVariant(opts.seed, r))]));
+  const variants = new Map(ordered.map(r => [r.id, settleVariant(map, r, drawVariant(opts.seed, r), contexts.get(r.id))]));
   const kinds = new Map<number, EnclosureKind>(ordered.map(r => [r.id, variants.get(r.id)!.enclosure?.kind ?? 'none']));
   const active = ordered.filter(r => !kept.has(r.id)).map(r => variants.get(r.id)!);
   // v1.2 : priorité à l'architecture — le semis perd des variantes si semis + architecture dépasseraient le plafond.
@@ -225,7 +256,7 @@ export function dressArchitecture(map: GeneratedMap, session: DressingSession, o
     }
     room.dressing = level;
     levels[room.id] = level;
-    rooms.push({ id: room.id, theme: themeOf(room.poi), variant: variant.id, enclosure: variant.enclosure?.kind ?? 'none', level, failures });
+    rooms.push({ id: room.id, theme: themeOf(room.poi), variant: variant.id, enclosure: variant.enclosure?.kind ?? 'none', level, failures, rect: { ...contexts.get(room.id)!.rect } });
   }
   return { levels, stats, rooms };
 }
@@ -299,13 +330,27 @@ class RoomPlanner {
     this.others += deps;
 
     // 3. Enceinte, dans son propre groupe
+    // Goulets avant l'enceinte : positions où un héros arrêté coupe déjà l'objectif ou une sortie (v1.3).
+    const cuts = () => heroCuts(ctx.map, ctx.rect, roomWalkable(ctx.map, ctx.baseWalkable, ctx.room.id));
+    const cutsBefore = cuts();
+    // v1.3 : une salle qui tenait 4 héros mobiles avant son habillage les tient encore après.
+    const holds4 = () => holdsFourMobile(ctx.map, ctx.cells, roomWalkable(ctx.map, ctx.baseWalkable, ctx.room.id));
+    const held4 = holdsFourMobile(ctx.map, ctx.cells, ctx.baseWalkable.map(r => [...r]));
     if (variant.enclosure && full) {
       // v1.2 : portes de 3 tuiles sur chaque traversée ; si l'une ne laisse pas passer le héros (garde des
       // portes), repli sur les allées de porte entièrement ouvertes (portes larges de la v1.1).
+      // v1.3 : si l'enceinte crée un goulet (un héros arrêté coupe l'objectif ou une sortie), les ouvertures qui le
+      // touchent sont élargies à `WIDE_DOOR` ; si le goulet reste (mur qui longe le chemin), l'enceinte est annulée.
       let failure = '';
-      for (const width of [3, Infinity]) {
+      const queue: [number, ReadonlySet<number>][] = [[3, new Set()]];
+      const tried = new Set<string>();
+      while (queue.length > 0 && tried.size < 4) {
+        const [width, widen] = queue.shift()!;
+        const key = `${width}/${[...widen].sort((a, b) => a - b).join(',')}`;
+        if (tried.has(key)) continue;
+        tried.add(key);
         ctx.session.begin();
-        const builder = new EnclosureBuilder(ctx, variant.enclosure, this.mask, width);
+        const builder = new EnclosureBuilder(ctx, variant.enclosure, this.mask, width, widen);
         const placed = builder.build();
         // Une enceinte compte si elle couvre assez de ses côtés ET si ses modules et angles font un vrai mur
         // (au moins 6 tuiles pour une enceinte complète, 4 pour une partielle : des poteaux seuls n'en font pas).
@@ -316,10 +361,35 @@ class RoomPlanner {
         // Un bâtiment adossé compte dans la ligne, mais une enceinte garde au moins un vrai module de mur.
         const wallTiles = ownWall >= 1 ? buildingTiles + ownWall : 0;
         const minWall = variant.enclosure.kind === 'complete' ? 6 : 4;
-        if (wallTiles < minWall || builder.coverage() < variant.enclosure.minCoverage) { ctx.session.rollback(); failure = 'enclosure'; continue; }
-        if (!this.gatesOk()) { ctx.session.rollback(); failure = 'gates'; continue; }
+        if (wallTiles < minWall || builder.coverage() < variant.enclosure.minCoverage || !this.gatesOk()) {
+          ctx.session.rollback();
+          failure = wallTiles < minWall || builder.coverage() < variant.enclosure.minCoverage ? 'enclosure' : 'gates';
+          if (width === 3) queue.push([Infinity, widen]);
+          continue;
+        }
+        if (held4 && !holds4()) {
+          ctx.session.rollback();
+          failure = 'room-capacity';
+          if (width === 3) queue.push([Infinity, widen]);
+          continue;
+        }
+        const created = newCuts(cutsBefore, cuts());
+        if (created.length > 0) {
+          ctx.session.rollback();
+          failure = 'chokepoint';
+          const more = new Set(widen);
+          for (const k of created) {
+            const x = k % ctx.W;
+            const y = (k - x) / ctx.W;
+            for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 2; dx++) more.add((y + dy) * ctx.W + x + dx);
+          }
+          if (more.size > widen.size) queue.push([width, more]);
+          else if (width === 3) queue.push([Infinity, widen]);
+          continue;
+        }
         ctx.session.commit();
         if (width > 3) this.failures.push(`gates-width-${width}`);
+        if (widen.size > 0) this.failures.push('wide-doors');
         failure = '';
         break;
       }
@@ -337,12 +407,16 @@ class RoomPlanner {
     }
     const rngM = ctx.rng('ambient');
     for (const spec of variant.ambient) this.ambient(spec, rngM);
-    if (this.gatesOk()) ctx.session.commit();
+    // v1.3 : les props ne créent pas de goulet non plus (comparé à l'état d'avant l'enceinte).
+    const gates = this.gatesOk();
+    const propCuts = gates ? newCuts(cutsBefore, cuts()) : [];
+    const roomy = !held4 || holds4();
+    if (gates && propCuts.length === 0 && roomy) ctx.session.commit();
     else {
       ctx.session.rollback();
       this.props = before.props;
       this.others = before.others;
-      this.failures.push('props-gates');
+      this.failures.push(!gates ? 'props-gates' : propCuts.length > 0 ? 'props-chokepoint' : 'props-room-capacity');
     }
 
     if (!variant.enclosure && this.props < variant.minProps) { full = false; this.failures.push('props'); }
@@ -587,6 +661,9 @@ class RoomPlanner {
     if (map.reserved[c.y][c.x] !== 0 || map.dressingOccupancy[c.y][c.x] !== 0) return false;
     if (t.isWater || t.fluid !== 'NONE' || t.isCliff) return false;
     if (blocking && (this.ctx.lanes.has(this.key(c)) || this.ctx.doorTiles.has(this.key(c)))) return false;
+    // v1.3 : aucune pièce bloquante à `SPAWN_CLEARANCE` tuiles ou moins du départ (les héros partent à quatre).
+    const s = map.heroSpawn;
+    if (blocking && Math.max(s.x - c.x, c.x - s.x - 1, s.y - c.y, c.y - s.y - 1) <= SPAWN_CLEARANCE) return false;
     // Une pièce non bloquante ne dégage pas le semis (un raccourci changerait les coûts) : tuile nue.
     return blocking || (t.walkable && t.prop === null);
   }

@@ -24,8 +24,10 @@ export const MAP_CONFIG = {
  * 5 : plateau par défaut `large` 72×40 (avec `board: 'actuel'`, carte identique à la version 4, numéro excepté).
  * 6 : hydrologie rebranchée, jalon A1 (lacs, profondeur variable, rivières orientées) ; toutes les cartes changent,
  *     `board: 'actuel'` et `architecture: false` compris.
+ * 7 : architecture v1.3 (reprise du générateur pour 72×40 avec eau) ; cartes habillées changées, `board: 'actuel'`
+ *     compris ; avec `architecture: false`, carte identique à la version 6.
  */
-export const GEN_VERSION = 6;
+export const GEN_VERSION = 7;
 
 export interface Point { x: number; y: number; }
 
@@ -106,7 +108,14 @@ export interface ArchitectureReport {
    * (`complete` : quatre côtés ; `partial` : côtés choisis ; `none`), niveau atteint et étape qui a fait
    * échouer chaque gabarit essayé.
    */
-  rooms: { id: number; theme: string; variant: string; enclosure: 'complete' | 'partial' | 'none'; level: RoomDressingLevel; failures: string[] }[];
+  rooms: {
+    id: number; theme: string; variant: string; enclosure: 'complete' | 'partial' | 'none'; level: RoomDressingLevel; failures: string[];
+    /**
+     * v1.3 — rectangle d'enceinte retenu (ligne d'enceinte = son pourtour), choisi sur la carte avant habillage ;
+     * l'oracle le relit ici (le choix lit le semis, que les poses modifient).
+     */
+    rect: { x0: number; y0: number; x1: number; y1: number };
+  }[];
   /**
    * v1.2 — recoins morts tolérés par le moteur (`pocketTolerance`) dans la dernière passe : ancres 2×2
    * (indices y·W + x) de chaque recoin isolé par une pose validée.

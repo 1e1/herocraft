@@ -50,6 +50,8 @@ export class RoomContext {
    * autre qu'un mur n'y va.
    */
   public doorTiles: Set<number> = new Set();
+  /** v1.3 — franchissabilité de la carte avant tout habillage (contrôle des goulets, `chokepoints.ts`). */
+  public baseWalkable: boolean[][] = [];
   /** Dernier refus du moteur (diagnostic). */
   public lastRefusal = '';
 

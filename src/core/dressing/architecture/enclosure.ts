@@ -16,6 +16,9 @@
  *    passe la règle d'occultation (sinon tout bas).
  * 4. Pose dans l'ordre de la ligne, une pièce par groupe imbriqué. Un refus du moteur retire la tuile (ou
  *    sépare le module de 2), puis le plan est recalculé ; seules les pièces qui en diffèrent sont reprises.
+ * v1.2 : une porte de 3 tuiles par traversée. v1.3 : la porte d'un couloir de la salle est choisie en simulant la
+ * traversée 2×2 de l'oracle (`crossingWindow`) ; tout couloir qui croise la ligne y garde une porte ; les ouvertures
+ * signalées par le contrôle des goulets sont élargies à `WIDE_DOOR`.
  */
 import type { PRNG } from '../../math/prng';
 import { RESERVED } from '../../navigation/nav-skeleton';
@@ -61,6 +64,9 @@ export interface EnclosureSpec {
 }
 
 export type Status = 'H' | 'D' | 'O' | 'N' | 'T';
+
+/** v1.3 — largeur d'une porte élargie parce qu'un héros arrêté y couperait le chemin de l'objectif ou d'une sortie. */
+export const WIDE_DOOR = 5;
 
 /** Rotation de l'angle (raccords nord + est à la rotation 0) selon ses deux bras. */
 const CORNER_ROT: Record<string, Rot> = { 'e,n': 0, 'e,s': 1, 's,w': 2, 'n,w': 3 };
@@ -125,7 +131,13 @@ export class EnclosureBuilder {
      * Largeur des portes de traversée (v1.2) : 3 par défaut ; repli `Infinity` = toute l'allée de porte
      * reste ouverte sur la ligne (porte large, comme en v1.1).
      */
-    private readonly doorWidth = 3
+    private readonly doorWidth = 3,
+    /**
+     * v1.3 — tuiles (indices y·W + x) autour des positions où un héros arrêté couperait l'objectif ou une sortie :
+     * toute ouverture qui en touche une est élargie à `WIDE_DOOR` tuiles (une porte de 3 sur le chemin de
+     * l'objectif est un goulet).
+     */
+    private readonly widenAt: ReadonlySet<number> = new Set()
   ) {
     this.line = ctx.line;
     this.n = this.line.length;
@@ -167,12 +179,46 @@ export class EnclosureBuilder {
       return passage(oy * W + ox) && (passage(inK) || ctx.cells.has(inK));
     };
     const out = new Set<number>();
+    // v1.3 — d'abord une porte par couloir de la salle, choisie en simulant la traversée 2×2 (voir `crossingWindow`).
+    if (Number.isFinite(this.doorWidth)) {
+      const W2 = ctx.W;
+      const own = ctx.map.corridors.filter(c => c.mouths.some(m => m.roomId === ctx.room.id && m.cells.length > 0)).sort((a, b) => a.id - b.id);
+      for (const c of own) {
+        const win = this.crossingWindow(new Set(c.cells.map(p => p.y * W2 + p.x)), out);
+        if (win) win.forEach(i => out.add(i));
+      }
+      // Puis tout couloir (de la salle ou non) qui croise la ligne sans y garder une tuile ouverte : une porte de 3
+      // sur ses propres tuiles, là où il traverse vraiment la ligne (un couloir ne finit pas en cul-de-sac contre
+      // le mur, et l'oracle le tiendrait pour bouché).
+      const hostOf = line.map((t, i) => !terrainBlocked(ctx.map, t.x, t.y) && !this.forcedDoor(t) && this.hostable(t, i));
+      for (const c of [...ctx.map.corridors].sort((a, b) => a.id - b.id)) {
+        const cells = new Set(c.cells.map(p => p.y * W2 + p.x));
+        const onLine = line.map((t, i) => (cells.has(t.k) ? i : -1)).filter(i => i >= 0);
+        if (onLine.length === 0) continue;
+        if (onLine.some(i => this.walkable(i) && (out.has(i) || !hostOf[i]))) continue;
+        let best: number[] | null = null;
+        let bestScore = -Infinity;
+        for (const s0 of onLine) {
+          for (let shift = -2; shift <= 0; shift++) {
+            const win = [0, 1, 2].map(j => (s0 + shift + j + n) % n);
+            const side = line[win[0]].sides[0];
+            if (!win.every(i => !line[i].corner && line[i].sides[0] === side && this.walkable(i) && !terrainBlocked(ctx.map, line[i].x, line[i].y))) continue;
+            const mid = onLine.filter(i => line[i].sides[0] === side);
+            const centre = mid.reduce((a, i) => a + i, 0) / mid.length;
+            const score = win.filter(i => cells.has(line[i].k)).length * 100 + win.filter(crossing).length * 10 - Math.abs(win[1] - centre);
+            if (score > bestScore) { bestScore = score; best = win; }
+          }
+        }
+        if (best) best.forEach(i => out.add(i));
+      }
+    }
     const firstOut = line.findIndex((_, i) => !cand(i));
     if (firstOut < 0) return out;
     let run: number[] = [];
     const flush = () => {
-      // Une suite qui touche déjà une porte forcée passe par elle : pas de seconde porte à côté.
-      const touches = run.length > 0 && [(run[0] - 1 + n) % n, (run[run.length - 1] + 1) % n, ...run].some(i => this.forcedDoor(line[i]));
+      // Une suite qui touche déjà une porte forcée (ou une porte de couloir déjà choisie) passe par elle : pas de
+      // seconde porte à côté.
+      const touches = run.length > 0 && [(run[0] - 1 + n) % n, (run[run.length - 1] + 1) % n, ...run].some(i => this.forcedDoor(line[i]) || out.has(i));
       if (run.length > 0 && !touches) {
         const w = Math.min(this.doorWidth, run.length);
         const mid = (run.length - w) / 2;
@@ -200,15 +246,94 @@ export class EnclosureBuilder {
     const { map } = this.ctx;
     const tile = map.tiles[t.y][t.x];
     if (terrainBlocked(map, t.x, t.y)) return 'T';
-    const res = map.reserved[t.y][t.x];
     const door = this.forcedDoor(t) || this.corridorDoors.has(i);
     if (door) return tile.walkable ? 'D' : 'N';
-    // Les cellules de la salle elle-même et des couloirs larges (hors porte) portent un mur ; pas celles d'une autre salle.
-    const otherRoom = this.ctx.cellsOfRooms.has(t.k) && !this.ctx.cells.has(t.k);
-    const host = res === 0 && !tile.isWater && tile.fluid === 'NONE' && !tile.isCliff && map.dressingOccupancy[t.y][t.x] === 0 &&
-      !otherRoom && !this.ctx.foreignFrames.has(t.k);
-    if (host && this.mask[i]) return 'H';
+    if (this.hostable(t, i)) return 'H';
     return tile.walkable ? 'O' : 'N';
+  }
+
+  /**
+   * Tuile de la ligne qui peut porter un mur (hors porte) : non réservée, sol sec, libre, hors autre salle et cadre
+   * prévu d'une voisine, sur un côté bâti. Les cellules de la salle elle-même et des couloirs larges en portent un.
+   */
+  private hostable(t: LineTile, i: number): boolean {
+    const { map } = this.ctx;
+    const tile = map.tiles[t.y][t.x];
+    const otherRoom = this.ctx.cellsOfRooms.has(t.k) && !this.ctx.cells.has(t.k);
+    return this.mask[i] && map.reserved[t.y][t.x] === 0 && !tile.isWater && tile.fluid === 'NONE' && !tile.isCliff &&
+      map.dressingOccupancy[t.y][t.x] === 0 && !otherRoom && !this.ctx.foreignFrames.has(t.k);
+  }
+
+  /**
+   * v1.3 — porte d'un couloir de la salle choisie par simulation : la ligne est supposée murée partout où elle peut
+   * l'être, sauf les portes forcées et les portes déjà retenues (`open`). Si le héros 2×2 passe déjà de la salle au
+   * couloir (traversée de l'oracle : salle ∪ couronne ∪ couloir), aucune porte n'est ajoutée ; sinon, la fenêtre de
+   * 3 tuiles (puis 4, puis 5) d'un même côté, hors angle, toutes marchables, à 3 tuiles au plus du couloir, qui
+   * rétablit la traversée : d'abord celle qui recouvre le plus de cellules du couloir, puis d'allée de porte, puis la
+   * plus proche du milieu de la partie de la ligne voisine du couloir. `null` : aucune fenêtre ne suffit (la
+   * recherche par suites d'allée prend le relais).
+   */
+  private crossingWindow(corr: Set<number>, open: Set<number>): number[] | null {
+    const { line, ctx } = this;
+    const { map, W, H } = ctx;
+    const n = line.length;
+    const lineIdx = new Map(line.map((t, i) => [t.k, i]));
+    const hostable = line.map((t, i) => !terrainBlocked(map, t.x, t.y) && !this.forcedDoor(t) && this.hostable(t, i));
+    const region = (k: number) => ctx.cells.has(k) || ctx.rim.has(k) || corr.has(k);
+    const crosses = (window: ReadonlySet<number>): boolean => {
+      const walk = (k: number) => {
+        const x = k % W;
+        const y = (k - x) / W;
+        if (!map.tiles[y][x].walkable) return false;
+        const i = lineIdx.get(k);
+        return i === undefined || !hostable[i] || open.has(i) || window.has(i);
+      };
+      const valid = (k: number) => {
+        const x = k % W;
+        const y = (k - x) / W;
+        if (x > W - 2 || y > H - 2) return false;
+        return [k, k + 1, k + W, k + W + 1].every(q => region(q) && walk(q));
+      };
+      const seen = new Set<number>();
+      const queue: number[] = [];
+      for (const k of ctx.cells) {
+        if ([k, k + 1, k + W, k + W + 1].every(q => ctx.cells.has(q)) && valid(k)) { seen.add(k); queue.push(k); }
+      }
+      for (let q = 0; q < queue.length; q++) {
+        const k = queue[q];
+        const quad = [k, k + 1, k + W, k + W + 1];
+        if (quad.every(c => !ctx.cells.has(c)) && quad.some(c => corr.has(c))) return true;
+        const x = k % W;
+        for (const nk of [k - W, k + W, x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1]) {
+          if (nk < 0 || nk >= W * H || seen.has(nk) || !valid(nk)) continue;
+          seen.add(nk);
+          queue.push(nk);
+        }
+      }
+      return false;
+    };
+    if (crosses(new Set())) return null;
+    const corrPts = [...corr].map(k => ({ x: k % W, y: Math.floor(k / W) }));
+    const near = line.map(t => corrPts.some(p => Math.max(Math.abs(p.x - t.x), Math.abs(p.y - t.y)) <= 3));
+    const nearIdx = line.map((_, i) => i).filter(i => near[i]);
+    if (nearIdx.length === 0) return null;
+    const mid = nearIdx.reduce((a, i) => a + i, 0) / nearIdx.length;
+    for (const w of [3, 4, 5]) {
+      const cands: { win: number[]; s: number }[] = [];
+      for (let s0 = 0; s0 < n; s0++) {
+        const win = Array.from({ length: w }, (_, j) => (s0 + j) % n);
+        const side = line[win[0]].sides[0];
+        if (!win.every(i => near[i] && !line[i].corner && line[i].sides[0] === side && map.tiles[line[i].y][line[i].x].walkable)) continue;
+        const onCorr = win.filter(i => corr.has(line[i].k)).length;
+        const onLane = win.filter(i => ctx.lanes.has(line[i].k)).length;
+        const centre = s0 + (w - 1) / 2;
+        const off = Math.min(Math.abs(centre - mid), n - Math.abs(centre - mid));
+        cands.push({ win, s: -100 * onCorr - 10 * onLane + off });
+      }
+      cands.sort((a, b) => a.s - b.s || a.win[0] - b.win[0]);
+      for (const c of cands) if (crosses(new Set(c.win))) return c.win;
+    }
+    return null;
   }
 
   private isOpenStatus = (s: Status) => s === 'D' || s === 'O';
@@ -258,6 +383,25 @@ export class EnclosureBuilder {
         changed = true;
       });
       if (!changed) break;
+    }
+    // 2 bis (v1.3). Élargir à `WIDE_DOOR` les ouvertures qui touchent un goulet signalé.
+    if (this.widenAt.size > 0) {
+      for (let iter = 0; iter < 4 * WIDE_DOOR; iter++) {
+        const { comps, stops } = this.openings(status);
+        let changed = false;
+        comps.forEach((comp, c) => {
+          if (changed || comp.length >= WIDE_DOOR) return;
+          const st = stops.get(c)!;
+          if (![...comp, ...st].some(i => this.widenAt.has(this.line[i].k))) return;
+          const options = st.filter(i => status[i] === 'H' && this.walkable(i));
+          if (options.length === 0) return;
+          const best = options.map(i => ({ i, s: this.span([...comp, i]), c: this.line[i].corner ? 1 : 0 }))
+            .sort((a, b) => a.c - b.c || b.s - a.s || a.i - b.i)[0];
+          status[best.i] = 'O';
+          changed = true;
+        });
+        if (!changed) break;
+      }
     }
     // 3. Bornes des ouvertures ; tronçons ; abandon des tronçons courts sans porte.
     const frames = new Set<number>();

@@ -668,12 +668,13 @@ describe('C1 — ouvertures (enceintes fermées)', () => {
     const widths = all().flatMap(c => gateChecks(c.map)).filter(g => g.crossingWithoutDressing && !g.offEnclosure).map(g => g.width);
     console.log('C1 portes jugées', widths.length, 'largeur moyenne', mean(widths).toFixed(2));
     expect(widths.length).toBeGreaterThan(300);
-    // Seuil 5 calibré sur 54×30. Plateau 72×40 : couloirs de 5 et 7 tuiles, donc embouchures plus larges ;
-    // mesuré 5,55. Seuil relevé à 6 (régression assumée, à reprendre dans le générateur d'architecture).
-    expect(mean(widths)).toBeLessThanOrEqual(6);
+    // Seuil 5 calibré sur 54×30 ; plateau 72×40 : 5,55, puis 5,62 avec l'hydrologie (seuil relevé à 6 en attendant).
+    // Générateur v1.3 (`GEN_VERSION` 7 : porte de 3 tuiles choisie par traversée 2×2 simulée, salle-carrefour) :
+    // mesuré 4,60 (s200…s399 et s200…s249 × 4 cataclysmes : 4,37). Seuil d'origine rétabli.
+    expect(mean(widths)).toBeLessThanOrEqual(5);
   });
 
-  it('enceintes complètes : ≥ 60 % ont au plus 2 ouvertures ; part du pourtour fermée rapportée', () => {
+  it('enceintes complètes : ≥ 60 % ont au plus 2 ouvertures ; fermeture moyenne ≥ 0,75', () => {
     const encl = completeEnclosures(all());
     const openings = encl.map(({ c, r }) => perimeterOpenings(c.map, r).length);
     const closure = encl.map(({ c, r }) => perimeterClosure(c.map, r));
@@ -682,16 +683,15 @@ describe('C1 — ouvertures (enceintes fermées)', () => {
       'ouvertures moyennes', mean(openings).toFixed(2), 'fermeture moyenne', mean(closure).toFixed(3), 'min', Math.min(...closure).toFixed(3),
       'part ≥ 75 %', atLeast75.toFixed(3));
     expect(encl.length).toBeGreaterThan(100);
-    // Cible du brief : ≥ 60 %. Mesuré 59,4 % sur 54×30 (seuil 0,55). Plateau 72×40 : mesuré 41,5 %
-    // (salles plus grandes, couloirs plus larges) ; seuil abaissé à 0,40 (régression assumée, à reprendre).
-    // GEN_VERSION 6 (hydrologie, jalon A1) : mesuré 38,9 % (avant : 41,5 %) ; sur un second échantillon
-    // (s200…s399 et s200…s249 × 4 cataclysmes), 39,4 % avant et 34,1 % après. Aucune eau à 3 tuiles ou moins d'une salle : l'écart vient du
-    // rebrassage du semis et de l'habillage. Seuil abaissé à 0,36 (régression rapportée,
-    // tools/probes/reports/a1-hydrologie/rapport.md).
-    expect(openings.filter(n => n <= 2).length / openings.length).toBeGreaterThanOrEqual(0.36);
-    // Cible du brief : 75 % du pourtour fermé dans chaque enceinte complète. NON ATTEINTE (voir le rapport v3) :
-    // le témoin garde le niveau mesuré (moyenne ≥ 0,70) pour qu'une régression se voie.
-    expect(mean(closure)).toBeGreaterThanOrEqual(0.7);
+    // Cible du brief : ≥ 60 %. Mesuré 59,4 % sur 54×30 (seuil 0,55) ; 41,5 % sur 72×40, 38,9 % avec l'hydrologie
+    // (seuil abaissé à 0,36 en attendant la reprise). Générateur v1.3 (`GEN_VERSION` 7 : rectangle sans recoin ni
+    // ligne sur l'eau, salle-carrefour à plus de 2 ouvertures prévues → variante ouverte) : mesuré 74,9 %
+    // (s200…s399 et s200…s249 × 4 cataclysmes : 73,1 %). Seuil porté à la cible du brief, 0,60
+    // (tools/probes/reports/reprise-architecture-72x40/rapport.md).
+    expect(openings.filter(n => n <= 2).length / openings.length).toBeGreaterThanOrEqual(0.6);
+    // Cible du brief : 75 % du pourtour fermé dans chaque enceinte complète : atteinte pour 81,9 % des enceintes en
+    // v1.3. Moyenne : 0,740 avant la reprise (seuil 0,70), 0,807 en v1.3 (second échantillon 0,811) : seuil 0,75.
+    expect(mean(closure)).toBeGreaterThanOrEqual(0.75);
   });
 
   it('mutation : retirer les murs d’une enceinte fait chuter sa fermeture et multiplie ses ouvertures', () => {
