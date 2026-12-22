@@ -1,0 +1,2116 @@
+{
+ "seed": "s1",
+ "zoom": "proche",
+ "jobs": {
+  "directClic": {
+   "start": {
+    "x": 19,
+    "y": 32,
+    "heading": 90,
+    "v": 0,
+    "moving": false
+   },
+   "during": [
+    {
+     "x": 19,
+     "y": 33.59,
+     "heading": 90,
+     "v": 3.6,
+     "moving": true
+    },
+    {
+     "x": 19.3,
+     "y": 35.3,
+     "heading": 52,
+     "v": 3.57,
+     "moving": true
+    },
+    {
+     "x": 20.38,
+     "y": 36.38,
+     "heading": 45,
+     "v": 2.15,
+     "moving": true
+    },
+    {
+     "x": 21.2,
+     "y": 37.2,
+     "heading": 45,
+     "v": 3.6,
+     "moving": true
+    },
+    {
+     "x": 22.38,
+     "y": 38,
+     "heading": 8,
+     "v": 1.83,
+     "moving": true
+    },
+    {
+     "x": 23.56,
+     "y": 38,
+     "heading": 0,
+     "v": 3.6,
+     "moving": true
+    }
+   ],
+   "moved": true
+  },
+  "planche-ligne-v4": {
+   "params": "seed=s1&scene=ligne&v=4&zoom=proche",
+   "duration": 2.6916666666666598,
+   "feet": {
+    "samples": 27,
+    "movingSamples": 160,
+    "nanSamples": 0,
+    "alongMedian": 0.029239654541015625,
+    "slideMedian": 0.11873245239257812,
+    "slideP90": 0.26790618896484375,
+    "heroSpeedMedian": 4,
+    "lowestFootMinAboveGround": 0.006006336212158292,
+    "lowestFootMaxAboveGround": 0.28186259269714364
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 959.9999924832628,
+      "y": 463.2926246875647
+     }
+    },
+    {
+     "t": 0.24469696969696908,
+     "v": 3.9151515151515053,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 994.3503695531638,
+      "y": 466.90189893434166
+     }
+    },
+    {
+     "t": 0.48939393939393816,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1052.3727226669996,
+      "y": 472.99840952729215
+     }
+    },
+    {
+     "t": 0.7340909090909072,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1086.8300306148528,
+      "y": 476.6189404593715
+     }
+    },
+    {
+     "t": 0.9787878787878763,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1111.0839797571557,
+      "y": 479.16731815101423
+     }
+    },
+    {
+     "t": 1.2234848484848453,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1126.3663502903275,
+      "y": 480.77307710554027
+     }
+    },
+    {
+     "t": 1.4681818181818145,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1126.8506057533023,
+      "y": 480.82393098430674
+     }
+    },
+    {
+     "t": 1.7128787878787834,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1133.4414389133497,
+      "y": 481.5164811147115
+     }
+    },
+    {
+     "t": 1.9575757575757526,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1138.5306901684028,
+      "y": 482.0511947481765
+     }
+    },
+    {
+     "t": 2.2022727272727214,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "salle",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1132.8021729603674,
+      "y": 481.4492860857087
+     }
+    },
+    {
+     "t": 2.4469696969696906,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "salle",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1136.6340237719498,
+      "y": 481.8518979514868
+     }
+    },
+    {
+     "t": 2.6916666666666598,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "salle",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 1119.211710061513,
+      "y": 480.0213275619959
+     }
+    }
+   ]
+  },
+  "planche-ligne-v9.1": {
+   "params": "seed=s1&scene=ligne&v=9.1&zoom=proche",
+   "duration": 1.2916666666666645,
+   "feet": {
+    "samples": 9,
+    "movingSamples": 77,
+    "nanSamples": 0,
+    "alongMedian": -0.114898681640625,
+    "slideMedian": 0.16050338745117188,
+    "slideP90": 0.2469921112060547,
+    "heroSpeedMedian": 9.1,
+    "lowestFootMinAboveGround": 0.006108021736145108,
+    "lowestFootMaxAboveGround": 0.28189120292663583
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 959.9999924832628,
+      "y": 463.2926246875647
+     }
+    },
+    {
+     "t": 0.11742424242424222,
+     "v": 4.274242424242417,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 979.2546595959908,
+      "y": 465.3157681689249
+     }
+    },
+    {
+     "t": 0.23484848484848445,
+     "v": 8.548484848484836,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1032.1565068588627,
+      "y": 470.8742399385239
+     }
+    },
+    {
+     "t": 0.3522727272727267,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1102.7857522562667,
+      "y": 478.2953823350754
+     }
+    },
+    {
+     "t": 0.4696969696969689,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1159.8637605792717,
+      "y": 484.29268883889137
+     }
+    },
+    {
+     "t": 0.5871212121212112,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1214.2708993359415,
+      "y": 490.009340427668
+     }
+    },
+    {
+     "t": 0.7045454545454534,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1248.212697942422,
+      "y": 493.57568241211993
+     }
+    },
+    {
+     "t": 0.8219696969696956,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1287.165823749992,
+      "y": 497.6686121714687
+     }
+    },
+    {
+     "t": 0.9393939393939378,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1302.9718675122856,
+      "y": 499.3293628494786
+     }
+    },
+    {
+     "t": 1.05681818181818,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "salle",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1331.0306260107573,
+      "y": 502.27754693553624
+     }
+    },
+    {
+     "t": 1.1742424242424223,
+     "v": 6.995813302894822,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "salle",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1330.377080138863,
+      "y": 502.2088451877547
+     }
+    },
+    {
+     "t": 1.2916666666666645,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "salle",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 1304.993130695474,
+      "y": 499.5416999539977
+     }
+    }
+   ]
+  },
+  "planche-virage-v4": {
+   "params": "seed=s1&scene=virage&v=4&zoom=proche",
+   "duration": 3.5916666666666566,
+   "feet": {
+    "samples": 36,
+    "movingSamples": 214,
+    "nanSamples": 0,
+    "alongMedian": -0.02964019775390625,
+    "slideMedian": 0.17320632934570312,
+    "slideP90": 1.4798927307128906,
+    "heroSpeedMedian": 4,
+    "lowestFootMinAboveGround": 0.006147003173828214,
+    "lowestFootMaxAboveGround": 0.28261361122131357
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 959.9999916015339,
+      "y": 463.2926592856713
+     }
+    },
+    {
+     "t": 0.3265151515151506,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1016.1177455735344,
+      "y": 469.18903259793086
+     }
+    },
+    {
+     "t": 0.6530303030303012,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1079.6210228213981,
+      "y": 475.86147165256597
+     }
+    },
+    {
+     "t": 0.9795454545454518,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1111.3120444903432,
+      "y": 479.1912546243727
+     }
+    },
+    {
+     "t": 1.3060606060606024,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1124.3761969859343,
+      "y": 480.56394891153894
+     }
+    },
+    {
+     "t": 1.632575757575753,
+     "v": 2.820542767406424,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.7381531342954181,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 45.152945038370866,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 1134.0763753679964,
+      "y": 481.58315467203835
+     }
+    },
+    {
+     "t": 1.9590909090909037,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 134.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 992.9011595759453,
+      "y": 492.4557400781663
+     }
+    },
+    {
+     "t": 2.285606060606054,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 134.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 890.8380112563757,
+      "y": 504.51472099918743
+     }
+    },
+    {
+     "t": 2.6121212121212047,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 134.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 841.0056925085385,
+      "y": 510.4472389680852
+     }
+    },
+    {
+     "t": 2.9386363636363555,
+     "v": 3.999993717444954,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.9999956807434058,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 179.9387636078988,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 818.4330051179171,
+      "y": 492.94259135848506
+     }
+    },
+    {
+     "t": 3.265151515151506,
+     "v": 4,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 797.2070247684243,
+      "y": 468.46504467631064
+     }
+    },
+    {
+     "t": 3.591666666666656,
+     "v": 5.5067062021407764e-14,
+     "fGround": 0.975,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 810.4490670335776,
+      "y": 457.1175127135154
+     }
+    }
+   ]
+  },
+  "planche-virage-v9.1": {
+   "params": "seed=s1&scene=virage&v=9.1&zoom=proche",
+   "duration": 1.7833333333333294,
+   "feet": {
+    "samples": 13,
+    "movingSamples": 106,
+    "nanSamples": 0,
+    "alongMedian": -0.20656585693359375,
+    "slideMedian": 1.097060748099382,
+    "slideP90": 9.502061892172224,
+    "heroSpeedMedian": 8.16292605414028,
+    "lowestFootMinAboveGround": 0.005982136726379483,
+    "lowestFootMaxAboveGround": 0.28189120292663583
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 959.9999916015339,
+      "y": 463.2926592856713
+     }
+    },
+    {
+     "t": 0.16212121212121178,
+     "v": 5.901212121212111,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 995.97529007605,
+      "y": 467.0726585343624
+     }
+    },
+    {
+     "t": 0.32424242424242355,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1087.3690005182316,
+      "y": 476.67554100304335
+     }
+    },
+    {
+     "t": 0.4863636363636353,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1171.4415169431682,
+      "y": 485.50919307755566
+     }
+    },
+    {
+     "t": 0.6484848484848471,
+     "v": 9.1,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 0,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1234.6545195663155,
+      "y": 492.1511189841013
+     }
+    },
+    {
+     "t": 0.8106060606060588,
+     "v": 7.210097306361407,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0,
+     "kind": "chemin",
+     "pivoting": true,
+     "heading": 31.587892258755613,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1244.9911654027007,
+      "y": 499.4439226323574
+     }
+    },
+    {
+     "t": 0.9727272727272706,
+     "v": 5.718919523257809,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.6790533211794214,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 89.95152862239239,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 1124.9634760206447,
+      "y": 507.1426438890155
+     }
+    },
+    {
+     "t": 1.1348484848484823,
+     "v": 7.69583623841192,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.8459113414990472,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 148.31516498602917,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 993.5250959484274,
+      "y": 498.81171691588594
+     }
+    },
+    {
+     "t": 1.2969696969696942,
+     "v": 9.004315817484962,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.9937032236212558,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 143.20783745707115,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 889.9122354250637,
+      "y": 513.7844819065187
+     }
+    },
+    {
+     "t": 1.4590909090909059,
+     "v": 8.539286906838727,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.9369328874891524,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 155.2027895895113,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 801.6050451225415,
+      "y": 503.26983909403214
+     }
+    },
+    {
+     "t": 1.6212121212121176,
+     "v": 8.597290851228426,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 0.9359936724575202,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 160.91532803703305,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 735.823545448616,
+      "y": 518.714113602041
+     }
+    },
+    {
+     "t": 1.7833333333333294,
+     "v": 0,
+     "fGround": 0.975,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 729.3418493108455,
+      "y": 497.70591772462285
+     }
+    }
+   ]
+  },
+  "planche-montee-v4": {
+   "params": "seed=s1&scene=montee&v=4&zoom=proche",
+   "duration": 2.64166666666666,
+   "feet": {
+    "samples": 12,
+    "movingSamples": 157,
+    "nanSamples": 0,
+    "alongMedian": 0.05145549774169922,
+    "slideMedian": 0.06952643394470215,
+    "slideP90": 0.25133371353308437,
+    "heroSpeedMedian": 3.6,
+    "lowestFootMinAboveGround": 0.006093740463256836,
+    "lowestFootMaxAboveGround": 0.7567031383514404
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": 180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 960.0000174692495,
+      "y": 463.2926528823824
+     }
+    },
+    {
+     "t": 0.24015151515151453,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 927.4628528300746,
+      "y": 459.8738844306325
+     }
+    },
+    {
+     "t": 0.48030303030302907,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 878.8744403580316,
+      "y": 454.7685996026809
+     }
+    },
+    {
+     "t": 0.7204545454545436,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 846.4489235158035,
+      "y": 451.3616053879615
+     }
+    },
+    {
+     "t": 0.9606060606060581,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 826.4287409428365,
+      "y": 449.25803145079004
+     }
+    },
+    {
+     "t": 1.2007575757575728,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 821.6818206882892,
+      "y": 448.7592643153698
+     }
+    },
+    {
+     "t": 1.4409090909090871,
+     "v": 1.846153846153847,
+     "fGround": 0.9,
+     "fRelief": 0.512820512820513,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 834.3621604139366,
+      "y": 436.6550104229946
+     }
+    },
+    {
+     "t": 1.681060606060602,
+     "v": 1.846153846153847,
+     "fGround": 0.9,
+     "fRelief": 0.512820512820513,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 851.393182820248,
+      "y": 429.7890006271862
+     }
+    },
+    {
+     "t": 1.9212121212121163,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 845.5275242472894,
+      "y": 434.5631986870985
+     }
+    },
+    {
+     "t": 2.161363636363631,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 828.8528153232742,
+      "y": 439.2974217143884
+     }
+    },
+    {
+     "t": 2.4015151515151456,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 823.9684829864146,
+      "y": 443.5997162807959
+     }
+    },
+    {
+     "t": 2.64166666666666,
+     "v": 0,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 831.5993033340083,
+      "y": 446.83232169472814
+     }
+    }
+   ]
+  },
+  "planche-montee-v9.1": {
+   "params": "seed=s1&scene=montee&v=9.1&zoom=proche",
+   "duration": 1.249999999999998,
+   "feet": {
+    "samples": 4,
+    "movingSamples": 74,
+    "nanSamples": 0,
+    "alongMedian": -0.16530632972717285,
+    "slideMedian": 0.1653063297295907,
+    "slideP90": 0.24697780609292688,
+    "heroSpeedMedian": 7.88666666666667,
+    "lowestFootMinAboveGround": 0.006108283996582031,
+    "lowestFootMaxAboveGround": 0.7585570812225342
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": 180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 960.0000174692495,
+      "y": 463.2926528823824
+     }
+    },
+    {
+     "t": 0.11363636363636345,
+     "v": 4.13636363636363,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 942.0181921769451,
+      "y": 461.40324473238536
+     }
+    },
+    {
+     "t": 0.2272727272727269,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 892.4108114512106,
+      "y": 456.1908893860335
+     }
+    },
+    {
+     "t": 0.34090909090909033,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 836.4071830195581,
+      "y": 450.3065241764024
+     }
+    },
+    {
+     "t": 0.4545454545454538,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 786.2476724494477,
+      "y": 445.03616485588003
+     }
+    },
+    {
+     "t": 0.5681818181818173,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 751.6938014870535,
+      "y": 441.4054857436142
+     }
+    },
+    {
+     "t": 0.6818181818181807,
+     "v": 4.467272727272783,
+     "fGround": 0.9,
+     "fRelief": 0.512820512820513,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 726.768172839221,
+      "y": 423.3523718670031
+     }
+    },
+    {
+     "t": 0.7954545454545442,
+     "v": 4.200000000000001,
+     "fGround": 0.9,
+     "fRelief": 0.512820512820513,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 725.6711998428563,
+      "y": 410.4876371873374
+     }
+    },
+    {
+     "t": 0.9090909090909076,
+     "v": 8.147575757575758,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 724.4674093009846,
+      "y": 414.3017794979386
+     }
+    },
+    {
+     "t": 1.0227272727272712,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 698.3465631411041,
+      "y": 415.2012193582297
+     }
+    },
+    {
+     "t": 1.1363636363636347,
+     "v": 6.817697385273463,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 690.2628397569456,
+      "y": 418.9554395241033
+     }
+    },
+    {
+     "t": 1.249999999999998,
+     "v": 0,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 701.9875043328107,
+      "y": 423.19614717213346
+     }
+    }
+   ]
+  },
+  "planche-eau-v4": {
+   "params": "seed=s1&scene=eau&v=4&zoom=proche",
+   "duration": 5.091666666666709,
+   "feet": {
+    "samples": 69,
+    "movingSamples": 304,
+    "nanSamples": 0,
+    "alongMedian": 0.05702018737792969,
+    "slideMedian": 0.21978378482114455,
+    "slideP90": 0.5804443359375,
+    "heroSpeedMedian": 3.1999999999999997,
+    "lowestFootMinAboveGround": 0.005741810798645108,
+    "lowestFootMaxAboveGround": 0.5462823867797852
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": 180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 960.0000203348678,
+      "y": 463.29262195946137
+     }
+    },
+    {
+     "t": 0.4628787878787918,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 880.4838132256674,
+      "y": 454.93770414488955
+     }
+    },
+    {
+     "t": 0.9257575757575836,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 828.8436852653434,
+      "y": 449.51178026951953
+     }
+    },
+    {
+     "t": 1.3886363636363752,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 812.3648638635774,
+      "y": 447.78031697326617
+     }
+    },
+    {
+     "t": 1.851515151515167,
+     "v": 3.066666666666982,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 824.1704565173861,
+      "y": 474.3198130148003
+     }
+    },
+    {
+     "t": 2.314393939393959,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 815.1148691387701,
+      "y": 459.00550651629277
+     }
+    },
+    {
+     "t": 2.7772727272727504,
+     "v": 3.6,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 810.811383246061,
+      "y": 451.11570669784567
+     }
+    },
+    {
+     "t": 3.2401515151515423,
+     "v": 2.8,
+     "fGround": 0.7,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 822.4837388973258,
+      "y": 449.83549482905386
+     }
+    },
+    {
+     "t": 3.703030303030334,
+     "v": 2.3499999999999996,
+     "fGround": 0.5874999999999999,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "eau",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 842.5326187670051,
+      "y": 451.2135893390873
+     }
+    },
+    {
+     "t": 4.165909090909126,
+     "v": 2.35,
+     "fGround": 0.5875,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "eau",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 1,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 850.1035059262911,
+      "y": 451.819598044693
+     }
+    },
+    {
+     "t": 4.628787878787918,
+     "v": 3.3,
+     "fGround": 0.825,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0.5365752144960172,
+      "Running_A": 0.46342478550398286
+     },
+     "screen": {
+      "x": 838.8804156620016,
+      "y": 450.5846318051272
+     }
+    },
+    {
+     "t": 5.091666666666709,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 826.5201652596978,
+      "y": 449.27208810559955
+     }
+    }
+   ]
+  },
+  "planche-eau-v9.1": {
+   "params": "seed=s1&scene=eau&v=9.1&zoom=proche",
+   "duration": 2.341666666666661,
+   "feet": {
+    "samples": 19,
+    "movingSamples": 140,
+    "nanSamples": 0,
+    "alongMedian": 0.08786100627975015,
+    "slideMedian": 0.23128509521484375,
+    "slideP90": 1.0188816546891588,
+    "heroSpeedMedian": 8.19,
+    "lowestFootMinAboveGround": 0.005821943283081055,
+    "lowestFootMaxAboveGround": 0.5140241146087647
+   },
+   "shots": [
+    {
+     "t": 0,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -135,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 960.0000203348678,
+      "y": 463.29262195946137
+     }
+    },
+    {
+     "t": 0.21287878787878736,
+     "v": 7.748787878787864,
+     "fGround": 0.9249999999999999,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -135.1349354347457,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 927.5917099067857,
+      "y": 438.3090289515999
+     }
+    },
+    {
+     "t": 0.4257575757575747,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 837.1476998097404,
+      "y": 421.0307343375174
+     }
+    },
+    {
+     "t": 0.638636363636362,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 759.3057774080072,
+      "y": 422.60355705442583
+     }
+    },
+    {
+     "t": 0.8515151515151494,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 701.4873745002633,
+      "y": 423.3693681285628
+     }
+    },
+    {
+     "t": 1.0643939393939368,
+     "v": 7.445454545454499,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 680.1343449380627,
+      "y": 453.33508377011015
+     }
+    },
+    {
+     "t": 1.277272727272724,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 664.4321325020574,
+      "y": 448.23521624243216
+     }
+    },
+    {
+     "t": 1.4901515151515115,
+     "v": 8.19,
+     "fGround": 0.9,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 642.0055803551994,
+      "y": 441.21403294110445
+     }
+    },
+    {
+     "t": 1.703030303030299,
+     "v": 7.507499999999999,
+     "fGround": 0.825,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "scories",
+     "pivoting": false,
+     "heading": -179.99999999999994,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 646.4262021357306,
+      "y": 437.2515653464603
+     }
+    },
+    {
+     "t": 1.9159090909090863,
+     "v": 5.684183146748853,
+     "fGround": 0.625,
+     "fRelief": 1,
+     "fTurn": 0.9982379442862973,
+     "kind": "eau",
+     "pivoting": false,
+     "heading": 136.89826514002627,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 663.6865557296002,
+      "y": 451.84000531561867
+     }
+    },
+    {
+     "t": 2.1287878787878736,
+     "v": 8.218373595996747,
+     "fGround": 0.975,
+     "fRelief": 1,
+     "fTurn": 0.9998613057833311,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": 179.47948842565808,
+     "weights": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 1
+     },
+     "screen": {
+      "x": 660.4867287027123,
+      "y": 467.5849416068161
+     }
+    },
+    {
+     "t": 2.341666666666661,
+     "v": 0,
+     "fGround": 1,
+     "fRelief": 1,
+     "fTurn": 1,
+     "kind": "chemin",
+     "pivoting": false,
+     "heading": -180,
+     "weights": {
+      "Idle": 1,
+      "Walking_A": 0,
+      "Running_B": 0,
+      "Running_A": 0
+     },
+     "screen": {
+      "x": 683.5010173425253,
+      "y": 458.20266613517845
+     }
+    }
+   ]
+  }
+ }
+}

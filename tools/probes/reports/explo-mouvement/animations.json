@@ -1,0 +1,412 @@
+{
+ "modelHeight": 2.453806882764048,
+ "unitToTiles": 1.0188250825932637,
+ "rows": [
+  {
+   "anim": "Walking_A",
+   "duration": 1.0666667222976685,
+   "tilesPerS": 0.8285339078575684,
+   "min": 0.7737406514660258,
+   "max": 0.8470370643497765,
+   "heightsPerS": 0.3314135631430274,
+   "strideTiles": 0.883769547806911,
+   "stanceShare": [
+    0.42578125,
+    0.421875
+   ],
+   "hipsBobTiles": 0.055520910166976224,
+   "hipsDriftTiles": 4.4381226827177055e-18,
+   "footBelowIdleBase": -0.007596852141150607,
+   "detail": [
+    {
+     "eps": 0.01,
+     "foot": "l",
+     "speed": 0.7737406514660258,
+     "stanceShare": 0.3671875,
+     "samples": 94
+    },
+    {
+     "eps": 0.01,
+     "foot": "r",
+     "speed": 0.8093940655102368,
+     "stanceShare": 0.35546875,
+     "samples": 91
+    },
+    {
+     "eps": 0.02,
+     "foot": "l",
+     "speed": 0.8100307513653604,
+     "stanceShare": 0.42578125,
+     "samples": 109
+    },
+    {
+     "eps": 0.02,
+     "foot": "r",
+     "speed": 0.8470370643497765,
+     "stanceShare": 0.421875,
+     "samples": 108
+    },
+    {
+     "eps": 0.03,
+     "foot": "l",
+     "speed": 0.8431703569497662,
+     "stanceShare": 0.484375,
+     "samples": 124
+    },
+    {
+     "eps": 0.03,
+     "foot": "r",
+     "speed": 0.8383190068316254,
+     "stanceShare": 0.5,
+     "samples": 128
+    }
+   ]
+  },
+  {
+   "anim": "Walking_B",
+   "duration": 1.0666667222976685,
+   "tilesPerS": 0.8338965839766992,
+   "min": 0.7916213571590754,
+   "max": 0.8615602648451776,
+   "heightsPerS": 0.33355863359067967,
+   "strideTiles": 0.8894897359656482,
+   "stanceShare": [
+    0.453125,
+    0.44921875
+   ],
+   "hipsBobTiles": 0.055520910166976224,
+   "hipsDriftTiles": 4.4381226827177055e-18,
+   "footBelowIdleBase": -0.01698966786469212,
+   "detail": [
+    {
+     "eps": 0.01,
+     "foot": "l",
+     "speed": 0.7916213571590754,
+     "stanceShare": 0.40234375,
+     "samples": 103
+    },
+    {
+     "eps": 0.01,
+     "foot": "r",
+     "speed": 0.827120266332707,
+     "stanceShare": 0.37890625,
+     "samples": 97
+    },
+    {
+     "eps": 0.02,
+     "foot": "l",
+     "speed": 0.8259030216394101,
+     "stanceShare": 0.453125,
+     "samples": 116
+    },
+    {
+     "eps": 0.02,
+     "foot": "r",
+     "speed": 0.8418901463139883,
+     "stanceShare": 0.44921875,
+     "samples": 115
+    },
+    {
+     "eps": 0.03,
+     "foot": "l",
+     "speed": 0.8615602648451776,
+     "stanceShare": 0.515625,
+     "samples": 132
+    },
+    {
+     "eps": 0.03,
+     "foot": "r",
+     "speed": 0.8496819415607316,
+     "stanceShare": 0.51953125,
+     "samples": 133
+    }
+   ]
+  },
+  {
+   "anim": "Walking_C",
+   "duration": 1.600000023841858,
+   "tilesPerS": 0.5697543469511198,
+   "min": 0.3665970759624122,
+   "max": 0.5705809293272076,
+   "heightsPerS": 0.22790173878044792,
+   "strideTiles": 0.9116069687057939,
+   "stanceShare": [
+    0.4114583333333333,
+    0.40625
+   ],
+   "hipsBobTiles": 0.055520910166976224,
+   "hipsDriftTiles": 4.4381226827177055e-18,
+   "footBelowIdleBase": -0.0061908258822784105,
+   "detail": [
+    {
+     "eps": 0.01,
+     "foot": "l",
+     "speed": 0.5447674722157604,
+     "stanceShare": 0.3489583333333333,
+     "samples": 134
+    },
+    {
+     "eps": 0.01,
+     "foot": "r",
+     "speed": 0.5392206059423146,
+     "stanceShare": 0.3385416666666667,
+     "samples": 130
+    },
+    {
+     "eps": 0.02,
+     "foot": "l",
+     "speed": 0.5705809293272076,
+     "stanceShare": 0.4114583333333333,
+     "samples": 158
+    },
+    {
+     "eps": 0.02,
+     "foot": "r",
+     "speed": 0.568927764575032,
+     "stanceShare": 0.40625,
+     "samples": 156
+    },
+    {
+     "eps": 0.03,
+     "foot": "l",
+     "speed": 0.3665970759624122,
+     "stanceShare": 0.625,
+     "samples": 240
+    },
+    {
+     "eps": 0.03,
+     "foot": "r",
+     "speed": 0.3741892826507272,
+     "stanceShare": 0.6119791666666666,
+     "samples": 235
+    }
+   ]
+  },
+  {
+   "anim": "Running_A",
+   "duration": 0.800000011920929,
+   "tilesPerS": 4.591620972489142,
+   "min": 4.4988940001451025,
+   "max": 4.661363430545228,
+   "heightsPerS": 1.8366483889956569,
+   "strideTiles": 3.673296832727701,
+   "stanceShare": [
+    0.10416666666666667,
+    0.10416666666666667
+   ],
+   "hipsBobTiles": 0.15549308678221715,
+   "hipsDriftTiles": 5.0879530120604476e-18,
+   "footBelowIdleBase": -0.005589621104682196,
+   "detail": [
+    {
+     "eps": 0.01,
+     "foot": "l",
+     "speed": 4.661363430545228,
+     "stanceShare": 0.07291666666666667,
+     "samples": 14
+    },
+    {
+     "eps": 0.01,
+     "foot": "r",
+     "speed": 4.661361963969553,
+     "stanceShare": 0.07291666666666667,
+     "samples": 14
+    },
+    {
+     "eps": 0.02,
+     "foot": "l",
+     "speed": 4.591635780185077,
+     "stanceShare": 0.10416666666666667,
+     "samples": 20
+    },
+    {
+     "eps": 0.02,
+     "foot": "r",
+     "speed": 4.591606164793208,
+     "stanceShare": 0.10416666666666667,
+     "samples": 20
+    },
+    {
+     "eps": 0.03,
+     "foot": "l",
+     "speed": 4.499005280185803,
+     "stanceShare": 0.13020833333333334,
+     "samples": 25
+    },
+    {
+     "eps": 0.03,
+     "foot": "r",
+     "speed": 4.4988940001451025,
+     "stanceShare": 0.13020833333333334,
+     "samples": 25
+    }
+   ]
+  },
+  {
+   "anim": "Running_B",
+   "duration": 1.0666667222976685,
+   "tilesPerS": 2.3941827080143794,
+   "min": 2.3504658286451905,
+   "max": 2.398494013627205,
+   "heightsPerS": 0.9576730832057517,
+   "strideTiles": 2.553795021739454,
+   "stanceShare": [
+    0.16796875,
+    0.16796875
+   ],
+   "hipsBobTiles": 0.08072978005559396,
+   "hipsDriftTiles": 5.0879530120604476e-18,
+   "footBelowIdleBase": -0.008253893971213597,
+   "detail": [
+    {
+     "eps": 0.01,
+     "foot": "l",
+     "speed": 2.3504658286451905,
+     "stanceShare": 0.12890625,
+     "samples": 33
+    },
+    {
+     "eps": 0.01,
+     "foot": "r",
+     "speed": 2.350783065924389,
+     "stanceShare": 0.12890625,
+     "samples": 33
+    },
+    {
+     "eps": 0.02,
+     "foot": "l",
+     "speed": 2.3940904193251904,
+     "stanceShare": 0.16796875,
+     "samples": 43
+    },
+    {
+     "eps": 0.02,
+     "foot": "r",
+     "speed": 2.394274996703568,
+     "stanceShare": 0.16796875,
+     "samples": 43
+    },
+    {
+     "eps": 0.03,
+     "foot": "l",
+     "speed": 2.398494013627205,
+     "stanceShare": 0.1953125,
+     "samples": 50
+    },
+    {
+     "eps": 0.03,
+     "foot": "r",
+     "speed": 2.3984798863382895,
+     "stanceShare": 0.1953125,
+     "samples": 50
+    }
+   ]
+  },
+  {
+   "anim": "Walking_Backwards",
+   "duration": 1.0666667222976685,
+   "tilesPerS": -0.828703124448516,
+   "min": -0.8476929815304415,
+   "max": -0.7668840068399532,
+   "heightsPerS": -0.3314812497794064,
+   "strideTiles": -0.8839500455133354,
+   "stanceShare": [
+    0.42578125,
+    0.39453125
+   ],
+   "hipsBobTiles": 0.055520908490095215,
+   "hipsDriftTiles": 4.4381226827177055e-18,
+   "footBelowIdleBase": -0.0009293744790417622,
+   "detail": [
+    {
+     "eps": 0.01,
+     "foot": "l",
+     "speed": -0.7668840068399532,
+     "stanceShare": 0.36328125,
+     "samples": 93
+    },
+    {
+     "eps": 0.01,
+     "foot": "r",
+     "speed": -0.7818266641361435,
+     "stanceShare": 0.33203125,
+     "samples": 85
+    },
+    {
+     "eps": 0.02,
+     "foot": "l",
+     "speed": -0.8097132673665906,
+     "stanceShare": 0.42578125,
+     "samples": 109
+    },
+    {
+     "eps": 0.02,
+     "foot": "r",
+     "speed": -0.8476929815304415,
+     "stanceShare": 0.39453125,
+     "samples": 101
+    },
+    {
+     "eps": 0.03,
+     "foot": "l",
+     "speed": -0.8396505156496601,
+     "stanceShare": 0.4765625,
+     "samples": 122
+    },
+    {
+     "eps": 0.03,
+     "foot": "r",
+     "speed": -0.8397596223595785,
+     "stanceShare": 0.48046875,
+     "samples": 123
+    }
+   ]
+  }
+ ],
+ "others": [
+  {
+   "name": "Barbarian",
+   "joints": 41,
+   "sameJoints": true,
+   "sameRestPose": true,
+   "animations": 76,
+   "sameAnimNames": true,
+   "modelHeight": 2.3849959624147514,
+   "walkA": 0.850462688223418,
+   "runA": 4.724096528000026
+  },
+  {
+   "name": "Mage",
+   "joints": 41,
+   "sameJoints": true,
+   "sameRestPose": true,
+   "animations": 76,
+   "sameAnimNames": true,
+   "modelHeight": 2.7029823632035708,
+   "walkA": 0.7553843710761826,
+   "runA": 4.155790005301447
+  },
+  {
+   "name": "Rogue",
+   "joints": 41,
+   "sameJoints": true,
+   "sameRestPose": false,
+   "animations": 76,
+   "sameAnimNames": true,
+   "modelHeight": 2.590899803027345,
+   "walkA": 0.7830119060644539,
+   "runA": 4.335569857387128
+  },
+  {
+   "name": "Rogue_Hooded",
+   "joints": 41,
+   "sameJoints": true,
+   "sameRestPose": false,
+   "animations": 76,
+   "sameAnimNames": true,
+   "modelHeight": 2.6551619545949725,
+   "walkA": 0.7654997437498429,
+   "runA": 4.230637257390624
+  }
+ ]
+}

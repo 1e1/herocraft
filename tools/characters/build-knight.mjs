@@ -3,15 +3,21 @@
 // Allègement sans dépendance : ne garde que l'animation de repos (« Idle »), retire les maillages
 // des armes et boucliers non portés, puis ne recopie que les accessors / bufferViews encore référencés.
 // Le fichier source est lu comme une donnée (JSON + binaire) ; rien n'en est exécuté.
-// Usage (racine du dépôt) : node tools/characters/build-knight.mjs [<Knight.glb>] [<sortie.glb>]
+// Usage (racine du dépôt) : node tools/characters/build-knight.mjs [<Knight.glb>] [<sortie.glb>] [--animations Idle,Walking_A,…]
+// --animations : animations gardées (défaut : Idle seule, sortie par défaut inchangée). Sert à l'asset de la
+// maquette de mouvement (tools/move-demo/knight-anim.glb).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const src = resolve(process.argv[2] ?? resolve(repo, 'tools/spikes/h0/.cache/adventurers/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb'));
-const dst = resolve(process.argv[3] ?? resolve(repo, 'public/characters/knight.glb'));
-const KEEP_ANIMATIONS = new Set(['Idle']);
+const argv = process.argv.slice(2);
+const animFlag = argv.indexOf('--animations');
+const animList = animFlag >= 0 ? argv.splice(animFlag, 2)[1] : undefined;
+if (animFlag >= 0 && !animList) throw new Error('--animations attend une liste');
+const src = resolve(argv[0] ?? resolve(repo, 'tools/spikes/h0/.cache/adventurers/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb'));
+const dst = resolve(argv[1] ?? resolve(repo, 'public/characters/knight.glb'));
+const KEEP_ANIMATIONS = new Set(animList ? animList.split(',') : ['Idle']);
 /** Accessoires non portés par le chevalier par défaut (le H4 les masquait déjà). */
 const DROP_NODE_MESHES = /^(1H_Sword_Offhand|Badge_Shield|Rectangle_Shield|Spike_Shield|2H_Sword)$/;
 
@@ -30,7 +36,7 @@ const before = { bytes: glb.length, animations: j.animations?.length ?? 0, meshe
 
 // 1. Animations et maillages retirés
 j.animations = (j.animations ?? []).filter(a => KEEP_ANIMATIONS.has(a.name));
-if (j.animations.length !== KEEP_ANIMATIONS.size) throw new Error('animation de repos introuvable');
+if (j.animations.length !== KEEP_ANIMATIONS.size) throw new Error('animation introuvable parmi : ' + [...KEEP_ANIMATIONS].join(', '));
 for (const n of j.nodes) if (n.mesh !== undefined && DROP_NODE_MESHES.test(n.name ?? '')) delete n.mesh;
 
 // 2. Maillages encore référencés, renumérotés
