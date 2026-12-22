@@ -25,7 +25,12 @@ export class GeologyGenerator {
   /**
    * Génère le cataclysme géologique remarquable
    */
-  public selectCataclysm(requested?: CataclysmType): CataclysmFeature {
+  public selectCataclysm(
+    requested?: CataclysmType,
+    width: number = MAP_CONFIG.WIDTH,
+    height: number = MAP_CONFIG.HEIGHT,
+    radiusScale = 1
+  ): CataclysmFeature {
     let type: CataclysmType = requested ?? 'NONE';
 
     if (!requested) {
@@ -41,9 +46,10 @@ export class GeologyGenerator {
       }
     }
 
-    const cx = this.prng.rangeInt(Math.floor(MAP_CONFIG.WIDTH * 0.35), Math.floor(MAP_CONFIG.WIDTH * 0.65));
-    const cy = this.prng.rangeInt(Math.floor(MAP_CONFIG.HEIGHT * 0.3), Math.floor(MAP_CONFIG.HEIGHT * 0.7));
-    const radius = type === 'RIFT' ? 14 : this.prng.rangeFloat(6.5, 9.5);
+    const cx = this.prng.rangeInt(Math.floor(width * 0.35), Math.floor(width * 0.65));
+    const cy = this.prng.rangeInt(Math.floor(height * 0.3), Math.floor(height * 0.7));
+    // [SPEC-MAP-001] Plateau agrandi : rayon des cratères et volcans mis à l'échelle (facteur 1 sur 54×30).
+    const radius = type === 'RIFT' ? 14 : this.prng.rangeFloat(6.5, 9.5) * radiusScale;
     const intensity = this.prng.rangeFloat(0.75, 1.0);
 
     return { type, centerX: cx, centerY: cy, radius, intensity };
@@ -61,15 +67,23 @@ export class GeologyGenerator {
     chunkX = 0,
     chunkY = 0,
     requestedCataclysm?: CataclysmType,
-    roughness = 1.0
+    roughness = 1.0,
+    cataclysmScale = 1,
+    cataclysmAtEpicenter = false
   ): GeologyResult {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const height = topology.roomMask.length;
+    const width = topology.roomMask[0].length;
 
     const elevation: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));
     const lithology: LithologyType[][] = Array.from({ length: height }, () => new Array(width).fill('LITHO_SANDSTONE'));
 
-    const cataclysm = this.selectCataclysm(requestedCataclysm);
+    const cataclysm = this.selectCataclysm(requestedCataclysm, width, height, cataclysmScale);
+    // [SPEC-MAP-001] Option de plateau : le cataclysme naît dans la salle « épicentre » (sans tirage PRNG).
+    const epicenter = cataclysmAtEpicenter ? topology.rooms.find(r => r.poi === 'ROOM_CATACLYSM_EPICENTER') : undefined;
+    if (epicenter) {
+      cataclysm.centerX = epicenter.centerX;
+      cataclysm.centerY = epicenter.centerY;
+    }
     const worldOffsetX = chunkX * (width - 1);
     const worldOffsetY = chunkY * (height - 1);
 

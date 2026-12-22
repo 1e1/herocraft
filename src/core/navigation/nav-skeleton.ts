@@ -45,15 +45,15 @@ const ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export class NavSkeletonBuilder {
   public static build(clearance: number[][], input: NavSkeletonInput, footprint = MAP_CONFIG.HERO_SIZE): NavSkeleton {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = clearance[0].length;
+    const height = clearance.length;
     const reserved: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));
     const mark = (x: number, y: number, bit: number) => {
       if (x >= 0 && y >= 0 && x < width && y < height) reserved[y][x] |= bit;
     };
 
     const dist = this.distances(clearance, input.heroSpawn, footprint);
-    const objective = this.pathTo(clearance, dist, ReachabilityGuard.objectiveApproaches(input.objective, footprint), footprint);
+    const objective = this.pathTo(clearance, dist, ReachabilityGuard.objectiveApproaches(input.objective, footprint, width, height), footprint);
     const exits = input.exits.map(e => this.pathTo(clearance, dist, [e.anchor], footprint));
     const rooms = input.rooms.map(r =>
       this.pathTo(
@@ -90,8 +90,8 @@ export class NavSkeletonBuilder {
 
   /** Distances BFS orthogonales en ancres 2x2 depuis le départ (-1 = non atteint). */
   public static distances(clearance: number[][], start: Point, footprint = MAP_CONFIG.HERO_SIZE): Int32Array {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = clearance[0].length;
+    const height = clearance.length;
     const dist = new Int32Array(width * height).fill(-1);
     if ((clearance[start.y]?.[start.x] ?? 0) < footprint) return dist;
     const queue = [start.y * width + start.x];
@@ -118,8 +118,8 @@ export class NavSkeletonBuilder {
    * Égalités : plus petit indice de tuile pour le but, puis pour chaque prédécesseur.
    */
   public static pathTo(clearance: number[][], dist: Int32Array, goals: Point[], footprint = MAP_CONFIG.HERO_SIZE): Point[] {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = clearance[0].length;
+    const height = clearance.length;
     let best = -1;
     for (const g of goals) {
       const k = g.y * width + g.x;

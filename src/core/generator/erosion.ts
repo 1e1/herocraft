@@ -2,7 +2,6 @@
  * [SPEC-ERO-001] & [SPEC-ERO-002] Simulation physique d'érosion thermique & hydraulique
  */
 import { PRNG } from '../math/prng';
-import { MAP_CONFIG } from '../types';
 
 export class ErosionSimulator {
   private prng: PRNG;
@@ -20,8 +19,8 @@ export class ErosionSimulator {
     passes = 8,
     talusThreshold = 0.18
   ): number[][] {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
     // Cloner la carte
     let current = heightmap.map(row => [...row]);
 
@@ -65,8 +64,8 @@ export class ErosionSimulator {
     heightmap: number[][],
     dropletCount = 3000
   ): { heightmap: number[][]; sedimentMap: number[][] } {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
     const map = heightmap.map(row => [...row]);
     const sedimentMap: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));
 

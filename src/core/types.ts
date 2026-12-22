@@ -3,8 +3,11 @@
  */
 
 import type { Placement } from './dressing/types';
+import type { BoardLayout, BoardPresetName } from './generator/board';
 
 export const MAP_CONFIG = {
+  // [SPEC-MAP-001] Taille du plateau de RÉFÉRENCE (défaut de `MapGenOptions.width/height`). Le cœur lit
+  // `map.width/height` ou les dimensions de ses grilles ; ces deux valeurs ne servent plus que de défaut.
   WIDTH: 54,           // [SPEC-MAP-001] 54 colonnes (3840 / 72 = 53.33)
   HEIGHT: 30,          // [SPEC-MAP-001] 30 lignes (2160 / 72 = 30)
   TILE_SIZE_PX: 72,    // Taille native en pixels 4K
@@ -266,6 +269,15 @@ export interface GeneratedMap {
 
 export interface MapGenOptions {
   seed?: string | number;
+  /**
+   * [SPEC-MAP-001] EXPLORATION non décidée : préréglage de plateau (dimensions et mise à l'échelle de la
+   * topologie, `generator/board.ts`). Défaut : `actuel` (54×30, 6 salles), strictement l'ancien générateur.
+   */
+  board?: BoardPresetName | BoardLayout;
+  /** [SPEC-MAP-001] Largeur en tuiles (défaut : celle du préréglage, 54). Seules les dimensions changent. */
+  width?: number;
+  /** [SPEC-MAP-001] Hauteur en tuiles (défaut : celle du préréglage, 30). */
+  height?: number;
   chunkX?: number;
   chunkY?: number;
   activeBiomes?: BiomeType[];

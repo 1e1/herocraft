@@ -3,7 +3,7 @@
  * Assure le raccordement physique des bordures lors du passage d'une carte à l'autre.
  */
 import { PRNG } from '../math/prng';
-import { BiomeType, MAP_CONFIG } from '../types';
+import { BiomeType } from '../types';
 
 export interface BorderSeamData {
   elevations: number[];       // Hauteurs sur le bord (longueur 30 pour N/S ou 54 pour E/W)
@@ -29,8 +29,8 @@ export class WorldGraph {
     seam: BorderSeamData,
     blendMargin = 5
   ): void {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
 
     if (border === 'WEST') {
       // La bordure x = 0 doit correspondre à seam.elevations[y]

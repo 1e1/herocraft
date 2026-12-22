@@ -32,8 +32,8 @@ export class NavigationAnalyzer {
     heightmap: number[][],
     cliffThreshold = MAP_CONFIG.CLIFF_THRESHOLD
   ): { slopeMap: number[][]; cliffMap: boolean[][] } {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = heightmap[0].length;
+    const height = heightmap.length;
     const slopeMap: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));
     const cliffMap: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));
 
@@ -76,8 +76,8 @@ export class NavigationAnalyzer {
     cliffMap: boolean[][],
     props: (PropType | null)[][]
   ): boolean[][] {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = waterMap[0].length;
+    const height = waterMap.length;
     const walkable: boolean[][] = Array.from({ length: height }, () => new Array(width).fill(false));
 
     for (let y = 0; y < height; y++) {
@@ -103,8 +103,8 @@ export class NavigationAnalyzer {
    * Clearance C(x,y) = plus grand carré libre de coin supérieur gauche (x, y)
    */
   public static computeClearanceField(walkable: boolean[][]): number[][] {
-    const width = MAP_CONFIG.WIDTH;
-    const height = MAP_CONFIG.HEIGHT;
+    const width = walkable[0].length;
+    const height = walkable.length;
     const clearance: number[][] = Array.from({ length: height }, () => new Array(width).fill(0));
 
     // Parcours de bas en haut et de droite à gauche
