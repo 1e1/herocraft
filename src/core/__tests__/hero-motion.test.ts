@@ -4,10 +4,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { MapGenerator } from '../generator/map-generator';
 import type { GeneratedMap } from '../types';
-import { DEFAULT_SURFACE_OPTIONS, footprintBaseY } from '../terrain/surface';
+import { DEFAULT_SURFACE_OPTIONS, footprintBaseY, surfaceY, tileToWorld } from '../terrain/surface';
+
+/** Les marches de terrasse n'existent qu'en terrasses, explicites depuis que le défaut est l'organique ([SPEC-RND-004]). */
+const TERRACES = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+const ORGANIC = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: false };
 import { FLAT, HERO_BASE_SPEED, Pt } from '../movement/movement-model';
 import { HeroMotion } from '../movement/hero-motion';
-import { HERO_REAR_REACH, HERO_STEP_BLEND, heroBaseY, terrainOf } from '../movement/terrain';
+import { HERO_FOOT_RADIUS, HERO_REAR_REACH, HERO_STEP_BLEND, heroBaseY, terrainOf } from '../movement/terrain';
 import { tileTopY } from '../terrain/surface';
 
 const run = (m: HeroMotion, seconds: number, dt = 1 / 60) => { const out = []; for (let t = 0; t < seconds; t += dt) out.push({ s: m.update(dt), pos: { ...m.pos }, heading: m.heading, anchor: { ...m.anchor } }); return out; };
@@ -82,26 +86,56 @@ describe('[SPEC-MOV-001] cote du héros entre deux ancres', () => {
   let maps: GeneratedMap[];
   beforeAll(() => { maps = ['s1', 's4'].map(seed => MapGenerator.generate({ seed })); });
 
-  it('ancre entière : exactement footprintBaseY (terrasses et organique)', () => {
-    for (const map of maps) for (const opts of [DEFAULT_SURFACE_OPTIONS, { ...DEFAULT_SURFACE_OPTIONS, terraceMode: false }]) {
+  it('terrasses, ancre entière : exactement footprintBaseY', () => {
+    for (const map of maps) {
       for (let y = 0; y < map.height - 1; y += 3) for (let x = 0; x < map.width - 1; x += 3) {
-        expect(heroBaseY(map, x, y, opts)).toBeCloseTo(footprintBaseY(map, x, y, 2, 2, opts), 9);
+        expect(heroBaseY(map, x, y, TERRACES)).toBeCloseTo(footprintBaseY(map, x, y, 2, 2, TERRACES), 9);
+      }
+    }
+  });
+
+  // [SPEC-RND-004] Relief organique : plus de marche ; la cote suit la surface sous le cercle des pieds (remplace,
+  // pour ce mode, l'égalité à footprintBaseY, qui faisait flotter le héros jusqu'à 0,63 au-dessus d'une pente).
+  it('organique : aucun pied enterré, pied aval à moins de 2 × rayon × pente, cote continue, même cote que le terrain du modèle', () => {
+    const surf = (map: GeneratedMap, gx: number, gy: number) => { const w = tileToWorld(map, gx, gy); return surfaceY(map, w.x, w.z, ORGANIC); };
+    for (const map of maps) {
+      const T = terrainOf(map, ORGANIC);
+      for (let y = 0; y < map.height - 1; y += 2) for (let x = 0; x < map.width - 1; x += 2) {
+        expect(T.baseY(x, y)).toBeCloseTo(heroBaseY(map, x, y, ORGANIC), 12);
+        for (const [fx, fy] of [[0.37, 0.61], [0.5, 0.5], [0.9, 0.1]]) {
+          const ax = x + fx, ay = y + fy, h = heroBaseY(map, ax, ay, ORGANIC, 0);
+          let lo = Infinity, hi = -Infinity, grade = 0;
+          for (let k = 0; k < 64; k++) {
+            const a = (k * Math.PI) / 32;
+            const v = surf(map, ax + 0.5 + HERO_FOOT_RADIUS * Math.cos(a), ay + 0.5 + HERO_FOOT_RADIUS * Math.sin(a));
+            lo = Math.min(lo, v); hi = Math.max(hi, v);
+            grade = Math.max(grade, Math.abs(v - surf(map, ax + 0.5, ay + 0.5)) / HERO_FOOT_RADIUS);
+          }
+          expect(h, `${map.seed} (${ax}, ${ay})`).toBeGreaterThanOrEqual(hi - 0.02); // 16 points de pose contre 64 contrôlés
+          expect(h - lo).toBeLessThanOrEqual(2 * HERO_FOOT_RADIUS * grade + 1e-9);
+        }
+        let prev = heroBaseY(map, x, y, ORGANIC, 0);
+        for (let u = 0.02; u <= 1.0001; u += 0.02) {
+          const h = heroBaseY(map, Math.min(map.width - 2, x + u), y, ORGANIC, 0);
+          expect(Math.abs(h - prev)).toBeLessThan(0.08);
+          prev = h;
+        }
       }
     }
   });
 
   it('marche de terrasse : plat sur l\'essentiel du pas, montée sur les derniers 0,35 de tuile, continue', () => {
     for (const map of maps) {
-      const T = terrainOf(map);
+      const T = terrainOf(map, TERRACES);
       let checked = 0;
       for (let y = 0; y < map.height - 1 && checked < 20; y++) for (let x = 0; x < map.width - 2 && checked < 20; x++) {
         const a = T.baseY(x, y), b = T.baseY(x + 1, y);
         if (!(b > a + 0.4)) continue;
         // pas x → x+1 qui monte : la cote ne bouge pas avant les derniers HERO_STEP_BLEND, puis monte sans saut
-        let prev = heroBaseY(map, x, y, DEFAULT_SURFACE_OPTIONS, 0);
+        let prev = heroBaseY(map, x, y, TERRACES, 0);
         for (let u = 0.01; u <= 1.0001; u += 0.01) {
-          const h = heroBaseY(map, x + u, y, DEFAULT_SURFACE_OPTIONS, 0);
-          if (u < 1 - HERO_STEP_BLEND - 0.01) expect(h).toBeCloseTo(heroBaseY(map, x, y), 9);
+          const h = heroBaseY(map, x + u, y, TERRACES, 0);
+          if (u < 1 - HERO_STEP_BLEND - 0.01) expect(h).toBeCloseTo(heroBaseY(map, x, y, TERRACES), 9);
           expect(Math.abs(h - prev)).toBeLessThan(0.08);
           expect(h).toBeGreaterThanOrEqual(Math.min(a, b) - 1e-9);
           prev = h;
@@ -116,21 +150,21 @@ describe('[SPEC-MOV-001] cote du héros entre deux ancres', () => {
   it('descente : la cote reste celle de la marche quittée tant que le pied arrière peut s\'y poser (pas d\'enfoncement)', () => {
     let checked = 0;
     for (const map of maps) {
-      const T = terrainOf(map);
+      const T = terrainOf(map, TERRACES);
       for (let y = 0; y < map.height - 1 && checked < 40; y++) for (let x = 0; x < map.width - 2 && checked < 40; x++) {
         // pas x → x+1 qui descend ; marche franche (les 2 rangées de l'empreinte passent du haut au bas au même x)
-        const hi = tileTopY(map, x, y, DEFAULT_SURFACE_OPTIONS), lo = tileTopY(map, x + 1, y, DEFAULT_SURFACE_OPTIONS);
-        if (!(hi > lo + 0.4) || tileTopY(map, x, y + 1, DEFAULT_SURFACE_OPTIONS) !== hi || tileTopY(map, x + 1, y + 1, DEFAULT_SURFACE_OPTIONS) !== lo) continue;
-        if (T.baseY(x, y) !== hi || T.baseY(x + 1, y) !== Math.max(lo, tileTopY(map, x + 2, y, DEFAULT_SURFACE_OPTIONS), tileTopY(map, x + 2, y + 1, DEFAULT_SURFACE_OPTIONS))) continue;
+        const hi = tileTopY(map, x, y, TERRACES), lo = tileTopY(map, x + 1, y, TERRACES);
+        if (!(hi > lo + 0.4) || tileTopY(map, x, y + 1, TERRACES) !== hi || tileTopY(map, x + 1, y + 1, TERRACES) !== lo) continue;
+        if (T.baseY(x, y) !== hi || T.baseY(x + 1, y) !== Math.max(lo, tileTopY(map, x + 2, y, TERRACES), tileTopY(map, x + 2, y + 1, TERRACES))) continue;
         // ancre x : empreinte sur les tuiles x (haute) et x+1 (basse), centre x + 0,5 sur l'arête ; on avance vers +x
         for (let u = 0; u <= 1.0001; u += 0.01) {
           const cx = x - 1 + u + 0.5; // centre de l'empreinte quand l'ancre va de x−1 à x
           const rear = cx - HERO_REAR_REACH; // pied arrière au plus loin
-          if (rear < x + 0.5) expect(heroBaseY(map, x - 1 + u, y, DEFAULT_SURFACE_OPTIONS, 0), `${map.seed} (${x}, ${y}) u=${u.toFixed(2)}`).toBeGreaterThanOrEqual(hi - 1e-9);
+          if (rear < x + 0.5) expect(heroBaseY(map, x - 1 + u, y, TERRACES, 0), `${map.seed} (${x}, ${y}) u=${u.toFixed(2)}`).toBeGreaterThanOrEqual(hi - 1e-9);
         }
         for (let u = 0; u <= 1.0001; u += 0.01) {
           const cx = x + u + 0.5, rear = cx - HERO_REAR_REACH;
-          if (rear < x + 0.5) expect(heroBaseY(map, x + u, y, DEFAULT_SURFACE_OPTIONS, 0)).toBeGreaterThanOrEqual(hi - 1e-9);
+          if (rear < x + 0.5) expect(heroBaseY(map, x + u, y, TERRACES, 0)).toBeGreaterThanOrEqual(hi - 1e-9);
         }
         checked++;
       }

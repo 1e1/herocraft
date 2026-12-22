@@ -9,7 +9,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { GeneratedMap, MAP_CONFIG, TileData } from '../core/types';
 import { SurfaceOptions, tileTopY, tileToWorld } from '../core/terrain/surface';
-import { BIOME_PALETTES, CLIFF_FACE_TINT, CLIFF_TOP_TINT, COMMON_COLORS, STEP_FACE_TINT } from './palette';
+import { BIOME_PALETTES, CLIFF_FACE_TINT, CLIFF_TOP_TINT, COMMON_COLORS, ORGANIC_CLIFF_TINT, STEP_FACE_TINT } from './palette';
 
 export type DisplayMode = 
   | 'BOTW_DIORAMA' 
@@ -44,8 +44,12 @@ export function stepFaceColor(high: TileData, low: TileData): Color3 {
   return rockColor(high).scale(high.isCliff || low.isCliff ? CLIFF_FACE_TINT : STEP_FACE_TINT);
 }
 
-/** Couleur du dessus d'une tuile en mode diorama (eau, lave, sol, falaise). */
-export function dioramaGroundColor(tile: TileData): Color3 {
+/**
+ * Couleur du dessus d'une tuile en mode diorama (eau, lave, sol, falaise).
+ * `organique` ([SPEC-RND-004]) : une falaise n'y est pas une paroi mais une pente continue ; sa roche n'est éclaircie
+ * que de `ORGANIC_CLIFF_TINT` (la teinte des terrasses, 0,55, y dessinait de longues traînées presque noires).
+ */
+export function dioramaGroundColor(tile: TileData, relief: 'terrasses' | 'organique' = 'terrasses'): Color3 {
   // Écoulements de fluides [SPEC-FLU-001]
   if (tile.fluid === 'LAVA') return COMMON_COLORS.LAVA_GLOW;
   if (tile.fluid === 'WATER') return tile.isShallowWater ? COMMON_COLORS.WATER_SHALLOW : COMMON_COLORS.WATER_DEEP;
@@ -61,7 +65,7 @@ export function dioramaGroundColor(tile: TileData): Color3 {
   }
 
   // Falaise infranchissable : roche nue, plus sombre qu'une marche
-  if (tile.isCliff) return rockColor(tile).scale(CLIFF_TOP_TINT);
+  if (tile.isCliff) return rockColor(tile).scale(relief === 'organique' ? ORGANIC_CLIFF_TINT : CLIFF_TOP_TINT);
 
   // Blending multi-biomes
   let r = 0, g = 0, b = 0;
@@ -176,7 +180,7 @@ export class TerrainMeshBuilder {
         }
         case 'BOTW_DIORAMA':
         default:
-          return dioramaGroundColor(tile);
+          return dioramaGroundColor(tile, surface.terraceMode ? 'terrasses' : 'organique');
       }
     };
 

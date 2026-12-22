@@ -57,6 +57,27 @@ describe('[SPEC-MOV-001] modèle de déplacement', () => {
     expect(stepTime(P(), step, { x: 4, y: 0 }, { x: 5, y: 0 })).toBeCloseTo(1.95 / 4, 6);
   });
 
+  // [SPEC-MOV-001] Relief organique : la même loi, lue comme une fonction continue de la pente g = Δh / d.
+  it('pente continue : facteur = 1 / (1 + 2·g⁺ + 0,5·g⁻), indépendant de la longueur, continu en 0, monotone', () => {
+    for (const g of [-0.6, -0.25, -0.1, -0.01, 0, 0.01, 0.1, 0.125, 0.25, 0.6]) {
+      const want = 1 / (1 + 2 * Math.max(g, 0) + 0.5 * Math.max(-g, 0));
+      for (const d of [1, Math.SQRT2, 3]) expect(reliefFactor(P(), g * d, d)).toBeCloseTo(want, 12);
+    }
+    expect(reliefFactor(P(), 1e-9, 1)).toBeCloseTo(1, 6);
+    expect(reliefFactor(P(), -1e-9, 1)).toBeCloseTo(1, 6);
+    let prev = Infinity;
+    for (let g = 0; g <= 1; g += 0.05) { const f = reliefFactor(P(), g, 1); expect(f).toBeLessThan(prev); prev = f; }
+    // rampe régulière de pente 0,125 (90e centile mesuré en organique) : montée 25 % plus longue, descente 6 %
+    const ramp: Terrain = { kinds: FLAT.kinds, baseY: (x) => 0.125 * x };
+    const flat = simulatePath(line(20), FLAT, P({ turnMode: 'aucun' })).duration;
+    const up = simulatePath(line(20), ramp, P({ turnMode: 'aucun' })).duration;
+    const down = simulatePath(line(20), { kinds: FLAT.kinds, baseY: (x) => -0.125 * x }, P({ turnMode: 'aucun' })).duration;
+    expect(up / flat).toBeGreaterThan(1.2);
+    expect(up / flat).toBeLessThan(1.27);
+    expect(down / flat).toBeGreaterThan(1.03);
+    expect(down / flat).toBeLessThan(1.07);
+  });
+
   it('virage, formule A : arrêt proportionnel à l\'angle', () => {
     const t = turnLossTable(P({ turnMode: 'penalite', ...NOACC }));
     expect(t[0]).toBeCloseTo(0, 2);

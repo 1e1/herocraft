@@ -13,7 +13,8 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
 import { MapGenerator } from '../../core/generator/map-generator';
 import { GeneratedMap } from '../../core/types';
-import { DEFAULT_TERRACE_STEPS, SurfaceOptions, footprintBaseY, footprintCenterWorld } from '../../core/terrain/surface';
+import { DEFAULT_TERRACE_STEPS, SurfaceOptions, footprintCenterWorld } from '../../core/terrain/surface';
+import { heroBaseY } from '../../core/movement/terrain';
 import { HERO_DISPLAY_HEIGHT, HeroCharacter, loadHeroCharacter, mergeCharacter, skinnedWorldBounds } from '../hero-character';
 import { GaitBlender, HERO_ANIMATIONS } from '../../core/movement/gait';
 import { MultiMaterial } from '@babylonjs/core/Materials/multiMaterial';
@@ -238,7 +239,8 @@ describe.each(MODES)('R4 — le héros posé par sa base (%s)', (_name, opts) =>
   });
   afterAll(() => scene.dispose());
 
-  it('personnage : centre de l\'empreinte 2×2, base = footprintBaseY ± 0,02, hauteur 2,5', () => {
+  // [SPEC-RND-004] base = heroBaseY (= footprintBaseY en terrasses ; surface sous le cercle des pieds en organique)
+  it('personnage : centre de l\'empreinte 2×2, base = heroBaseY ± 0,02, hauteur 2,5', () => {
     const props = new PropsRenderer(scene);
     props.setSurfaceOptions(opts);
     props.setHeroCharacter(ch);
@@ -252,7 +254,7 @@ describe.each(MODES)('R4 — le héros posé par sa base (%s)', (_name, opts) =>
         expect(node.position.z).toBeCloseTo(c.z, 9);
         node.computeWorldMatrix(true);
         const b = skinnedWorldBounds(ch.mesh);
-        expect(Math.abs(b.min.y - footprintBaseY(m, x, y, 2, 2, opts)), `${m.seed} (${x}, ${y})`).toBeLessThanOrEqual(BASE_TOL);
+        expect(Math.abs(b.min.y - heroBaseY(m, x, y, opts, Math.PI / 2)), `${m.seed} (${x}, ${y})`).toBeLessThanOrEqual(BASE_TOL);
         expect(Math.abs(b.max.y - b.min.y - HERO_DISPLAY_HEIGHT)).toBeLessThanOrEqual(HEIGHT_TOL);
         expect(Math.abs((b.min.x + b.max.x) / 2 - c.x)).toBeLessThanOrEqual(0.05);
         expect(Math.abs((b.min.z + b.max.z) / 2 - c.z)).toBeLessThanOrEqual(0.05);
@@ -293,7 +295,7 @@ describe.each(MODES)('R4 — repli : pion procédural (%s)', (_name, opts) => {
       expect(pawn.position.z).toBeCloseTo(c.z, 9);
       pawn.computeWorldMatrix(true);
       for (const d of pawn.getChildMeshes(false)) d.computeWorldMatrix(true);
-      expect(Math.abs(pawn.getHierarchyBoundingVectors(true).min.y - footprintBaseY(m, x, y, 2, 2, opts))).toBeLessThanOrEqual(BASE_TOL);
+      expect(Math.abs(pawn.getHierarchyBoundingVectors(true).min.y - heroBaseY(m, x, y, opts, Math.PI / 2))).toBeLessThanOrEqual(BASE_TOL);
     }
     // un seul pion pour toutes les cartes
     expect(scene.meshes.filter(m => m.name === 'hero_pawn_base')).toHaveLength(1);

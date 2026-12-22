@@ -67,6 +67,7 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
       const colors: [string, Color3][] = [
         ['sol bas', pal.groundLow], ['sol haut', pal.groundHigh], ['roche', pal.rock],
         ['falaise', dioramaGroundColor(tile({ biome: b, biomeWeights: one, isCliff: true, walkable: false }))],
+        ['falaise organique', dioramaGroundColor(tile({ biome: b, biomeWeights: one, isCliff: true, walkable: false }), 'organique')],
         ['couloir', dioramaGroundColor(tile({ biome: b, biomeWeights: one, roomId: undefined }))],
         ['face de marche', stepFaceColor(tile({ biome: b, biomeWeights: one }), tile({}))],
         ['face de falaise', stepFaceColor(tile({ biome: b, biomeWeights: one, isCliff: true }), tile({}))]
@@ -85,8 +86,10 @@ describe('R1 — teintes : le sol sec hors de la gamme de l\'eau', () => {
         if (t.fluid !== 'NONE') continue;
         dry++;
         if (t.lithology === 'LITHO_METEORIC') meteoric++;
-        const c = dioramaGroundColor(t);
-        expect(inWaterHueRange(c), `${m.seed} ${t.lithology} ${label(c)}`).toBe(false);
+        for (const relief of ['terrasses', 'organique'] as const) {
+          const c = dioramaGroundColor(t, relief);
+          expect(inWaterHueRange(c), `${m.seed} ${relief} ${t.lithology} ${label(c)}`).toBe(false);
+        }
       }
     }
     expect(meteoric).toBeGreaterThan(1000);

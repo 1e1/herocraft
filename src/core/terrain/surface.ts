@@ -28,7 +28,7 @@ export interface SurfaceOptions {
 }
 
 export const DEFAULT_SURFACE_OPTIONS: Readonly<SurfaceOptions> = Object.freeze({
-  terraceMode: true,
+  terraceMode: false,
   terraceSteps: DEFAULT_TERRACE_STEPS
 });
 
@@ -124,4 +124,26 @@ export function footprintBaseY(map: SurfaceMap, x: number, y: number, w: number,
     }
   }
   return max;
+}
+
+/** Retrait (tuiles) des points d'assise par rapport au bord de l'empreinte, en relief organique. */
+export const PIECE_SEAT_INSET = 0.15;
+
+/**
+ * [SPEC-RND-004] Cote d'assise d'une pièce du kit posée sur l'empreinte w×h ancrée en (x, y).
+ * - Terrasses : `footprintBaseY` (la dalle la plus haute ; les dalles sont plates).
+ * - Relief organique : la plus basse surface sur une grille de 3×3 points de l'empreinte, rentrés de
+ *   `PIECE_SEAT_INSET` : la pièce ne flotte plus au-dessus de la pente (jusqu'à 0,61 avec `footprintBaseY`), elle
+ *   s'enfonce du côté amont d'au plus le dénivelé sous son empreinte, que l'habillage borne (`maxRelief`).
+ */
+export function pieceBaseY(map: SurfaceMap, x: number, y: number, w: number, h: number, opts: SurfaceOptions): number {
+  if (opts.terraceMode) return footprintBaseY(map, x, y, w, h, opts);
+  let min = Infinity;
+  for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) {
+    const gx = x - 0.5 + PIECE_SEAT_INSET + fx * (w - 2 * PIECE_SEAT_INSET);
+    const gy = y - 0.5 + PIECE_SEAT_INSET + fy * (h - 2 * PIECE_SEAT_INSET);
+    const p = tileToWorld(map, gx, gy);
+    min = Math.min(min, surfaceY(map, p.x, p.z, opts));
+  }
+  return min;
 }

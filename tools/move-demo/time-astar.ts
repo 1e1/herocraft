@@ -13,7 +13,7 @@ import { terrainOf as coreTerrainOf } from '../../src/core/movement/terrain';
 import { MovementParams, Pt, Terrain, stepTime, turnLossTable } from '../../src/core/movement/movement-model';
 
 export type CostMode = 'actuel' | 'temps' | 'tempsVirage';
-export const SURFACE = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+export const SURFACE = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 
 /** Terrain du modèle lu sur une carte générée (mode terrasses, comme l'affichage) : module du cœur. */

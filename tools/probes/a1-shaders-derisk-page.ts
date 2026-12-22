@@ -52,7 +52,7 @@ vec3 computeCustomSpecularLighting(lightingInfo info, vec3 specularBase, float s
 }
 
 async function main() {
-  const surface = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+  const surface = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
   const map = MapGenerator.generate({ seed: SEED });
   const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
   const diorama = new DioramaScene(canvas, { measureShaders: true });
@@ -107,15 +107,17 @@ async function main() {
   const base = { hemi: hemi.intensity, sun: sun.intensity };
   const params = shading.params;
   const levels = { hi: [...params.toonHi], mid: [...params.toonMid], lo: [...params.toonLo] };
+  // l'essai mesure les trois niveaux de [SPEC-RND-003] : bande basse du kit ramenée à celle du terrain
+  params.toonLoKit = [...params.toonLo] as [number, number, number];
 
   const setVariant = async (name: string) => {
     hemi.intensity = base.hemi; sun.intensity = base.sun;
-    params.toonHi = levels.hi as [number, number, number]; params.toonMid = levels.mid as [number, number, number]; params.toonLo = levels.lo as [number, number, number];
+    params.toonHi = levels.hi as [number, number, number]; params.toonMid = levels.mid as [number, number, number]; params.toonLo = levels.lo as [number, number, number]; params.toonLoKit = levels.lo as [number, number, number];
     const t0 = performance.now();
     for (const p of p1) p.on = name === 'p1' || name === 'p1-lumieres';
     diorama.setShadingMode(name.startsWith('p2') ? (name === 'p2-cartes' ? 'toon-cartes' : 'toon') : 'actuel');
     if (name.endsWith('lumieres')) { hemi.intensity = 2.0; sun.intensity = 0.2; }
-    if (name === 'p2-albedo') { params.toonHi = [1, 1, 1]; params.toonMid = [1, 1, 1]; params.toonLo = [1, 1, 1]; }
+    if (name === 'p2-albedo') { params.toonHi = [1, 1, 1]; params.toonMid = [1, 1, 1]; params.toonLo = [1, 1, 1]; params.toonLoKit = [1, 1, 1]; }
     for (const m of all) m.markDirty(true);
     for (let i = 0; i < 300 && !scene.isReady(); i++) await frame();
     const readyMs = performance.now() - t0;

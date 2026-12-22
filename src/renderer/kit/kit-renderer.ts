@@ -2,7 +2,7 @@
  * [SPEC-DRS-003] Rendu des poses du kit (jalon H4) : un maillage source par type de pièce utilisé,
  * toutes les occurrences en thin instances, un seul matériau et un seul atlas.
  *
- * Chaque instance est posée par sa base : bas de la pièce = `footprintBaseY` − `sink`, centrée sur
+ * Chaque instance est posée par sa base : bas de la pièce = `pieceBaseY` (`footprintBaseY` en terrasses, surface la plus basse en organique) − `sink`, centrée sur
  * son empreinte (après rotation), tournée par quarts de tour horaires vus de dessus.
  * Repli : kit absent, ou pièce absente du kit → boîte de même empreinte et même hauteur, sans erreur.
  *
@@ -23,7 +23,7 @@ import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Meshes/thinInstanceMesh';
 import type { PieceDef, Placement } from '../../core/dressing/types';
 import { kitPiece, kitSourceMeshOf, rotatedFootprint } from '../../core/dressing/kit';
-import { DEFAULT_SURFACE_OPTIONS, SurfaceMap, SurfaceOptions, footprintBaseY, footprintCenterWorld } from '../../core/terrain/surface';
+import { DEFAULT_SURFACE_OPTIONS, SurfaceMap, SurfaceOptions, footprintCenterWorld, pieceBaseY } from '../../core/terrain/surface';
 import { KitData, KitMeshEntry, meshArrays } from './kit-data';
 
 /** Métadonnées posées sur chaque maillage source créé. */
@@ -203,7 +203,7 @@ export class KitRenderer {
         if (p) {
           const fp = rotatedFootprint(def, p.rot);
           const c = footprintCenterWorld(this.map!, p.x, p.y, fp.w, fp.h);
-          const base = footprintBaseY(this.map!, p.x, p.y, fp.w, fp.h, this.surface) - def.sink;
+          const base = pieceBaseY(this.map!, p.x, p.y, fp.w, fp.h, this.surface) - def.sink;
           if (g.fallback) scale.set(def.footprint.w, def.height + def.sink, def.footprint.h);
           else scale.set(1, scaleY, 1);
           t.set(c.x, base, c.z);

@@ -6,6 +6,10 @@
  *    elles étaient celles de `main` avant la taille paramétrable (version ramenée à 4) ; `GEN_VERSION` 6 (hydrologie
  *    du jalon A1, qui s'applique à tous les plateaux) les change : elles sont refigées, version comprise.
  * 2. Plateau par défaut `large` 72×40 (`GEN_VERSION` 6) : empreintes figées des mêmes 12 cas.
+ * 3. Relief (22/12/2026) : le défaut passe des terrasses au relief organique ([SPEC-RND-004]). L'habillage mesure le
+ *    dénivelé dans le mode de relief, donc la carte en dépend. Les empreintes 1 et 2, figées en terrasses, sont
+ *    gardées telles quelles en passant `terraceMode: true` explicitement (mêmes options, même carte : `GEN_VERSION`
+ *    inchangé) ; celles du nouveau défaut (organique, 72×40) sont figées à part.
  */
 import { describe, expect, it } from 'vitest';
 import { MapGenerator } from '../generator/map-generator';
@@ -52,6 +56,25 @@ const EXPECTED_ACTUEL: Record<string, string> = {
 };
 
 /** Plateau par défaut `large` 72×40 : figées à `GEN_VERSION` 6 (hydrologie, jalon A1). */
+/** Terrasses explicites : mêmes cartes qu'avant le changement de défaut. */
+const TERRACES = { terraceMode: true } as const;
+
+/** Relief par défaut (organique) sur le plateau `large`, figées le 22/12/2026 à `GEN_VERSION` 6. */
+const EXPECTED_DEFAULT_ORGANIC: Record<string, string> = {
+  s0: 'fc74620cae55d59b',
+  s1: '8351e7ef0b02e517',
+  s2: '98d5bb2d7414bddd',
+  s3: 'c141b467797e50a2',
+  s7: '884726642436ce7f',
+  s10: 'b23f2b8172632e7d',
+  s21: 'f1d9301ba35de22e',
+  s42: '1a165f35d0bd314b',
+  s99: '66ad6e93147f6681',
+  s150: '3183a4158e1b4996',
+  's5 CRATER': 'cdf001c9c4c21265',
+  's8 VOLCANO': '243583fa82867688'
+};
+
 const EXPECTED_DEFAULT: Record<string, string> = {
   s0: '9e44d3741f657b62',
   s1: '470285b282f1ef78',
@@ -68,10 +91,10 @@ const EXPECTED_DEFAULT: Record<string, string> = {
 };
 
 describe('[SPEC-MAP-001] témoin d’identité — ancien plateau 54×30 (`actuel`)', () => {
-  it('`board: \'actuel\'` produit 12 cartes complètes aux empreintes figées (`GEN_VERSION` 6)', async () => {
+  it('`board: \'actuel\'` en terrasses produit 12 cartes complètes aux empreintes figées (`GEN_VERSION` 6)', async () => {
     const got: Record<string, string> = {};
     for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
-      const m = MapGenerator.generate({ ...opts, board: 'actuel' });
+      const m = MapGenerator.generate({ ...opts, ...TERRACES, board: 'actuel' });
       expect([m.width, m.height, m.genVersion], label).toEqual([54, 30, GEN_VERSION]);
       got[label] = await fullMapHash(m);
       await new Promise(r => setTimeout(r, 0));
@@ -87,16 +110,29 @@ describe('[SPEC-MAP-001] témoin d’identité — ancien plateau 54×30 (`actue
 });
 
 describe('[SPEC-MAP-001] témoin d’identité — plateau par défaut `large` 72×40', () => {
-  it('les options par défaut produisent 12 cartes 72×40 aux empreintes figées', async () => {
+  it('les options par défaut, en terrasses, produisent 12 cartes 72×40 aux empreintes figées', async () => {
     const got: Record<string, string> = {};
     for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
-      const m = MapGenerator.generate(opts);
+      const m = MapGenerator.generate({ ...opts, ...TERRACES });
       expect([m.width, m.height, m.genVersion], label).toEqual([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT, 6]);
       got[label] = await fullMapHash(m);
       await new Promise(r => setTimeout(r, 0));
     }
     expect([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT]).toEqual([72, 40]);
     expect(got).toEqual(EXPECTED_DEFAULT);
+  });
+
+  it('[SPEC-RND-004] les options par défaut (relief organique) produisent 12 cartes 72×40 aux empreintes figées', async () => {
+    const got: Record<string, string> = {};
+    for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
+      const m = MapGenerator.generate(opts);
+      expect([m.width, m.height, m.genVersion], label).toEqual([72, 40, 6]);
+      got[label] = await fullMapHash(m);
+      await new Promise(r => setTimeout(r, 0));
+    }
+    expect(got).toEqual(EXPECTED_DEFAULT_ORGANIC);
+    // le défaut est bien l'organique : mêmes cartes qu'avec `terraceMode: false` explicite
+    expect(await fullMapHash(MapGenerator.generate({ seed: 's3', terraceMode: false }))).toBe(EXPECTED_DEFAULT_ORGANIC.s3);
   });
 
   it('`board: \'large\'` explicite donne la même carte que les options par défaut', async () => {

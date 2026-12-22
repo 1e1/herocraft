@@ -11,7 +11,7 @@ import { WorldGraph } from './core/generator/world-graph';
 import { DioramaScene } from './renderer/diorama-scene';
 import { DisplayMode } from './renderer/terrain-mesh';
 import { DEBUG_FREE_CAMERA_DEFAULT } from './renderer/camera';
-import { DEFAULT_TERRACE_STEPS, SurfaceOptions, surfaceY } from './core/terrain/surface';
+import { DEFAULT_SURFACE_OPTIONS, DEFAULT_TERRACE_STEPS, SurfaceOptions, surfaceY } from './core/terrain/surface';
 import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/types';
 import { BOARD_PRESETS, DEFAULT_BOARD } from './core/generator/board';
 import { HeroMotion } from './core/movement/hero-motion';
@@ -21,6 +21,7 @@ import { BOARD_SHADING_MODES, BoardShadingMode } from './renderer/board/board-pl
 /**
  * Paramètres d'URL (tous facultatifs ; sans eux, le jeu est celui d'avant) :
  * - `seed` : graine de la première carte ;
+ * - `relief` : `terrasses` ou `organique` (défaut, [SPEC-RND-004]) ;
  * - `toon` : [SPEC-RND-005] rendu du plateau, maquette A1 — `1` toon à 3 bandes, `2` toon + cartes du plateau
  *   (occlusion, ombres, lumière), `controle` (2 + masque de chemin en couleur) ; absent ou `0` : rendu actuel ;
  * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
@@ -39,7 +40,8 @@ const state = {
   chunkX: 0,
   chunkY: 0,
   cataclysmChoice: 'RANDOM',
-  terraceMode: true,
+  // [SPEC-RND-004] relief organique par défaut (décision du 22/12/2026) ; `?relief=terrasses` pour l'autre mode
+  terraceMode: urlParams.get('relief') === 'terrasses' ? true : urlParams.get('relief') === 'organique' ? false : DEFAULT_SURFACE_OPTIONS.terraceMode,
   terraceSteps: DEFAULT_TERRACE_STEPS,
   biomePreset: '4_BIOMES',
   waterLevel: 0.22,
@@ -127,7 +129,10 @@ function regenerate(): void {
     thermalErosionPasses: state.thermalPasses,
     hydraulicDroplets: state.hydraulicDrops,
     roughness: state.roughness,
-    treeDensity: state.treeDensity
+    treeDensity: state.treeDensity,
+    // l'habillage mesure le dénivelé dans le mode de relief : la carte est générée pour le mode affiché
+    terraceMode: state.terraceMode,
+    terraceSteps: state.terraceSteps
   });
 
   heroPos = { ...currentMap.heroSpawn };
@@ -233,14 +238,9 @@ fGeo.add(state, 'cataclysmChoice', {
   '🏞️ Relief Naturel (Sans)': 'NONE'
 }).name('Événement Rare').onChange(regenerate);
 
-fGeo.add(state, 'terraceMode').name('Terrasses Warcraft III').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
-  heroMotion?.setTerrain(terrainOf(currentMap, surfaceOptions()));
-});
-fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(() => {
-  dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
-  heroMotion?.setTerrain(terrainOf(currentMap, surfaceOptions()));
-});
+// [SPEC-RND-004] Changer de relief régénère la carte : l'habillage (dénivelé sous les poses) dépend du mode.
+fGeo.add(state, 'terraceMode').name('Terrasses Warcraft III').onChange(regenerate);
+fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(regenerate);
 
 // Dossier 4 : Biomes & Climat
 const fBio = gui.addFolder('4. Biomes & Climat');

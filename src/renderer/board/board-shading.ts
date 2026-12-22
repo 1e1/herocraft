@@ -21,7 +21,13 @@ import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, 
 export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
 
 /** [SPEC-RND-003] Niveaux et seuils des trois bandes (maquette : gris neutres, sans teinte). */
-export const TOON_LEVELS = { hi: 1.0, mid: 0.72, lo: 0.45, thresholdHi: 0.5, thresholdLo: 0.15, aaWidth: 1.0 } as const;
+export const TOON_LEVELS = { hi: 1.0, mid: 0.72, lo: 0.45, loKit: 0.6, thresholdHi: 0.5, thresholdLo: 0.15, aaWidth: 1.0 } as const;
+
+/**
+ * Ombres de la maquette, corrigées après le premier jugement (22/12/2026) : force 0,6 (ombre éclaircie), bord sur
+ * 0,35 unité au-dessus du point (pas de liseré des pièces basses), flou de 0,8 texel ; tache du héros de 0,6 tuile.
+ */
+export const SHADOW_LOOK = { strength: 0.6, softness: 0.35, blur: 0.8, heroRadius: 0.6 } as const;
 
 export function defaultBoardParams(): BoardShadingParams {
   const g = (v: number): [number, number, number] => [v, v, v];
@@ -32,12 +38,16 @@ export function defaultBoardParams(): BoardShadingParams {
     toonHi: g(TOON_LEVELS.hi),
     toonMid: g(TOON_LEVELS.mid),
     toonLo: g(TOON_LEVELS.lo),
+    toonLoKit: g(TOON_LEVELS.loKit),
     thresholds: [TOON_LEVELS.thresholdHi, TOON_LEVELS.thresholdLo, TOON_LEVELS.aaWidth],
     aoStrength: { terrain: 0.6, kit: 0.3 },
     lightGain: 1.0,
-    shadowSoftness: 0.05,
+    shadowSoftness: SHADOW_LOOK.softness,
     shadowRange: 8,
     time: 0,
+    shadowStrength: SHADOW_LOOK.strength,
+    shadowBlur: SHADOW_LOOK.blur,
+    hero: [0, 0, 0, 0],
     overlay: null,
     boardLight: null
   };
@@ -87,6 +97,11 @@ export class BoardShading {
     this.params.mode = mode;
     if (modeReadsMaps(mode)) this.ensureMaps();
     for (const e of this.entries.values()) this.apply(e);
+  }
+
+  /** Ombre du héros : centre monde de son empreinte et cote de ses pieds ; `null` l'efface. */
+  setHero(p: { x: number; y: number; z: number } | null): void {
+    this.params.hero = p ? [p.x, p.y, p.z, SHADOW_LOOK.heroRadius] : [0, 0, 0, 0];
   }
 
   /** Temps de rendu transmis aux shaders (0 en temps figé). */

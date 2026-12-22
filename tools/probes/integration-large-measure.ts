@@ -13,7 +13,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import { legacyBudget } from '../../src/core/dressing/legacy-props';
-import { DEFAULT_TERRACE_STEPS } from '../../src/core/terrain/surface';
+import { DEFAULT_SURFACE_OPTIONS } from '../../src/core/terrain/surface';
 import { TerrainMeshBuilder } from '../../src/renderer/terrain-mesh';
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => `s${i}`);
@@ -30,7 +30,7 @@ for (const seed of SEEDS) {
   const m = MapGenerator.generate({ seed });
   const genMs = performance.now() - t;
   const scene = new Scene(engine);
-  const mesh = TerrainMeshBuilder.createTerrainMesh(scene, m, 'BOTW_DIORAMA', { terraceMode: true, terraceSteps: DEFAULT_TERRACE_STEPS });
+  const mesh = TerrainMeshBuilder.createTerrainMesh(scene, m, 'BOTW_DIORAMA', { ...DEFAULT_SURFACE_OPTIONS }); // [SPEC-RND-004] relief par défaut (organique)
   const terrainTris = mesh.getIndices()!.length / 3;
   scene.dispose();
   const b = legacyBudget(m);

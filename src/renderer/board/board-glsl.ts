@@ -35,7 +35,11 @@ export const BOARD_UBO = [
   /** x part de l'occlusion, y gain de `boardLight`, z demi-largeur du bord d'ombre (unités), w plage d'ombre (8). */
   'hcMapGains',
   /** x temps de rendu (s, 0 en temps figé) ; y, z, w réservés A4 (nuages, brume). */
-  'hcAtmos'
+  'hcAtmos',
+  /** Ombres : x force (1 = bande basse pleine), y rayon du flou en texels, z, w libres. */
+  'hcShadowP',
+  /** Ombre du héros (tache au sol) : x, z monde du centre de l'empreinte, y cote du sol, w rayon (0 = pas d'ombre). */
+  'hcHero'
 ] as const;
 
 /** Échantillonneurs lus en A1 (déclarés seulement sous `HC_BOARD_MAPS`). */
@@ -77,13 +81,34 @@ hcOverlay hcReadOverlay(vec2 uv) {
   r.shore = o.a;
   return r;
 }
-// 1 = dans l'ombre portée cuite (un point de cote y est à l'ombre si y < S ; S = 0 : pas d'ombre).
+// 1 = dans l'ombre portée cuite (un point de cote y est à l'ombre si y < S ; S = 0 : pas d'ombre). La rampe part de
+// S = y : une pièce basse, dont l'ombre dépasse à peine le sol, ne laisse plus de liseré sombre.
 float hcCastShadow(hcOverlay o, float y) {
-  return o.shadowHeight > 0.0 ? smoothstep(-hcMapGains.z, hcMapGains.z, o.shadowHeight - y) : 0.0;
+  return o.shadowHeight > 0.0 ? smoothstep(0.0, hcMapGains.z, o.shadowHeight - y) : 0.0;
+}
+// Ombre cuite adoucie : moyenne de 5 lectures (centre et 4 diagonales à hcShadowP.y texels) ; bords ronds.
+float hcSoftShadow(vec2 uv, float y) {
+  vec2 t = abs(hcBoardXform.xy) * 0.25 * hcShadowP.y;
+  float s = hcCastShadow(hcReadOverlay(uv), y) * 2.0;
+  s += hcCastShadow(hcReadOverlay(uv + vec2(t.x, t.y)), y);
+  s += hcCastShadow(hcReadOverlay(uv + vec2(-t.x, t.y)), y);
+  s += hcCastShadow(hcReadOverlay(uv + vec2(t.x, -t.y)), y);
+  s += hcCastShadow(hcReadOverlay(uv + vec2(-t.x, -t.y)), y);
+  return s / 6.0;
 }
 // boardLight : lumière ajoutée (lave aujourd'hui).
 vec3 hcReadBoardLight(vec2 uv) { return texture2D(hcBoardLightSampler, uv).rgb; }
 #endif
+
+// Ombre du héros : tache elliptique au sol, décalée au sud-ouest (soleil au nord-est), sur les surfaces proches du sol.
+float hcHeroShadow(vec3 posW) {
+  if (hcHero.w <= 0.0) return 0.0;
+  vec2 d = posW.xz - hcHero.xz - vec2(-0.25, -0.25);
+  vec2 along = normalize(vec2(-1.0, -1.0));
+  vec2 q = vec2(dot(d, along) / (hcHero.w * 1.5), (d.x * along.y - d.y * along.x) / hcHero.w);
+  float near = 1.0 - smoothstep(0.3, 0.9, posW.y - hcHero.y);
+  return (1.0 - smoothstep(0.55, 1.0, length(q))) * near;
+}
 
 // ---- Réservé (interfaces gelées en A1, corps neutres) ----
 // A2 : couches de sol peintes (surface, tableau de couches) ; renvoie l'albédo du sol.
@@ -100,19 +125,20 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   vec2 uv = hcBoardUV(posW);
   float ndl = dot(n, hcSunDir.xyz);
   float cap = 1.0;
+  float sh = 0.0;
 #ifdef HC_BOARD_MAPS
   hcOverlay o = hcReadOverlay(uv);
   cap = hcLegibilityCap(o.path);
-  float sh = max(hcCastShadow(o, posW.y), hcCloudShadow(posW, hcAtmos.x) * cap);
-  // l'ombre portée tombe dans la bande basse du toon (chapitre 08, f)
-  ndl = min(ndl, mix(1.0, 0.0, sh));
+  sh = max(max(hcSoftShadow(uv, posW.y), hcHeroShadow(posW)), hcCloudShadow(posW, hcAtmos.x) * cap);
 #endif
   vec3 a = hcGroundLayers(albedo, uv, posW, n);
   vec3 c = a * hcToon3(ndl);
 #ifdef HC_BOARD_MAPS
-  // occlusion après la quantification (chapitre 07, f), puis lumière ajoutée
+  // l'ombre portée ramène vers la bande basse (chapitre 08, f), avec une force < 1 : ombre éclaircie
+  c = mix(c, min(c, a * hcToonLo.rgb), sh * hcShadowP.x);
+  // occlusion après la quantification (chapitre 07, f), puis lumière ajoutée, sur les faces tournées vers le haut
   c *= mix(1.0, o.ao, hcMapGains.x);
-  c += a * hcReadBoardLight(uv) * hcMapGains.y;
+  c += a * hcReadBoardLight(uv) * hcMapGains.y * smoothstep(0.35, 0.85, n.y);
 #endif
   c = hcHeightFog(c, posW, cap);
 #if defined(HC_BOARD_MAPS) && defined(HC_BOARD_DEBUG_PATH)

@@ -9,7 +9,7 @@
  *
  * Le module ne modifie jamais la carte (NAV-1) et ne tire son aléa que dans le flux `ambiance` (DET-2).
  */
-import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, footprintBaseY, surfaceY, tileToWorld, tileTopY } from '../terrain/surface';
+import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, pieceBaseY, surfaceY, tileToWorld, tileTopY } from '../terrain/surface';
 import { RESERVED } from '../navigation/nav-skeleton';
 import { requireKitPiece, kitPiece } from '../dressing/kit';
 import { blockedCells, rotatedSize } from '../dressing/geometry';
@@ -33,6 +33,13 @@ export const AO_MIN = 0.55;
 /** Part de la hauteur d'une pièce feuillue (arbre) qui occulte : AO 60 %, ombre 70 % (chapitres 07 et 08). */
 export const FOLIAGE_AO = 0.6;
 export const FOLIAGE_SHADOW = 0.7;
+/**
+ * Feuillage (arbre), forme de l'occulteur dans sa tuile de 4×4 texels : fût central de 2×2 texels à pleine hauteur,
+ * couronne de 8 texels (bords sans les coins) à `FOLIAGE_RING` de la hauteur, coins libres. Le sol sous le
+ * feuillage RESTE récepteur d'ombre : l'ombre part du pied de l'arbre au lieu du bord de sa tuile (maquette A1 :
+ * ombres d'arbres détachées du tronc et carrées).
+ */
+export const FOLIAGE_RING = 0.45;
 
 /**
  * Soleil fixe (synthèse § 3) : direction vers le soleil (1, 2, 1)/√6 de `diorama-scene.ts`. Sur la grille,
@@ -97,6 +104,8 @@ export interface BoardInternal {
   /** Champ d'occultation pour l'AO et pour l'ombre, unités monde, par texel. */
   aoField: Float64Array;
   shadowField: Float64Array;
+  /** Cote qui reçoit l'ombre : le champ d'ombre, sauf sous un feuillage (le sol). */
+  receiverField: Float64Array;
   shadowMin: number;
   shadowMax: number;
 }
@@ -120,11 +129,11 @@ export function placementRect(p: Placement): TileRect {
 /**
  * Hauteurs par texel : dessus du terrain, porté au sommet des pièces qui le couvrent. Poses : cellules bloquées
  * (masque 1) seulement — un passage (2) ou une dalle (0) ne projette rien ; sommet = base de pose
- * (`footprintBaseY`) − enfoncement + hauteur. Semis (`tile.prop` rendu par une pièce) : tuile entière pour un
+ * (`pieceBaseY` : `footprintBaseY` en terrasses) − enfoncement + hauteur. Semis (`tile.prop` rendu par une pièce) : tuile entière pour un
  * arbre, 2×2 texels centraux sinon ; sommet = dessus de la tuile − enfoncement + hauteur × échelle.
  * Arbres : 60 % de la hauteur pour l'AO, 70 % pour l'ombre.
  */
-function buildFields(map: BoardMap, opts: SurfaceOptions): { ao: Float64Array; shadow: Float64Array } {
+function buildFields(map: BoardMap, opts: SurfaceOptions): { ao: Float64Array; shadow: Float64Array; receiver: Float64Array } {
   const W = map.width * BOARD_SUB;
   const H = map.height * BOARD_SUB;
   const ground = new Float64Array(W * H);
@@ -141,23 +150,36 @@ function buildFields(map: BoardMap, opts: SurfaceOptions): { ao: Float64Array; s
   }
   const ao = Float64Array.from(ground);
   const shadow = Float64Array.from(ground);
-  const raise = (x0: number, y0: number, x1: number, y1: number, base: number, height: number, foliage: boolean) => {
-    const topAo = base + height * (foliage ? FOLIAGE_AO : 1);
-    const topSh = base + height * (foliage ? FOLIAGE_SHADOW : 1);
+  /** Texels couverts par un feuillage : leur sol reste récepteur d'ombre. */
+  const underFoliage = new Uint8Array(W * H);
+  const solidTop = Float64Array.from(ground);
+  const raise = (x0: number, y0: number, x1: number, y1: number, base: number, height: number, foliage: boolean, scale = 1) => {
+    const topAo = base + height * scale * (foliage ? FOLIAGE_AO : 1);
+    const topSh = base + height * scale * (foliage ? FOLIAGE_SHADOW : 1);
     for (let sy = Math.max(0, y0); sy <= Math.min(H - 1, y1); sy++) {
       for (let sx = Math.max(0, x0); sx <= Math.min(W - 1, x1); sx++) {
         const i = sy * W + sx;
         if (topAo > ao[i]) ao[i] = topAo;
         if (topSh > shadow[i]) shadow[i] = topSh;
+        if (foliage) underFoliage[i] = 1;
+        else if (topSh > solidTop[i]) solidTop[i] = topSh;
       }
+    }
+  };
+  /** Arbre sur la tuile dont le coin de texels est (x0, y0) : fût central, couronne basse, coins libres. */
+  const raiseTree = (x0: number, y0: number, base: number, height: number) => {
+    raise(x0 + 1, y0 + 1, x0 + 2, y0 + 2, base, height, true);
+    for (const [ax, ay, bx, by] of [[x0 + 1, y0, x0 + 2, y0], [x0 + 1, y0 + 3, x0 + 2, y0 + 3], [x0, y0 + 1, x0, y0 + 2], [x0 + 3, y0 + 1, x0 + 3, y0 + 2]]) {
+      raise(ax, ay, bx, by, base, height, true, FOLIAGE_RING);
     }
   };
   for (const p of map.placements) {
     const def = requireKitPiece(p.pieceId);
     const { w, h } = rotatedSize(def, p.rot);
-    const base = footprintBaseY(map, p.x, p.y, w, h, opts) - def.sink;
+    const base = pieceBaseY(map, p.x, p.y, w, h, opts) - def.sink;
     for (const c of blockedCells(def, p)) {
-      raise(c.x * BOARD_SUB, c.y * BOARD_SUB, c.x * BOARD_SUB + BOARD_SUB - 1, c.y * BOARD_SUB + BOARD_SUB - 1, base, def.height, isFoliage(def));
+      if (isFoliage(def)) raiseTree(c.x * BOARD_SUB, c.y * BOARD_SUB, base, def.height);
+      else raise(c.x * BOARD_SUB, c.y * BOARD_SUB, c.x * BOARD_SUB + BOARD_SUB - 1, c.y * BOARD_SUB + BOARD_SUB - 1, base, def.height, false);
     }
   }
   for (const pose of legacyPropPoses(map)) {
@@ -165,13 +187,15 @@ function buildFields(map: BoardMap, opts: SurfaceOptions): { ao: Float64Array; s
     const def = kitPiece(pose.pieceId);
     if (!def) continue;
     const base = tileTopY(map, pose.x, pose.y, opts) - pose.sink;
-    const full = isFoliage(def);
-    const inset = full ? 0 : 1;
-    const x0 = pose.x * BOARD_SUB + inset;
-    const y0 = pose.y * BOARD_SUB + inset;
-    raise(x0, y0, x0 + BOARD_SUB - 1 - 2 * inset, y0 + BOARD_SUB - 1 - 2 * inset, base, def.height * pose.scale, full);
+    if (isFoliage(def)) { raiseTree(pose.x * BOARD_SUB, pose.y * BOARD_SUB, base, def.height * pose.scale); continue; }
+    const x0 = pose.x * BOARD_SUB + 1;
+    const y0 = pose.y * BOARD_SUB + 1;
+    raise(x0, y0, x0 + BOARD_SUB - 3, y0 + BOARD_SUB - 3, base, def.height * pose.scale, false);
   }
-  return { ao, shadow };
+  // récepteur : sous un feuillage seul, le sol ; ailleurs, le dessus de ce qui y est posé (toit éclairé)
+  const receiver = Float64Array.from(shadow);
+  for (let i = 0; i < W * H; i++) if (underFoliage[i]) receiver[i] = solidTop[i];
+  return { ao, shadow, receiver };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -206,9 +230,9 @@ function aoByte(field: Float64Array, W: number, H: number, sx: number, sy: numbe
   return clampByte((ao < AO_MIN ? AO_MIN : ao) * 255);
 }
 
-function shadowByte(field: Float64Array, W: number, H: number, sx: number, sy: number, fieldMax: number): number {
-  const h0 = field[sy * W + sx];
-  let s = h0;
+function shadowByte(field: Float64Array, receiver: Float64Array, W: number, H: number, sx: number, sy: number, fieldMax: number): number {
+  const h0 = receiver[sy * W + sx];
+  let s = field[sy * W + sx];
   for (let i = 1; h0 + SHADOW_DROP_PER_STEP * i < fieldMax; i++) {
     const qx = sx + SUN_STEP.dx * i;
     const qy = sy + SUN_STEP.dy * i;
@@ -468,7 +492,7 @@ export function recomputeTexelRect(maps: BoardMaps, map: BoardMap, rect: TexelRe
       writeSurfaceTexel(maps.surface, W, sx, sy, tileWeights, map.width, map.height, internal.salt, corners);
       const o = 4 * (sy * W + sx);
       maps.overlay[o] = aoByte(internal.aoField, W, H, sx, sy);
-      maps.overlay[o + 1] = shadowByte(internal.shadowField, W, H, sx, sy, internal.shadowMax);
+      maps.overlay[o + 1] = shadowByte(internal.shadowField, internal.receiverField, W, H, sx, sy, internal.shadowMax);
     }
   }
 }
@@ -480,7 +504,7 @@ export function computeBoardMaps(map: BoardMap, options: BoardMapsOptions = {}):
   const salt = stream.nextUint32();
   const W = map.width * BOARD_SUB;
   const H = map.height * BOARD_SUB;
-  const { ao, shadow } = buildFields(map, opts);
+  const { ao, shadow, receiver } = buildFields(map, opts);
   const range = fieldRange(shadow);
   const maps: BoardMaps = {
     width: W,
@@ -491,7 +515,7 @@ export function computeBoardMaps(map: BoardMap, options: BoardMapsOptions = {}):
     overlay: new Uint8Array(W * H * 4),
     groundState: new Uint8Array(W * H * 4),
     boardLight: new Uint8Array(map.width * LIGHT_SUB * map.height * LIGHT_SUB * 4),
-    internal: { options: opts, salt, aoField: ao, shadowField: shadow, shadowMin: range.min, shadowMax: range.max }
+    internal: { options: opts, salt, aoField: ao, shadowField: shadow, receiverField: receiver, shadowMin: range.min, shadowMax: range.max }
   };
   recomputeTexelRect(maps, map, { x0: 0, y0: 0, x1: W - 1, y1: H - 1 });
   writePath(map, maps.overlay);
@@ -522,12 +546,13 @@ export function dirtyTexelRect(tiles: TileRect, heightSpan: number, W: number, H
  * pas des poses et ne sont pas touchés. Résultat : octet pour octet celui de `computeBoardMaps(map)`.
  */
 export function updateBoardMaps(maps: BoardMaps, map: BoardMap, tiles: TileRect): TexelRect {
-  const { ao, shadow } = buildFields(map, maps.internal.options);
+  const { ao, shadow, receiver } = buildFields(map, maps.internal.options);
   const before = { min: maps.internal.shadowMin, max: maps.internal.shadowMax };
   const after = fieldRange(shadow);
   const span = Math.max(before.max, after.max) - Math.min(before.min, after.min);
   maps.internal.aoField = ao;
   maps.internal.shadowField = shadow;
+  maps.internal.receiverField = receiver;
   maps.internal.shadowMin = after.min;
   maps.internal.shadowMax = after.max;
   const rect = dirtyTexelRect(tiles, span, maps.width, maps.height);

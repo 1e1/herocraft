@@ -11,7 +11,7 @@ import type { V3 } from './polar-camera';
 
 export const STEP_S = 0.11;
 export const DT = 1 / 30;
-export const SURFACE: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
+export const SURFACE: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS } /* [SPEC-RND-004] relief par défaut (organique) */;
 export type ScenarioId = 'S1' | 'S2' | 'S3' | 'S4';
 export const SCENARIOS: readonly ScenarioId[] = ['S1', 'S2', 'S3', 'S4'];
 

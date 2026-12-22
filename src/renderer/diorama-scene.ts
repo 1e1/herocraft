@@ -139,6 +139,9 @@ export class DioramaScene {
     // [SPEC-SYS-001] La caméra suit l'action à angle fixe ; rien ne bouge en caméra libre de débogage.
     this.scene.onBeforeRenderObservable.add(() => {
       this.shading.setTime(this.clock.advance(this.frameDt()));
+      // [SPEC-RND-003] ombre du héros (maquette) : tache au sol sous sa position affichée
+      const pawn = this.propsRenderer.getHeroPawn();
+      this.shading.setHero(pawn ? { x: pawn.position.x, y: pawn.position.y, z: pawn.position.z } : null);
       this.updateCamera();
     });
 

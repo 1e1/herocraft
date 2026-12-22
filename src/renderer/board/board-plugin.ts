@@ -48,6 +48,8 @@ export interface BoardShadingParams {
   toonHi: [number, number, number];
   toonMid: [number, number, number];
   toonLo: [number, number, number];
+  /** Bande basse du kit (pièces sombres moins noires côté caméra) ; défaut : celle du terrain. */
+  toonLoKit: [number, number, number];
   /** Seuils de N·L (0,50 et 0,15) et largeur d'anticrénelage (× fwidth). */
   thresholds: [number, number, number];
   /** Part de l'occlusion par famille (chapitre 07, f : 60 % sur le sol). */
@@ -59,6 +61,11 @@ export interface BoardShadingParams {
   shadowRange: number;
   /** Temps de rendu (s), 0 en temps figé. */
   time: number;
+  /** Force de l'ombre portée (1 = bande basse pleine) et rayon du flou (texels). */
+  shadowStrength: number;
+  shadowBlur: number;
+  /** Ombre du héros : x, cote du sol, z (monde, centre de l'empreinte), rayon (0 = aucune). */
+  hero: [number, number, number, number];
   overlay: BaseTexture | null;
   boardLight: BaseTexture | null;
 }
@@ -141,10 +148,13 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     ubo.updateFloat4('hcBoardXform', p.xform[0], p.xform[1], p.xform[2], p.xform[3]);
     ubo.updateFloat4('hcToonHi', p.toonHi[0], p.toonHi[1], p.toonHi[2], 1);
     ubo.updateFloat4('hcToonMid', p.toonMid[0], p.toonMid[1], p.toonMid[2], 1);
-    ubo.updateFloat4('hcToonLo', p.toonLo[0], p.toonLo[1], p.toonLo[2], 1);
+    const lo = this.family === 'kit' ? p.toonLoKit : p.toonLo;
+    ubo.updateFloat4('hcToonLo', lo[0], lo[1], lo[2], 1);
     ubo.updateFloat4('hcToonThr', p.thresholds[0], p.thresholds[1], p.thresholds[2], 0);
     ubo.updateFloat4('hcMapGains', p.aoStrength[this.family], p.lightGain, p.shadowSoftness, p.shadowRange);
     ubo.updateFloat4('hcAtmos', p.time, 0, 0, 0);
+    ubo.updateFloat4('hcShadowP', p.shadowStrength, p.shadowBlur, 0, 0);
+    ubo.updateFloat4('hcHero', p.hero[0], p.hero[1], p.hero[2], p.hero[3]);
     if (modeReadsMaps(p.mode)) {
       ubo.setTexture('hcOverlaySampler', p.overlay);
       ubo.setTexture('hcBoardLightSampler', p.boardLight);

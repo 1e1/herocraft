@@ -28,6 +28,7 @@ import {
   updateBoardMaps
 } from '../board';
 import { fluidMask } from '../board/board-maps';
+import { legacyPropPoses } from '../dressing/legacy-props';
 import { DISTANCE_INF, squaredDistanceTo } from '../board/distance';
 import { PRNG } from '../math/prng';
 import type { GeneratedMap } from '../types';
@@ -404,9 +405,11 @@ describe('OMB-1 — recalcul par rectangle identique au calcul complet', () => {
     for (let y = pose.y + h; y < pose.y + h + 8; y++) {
       for (let x = pose.x - 8; x < pose.x; x++) Object.assign(m.tiles[y][x], { elevation: 0.3, isWater: false, isShallowWater: false, fluid: 'NONE' });
     }
-    const before = computeBoardMaps(m);
+    // terrasses explicites (le défaut est l'organique depuis le 22/12/2026) : la cuvette creusée y fait une marche franche
+    const terraces = { surface: { terraceMode: true, terraceSteps: 8 } };
+    const before = computeBoardMaps(m, terraces);
     const after = { ...m, placements: [...m.placements, pose] };
-    const reference = computeBoardMaps(after);
+    const reference = computeBoardMaps(after, terraces);
     const r = placementRect(pose);
     const updated = cloneBoard(before);
     updateBoardMaps(updated, after, r);
@@ -415,6 +418,40 @@ describe('OMB-1 — recalcul par rectangle identique au calcul complet', () => {
     aoOnly.internal = updated.internal;
     recomputeTexelRect(aoOnly, after, { x0: r.x0 * BOARD_SUB - 12, y0: r.y0 * BOARD_SUB - 12, x1: r.x1 * BOARD_SUB + BOARD_SUB - 1 + 12, y1: r.y1 * BOARD_SUB + BOARD_SUB - 1 + 12 });
     expect(byteDiff(aoOnly, reference)).toBeGreaterThan(0);
+  });
+
+  // Maquette A1, correction demandée : l'ombre d'un arbre part de son pied (le sol sous le feuillage reçoit l'ombre)
+  it('arbres : ombre au pied (texel sud-ouest du fût), coins de la tuile libres d’occulteur', () => {
+    let trees = 0, shadedFoot = 0, freeCorner = 0;
+    maps.forEach((m, k) => {
+      const b = boards[k];
+      for (const pose of legacyPropPoses(m)) {
+        if (!pose.pieceId?.includes('.tree')) continue;
+        trees++;
+        const foot = ((pose.y * BOARD_SUB + 2) * b.width + pose.x * BOARD_SUB + 1) * 4; // texel sud-ouest du fût
+        if (b.overlay[foot + 1] > 0) shadedFoot++;
+        const corner = (pose.y * BOARD_SUB + 3) * b.width + pose.x * BOARD_SUB; // coin sud-ouest
+        if (b.internal.shadowField[corner] < b.internal.shadowField[(pose.y * BOARD_SUB + 2) * b.width + pose.x * BOARD_SUB + 1]) freeCorner++;
+      }
+    });
+    expect(trees).toBeGreaterThan(50);
+    expect(shadedFoot / trees).toBeGreaterThan(0.95);
+    expect(freeCorner / trees).toBeGreaterThan(0.95);
+  });
+
+  // [SPEC-RND-004] Le défaut est l'organique (toute la suite tourne donc en organique) ; les terrasses gardent leur témoin.
+  it('terrasses explicites : ajout d’une tour, recalcul partiel = calcul complet, et cartes différentes de l’organique', () => {
+    const terraces = { surface: { terraceMode: true, terraceSteps: 8 } };
+    const m = maps[1];
+    const def = requireKitPiece('gen.tower');
+    const { h } = rotatedSize(def, 0);
+    const pose: Placement = { pieceId: def.id, x: Math.floor(m.width / 2), y: Math.floor(m.height / 2) - h, rot: 0, variant: 0 };
+    const before = computeBoardMaps(m, terraces);
+    expect(byteDiff(before, computeBoardMaps(m))).toBeGreaterThan(0); // le mode de relief change les cartes
+    const after = { ...m, placements: [...m.placements, pose] };
+    const partial = cloneBoard(before);
+    updateBoardMaps(partial, after, placementRect(pose));
+    expect(byteDiff(partial, computeBoardMaps(after, terraces))).toBe(0);
   });
 
   it('ajout d’une pose haute (tour) : octets identiques au calcul complet', () => {
