@@ -1,8 +1,8 @@
 /**
  * [SPEC-DRS-002] Ombre de caméra (VIS-1) : tuiles qu'une pièce haute cache au joueur.
  *
- * La caméra canonique est définie au rendu (`src/renderer/camera.ts`, CANONICAL_VIEW), que le cœur
- * ne peut pas importer. Ses deux angles sont recopiés ici ; à tenir synchrones à la main.
+ * Source des deux angles de la caméra du jeu : le rendu les importe d'ici (`src/renderer/camera-follow.ts`,
+ * CANONICAL_VIEW) et ne les change jamais hors caméra libre de débogage (`[SPEC-SYS-001]`).
  */
 import type { Point } from '../types';
 

@@ -53,12 +53,15 @@ describe('surface — constantes et conversions [SPEC-MAP-002]', () => {
     expect(DEFAULT_TERRACE_STEPS).toBe(8);
   });
 
-  it('centre de tuile : Xw = (x − 26,5)·s, Zw = −(y − 14,5)·s, et aller-retour exact', async () => {
+  it('centre de tuile : Xw = (x − (W−1)/2)·s, Zw = −(y − (H−1)/2)·s (72×40 : 35,5 et 19,5), et aller-retour exact', async () => {
     const m = (await maps())[0];
-    expect(m.width).toBe(54);
-    expect(m.height).toBe(30);
-    expect(tileToWorld(m, 0, 0)).toEqual({ x: -26.5, z: 14.5 });
-    expect(tileToWorld(m, 53, 29)).toEqual({ x: 26.5, z: -14.5 });
+    expect(m.width).toBe(72);
+    expect(m.height).toBe(40);
+    expect(tileToWorld(m, 0, 0)).toEqual({ x: -35.5, z: 19.5 });
+    expect(tileToWorld(m, 71, 39)).toEqual({ x: 35.5, z: -19.5 });
+    // Ancien plateau 54×30 : mêmes formules, centre en 26,5 et 14,5.
+    expect(tileToWorld({ width: 54, height: 30, tiles: [] }, 0, 0)).toEqual({ x: -26.5, z: 14.5 });
+    expect(tileToWorld({ width: 54, height: 30, tiles: [] }, 53, 29)).toEqual({ x: 26.5, z: -14.5 });
     for (let y = 0; y < m.height; y++) {
       for (let x = 0; x < m.width; x++) {
         const w = tileToWorld(m, x, y);

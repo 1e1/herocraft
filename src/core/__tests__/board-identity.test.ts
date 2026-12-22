@@ -1,13 +1,15 @@
 /**
- * [SPEC-MAP-001] Témoin d'identité de l'exploration « taille du plateau paramétrable ».
+ * [SPEC-MAP-001] Témoins d'identité du plateau.
  *
- * Empreintes de 12 cartes COMPLÈTES (habillage compris : tuiles, salles, couloirs, poses, occupation,
- * compte rendu d'architecture hors durées) calculées sur `main` AVANT de retirer la constante
- * `MAP_CONFIG.WIDTH/HEIGHT` du cœur. Les options par défaut doivent continuer à produire ces cartes au bit près.
+ * 1. Ancien plateau 54×30 (préréglage `actuel`) : empreintes de 12 cartes COMPLÈTES (habillage compris :
+ *    tuiles, salles, couloirs, poses, occupation, compte rendu d'architecture hors durées) calculées sur `main`
+ *    AVANT de retirer la constante `MAP_CONFIG.WIDTH/HEIGHT` du cœur. `board: 'actuel'` doit continuer à
+ *    produire ces cartes au bit près ; seul `genVersion` diffère (5 au lieu de 4), il est ramené à 4 avant hachage.
+ * 2. Plateau par défaut `large` 72×40 (`GEN_VERSION` 5) : empreintes figées des mêmes 12 cas.
  */
 import { describe, expect, it } from 'vitest';
 import { MapGenerator } from '../generator/map-generator';
-import { GeneratedMap, MapGenOptions } from '../types';
+import { GEN_VERSION, GeneratedMap, MAP_CONFIG, MapGenOptions } from '../types';
 
 /** Empreinte SHA-256 tronquée d'une carte, sans ses durées mesurées (seules valeurs non déterministes). */
 export async function fullMapHash(m: GeneratedMap): Promise<string> {
@@ -33,8 +35,8 @@ export const IDENTITY_CASES: Record<string, MapGenOptions> = {
   's8 VOLCANO': { seed: 's8', cataclysm: 'VOLCANO' }
 };
 
-/** Calculées sur `main` (06ae37d) avant toute modification du cœur. */
-const EXPECTED: Record<string, string> = {
+/** Calculées sur `main` (06ae37d) avant toute modification du cœur (plateau 54×30, `GEN_VERSION` 4). */
+const EXPECTED_ACTUEL: Record<string, string> = {
   s0: 'fb9147185c5ba3e2',
   s1: 'a960c484c7c0abfb',
   s2: '2c55e4a8afb5db67',
@@ -49,19 +51,57 @@ const EXPECTED: Record<string, string> = {
   's8 VOLCANO': '12c0e298d8cba2f3'
 };
 
-describe('[SPEC-MAP-001] témoin d’identité — taille par défaut', () => {
-  it('les options par défaut produisent les mêmes 12 cartes complètes qu’avant la taille paramétrable', async () => {
+/** Plateau par défaut `large` 72×40, `GEN_VERSION` 5 : figées à l'adoption de ce plateau (explo/integration, 5af6504 + modifications). */
+const EXPECTED_DEFAULT: Record<string, string> = {
+  s0: 'c6472367a740054b',
+  s1: 'c56e1bbe95af860e',
+  s2: 'b647c70cf6e41d89',
+  s3: '995443184fb45a93',
+  s7: '3611d3a9a56ca12c',
+  s10: '874f23a44a095304',
+  s21: 'c5ce24557eb5295e',
+  s42: '1c89938771b22c00',
+  s99: '5b14381936a01ab6',
+  s150: 'b9d35e70b2abe0dd',
+  's5 CRATER': 'd01f30ae8695c629',
+  's8 VOLCANO': '1ba3b17f6a976bfa'
+};
+
+describe('[SPEC-MAP-001] témoin d’identité — ancien plateau 54×30 (`actuel`)', () => {
+  it('`board: \'actuel\'` produit les mêmes 12 cartes complètes qu’avant la taille paramétrable (genVersion ramené à 4)', async () => {
     const got: Record<string, string> = {};
     for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
-      got[label] = await fullMapHash(MapGenerator.generate(opts));
+      const m = MapGenerator.generate({ ...opts, board: 'actuel' });
+      expect([m.width, m.height, m.genVersion], label).toEqual([54, 30, GEN_VERSION]);
+      got[label] = await fullMapHash({ ...m, genVersion: 4 });
       await new Promise(r => setTimeout(r, 0));
     }
-    expect(got).toEqual(EXPECTED);
+    expect(got).toEqual(EXPECTED_ACTUEL);
   });
 
-  it('les options explicites 54×30 donnent la même carte que les options par défaut', async () => {
+  it('`actuel` avec dimensions explicites 54×30 donne la même carte que `actuel` seul', async () => {
+    const a = await fullMapHash(MapGenerator.generate({ seed: 's3', board: 'actuel' }));
+    const b = await fullMapHash(MapGenerator.generate({ seed: 's3', board: 'actuel', width: 54, height: 30 }));
+    expect(b).toBe(a);
+  });
+});
+
+describe('[SPEC-MAP-001] témoin d’identité — plateau par défaut `large` 72×40', () => {
+  it('les options par défaut produisent 12 cartes 72×40 aux empreintes figées', async () => {
+    const got: Record<string, string> = {};
+    for (const [label, opts] of Object.entries(IDENTITY_CASES)) {
+      const m = MapGenerator.generate(opts);
+      expect([m.width, m.height, m.genVersion], label).toEqual([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT, 5]);
+      got[label] = await fullMapHash(m);
+      await new Promise(r => setTimeout(r, 0));
+    }
+    expect([MAP_CONFIG.WIDTH, MAP_CONFIG.HEIGHT]).toEqual([72, 40]);
+    expect(got).toEqual(EXPECTED_DEFAULT);
+  });
+
+  it('`board: \'large\'` explicite donne la même carte que les options par défaut', async () => {
     const a = await fullMapHash(MapGenerator.generate({ seed: 's3' }));
-    const b = await fullMapHash(MapGenerator.generate({ seed: 's3', width: 54, height: 30 } as MapGenOptions));
+    const b = await fullMapHash(MapGenerator.generate({ seed: 's3', board: 'large', width: 72, height: 40 }));
     expect(b).toBe(a);
   });
 });

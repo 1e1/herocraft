@@ -62,7 +62,7 @@ function failingGoals(m: GeneratedMap, blocked: (x: number, y: number) => boolea
   const walk = m.tiles.map(r => r.map(t => t.walkable && !blocked(t.x, t.y)));
   const clearance = NavigationAnalyzer.computeClearanceField(walk);
   const fails: string[] = [];
-  if (!ReachabilityGuard.isReachable(clearance, m.heroSpawn, ReachabilityGuard.objectiveApproaches(m.objective))) fails.push('objectif');
+  if (!ReachabilityGuard.isReachable(clearance, m.heroSpawn, ReachabilityGuard.objectiveApproaches(m.objective, 2, m.width, m.height))) fails.push('objectif');
   for (const e of m.exits) if (!ReachabilityGuard.isReachable(clearance, m.heroSpawn, [e.anchor])) fails.push(e.direction);
   for (const r of m.rooms) {
     // Les ancres de salle sont prises sur la carte d'origine : le but est la salle, pas une ancre précise.
@@ -185,11 +185,17 @@ describe('A4 — squelette protégé [SPEC-NAV-005]', () => {
     for (let ty = o.y - 1; ty <= o.y + o.height; ty++) {
       for (let tx = o.x - 1; tx <= o.x + o.width; tx++) expect(m.reserved[ty][tx] & RESERVED.OBJECTIVE).toBeTruthy();
     }
-    const narrow = new Set(m.corridors.filter(c => c.width <= 3).flatMap(c => c.cells.map(key)));
-    expect(narrow.size).toBeGreaterThan(0);
-    for (const c of m.corridors) {
-      // Une cellule d'un couloir large peut aussi appartenir à un couloir étroit qui le croise.
-      for (const p of c.cells) expect(Boolean(m.reserved[p.y][p.x] & RESERVED.CORRIDOR_NARROW)).toBe(narrow.has(key(p)));
+    // Plateau par défaut 72×40 : couloirs de 5 et 7 tuiles, aucun couloir étroit, donc aucun bit CORRIDOR_NARROW.
+    expect(m.corridors.filter(c => c.width <= 3)).toEqual([]);
+    expect(m.reserved.flat().some(v => v & RESERVED.CORRIDOR_NARROW)).toBe(false);
+    // Le bit reste vérifié là où des couloirs étroits existent : ancien plateau 54×30 (`actuel`).
+    for (const n of [m, MapGenerator.generate({ seed: 's0', board: 'actuel' })]) {
+      const narrow = new Set(n.corridors.filter(c => c.width <= 3).flatMap(c => c.cells.map(key)));
+      if (n !== m) expect(narrow.size).toBeGreaterThan(0);
+      for (const c of n.corridors) {
+        // Une cellule d'un couloir large peut aussi appartenir à un couloir étroit qui le croise.
+        for (const p of c.cells) expect(Boolean(n.reserved[p.y][p.x] & RESERVED.CORRIDOR_NARROW)).toBe(narrow.has(key(p)));
+      }
     }
   });
 
@@ -237,7 +243,7 @@ describe('A4 — squelette protégé [SPEC-NAV-005]', () => {
 
 describe('A5/A6 — version et déterminisme', () => {
   it('porte la version du générateur', async () => {
-    expect(GEN_VERSION).toBe(4);
+    expect(GEN_VERSION).toBe(5);
     expect((await maps())[0].map.genVersion).toBe(GEN_VERSION);
   });
 

@@ -58,4 +58,14 @@ describe('B5 — caméra diorama fixe', () => {
     expect(main).toMatch(/debugFreeCamera:\s*DEBUG_FREE_CAMERA_DEFAULT/);
     expect(main).toMatch(/add\(state,\s*'debugFreeCamera'\)/);
   });
+
+  it('[SPEC-SYS-001] le jeu active la caméra de suivi ; la touche V et le bouton du panneau basculent la vue de repérage', () => {
+    const main = mainSource;
+    expect(main).toMatch(/new DioramaScene\(canvas,\s*\{\s*followCamera:\s*true\s*\}\)/);
+    expect(main).toMatch(/evt\.key === 'v' \|\| evt\.key === 'V'\) state\.toggleOverview\(\)/);
+    expect(main).toMatch(/add\(state,\s*'toggleOverview'\)/);
+    // la caméra n'est écrite que par le contrôleur (angle canonique) ou par la caméra libre de débogage
+    const scene = rendererSources.find(s => s.f === 'diorama-scene.ts')!.src;
+    expect(scene).not.toMatch(/camera\.(alpha|beta)\s*=/);
+  });
 });

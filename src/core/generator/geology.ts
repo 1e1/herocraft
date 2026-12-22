@@ -4,7 +4,7 @@
  */
 import { PRNG } from '../math/prng';
 import { SimplexNoise } from '../math/noise';
-import { CataclysmFeature, CataclysmType, LithologyType, MAP_CONFIG } from '../types';
+import { CataclysmFeature, CataclysmType, LithologyType } from '../types';
 import { TopologyLayout } from './functional-topology';
 
 export interface GeologyResult {
@@ -26,9 +26,9 @@ export class GeologyGenerator {
    * Génère le cataclysme géologique remarquable
    */
   public selectCataclysm(
-    requested?: CataclysmType,
-    width: number = MAP_CONFIG.WIDTH,
-    height: number = MAP_CONFIG.HEIGHT,
+    requested: CataclysmType | undefined,
+    width: number,
+    height: number,
     radiusScale = 1
   ): CataclysmFeature {
     let type: CataclysmType = requested ?? 'NONE';

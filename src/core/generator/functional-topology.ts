@@ -5,7 +5,7 @@
  */
 import { PRNG } from '../math/prng';
 import { Corridor, CorridorType, FunctionalRoom, Point, RoomPOIType } from '../types';
-import { BOARD_PRESETS, BoardLayout, boardConnections } from './board';
+import { BoardLayout, boardConnections } from './board';
 
 export interface TopologyLayout {
   rooms: FunctionalRoom[];
@@ -24,7 +24,7 @@ export class FunctionalTopologyGenerator {
   /** [SPEC-MAP-001] Plateau : dimensions et mise à l'échelle de la topologie (défaut : plateau de référence). */
   private board: BoardLayout;
 
-  constructor(prng: PRNG, board: BoardLayout = BOARD_PRESETS.actuel) {
+  constructor(prng: PRNG, board: BoardLayout) {
     this.prng = prng;
     this.board = board;
   }

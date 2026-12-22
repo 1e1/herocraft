@@ -64,7 +64,7 @@ function makeCtx(map: GeneratedMap): Ctx {
     elev: map.tiles.map(r => r.map(t => t.elevation)),
     shallow: map.tiles.map(r => r.map(t => t.isShallowWater)),
     spawn: map.heroSpawn,
-    objGoals: ReachabilityGuard.objectiveApproaches(map.objective),
+    objGoals: ReachabilityGuard.objectiveApproaches(map.objective, 2, map.width, map.height),
     exitGoals: map.exits.map(exitGoals)
   };
 }

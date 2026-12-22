@@ -27,7 +27,7 @@ const print = (s = '') => out.push(s);
 /** Coûts BFS spawn → objectif et spawn → sorties, et ensemble des ancres atteintes. */
 function nav(m: GeneratedMap) {
   const dist = NavSkeletonBuilder.distances(m.tiles.map(r => r.map(t => t.clearance)), m.heroSpawn);
-  const reach = ReachabilityGuard.objectiveApproaches(m.objective).map(g => dist[g.y * W + g.x]).filter(d => d >= 0);
+  const reach = ReachabilityGuard.objectiveApproaches(m.objective, 2, m.width, m.height).map(g => dist[g.y * W + g.x]).filter(d => d >= 0);
   return { dist, objective: reach.length ? Math.min(...reach) : -1, exits: m.exits.map(e => dist[e.anchor.y * W + e.anchor.x]) };
 }
 

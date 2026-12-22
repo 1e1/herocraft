@@ -6,7 +6,7 @@ import { PRNG } from '../math/prng';
 import { BiomeType } from '../types';
 
 export interface BorderSeamData {
-  elevations: number[];       // Hauteurs sur le bord (longueur 30 pour N/S ou 54 pour E/W)
+  elevations: number[];       // Hauteurs sur le bord (une par rangée ou par colonne du bord raccordé)
   riverIndex?: number;        // Indice de passage de la rivière
   dominantBiome: BiomeType;
 }
