@@ -7,7 +7,7 @@
  * Les ancres de départ et d'arrivée sont reliées par le chercheur local (coût « temps + virage »).
  */
 import type { GeneratedMap } from '../../src/core/types';
-import type { Pt } from './movement-model';
+import type { Pt } from '../../src/core/movement/movement-model';
 import type { Pathfinder } from './time-astar';
 
 export type SceneId = 'ligne' | 'virage' | 'montee' | 'eau';

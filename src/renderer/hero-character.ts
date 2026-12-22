@@ -7,7 +7,16 @@
  *   sommets pondérés à 1 sur cet os. Leur position de liaison est calculée numériquement à la pose
  *   courante : v_liaison = v_monde · W_fusion⁻¹ · F_os⁻¹, où F_os est la matrice de skinning que le
  *   moteur appliquera ; le sommet suit donc l'os exactement comme l'accessoire le suivait.
- * L'animation de repos est conservée ; les autres sont ignorées (et retirées de l'asset distribué).
+ * [SPEC-MAP-003] Animations gardées : `HERO_ANIMATIONS` (repos et allures, `core/movement/gait.ts`) ; les autres
+ * sont jetées (et retirées de l'asset distribué). Toutes partagent le squelette du maillage fusionné : les
+ * accessoires, liés à leur os, suivent n'importe laquelle.
+ *
+ * Pilotage (`animate`) : tous les groupes sont démarrés puis mis EN PAUSE, et chaque image impose poids et image
+ * (`goToFrame(image, true)`) ; le mélange pondéré se fait au rendu suivant. Deux pièges de Babylon évités :
+ * - `speedRatio = 0` au lieu de la pause : le moteur ramène le groupe à son image de départ à chaque rendu et la
+ *   mélange à l'image demandée (jambes à demi-amplitude, pieds qui glissent) ;
+ * - `goToFrame` sur un groupe de poids nul : le mélange des quaternions divise 0 par 0 et les os passent en NaN.
+ * Tant que personne n'appelle `animate` (outils, bancs d'essai), le repos est joué normalement.
  *
  * Affiché à HERO_DISPLAY_HEIGHT de haut, base locale à y = 0 : `root.position` se pose sur
  * `footprintBaseY` au centre de l'empreinte 2×2 (l'empreinte de collision reste 2×2).
@@ -22,6 +31,7 @@ import { Skeleton } from '@babylonjs/core/Bones/skeleton';
 import { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
+import { HERO_ANIMATIONS, IDLE, type GaitFrame } from '../core/movement/gait';
 
 /** Hauteur affichée du héros (décision utilisateur du 18/12/2026). */
 export const HERO_DISPLAY_HEIGHT = 2.5;
@@ -44,9 +54,16 @@ export interface HeroCharacter {
   mesh: Mesh;
   skeleton: Skeleton;
   idle: AnimationGroup | null;
+  /** Animations gardées (`HERO_ANIMATIONS` présentes dans l'asset), par nom. */
+  groups: ReadonlyMap<string, AnimationGroup>;
+  /** Impose poids et phases (0..1) des animations pour la prochaine image (voir l'en-tête). */
+  animate(frame: GaitFrame): void;
   report: MergeReport;
   dispose(): void;
 }
+
+/** Poids en dessous duquel un groupe n'est pas posé (jamais de `goToFrame` à poids nul). */
+export const MIN_ANIMATION_WEIGHT = 1e-4;
 
 /** Source du GLB : URL (navigateur) ou octets (tests sous NullEngine, sans fetch). */
 export type CharacterSource = string | ArrayBufferView;
@@ -178,8 +195,11 @@ export async function loadHeroCharacter(scene: Scene, source: CharacterSource): 
     const gltfRoot = container.meshes.find(m => m.name === '__root__') ?? container.meshes[0];
     if (!gltfRoot) throw new Error('GLB vide');
     for (const g of container.animationGroups) g.stop();
-    const idle = container.animationGroups.find(g => /^idle$/i.test(g.name)) ?? null;
-    for (const g of container.animationGroups) if (g !== idle) g.dispose();
+    const idle = container.animationGroups.find(g => g.name === IDLE) ?? container.animationGroups.find(g => /^idle$/i.test(g.name)) ?? null;
+    const kept = new Set<string>(HERO_ANIMATIONS);
+    for (const g of [...container.animationGroups]) if (g !== idle && !kept.has(g.name)) g.dispose();
+    const groups = new Map<string, AnimationGroup>();
+    for (const g of container.animationGroups) if (g === idle || kept.has(g.name)) groups.set(g.name, g);
 
     const root = new Mesh('hero_character', scene);
     gltfRoot.parent = root;
@@ -211,10 +231,24 @@ export async function loadHeroCharacter(scene: Scene, source: CharacterSource): 
     mesh.isPickable = false;
     gltfRoot.isPickable = false;
     root.isPickable = false;
+    // Allures démarrées puis en pause (poids nul : sans effet) ; le repos joue seul jusqu'au premier `animate`.
+    for (const g of groups.values()) if (g !== idle) { g.start(true); g.pause(); g.weight = 0; }
     idle?.play(true);
 
+    let driven = false;
+    const animate = (frame: GaitFrame) => {
+      if (!driven) { driven = true; for (const g of groups.values()) g.pause(); }
+      for (const [name, g] of groups) {
+        const w = frame.weights[name] ?? 0;
+        if (w < MIN_ANIMATION_WEIGHT) { g.weight = 0; continue; }
+        g.weight = w;
+        const phase = frame.phases[name] ?? 0;
+        g.goToFrame(g.from + (phase - Math.floor(phase)) * (g.to - g.from), true);
+      }
+    };
+
     return {
-      root, mesh, skeleton, idle, report,
+      root, mesh, skeleton, idle, groups, animate, report,
       dispose: () => { container.dispose(); root.dispose(); mesh.dispose(); }
     };
   } catch (e) {

@@ -15,6 +15,8 @@ import { MapGenerator } from '../../core/generator/map-generator';
 import { GeneratedMap } from '../../core/types';
 import { DEFAULT_TERRACE_STEPS, SurfaceOptions, footprintBaseY, footprintCenterWorld } from '../../core/terrain/surface';
 import { HERO_DISPLAY_HEIGHT, HeroCharacter, loadHeroCharacter, mergeCharacter, skinnedWorldBounds } from '../hero-character';
+import { GaitBlender, HERO_ANIMATIONS } from '../../core/movement/gait';
+import { MultiMaterial } from '@babylonjs/core/Materials/multiMaterial';
 import { PropsRenderer } from '../props-mesh';
 
 const SEEDS = ['s0', 's3', 's7', 's10', 's15'];
@@ -120,6 +122,57 @@ describe('R4 — fusion du personnage', () => {
     // tient dans l'empreinte 2×2 en plan
     expect(b.max.x - b.min.x).toBeLessThanOrEqual(2.2);
     expect(b.max.z - b.min.z).toBeLessThanOrEqual(2.2);
+  });
+});
+
+describe('[SPEC-MAP-003] animations du déplacement', () => {
+  let scene: Scene;
+  let ch: HeroCharacter;
+  beforeAll(async () => {
+    scene = new Scene(engine);
+    ch = await loadHeroCharacter(scene, new Uint8Array(bytes));
+  });
+  afterAll(() => scene.dispose());
+
+  /** Matrices d'os finies et positions monde skinnées, après application des poids (liaisons tardives). */
+  const poseAfter = (frame: Parameters<HeroCharacter['animate']>[0]) => {
+    ch.animate(frame);
+    scene.animate();
+    for (const b of ch.skeleton.bones) b.getTransformNode()?.computeWorldMatrix(true);
+    const mats = ch.skeleton.getTransformMatrices(ch.mesh);
+    return { finite: Array.from(mats).every(Number.isFinite), pos: skinnedWorldPositions(ch.mesh) };
+  };
+
+  it('garde exactement le repos et les allures du jeu, sans la marche', () => {
+    expect([...ch.groups.keys()].sort()).toEqual([...HERO_ANIMATIONS].sort());
+  });
+
+  it('un seul maillage, un sous-maillage, un matériau simple : un draw call, en mouvement comme au repos', () => {
+    const blender = new GaitBlender();
+    for (let i = 0; i < 30; i++) poseAfter(blender.update(1 / 30, 3.2, i * 3.2 / 30));
+    const r = rendered(ch.root);
+    expect(r.map(m => m.name)).toEqual([ch.mesh.name]);
+    expect(ch.mesh.subMeshes).toHaveLength(1);
+    expect(ch.mesh.material).not.toBeInstanceOf(MultiMaterial);
+  });
+
+  it('poids nuls et mélanges : jamais d\'os en NaN (piège du goToFrame à poids nul)', () => {
+    const frames = [
+      { weights: { Idle: 0, Running_B: 0, Running_A: 1 }, phases: { Idle: 0, Running_B: 0, Running_A: 0.3 } },
+      { weights: { Idle: 0.5, Running_B: 0, Running_A: 0.5 }, phases: { Idle: 0.2, Running_B: 0.1, Running_A: 0.6 } },
+      { weights: { Idle: 1, Running_B: 0, Running_A: 0 }, phases: { Idle: 0.7, Running_B: 0, Running_A: 0 } },
+      { weights: { Idle: 0, Running_B: 1, Running_A: 0 }, phases: { Idle: 0, Running_B: 0.9, Running_A: 0 } }
+    ];
+    for (const f of frames) expect(poseAfter(f).finite).toBe(true);
+  });
+
+  it('la phase imposée fait bouger le corps ; la même phase redonne la même pose (pas de dérive du moteur)', () => {
+    const at = (ph: number) => poseAfter({ weights: { Idle: 0, Running_B: 0, Running_A: 1 }, phases: { Idle: 0, Running_B: 0, Running_A: ph } }).pos;
+    const a = at(0.1), b = at(0.6), a2 = at(0.1);
+    let moved = 0, drift = 0;
+    for (let i = 0; i < a.length; i++) { moved = Math.max(moved, Math.abs(a[i] - b[i])); drift = Math.max(drift, Math.abs(a[i] - a2[i])); }
+    expect(moved).toBeGreaterThan(0.05);
+    expect(drift).toBeLessThan(1e-4);
   });
 });
 

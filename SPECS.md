@@ -52,6 +52,11 @@ Formalism: Rule-Based Formal Specifications (`[SPEC-<DOMAIN>-<ID>]`)
 * **Tile Default**: $1 \times 1$ unité.
 * **Héros (`HERO_FOOTPRINT`)**: $2 \times 2$ unités ($W_h = 2, H_h = 2$). Le point d'ancrage logique est le coin supérieur gauche $(x, y)$.
 * **Bâtiments / Camps**: Variables ($3 \times 3$, $2 \times 4$, etc.), toujours calés sur la grille discrète.
+* **Héros affiché** (`src/renderer/hero-character.ts`) : chevalier KayKit Adventurers fusionné en UN maillage skinné (un matériau, un sous-maillage, un draw call), $2{,}5$ unités de haut, centré sur l'empreinte $2 \times 2$. Il porte trois animations, et seulement celles-là (`HERO_ANIMATIONS`, `src/core/movement/gait.ts`) : repos `Idle`, petite course `Running_B`, course `Running_A`. L'asset `public/characters/knight.glb` est produit par `tools/characters/build-knight.mjs`.
+  * **Orientation** : le héros regarde dans la direction de son cap `[SPEC-MOV-001]`. À l'arrêt, il garde le dernier cap ; au chargement d'une carte, il fait face à la caméra.
+  * **Allure** : une seule allure de déplacement à la fois, choisie sur la vitesse réelle : `Running_B` en dessous de $2{,}2$ t/s, `Running_A` au-dessus (fondu dans $\pm 5\,\%$ autour de $2{,}2$). Le repos se fond dans la première allure entre $0{,}05$ et $0{,}6$ t/s. Les poids rejoignent leur cible avec une constante de temps de $0{,}1$ s, si bien que l'arrivée est un fondu d'environ $0{,}3$ s vers le repos.
+  * **Cadence** : la phase de chaque cycle est la distance parcourue divisée par sa foulée, soit vitesse naturelle × cycle (`Running_B` : $2{,}39$ t/s × $1{,}067$ s ; `Running_A` : $4{,}59$ t/s × $0{,}8$ s). Le pied d'appui suit donc le sol quelle que soit la vitesse.
+  * **Pilotage moteur** : tous les groupes d'animation sont mis en pause. Chaque image impose leur poids et leur image par `goToFrame(image, true)`, et seulement aux groupes de poids non nul. Les mettre à l'arrêt par `speedRatio = 0` mélangerait l'image demandée à l'image de départ ; un `goToFrame` à poids nul produit des os en NaN.
 
 ---
 
@@ -237,7 +242,32 @@ Pour gérer les entités $2 \times 2$ unités sans ralentir l'algorithme A* :
   * Tuile plate sèche : $1.0$.
   * Diagonale plate : $\sqrt{2} \approx 1.414$.
   * Eau peu profonde (gué) : coût $\times 2.0$.
-  * Dénivelé montant ($\Delta h > 0$) : coût $+ 1.5 \cdot \Delta h$.
+  * Dénivelé montant ($\Delta h > 0$, élévation continue `tile.elevation` de l'ancre d'arrivée moins celle de l'ancre de départ) : coût $+ 2.5 \cdot \Delta h$ (texte aligné le 22/12/2026 sur `pathfinding.ts`, qui applique $2{,}5$ ; le texte disait $1{,}5$).
+* **Limites connues** :
+  * Le gué n'est testé que sur la tuile d'ancre (coin haut-gauche), et non sur les 4 tuiles de l'empreinte $2 \times 2$.
+  * Le coût n'est pas le temps de trajet de `[SPEC-MOV-001]`. Le chemin choisi n'est donc pas toujours le plus rapide : sur 200 trajets mesurés, le gain d'un coût en temps serait de 0,1 % en médiane et 17 % au pire. Ce réalignement est reporté.
+
+### `[SPEC-MOV-001]` Hero Movement Model
+* **Module** : `src/core/movement/` (pur, sans moteur). `movement-model.ts` contient le modèle, `hero-motion.ts` le déplacement image par image, `terrain.ts` les sols, les cotes et la cote affichée, `gait.ts` les allures.
+* **Principe** : le héros suit en continu la polyligne des ancres de l'A* `[SPEC-NAV-003]`, intégrée à pas fixe de $1/120$ s puis échantillonnée à chaque image. Une diagonale mesure $\sqrt{2}$ tuile ; il n'y a pas de durée fixe par pas.
+* **Paramètres** (`DEFAULT_PARAMS`) :
+
+  | paramètre | valeur | rôle |
+  |---|---|---|
+  | `baseSpeed` (`HERO_BASE_SPEED`) | $3{,}2$ tuiles/s | vitesse de croisière sur sol neutre et plat (décision du 22/12/2026) |
+  | `accelTime` / `decelTime` | $0{,}25$ s / $0{,}2$ s | de l'arrêt à pleine vitesse, et inversement ; le héros freine avant l'arrivée et avant un sommet de plus de $90°$ |
+  | `groundFactors` | gué $0{,}5$ ; gué à roseaux $0{,}45$ ; marais $0{,}8$ ; scories (lithologie volcanique) $0{,}9$ ; verre, fleurs, chemin, salle $1$ | multiplicateur de vitesse, moyenne sur les 4 tuiles de l'empreinte |
+  | `uphillCost` / `downhillCost` | $2$ / $0{,}5$ | tuiles de longueur ajoutées par unité gravie / descendue (une marche de terrasse de $0{,}475$ compte $+0{,}95$ / $+0{,}24$ tuile) |
+  | `turnMode` | `pivot` | le cap tourne au plus de `turnRate` vers la direction du chemin lissée sur `lookAhead` |
+  | `turnRate` | $360°$/s | demi-tour en $0{,}5$ s |
+  | `lookAhead` | $1{,}2$ tuile | longueur de la corde qui donne le cap visé (lisse les zigzags de la grille) |
+  | `turnMinFactor` | $0{,}2$ | facteur d'avance minimal tant que le cap s'écarte de la marche ($\times \max(0{,}2, \cos \text{écart})$) ; au-delà de $90°$, pivot sur place |
+
+* **Position logique** : `heroPos` est la dernière ancre entière atteinte. C'est le départ du chemin suivant.
+* **Nouveau clic en route** : le chemin repart de la prochaine ancre du chemin en cours. Le héros finit son pas sans s'arrêter (vitesse courante gardée) et sans téléportation, puis tourne au plus à `turnRate`.
+* **Cote affichée** (`heroBaseY`) : aux ancres entières, `footprintBaseY`, soit la plus haute des 4 tuiles. Entre deux ancres, chaque tuile voisine pèse progressivement selon le sens de marche. Devant le héros, une tuile qui entre dans l'empreinte pèse sur $0{,}35$ tuile (`HERO_STEP_BLEND`, transition adoucie) : une marche montante est gravie sur la fin du pas, au lieu d'une rampe sur toute la tuile. Derrière, une tuile qui sort garde tout son poids sur $0{,}3$ tuile (`HERO_REAR_REACH`, portée du pied arrière), puis s'efface sur $0{,}15$ (`HERO_STEP_DROP`) : en descente, le héros ne s'enfonce pas dans la marche qu'il quitte.
+  * **Limite connue** : sans cinématique inverse, au coin d'une marche en biais (une seule des 4 tuiles de l'empreinte est haute), le héros est posé sur la tuile haute alors qu'un pied peut se trouver au-dessus d'une tuile basse. Ce pied flotte alors d'une marche.
+* **Caméra** : la caméra de suivi `[SPEC-SYS-001]` prend la position affichée du héros, mise à jour dans la même image, avant elle.
 
 ### `[SPEC-NAV-004]` Guaranteed Objective, Exits & Rooms (Traced Repairs)
 * Après placement du spawn et de l'objectif, la garde vérifie dans l'ordre : l'objectif, la sortie `EAST`, la sortie `WEST`, puis chaque salle par id croissant. Accessibilité = parcours orthogonal des ancres $2 \times 2$ de clearance $\ge 2$ depuis le spawn.

@@ -1,6 +1,6 @@
 // MAQUETTE mouvement — page de démonstration (hors application).
 // Lancement (racine du dépôt) : npx vite --config tools/move-demo/vite.config.ts  → http://localhost:5178/
-// `public/` du dépôt est servi tel quel (kit sous /kit/) ; le chevalier animé est tools/move-demo/knight-anim.glb.
+// `public/` du dépôt est servi tel quel : kit sous /kit/, chevalier animé du jeu sous /characters/knight.glb.
 // MOVE_PORT change le port ; le cache de Vite est propre au port.
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';

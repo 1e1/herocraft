@@ -1,6 +1,6 @@
 /**
- * MAQUETTE mouvement — modèle de déplacement candidat du héros. MODULE PUR (aucun moteur, aucun DOM),
- * destiné à rejoindre `src/core` si le propriétaire le retient.
+ * [SPEC-MOV-001] Modèle de déplacement du héros. MODULE PUR (aucun moteur, aucun DOM).
+ * Promu de la maquette `tools/move-demo/` (étude : tools/probes/reports/explo-mouvement/rapport.md).
  *
  * Le héros suit une polyligne d'ancres 2×2 (sortie de l'A*). À pas de temps fixe, on intègre :
  * - une vitesse de base `baseSpeed` (tuiles/s) ; une diagonale mesure √2 tuile, rien de caché ;
@@ -12,6 +12,7 @@
  *     'pivot'    (B) : le cap tourne au plus à `turnRate` °/s vers la direction du chemin lissée sur `lookAhead`
  *                      tuiles (corde centrée sur le héros) ; la vitesse d'avance est multipliée par
  *                      max(`turnMinFactor`, cos(écart cap / marche)), et tombe à 0 (pivot sur place) au-delà de 90° ;
+ *                      un sommet de plus de 90° est abordé en freinant jusqu'à l'arrêt (demi-tour) ;
  *     'aucun'           : témoin, cap instantané, aucune perte ;
  * - accélération au départ (0 → pleine vitesse en `accelTime`), freinage avant l'arrivée (en `decelTime`),
  *   aussi aux baisses de vitesse visée (entrée dans l'eau…), sans anticipation.
@@ -25,22 +26,25 @@ export const GROUND_KINDS: readonly GroundKind[] = ['eau', 'roseaux', 'marais', 
 
 export type TurnMode = 'aucun' | 'penalite' | 'pivot';
 
+/** [SPEC-MOV-001] Vitesse de base du héros (tuiles/s) : décision du propriétaire du 22/12/2026. */
+export const HERO_BASE_SPEED = 3.2;
+
 export interface MovementParams {
-  /** Vitesse de croisière sur sol neutre et plat, en tuiles par seconde. Proposé : 4. */
+  /** Vitesse de croisière sur sol neutre et plat, en tuiles par seconde (`HERO_BASE_SPEED`). */
   baseSpeed: number;
-  /** Durée pour passer de l'arrêt à la pleine vitesse (s). Proposé : 0,25. */
+  /** Durée pour passer de l'arrêt à la pleine vitesse (s). Valeur : 0,25. */
   accelTime: number;
-  /** Durée pour freiner de la pleine vitesse à l'arrêt (s). Proposé : 0,2. */
+  /** Durée pour freiner de la pleine vitesse à l'arrêt (s). Valeur : 0,2. */
   decelTime: number;
-  /** Formule de virage. Proposé : 'pivot'. */
+  /** Formule de virage. Valeur : 'pivot'. */
   turnMode: TurnMode;
-  /** Formule A : arrêt en secondes par tranche de 45° de changement de direction. Proposé : 0,06. */
+  /** Formule A : arrêt en secondes par tranche de 45° de changement de direction. Valeur : 0,06. */
   turnPenaltyPer45: number;
-  /** Formule B : vitesse de rotation maximale du cap (°/s). Proposé : 360 (demi-tour en 0,5 s). */
+  /** Formule B : vitesse de rotation maximale du cap (°/s). Valeur : 360 (demi-tour en 0,5 s). */
   turnRate: number;
-  /** Formule B : facteur d'avance minimal quand le cap est très écarté de la marche. Proposé : 0,2. */
+  /** Formule B : facteur d'avance minimal quand le cap est très écarté de la marche. Valeur : 0,2. */
   turnMinFactor: number;
-  /** Formule B : longueur de la corde qui donne le cap visé, en tuiles (lisse les zigzags de la grille). Proposé : 1,2. */
+  /** Formule B : longueur de la corde qui donne le cap visé, en tuiles (lisse les zigzags de la grille). Valeur : 1,2. */
   lookAhead: number;
   /** Ralentissement par le sol activé. */
   ground: boolean;
@@ -48,9 +52,9 @@ export interface MovementParams {
   relief: boolean;
   /** Multiplicateur de vitesse par type de sol (1 = neutre). */
   groundFactors: Record<GroundKind, number>;
-  /** Tuiles de longueur ajoutées par unité monde gravie (une marche de terrasse = 0,475). Proposé : 2. */
+  /** Tuiles de longueur ajoutées par unité monde gravie (une marche de terrasse = 0,475). Valeur : 2. */
   uphillCost: number;
-  /** Tuiles de longueur ajoutées par unité monde descendue. Proposé : 0,5. */
+  /** Tuiles de longueur ajoutées par unité monde descendue. Valeur : 0,5. */
   downhillCost: number;
 }
 
@@ -66,7 +70,7 @@ export const DEFAULT_GROUND_FACTORS: Readonly<Record<GroundKind, number>> = Obje
 });
 
 export const DEFAULT_PARAMS: Readonly<MovementParams> = Object.freeze({
-  baseSpeed: 4,
+  baseSpeed: HERO_BASE_SPEED,
   accelTime: 0.25,
   decelTime: 0.2,
   turnMode: 'pivot' as TurnMode,
@@ -160,8 +164,9 @@ export function turnAngleAt(path: Pt[], i: number): number {
 /**
  * Intègre le déplacement le long d'un chemin, à pas fixe `dt`. `initialHeading` : cap de départ (défaut :
  * direction du premier pas, le héros est déjà tourné ; donner un autre cap pour simuler un demi-tour au départ).
+ * `initialSpeed` : vitesse au départ (replanification en cours de route : pas d'arrêt).
  */
-export function simulatePath(path: Pt[], terrain: Terrain, p: MovementParams, dt = 1 / 60, initialHeading?: number): SimResult {
+export function simulatePath(path: Pt[], terrain: Terrain, p: MovementParams, dt = 1 / 60, initialHeading?: number, initialSpeed = 0): SimResult {
   const samples: Sample[] = [];
   if (path.length < 2) {
     const q = path[0] ?? { x: 0, y: 0 };
@@ -182,9 +187,13 @@ export function simulatePath(path: Pt[], terrain: Terrain, p: MovementParams, dt
   const decel = p.baseSpeed / Math.max(1e-3, p.decelTime);
   const omega = (p.turnRate * Math.PI) / 180;
 
-  let s = 0, v = 0, t = 0;
+  let s = 0, v = Math.max(0, initialSpeed), t = 0;
   let heading = initialHeading ?? segDir(0);
   let pivotLeft = 0, lastVertex = 0;
+  // formule B : un sommet de plus de 90° impose un pivot sur place ; on freine pour y arriver à l'arrêt
+  // (sinon le héros recule sur le segment suivant en regardant encore vers l'avant)
+  const stops: number[] = [];
+  if (p.turnMode === 'pivot') for (let k = 1; k < path.length - 1; k++) if (turnAngleAt(path, k) > Math.PI / 2 + 1e-9) stops.push(cum[k]);
   if (p.turnMode === 'penalite' && initialHeading !== undefined) pivotLeft = p.turnPenaltyPer45 * Math.abs(wrapA(segDir(0) - initialHeading)) / (Math.PI / 4);
 
   const record = (fG: number, fR: number, fT: number, pivoting: boolean) => {
@@ -221,10 +230,11 @@ export function simulatePath(path: Pt[], terrain: Terrain, p: MovementParams, dt
     } else heading = segDir(i);
     const target = p.baseSpeed * fG * fR * fT;
     // freinage avant l'arrivée
-    const vStop = Math.sqrt(2 * decel * Math.max(0, L - s));
+    const nextStop = stops.find(c => c > s + 1e-6) ?? L;
+    const vStop = Math.sqrt(2 * decel * Math.max(0, nextStop - s));
     const goal = Math.min(target, vStop);
     v = goal > v ? Math.min(goal, v + accel * dt) : Math.max(goal, v - decel * dt);
-    if (L - s < 0.02) v = Math.max(v, 0.2); // pas de reptation infinie sur les derniers centimètres
+    if (nextStop - s < 0.02) v = Math.max(v, 0.2); // pas de reptation infinie sur les derniers centimètres
     s = Math.min(L, s + v * dt);
     t += dt;
     record(fG, fR, fT, fT === 0);

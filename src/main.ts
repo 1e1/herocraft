@@ -11,9 +11,11 @@ import { WorldGraph } from './core/generator/world-graph';
 import { DioramaScene } from './renderer/diorama-scene';
 import { DisplayMode } from './renderer/terrain-mesh';
 import { DEBUG_FREE_CAMERA_DEFAULT } from './renderer/camera';
-import { DEFAULT_TERRACE_STEPS, SurfaceOptions } from './core/terrain/surface';
+import { DEFAULT_TERRACE_STEPS, SurfaceOptions, surfaceY } from './core/terrain/surface';
 import { BiomeType, CataclysmType, GeneratedMap, StructureType } from './core/types';
 import { BOARD_PRESETS, DEFAULT_BOARD } from './core/generator/board';
+import { HeroMotion } from './core/movement/hero-motion';
+import { terrainOf } from './core/movement/terrain';
 
 // État global du workbench
 const state = {
@@ -56,8 +58,11 @@ const state = {
 
 let currentMap: GeneratedMap;
 // Remplacé par `currentMap.heroSpawn` dès la première génération (aucune taille de plateau supposée).
+// [SPEC-MOV-001] Position LOGIQUE du héros : dernière ancre 2×2 entière atteinte (tenue par `heroMotion`).
 let heroPos = { x: 0, y: 0 };
 let isHeroMoving = false;
+/** [SPEC-MOV-001] Déplacement continu du héros, avancé à chaque image (voir plus bas). */
+let heroMotion: HeroMotion | null = null;
 
 /** Mode et paliers courants : seule source transmise au terrain et aux objets. */
 function surfaceOptions(): SurfaceOptions {
@@ -111,6 +116,7 @@ function regenerate(): void {
 
   // Mise à jour de la scène 3D
   dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
+  placeHeroAt(heroPos);
 
   // Mise à jour HUD
   const hudGrid = document.getElementById('hud-grid');
@@ -155,7 +161,7 @@ function evacuateToNextMap(direction: 'EAST' | 'WEST'): void {
     y: Math.max(1, Math.min(currentMap.height - 2, oldExitY))
   };
 
-  dioramaScene.getPropsRenderer().renderHeroPawn(heroPos.x, heroPos.y, currentMap);
+  placeHeroAt(heroPos);
 
   const hudPath = document.getElementById('hud-path-time');
   if (hudPath) {
@@ -209,9 +215,11 @@ fGeo.add(state, 'cataclysmChoice', {
 
 fGeo.add(state, 'terraceMode').name('Terrasses Warcraft III').onChange(() => {
   dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
+  heroMotion?.setTerrain(terrainOf(currentMap, surfaceOptions()));
 });
 fGeo.add(state, 'terraceSteps', 4, 12, 1).name('Paliers Terrasses').onChange(() => {
   dioramaScene.loadMap(currentMap, state.displayMode, surfaceOptions());
+  heroMotion?.setTerrain(terrainOf(currentMap, surfaceOptions()));
 });
 
 // Dossier 4 : Biomes & Climat
@@ -335,21 +343,21 @@ canvas.addEventListener('pointerdown', (evt) => {
     return;
   }
 
-  // CAS B : Mode Déplacement Héros 2x2 (Pathfinding A*)
-  if (isHeroMoving) return;
-
-  const targetX = clickedCoord.x;
-  const targetY = clickedCoord.y;
+  // CAS B : Mode Déplacement Héros 2x2 (Pathfinding A*) [SPEC-MOV-001]
+  // En route, un nouveau clic replanifie depuis la prochaine ancre du chemin en cours : le héros finit son pas
+  // sans s'arrêter ni se téléporter, puis tourne (au plus à 360°/s) vers le nouveau chemin.
+  if (!heroMotion) return;
+  const start = heroMotion.nextAnchor();
 
   const clearance = currentMap.tiles.map(row => row.map(t => t.clearance));
   const elevation = currentMap.tiles.map(row => row.map(t => t.elevation));
   const shallowWater = currentMap.tiles.map(row => row.map(t => t.isShallowWater));
 
   const pathResult = AStarPathfinder.findPath(
-    heroPos.x,
-    heroPos.y,
-    targetX,
-    targetY,
+    start.x,
+    start.y,
+    clickedCoord.x,
+    clickedCoord.y,
     clearance,
     elevation,
     shallowWater,
@@ -367,27 +375,37 @@ canvas.addEventListener('pointerdown', (evt) => {
     }
   }
 
-  if (pathResult.found && pathResult.path.length > 1) {
+  if (pathResult.found && (pathResult.path.length > 1 || heroMotion.moving)) {
     dioramaScene.getPropsRenderer().renderPathRibbon(pathResult.path, currentMap);
-
-    isHeroMoving = true;
-    let stepIndex = 1;
-
-    const interval = setInterval(() => {
-      if (stepIndex >= pathResult.path.length) {
-        clearInterval(interval);
-        isHeroMoving = false;
-        heroPos = pathResult.path[pathResult.path.length - 1];
-        return;
-      }
-
-      const nextPos = pathResult.path[stepIndex];
-      heroPos = nextPos;
-      dioramaScene.getPropsRenderer().renderHeroPawn(nextPos.x, nextPos.y, currentMap);
-      stepIndex++;
-    }, 110);
+    heroMotion.go(pathResult.path);
+    isHeroMoving = heroMotion.moving;
   }
 });
+
+/** Replace le héros sans transition (nouvelle carte, évacuation) : déplacement arrêté, repos immédiat. */
+function placeHeroAt(p: { x: number; y: number }): void {
+  const terrain = terrainOf(currentMap, surfaceOptions());
+  if (heroMotion) heroMotion.teleport(p, terrain);
+  else heroMotion = new HeroMotion(p, terrain);
+  heroPos = { ...heroMotion.anchor };
+  isHeroMoving = false;
+  const props = dioramaScene.getPropsRenderer();
+  props.resetHeroAnimation();
+  props.placeHero(heroMotion.pos.x, heroMotion.pos.y, heroMotion.heading, currentMap);
+}
+
+// [SPEC-MOV-001] Déplacement continu, image par image, AVANT la caméra de suivi (même image, pas de retard).
+dioramaScene.getScene().onBeforeRenderObservable.add(() => {
+  if (!heroMotion || !currentMap) return;
+  const dt = Math.min(0.1, dioramaScene.getScene().getEngine().getDeltaTime() / 1000);
+  heroMotion.update(dt);
+  heroPos = { ...heroMotion.anchor };
+  isHeroMoving = heroMotion.moving;
+  const props = dioramaScene.getPropsRenderer();
+  // à chaque image, même à l'arrêt : un rechargement de la scène (mode de vue, terrasses) replace le héros au spawn
+  props.placeHero(heroMotion.pos.x, heroMotion.pos.y, heroMotion.heading, currentMap);
+  props.animateHero(dt, heroMotion.v, heroMotion.distance);
+}, undefined, true);
 
 // Première génération au chargement
 regenerate();
@@ -396,7 +414,30 @@ regenerate();
 (window as unknown as { __herocraft?: unknown }).__herocraft = {
   hero: () => ({ ...heroPos }),
   moving: () => isHeroMoving,
+  /** [SPEC-MOV-001] Position affichée (ancre fractionnaire), cap (radians), vitesse et distance parcourue. */
+  motion: () => (heroMotion ? { pos: { ...heroMotion.pos }, heading: heroMotion.heading, v: heroMotion.v, distance: heroMotion.distance, next: heroMotion.nextAnchor(), sample: heroMotion.sample } : null),
   map: () => ({ width: currentMap.width, height: currentMap.height, seed: currentMap.seed, clearance: currentMap.tiles.map(r => r.map(t => t.clearance)) }),
+  /** Cote de pose de chaque ancre 2×2 (`baseY[y][x]`, terrain courant) et type de sol majoritaire. */
+  terrain: () => {
+    const t = terrainOf(currentMap, surfaceOptions());
+    const rows = (f: (x: number, y: number) => unknown) => Array.from({ length: currentMap.height - 1 }, (_, y) => Array.from({ length: currentMap.width - 1 }, (_, x) => f(x, y)));
+    return { baseY: rows((x, y) => +t.baseY(x, y).toFixed(4)), ground: rows((x, y) => t.kinds(x, y).join(',')) };
+  },
+  /** Hauteur (unités monde) du pied le plus bas du personnage au-dessus du sol sous lui ; null sans personnage. */
+  feet: () => {
+    const ch = dioramaScene.getPropsRenderer().getHeroCharacter();
+    if (!ch) return null;
+    const contact = (side: string) => {
+      const pts = [`foot.${side}`, `toes.${side}`].map(n => ch.skeleton.bones.find(b => b.name === n)?.getTransformNode()?.getAbsolutePosition()).filter(p => !!p);
+      if (!pts.length) return null;
+      const p = pts.reduce((a, b) => (a!.y <= b!.y ? a : b))!;
+      return { x: p.x, z: p.z, gap: p.y - surfaceY(currentMap, p.x, p.z, surfaceOptions()) };
+    };
+    const l = contact('l'), r = contact('r');
+    if (!l || !r) return null;
+    const low = l.gap <= r.gap ? l : r;
+    return { gap: low.gap, side: low === l ? 'l' : 'r', x: low.x, z: low.z };
+  },
   camera: () => dioramaScene.probeCamera(),
   gridToScreen: (x: number, y: number) => dioramaScene.gridToScreen(x, y),
   hud: () => document.getElementById('hud-path-time')?.innerText ?? ''

@@ -3,7 +3,7 @@
  * (protocole de débogage, aucune dépendance). Inspiré de tools/camera-demo/capture.ts.
  *
  * Usage (racine du dépôt) : npx vite-node tools/move-demo/capture.ts [--chrome <chemin>] [--out <dossier>] [--seed s1]
- *   [--speeds 4,9.1] [--scenes ligne,virage,montee,eau] [--zoom proche]
+ *   [--speeds 4,9.1] [--scenes ligne,virage,montee,eau] [--zoom proche] [--anim Running_B] [--sans-clic]
  * MOVE_PORT (variable d'environnement) : port de Vite, défaut 5178 ; le port de débogage de Chromium en dérive.
  * Sortie (défaut tools/probes/reports/explo-mouvement) :
  *   planche-<scène>-v<vitesse>.jpg  12 vignettes à intervalles réguliers, recadrées autour du héros (640×360 → 480×270)
@@ -24,6 +24,9 @@ const SEED = arg('--seed') ?? 's1';
 const SPEEDS = (arg('--speeds') ?? '4,9.1').split(',');
 const SCENES = (arg('--scenes') ?? 'ligne,virage,montee,eau').split(',');
 const ZOOM = arg('--zoom') ?? 'proche';
+/** Allure imposée (paramètre `anim` de la page) ; absent = choix automatique. */
+const ANIM = arg('--anim');
+const SKIP_CLICK = process.argv.includes('--sans-clic');
 mkdirSync(out, { recursive: true });
 const tmp = mkdtempSync(join(tmpdir(), 'move-demo-'));
 const CHROME = arg('--chrome') ?? '/Applications/Chromium.app/Contents/MacOS/Chromium';
@@ -77,7 +80,7 @@ try {
 
   const report: Record<string, any> = { seed: SEED, zoom: ZOOM, jobs: {} };
   // 1. essai du mode direct : clic au centre, le héros doit partir
-  try {
+  if (!SKIP_CLICK) try {
     await viewport(1920, 1080);
     await open(`seed=${SEED}`);
     await sleep(1500);
@@ -98,10 +101,10 @@ try {
 
   // 2. planches
   for (const sc of SCENES) for (const v of SPEEDS) {
-    const name = `planche-${sc}-v${v}`;
+    const name = `planche-${sc}-v${v}${ANIM ? '-' + ANIM : ''}`;
     try {
       await viewport(1920, 1080);
-      const params = `seed=${SEED}&scene=${sc}&v=${v}&zoom=${ZOOM}`;
+      const params = `seed=${SEED}&scene=${sc}&v=${v}&zoom=${ZOOM}${ANIM ? '&anim=' + ANIM : ''}`;
       const page = await open(params);
       await sleep(500);
       const shots: any[] = [];
@@ -134,7 +137,7 @@ figcaption{height:22px;padding:2px 4px;white-space:nowrap;overflow:hidden;font-s
       report.jobs[name] = { error: String(e) };
     }
   }
-  writeFileSync(join(out, 'capture.json'), JSON.stringify(report, null, 1) + '\n');
+  writeFileSync(join(out, ANIM ? `capture-${ANIM}.json` : 'capture.json'), JSON.stringify(report, null, 1) + '\n');
   ws.close();
 } catch (e) {
   failures++;

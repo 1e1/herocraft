@@ -20,6 +20,8 @@ import {
 import { LEGACY_PROP_SINK, LegacyProcedural, legacyPropPoses } from '../core/dressing/legacy-props';
 import { COMMON_COLORS } from './palette';
 import type { HeroCharacter } from './hero-character';
+import { heroBaseY } from '../core/movement/terrain';
+import { GaitBlender } from '../core/movement/gait';
 import { KitLooseInstance, KitRenderer, KitSourceMetadata } from './kit/kit-renderer';
 
 const WHITE = new Color4(1, 1, 1, 1);
@@ -97,7 +99,11 @@ export class PropsRenderer {
   private heroPawn: Mesh | null = null;
   private proceduralPawn: Mesh | null = null;
   private heroCharacter: HeroCharacter | null = null;
-  private lastHero: { x: number; y: number; map: GeneratedMap } | null = null;
+  private lastHero: { x: number; y: number; heading: number; map: GeneratedMap } | null = null;
+  /** [SPEC-MOV-001] Cap du héros (radians, convention grille : π/2 = vers +y, face à la caméra canonique). */
+  private heroHeading = Math.PI / 2;
+  /** [SPEC-MAP-003] Poids et phases des animations du héros, lissés dans le temps. */
+  private gait = new GaitBlender();
   private pathMesh: Mesh | null = null;
   private surface: SurfaceOptions = { ...DEFAULT_SURFACE_OPTIONS };
 
@@ -247,7 +253,7 @@ export class PropsRenderer {
     this.heroCharacter = character;
     if (this.proceduralPawn) this.proceduralPawn.setEnabled(!character);
     if (character) character.root.setEnabled(true);
-    if (this.lastHero) this.renderHeroPawn(this.lastHero.x, this.lastHero.y, this.lastHero.map);
+    if (this.lastHero) this.placeHero(this.lastHero.x, this.lastHero.y, this.lastHero.heading, this.lastHero.map);
   }
 
   public getHeroCharacter(): HeroCharacter | null {
@@ -256,18 +262,44 @@ export class PropsRenderer {
 
   /**
    * [SPEC-MAP-003] Place le héros (empreinte 2×2 ancrée en (gridX, gridY)) : centre de l'empreinte,
-   * base sur `footprintBaseY`. Le maillage est créé une seule fois puis déplacé.
+   * base sur `footprintBaseY`. Le maillage est créé une seule fois puis déplacé. Le cap est conservé.
    */
   public renderHeroPawn(gridX: number, gridY: number, mapData: GeneratedMap): Mesh {
-    this.lastHero = { x: gridX, y: gridY, map: mapData };
-    // Le héros 2x2 est centré entre (gridX, gridY) et (gridX + 1, gridY + 1) ; base = plus haute tuile.
-    const center = footprintCenterWorld(mapData, gridX, gridY, HERO_FOOTPRINT, HERO_FOOTPRINT);
-    const baseY = footprintBaseY(mapData, gridX, gridY, HERO_FOOTPRINT, HERO_FOOTPRINT, this.surface);
+    return this.placeHero(gridX, gridY, this.heroHeading, mapData);
+  }
+
+  /**
+   * [SPEC-MOV-001] Place le héros à une ancre FRACTIONNAIRE (déplacement continu), tourné vers `heading`
+   * (radians, convention grille). Cote : `heroBaseY` (= `footprintBaseY` aux ancres entières, marche de terrasse
+   * gravie sur la fin du pas, sans flotter au-dessus de la tuile basse).
+   */
+  public placeHero(ax: number, ay: number, heading: number, mapData: GeneratedMap): Mesh {
+    this.lastHero = { x: ax, y: ay, heading, map: mapData };
+    this.heroHeading = heading;
+    // Le héros 2x2 est centré entre (ax, ay) et (ax + 1, ay + 1).
+    const center = footprintCenterWorld(mapData, ax, ay, HERO_FOOTPRINT, HERO_FOOTPRINT);
+    const baseY = heroBaseY(mapData, ax, ay, this.surface, heading);
 
     const pawn = this.heroCharacter?.root ?? (this.proceduralPawn ??= this.createProceduralPawn());
     pawn.position.set(center.x, baseY, center.z);
+    // grille (x, y) → monde (x, −z) ; le personnage regarde vers +z local (π/2 → π, face à la caméra canonique)
+    if (this.heroCharacter) pawn.rotation.y = Math.atan2(Math.cos(heading), -Math.sin(heading));
     this.heroPawn = pawn;
     return pawn;
+  }
+
+  /**
+   * [SPEC-MAP-003] Anime le héros pour cette image : `v` vitesse réelle (tuiles/s), `distance` distance totale
+   * parcourue (phase des allures). Sans personnage (pion procédural), rien à faire.
+   */
+  public animateHero(dt: number, v: number, distance: number): void {
+    const frame = this.gait.update(dt, v, distance);
+    this.heroCharacter?.animate(frame);
+  }
+
+  /** Repos immédiat, sans fondu (nouvelle carte, évacuation). */
+  public resetHeroAnimation(): void {
+    this.gait.reset();
   }
 
   /** Pion procédural (socle HeroQuest, buste, casque) : repli quand le personnage manque. */

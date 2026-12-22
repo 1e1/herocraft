@@ -1,13 +1,30 @@
 import { describe, expect, it } from 'vitest';
+/**
+ * [SPEC-MOV-001] Témoins du modèle de déplacement (promus de la maquette `tools/move-demo/`). Les durées sont
+ * écrites pour une vitesse de base de 4 t/s, fixée ici (le jeu tourne à `HERO_BASE_SPEED`, 3,2 t/s : témoin à part).
+ */
 import {
-  DEFAULT_PARAMS, FLAT, GroundKind, MovementParams, Terrain, groundKindOfTile, reliefFactor, sampleAt, simulatePath, stepTime, turnLossTable
-} from './movement-model';
+  DEFAULT_PARAMS, FLAT, GroundKind, HERO_BASE_SPEED, MovementParams, Terrain, groundKindOfTile, reliefFactor, sampleAt, simulatePath, stepTime, turnLossTable
+} from '../movement/movement-model';
 
-const P = (o: Partial<MovementParams> = {}): MovementParams => ({ ...DEFAULT_PARAMS, ...o });
+const P = (o: Partial<MovementParams> = {}): MovementParams => ({ ...DEFAULT_PARAMS, baseSpeed: 4, ...o });
 const NOACC = { accelTime: 1e-3, decelTime: 1e-3 };
 const line = (n: number) => [{ x: 0, y: 0 }, { x: n, y: 0 }];
 
-describe('modèle de déplacement (maquette)', () => {
+describe('[SPEC-MOV-001] modèle de déplacement', () => {
+  it('vitesse de base du jeu : 3,2 t/s, constante nommée', () => {
+    expect(HERO_BASE_SPEED).toBe(3.2);
+    expect(DEFAULT_PARAMS.baseSpeed).toBe(HERO_BASE_SPEED);
+    expect(simulatePath(line(16), FLAT, { ...DEFAULT_PARAMS, ...NOACC, turnMode: 'aucun' }, 1 / 240).duration).toBeCloseTo(5, 1);
+  });
+
+  it('vitesse initiale : une replanification en route ne repart pas de l\'arrêt', () => {
+    const still = simulatePath(line(4), FLAT, P({ turnMode: 'aucun' }), 1 / 240);
+    const rolling = simulatePath(line(4), FLAT, P({ turnMode: 'aucun' }), 1 / 240, undefined, 4);
+    expect(rolling.samples[1].v).toBeGreaterThan(3.9);
+    expect(still.duration - rolling.duration).toBeCloseTo(0.125, 1);
+  });
+
   it('ligne droite sur sol neutre : durée = distance / vitesse de base (+ accélération et freinage)', () => {
     const r = simulatePath(line(20), FLAT, P({ ...NOACC, turnMode: 'aucun' }), 1 / 240);
     expect(r.duration).toBeCloseTo(20 / 4, 1);

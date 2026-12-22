@@ -8,33 +8,16 @@
  * Ne modifie rien de `src/`.
  */
 import type { GeneratedMap } from '../../src/core/types';
-import { DEFAULT_SURFACE_OPTIONS, footprintBaseY } from '../../src/core/terrain/surface';
-import { GroundKind, MovementParams, Pt, Terrain, groundKindOfTile, stepTime, turnLossTable } from './movement-model';
+import { DEFAULT_SURFACE_OPTIONS } from '../../src/core/terrain/surface';
+import { terrainOf as coreTerrainOf } from '../../src/core/movement/terrain';
+import { MovementParams, Pt, Terrain, stepTime, turnLossTable } from '../../src/core/movement/movement-model';
 
 export type CostMode = 'actuel' | 'temps' | 'tempsVirage';
 export const SURFACE = { ...DEFAULT_SURFACE_OPTIONS, terraceMode: true };
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 
-/** Terrain du modèle lu sur une carte générée (mode terrasses, comme l'affichage). */
-export function terrainOf(map: GeneratedMap): Terrain {
-  const W = map.width, H = map.height;
-  const kind: GroundKind[] = new Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) kind[y * W + x] = groundKindOfTile(map.tiles[y][x]);
-  const base = new Map<number, number>();
-  const cl = (v: number, hi: number) => Math.max(0, Math.min(hi, v));
-  return {
-    kinds(ax, ay) {
-      const x = cl(Math.round(ax), W - 2), y = cl(Math.round(ay), H - 2);
-      return [kind[y * W + x], kind[y * W + x + 1], kind[(y + 1) * W + x], kind[(y + 1) * W + x + 1]];
-    },
-    baseY(ax, ay) {
-      const x = cl(Math.round(ax), W - 2), y = cl(Math.round(ay), H - 2), k = y * W + x;
-      let v = base.get(k);
-      if (v === undefined) { v = footprintBaseY(map, x, y, 2, 2, SURFACE); base.set(k, v); }
-      return v;
-    }
-  };
-}
+/** Terrain du modèle lu sur une carte générée (mode terrasses, comme l'affichage) : module du cœur. */
+export const terrainOf = (map: GeneratedMap): Terrain => coreTerrainOf(map, SURFACE);
 
 class Heap {
   private k: number[] = []; private v: number[] = [];

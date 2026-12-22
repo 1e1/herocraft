@@ -14,7 +14,7 @@ import { CameraSettings, DEFAULT_SETTINGS, onScreen } from '../camera-demo/polar
 import { buildScenario } from '../camera-demo/scenarios';
 import { lowerPlacements, occludersOf } from '../camera-demo/occlusion-any';
 import { measure, simulate, RunMetrics } from '../camera-demo/simulate';
-import { DEFAULT_PARAMS, MovementParams } from './movement-model';
+import { DEFAULT_PARAMS, MovementParams } from '../../src/core/movement/movement-model';
 import { retime } from './retime';
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };

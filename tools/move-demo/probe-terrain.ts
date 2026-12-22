@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import type { BoardPresetName } from '../../src/core/generator/board';
 import { AStarPathfinder } from '../../src/core/navigation/pathfinding';
-import { DEFAULT_PARAMS, GROUND_KINDS, GroundKind, MovementParams, Pt, simulatePath, turnLossTable } from './movement-model';
+import { DEFAULT_PARAMS, GROUND_KINDS, GroundKind, MovementParams, Pt, simulatePath, turnLossTable } from '../../src/core/movement/movement-model';
 import { CostMode, Pathfinder, nearestAnchor } from './time-astar';
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };

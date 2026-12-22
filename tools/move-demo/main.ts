@@ -5,8 +5,9 @@
  * Clic sur le terrain = aller (chercheur local au coût « temps + virage »). Paramètres d'URL : voir LISEZMOI.md.
  * `scene=ligne|virage|montee|eau` : scène scriptée en boucle (planches). `window.__move` : API de capture.
  *
- * Le personnage est chargé ici, sans `loadHeroCharacter` (qui jette les animations autres que Idle) : même
- * chargement, même fusion (`mergeCharacter`, importée telle quelle), mais toutes les animations sont gardées.
+ * Le personnage est l'asset du jeu (`public/characters/knight.glb` : Idle, Running_B, Running_A), chargé ici avec
+ * la même fusion (`mergeCharacter`) que `loadHeroCharacter`, pour garder l'accès aux nœuds des pieds (mesure du
+ * glissement). Modèle et allures : `src/core/movement/` (mêmes modules que le jeu).
  */
 import '@babylonjs/core/Culling/ray'; // effet de bord : sans lui, scene.pick ne touche rien dans un build ES6 découpé
 import { Vector3, Matrix } from '@babylonjs/core/Maths/math.vector';
@@ -18,15 +19,15 @@ import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader';
 import { DioramaScene } from '../../src/renderer/diorama-scene';
-import { HERO_DISPLAY_HEIGHT, mergeCharacter, skinnedWorldBounds } from '../../src/renderer/hero-character';
+import { HERO_CHARACTER_PATH, HERO_DISPLAY_HEIGHT, mergeCharacter, skinnedWorldBounds } from '../../src/renderer/hero-character';
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import type { BoardPresetName } from '../../src/core/generator/board';
 import { surfaceY } from '../../src/core/terrain/surface';
 import { DEFAULT_SETTINGS, PolarCamera, CameraPose, ZoomLevel } from '../camera-demo/polar-camera';
 import { heroWorld, meanGround } from '../camera-demo/scenarios';
-import { DEFAULT_PARAMS, MovementParams, Pt, SimResult, Sample, TurnMode, sampleAt, simulatePath } from './movement-model';
+import { DEFAULT_PARAMS, MovementParams, Pt, SimResult, Sample, TurnMode, sampleAt, simulatePath } from '../../src/core/movement/movement-model';
 import { Pathfinder, SURFACE } from './time-astar';
-import { GAITS, IDLE, IDLE_CYCLE, gaitPhase, gaitWeights } from './gait';
+import { GAITS, IDLE, IDLE_CYCLE, gaitPhase, gaitWeights } from '../../src/core/movement/gait';
 import { SceneId, findScene, scenePath } from './scenes';
 
 const q = new URLSearchParams(location.search);
@@ -119,7 +120,7 @@ async function main() {
   }
   diorama.getPropsRenderer().getHeroCharacter()?.root.setEnabled(false);
   diorama.getPropsRenderer().getHeroPawn()?.setEnabled(false);
-  const hero = await loadAnimatedHero(scene, new URL('./knight-anim.glb', import.meta.url).href);
+  const hero = await loadAnimatedHero(scene, new URL(HERO_CHARACTER_PATH, document.baseURI).href);
 
   // ---- état
   let pos: Pt = { ...map.heroSpawn };

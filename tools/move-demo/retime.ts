@@ -4,7 +4,7 @@
  */
 import type { GeneratedMap } from '../../src/core/types';
 import { DT, Timeline } from '../camera-demo/scenarios';
-import { MovementParams, Pt, sampleAt, simulatePath } from './movement-model';
+import { MovementParams, Pt, sampleAt, simulatePath } from '../../src/core/movement/movement-model';
 import { terrainOf } from './time-astar';
 
 /** Rejoue une timeline de la maquette caméra avec le modèle : chaque course d'un héros est re-simulée. */
