@@ -18,6 +18,7 @@ import { HeroMotion } from './core/movement/hero-motion';
 import { terrainOf } from './core/movement/terrain';
 import { BOARD_SHADING_MODES, BoardShadingMode, DEFAULT_BOARD_SHADING } from './renderer/board/board-plugin';
 import { HERO_DISPLAY_HEIGHT } from './core/movement/gait';
+import { AtmosphereChoice, atmosphereFromUrl } from './renderer/board/atmosphere-render';
 
 /**
  * Paramètres d'URL (tous facultatifs) :
@@ -29,6 +30,9 @@ import { HERO_DISPLAY_HEIGHT } from './core/movement/gait';
  *   États intermédiaires : `1` toon à 3 bandes, `2` toon + cartes du plateau (occlusion, ombres, lumière),
  *   `controle` (2 + masque de chemin en couleur), `3` ou `toon-sol` (2 + sol net), `4` ou `toon-sol-biomes` (3,
  *   couleur du biome dominant, variante écartée) ;
+ * - `atmo` : [SPEC-RND-007] atmosphère affichée (maquette A4, en attente de validation) : `midi` (défaut, rendu validé
+ *   inchangé), `pluie`, `brume`, `nuit` (états de référence du cœur, bornés par le masque de lisibilité de la carte) ou
+ *   `carte` (état dérivé de la carte, comportement visé par le plan) ;
  * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
  * - `mesure=1` : chronométrage de la compilation des shaders (sondes).
  */
@@ -62,6 +66,8 @@ const state = {
   debugFreeCamera: DEBUG_FREE_CAMERA_DEFAULT,
   /** [SPEC-RND-005] Rendu du plateau : nouveau rendu par défaut (validé le 22/12/2026), l'ancien pour comparer. */
   shading: shadingFromUrl(urlParams.get('toon')),
+  /** [SPEC-RND-007] Atmosphère (maquette A4) : midi clair par défaut tant que le propriétaire n'a pas validé. */
+  atmosphere: atmosphereFromUrl(urlParams.get('atmo')),
   // Interaction & Construction [SPEC-BLD-003]
   actionMode: 'HERO_MOVE' as 'HERO_MOVE' | 'BUILD_MODE',
   selectedStructure: 'STRUCTURE_CAMP' as StructureType,
@@ -103,7 +109,7 @@ const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
 // [SPEC-SYS-001] Caméra du jeu : vue de suivi à angle fixe, vue de repérage à la demande (touche V).
 const dioramaScene = new DioramaScene(canvas, { followCamera: true });
 // Options de l'URL, avant la première image : temps figé, rendu du plateau (maquette A1), mesure des shaders.
-dioramaScene.configure({ frozenTime: urlParams.get('fige') === '1', shading: state.shading, measureShaders: urlParams.get('mesure') === '1' });
+dioramaScene.configure({ frozenTime: urlParams.get('fige') === '1', shading: state.shading, measureShaders: urlParams.get('mesure') === '1', atmosphere: state.atmosphere });
 
 function getActiveBiomesFromPreset(preset: string): BiomeType[] {
   switch (preset) {
@@ -297,6 +303,15 @@ fView.add(state, 'shading', {
 }).name('🎨 Éclairage du plateau').onChange((mode: BoardShadingMode) => {
   dioramaScene.setShadingMode(mode);
 });
+fView.add(state, 'atmosphere', {
+  'Défaut : midi clair': 'midi',
+  'Pluie (lumière, nuages, brume ; sans précipitations)': 'pluie',
+  'Brume': 'brume',
+  'Nuit': 'nuit',
+  'État dérivé de la carte': 'carte'
+}).name('Atmosphère (maquette A4)').onChange((choice: AtmosphereChoice) => {
+  dioramaScene.setAtmosphere(choice);
+});
 fView.add(state, 'debugFreeCamera').name('🐞 Caméra libre (débogage)').onChange((enabled: boolean) => {
   dioramaScene.setFreeCamera(enabled);
 });
@@ -485,6 +500,9 @@ regenerate();
   /** [SPEC-RND-005] Rendu du plateau : état, textures par matériau, mémoire, compilation ; et bascule. */
   shading: () => dioramaScene.probeShading(),
   setShading: (mode: BoardShadingMode) => { state.shading = mode; dioramaScene.setShadingMode(mode); },
+  /** [SPEC-RND-007] Atmosphère affichée (maquette A4) et son relevé (état borné, lisibilité du cœur). */
+  setAtmosphere: (choice: AtmosphereChoice) => { state.atmosphere = choice; dioramaScene.setAtmosphere(choice); return dioramaScene.probeShading().atmosphere; },
+  atmosphere: () => dioramaScene.probeShading().atmosphere,
   /** Octet B de `overlay` (chemin et lisibilité) au centre de chaque tuile, ou null sans cartes calculées. */
   boardPath: () => {
     const m = dioramaScene.getBoardShading().getMaps();

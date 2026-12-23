@@ -26,9 +26,10 @@ import { HERO_CHARACTER_PATH, loadHeroCharacter } from './hero-character';
 import { MapObjectRenderers, loadMapObjects, refreshMapProps } from './map-objects';
 import { RenderClock } from './render-clock';
 import { BoardShading, LIGHT_LOOK } from './board/board-shading';
-import { BoardShadingMode, DEFAULT_BOARD_SHADING } from './board/board-plugin';
+import { BoardShadingMode, DEFAULT_BOARD_SHADING, atmosphereActive } from './board/board-plugin';
 import type { TexelRect, TileRect } from '../core/board';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { AtmosphereChoice, ResolvedAtmosphere, SCENE_LOOK_REFERENCE, sceneLook } from './board/atmosphere-render';
 
 /** Options de la scène. */
 export interface DioramaSceneOptions {
@@ -40,6 +41,8 @@ export interface DioramaSceneOptions {
   shading?: BoardShadingMode;
   /** Sondes : chronométrer la compilation des shaders dès la création du moteur. */
   measureShaders?: boolean;
+  /** [SPEC-RND-007] Atmosphère affichée (maquette A4) ; défaut `midi` (rendu validé inchangé). */
+  atmosphere?: AtmosphereChoice;
 }
 
 /** Relevé des sondes du rendu du plateau (lecture seule). */
@@ -61,6 +64,8 @@ export interface ShadingProbe {
   /** Temps cumulé de compilation des shaders (ms, si `measureShaders`) et nombre de programmes. */
   shaderCompileMs: number | null;
   shaderCompileCount: number | null;
+  /** [SPEC-RND-007] Atmosphère : choix, état affiché (12 champs), lisibilité du cœur, calcul du masque (ms). */
+  atmosphere: { choice: AtmosphereChoice; raw: object | null; state: object | null; report: object | null; legibilityMs: number; clear: [number, number, number]; active: boolean };
 }
 
 export class DioramaScene {
@@ -107,18 +112,21 @@ export class DioramaScene {
     });
 
     this.scene = new Scene(this.engine);
-    this.scene.clearColor = new Color4(0.05, 0.07, 0.1, 1.0); // Fond sombre élégant
+    const look = SCENE_LOOK_REFERENCE;
+    this.scene.clearColor = new Color4(look.clear[0], look.clear[1], look.clear[2], 1.0); // Fond sombre élégant
 
     // Lumière ambiante zénithale (ciel / terre)
     const hemiLight = new HemisphericLight('hemiLight', new Vector3(0, 1, 0), this.scene);
-    hemiLight.diffuse = new Color3(1.0, 0.98, 0.95);
-    hemiLight.groundColor = new Color3(0.2, 0.22, 0.25);
+    hemiLight.diffuse = new Color3(...look.hemiDiffuse);
+    hemiLight.groundColor = new Color3(...look.hemiGround);
     hemiLight.intensity = 0.85;
+    this.hemiLight = hemiLight;
 
     // Lumière solaire directionnelle (Zelda BotW soleil chaud)
     const dirLight = new DirectionalLight('sunLight', new Vector3(-1, -2, -1), this.scene);
-    dirLight.diffuse = new Color3(1.0, 0.92, 0.8);
+    dirLight.diffuse = new Color3(...look.sunDiffuse);
     dirLight.intensity = 0.95;
+    this.sunLight = dirLight;
 
     // [SPEC-SYS-001] Caméra diorama fixe (vue canonique) ; contrôle libre en débogage seulement
     this.camera = createDioramaCamera(this.scene);
@@ -126,6 +134,7 @@ export class DioramaScene {
 
     this.kitRenderer = new KitRenderer(this.scene);
     this.shading = new BoardShading(this.scene);
+    this.shading.onAtmosphere = a => this.applyAtmosphereLook(a);
     this.configure({ ...opts, shading: opts.shading ?? DEFAULT_BOARD_SHADING });
     this.kitRenderer.setMaterialHook(m => this.shading.register(m, 'kit'));
     // [V1-semis] le semis passe par le même rendu du kit que les poses : maillages sources partagés
@@ -169,6 +178,21 @@ export class DioramaScene {
     mat.emissiveColor.set(base.r + l[0] * LIGHT_LOOK.heroGain, base.g + l[1] * LIGHT_LOOK.heroGain, base.b + l[2] * LIGHT_LOOK.heroGain);
   }
   private heroEmissive: { mat: object; base: Color3 } | null = null;
+  private readonly hemiLight: HemisphericLight;
+  private readonly sunLight: DirectionalLight;
+
+  /**
+   * [SPEC-RND-007] Teinte de l'heure hors du toon : fond de scène et lumières de Babylon (héros, gabarits, bâtiments du
+   * joueur). Le héros prend la couleur de l'heure sans brume ni ombre de nuage (contrat du cœur : il reste lisible) ; la
+   * lumière des feux sous ses pieds suit le gain de l'heure (`lightAt`). Midi clair : valeurs du rendu validé.
+   */
+  private applyAtmosphereLook(a: ResolvedAtmosphere): void {
+    const l = sceneLook(a.params);
+    this.scene.clearColor = new Color4(l.clear[0], l.clear[1], l.clear[2], 1.0);
+    this.hemiLight.diffuse = new Color3(...l.hemiDiffuse);
+    this.hemiLight.groundColor = new Color3(...l.hemiGround);
+    this.sunLight.diffuse = new Color3(...l.sunDiffuse);
+  }
 
   /**
    * Points d'intérêt de la caméra (positions monde, base au sol). Un seul héros aujourd'hui ; le contrôleur
@@ -212,9 +236,10 @@ export class DioramaScene {
    * Options de rendu à appliquer avant la première image (le jeu les lit dans l'URL) : temps figé, rendu du
    * plateau, chronométrage des shaders. Sans option, rien ne change.
    */
-  public configure(opts: Pick<DioramaSceneOptions, 'frozenTime' | 'shading' | 'measureShaders'>): void {
+  public configure(opts: Pick<DioramaSceneOptions, 'frozenTime' | 'shading' | 'measureShaders' | 'atmosphere'>): void {
     if (opts.frozenTime !== undefined) this.clock.frozen = opts.frozenTime;
     if (opts.shading) this.shading.setMode(opts.shading);
+    if (opts.atmosphere) this.shading.setAtmosphere(opts.atmosphere);
     if (opts.measureShaders && !this.engineInstrumentation) {
       this.engineInstrumentation = new EngineInstrumentation(this.engine);
       this.engineInstrumentation.captureShaderCompilationTime = true;
@@ -242,6 +267,15 @@ export class DioramaScene {
 
   public getShadingMode(): BoardShadingMode {
     return this.shading.mode;
+  }
+
+  /** [SPEC-RND-007] Atmosphère affichée : `midi` (défaut), `pluie`, `brume`, `nuit`, `carte` (état dérivé de la carte). */
+  public setAtmosphere(choice: AtmosphereChoice): void {
+    this.shading.setAtmosphere(choice);
+  }
+
+  public getAtmosphere(): AtmosphereChoice {
+    return this.shading.atmosphere;
   }
 
   public getBoardShading(): BoardShading {
@@ -375,7 +409,12 @@ export class DioramaScene {
       uploads: tex ? { ...tex.uploads } : null,
       fluid: (() => { const f = this.shading.getFluidSurface(); return f?.stats ? { visible: !!f.getMesh()?.isEnabled(), ...f.stats } : null; })(),
       shaderCompileMs: c ? c.total : null,
-      shaderCompileCount: c ? c.count : null
+      shaderCompileCount: c ? c.count : null,
+      atmosphere: (() => {
+        const a = this.shading.getResolvedAtmosphere();
+        const cc = this.scene.clearColor;
+        return { choice: this.shading.atmosphere, raw: a ? { ...a.raw } : null, state: a ? { ...a.state } : null, report: a?.report ? { ...a.report } : null, legibilityMs: this.shading.lastLegibilityMs, clear: [cc.r, cc.g, cc.b], active: atmosphereActive(this.shading.params) };
+      })()
     };
   }
 

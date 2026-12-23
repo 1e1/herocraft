@@ -28,6 +28,7 @@ import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
 import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
 import { FIELD_RANGE } from './water-surface';
 import { MAX_KEYS, type SolLook } from './ground-sol';
+import type { AtmosphereUniformValues } from './atmosphere-render';
 
 /** Familles du greffon : terrain, kit, et surface des fluides ([SPEC-WAT-003], A3). */
 export type BoardFamily = 'terrain' | 'kit' | 'water';
@@ -107,6 +108,8 @@ export interface BoardShadingParams {
   /** [SPEC-WAT-003] Champ des fluides (W × H) ; vrai quand la surface des fluides est construite et affichée. */
   fluid: BaseTexture | null;
   fluidSurface: boolean;
+  /** [SPEC-RND-007] Brume, nuages et vent (A4) ; neutres (aucun effet) par défaut et à midi clair. */
+  atmosphere: AtmosphereUniformValues;
 }
 
 /** Enregistre la bibliothèque commune (idempotent : un seul source pour toutes les familles). */
@@ -114,7 +117,15 @@ export function registerBoardGlsl(): void {
   ShaderStore.IncludesShadersStore[BOARD_GLSL_INCLUDE] = BOARD_GLSL;
 }
 
-const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false, HC_BOARD_GROUND: false, HC_BOARD_WATER: false, HC_BOARD_FLUID_SURFACE: false };
+const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: false, HC_BOARD_GROUND: false, HC_BOARD_WATER: false, HC_BOARD_FLUID_SURFACE: false, HC_BOARD_ATMOS: false };
+
+/**
+ * [SPEC-RND-007] L'état porte-t-il brume ou ombres de nuages ? Sinon (midi clair, nuit claire), le shader garde les corps
+ * neutres de la bibliothèque : même texte qu'avant A4, aucun coût.
+ */
+export function atmosphereActive(p: Pick<BoardShadingParams, 'atmosphere'>): boolean {
+  return p.atmosphere.fog[2] > 0 || (p.atmosphere.cloud[1] > 0 && p.atmosphere.cloud[2] > 0);
+}
 
 export class BoardShadingPlugin extends MaterialPluginBase {
   readonly family: BoardFamily;
@@ -176,6 +187,8 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     defines['HC_BOARD_WATER'] = this.water;
     // terrain sous la surface des fluides : ne peint plus l'eau ni la lave (lit, berge mouillée)
     defines['HC_BOARD_FLUID_SURFACE'] = this.ground && modeWater(this.params.mode) && this.params.fluidSurface;
+    // A4 : brume et nuages seulement avec le masque de lisibilité (cartes lues) et un état qui en porte
+    defines['HC_BOARD_ATMOS'] = maps && atmosphereActive(this.params);
   }
 
   override isReadyForSubMesh(_defines: MaterialDefines, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): boolean {
@@ -214,6 +227,11 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     ubo.updateFloat4('hcHero', p.hero[0], p.hero[1], p.hero[2], p.hero[3]);
     const lp = p.lightFamily[this.family];
     ubo.updateFloat4('hcLightP', lp.gain, lp.side, 0, 0);
+    const a = p.atmosphere;
+    ubo.updateFloat4('hcFog', a.fog[0], a.fog[1], a.fog[2], a.fog[3]);
+    ubo.updateFloat4('hcFogColor', a.fogColor[0], a.fogColor[1], a.fogColor[2], 0);
+    ubo.updateFloat4('hcCloud', a.cloud[0], a.cloud[1], a.cloud[2], a.cloud[3]);
+    ubo.updateFloat4('hcWind', a.wind[0], a.wind[1], a.wind[2], a.wind[3]);
     if (modeReadsMaps(p.mode)) {
       ubo.setTexture('hcOverlaySampler', p.overlay);
       ubo.setTexture('hcBoardLightSampler', p.boardLight);

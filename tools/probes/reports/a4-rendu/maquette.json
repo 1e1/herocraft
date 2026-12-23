@@ -1,0 +1,292 @@
+{
+ "notes": {
+  "s19": {
+   "spots": {
+    "fire": {
+     "x": 10,
+     "y": 16,
+     "id": "gen.campfire"
+    },
+    "lava": null,
+    "hollow": {
+     "x": 63,
+     "y": 31,
+     "depth": 0.47886094674556423
+    }
+   },
+   "radius": 12.6,
+   "states": {
+    "midi": {
+     "raw": {
+      "hour": 50,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 52,
+      "windForce": 154,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 81,
+      "seed": 16660043
+     },
+     "state": {
+      "hour": 50,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 52,
+      "windForce": 154,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 81,
+      "seed": 16660043
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie": {
+     "raw": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.204,
+      "keyMax": 0.085,
+      "heroMax": 0.035,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume": {
+     "raw": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 113,
+      "fogDensity": 124,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 92,
+      "fogDensity": 101,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.249,
+      "keyMax": 0.077,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "nuit": {
+     "raw": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    }
+   }
+  },
+  "s1": {
+   "spots": {
+    "fire": {
+     "x": 12,
+     "y": 6,
+     "id": "gen.campfire"
+    },
+    "lava": {
+     "x": 30,
+     "y": 27
+    },
+    "hollow": {
+     "x": 33,
+     "y": 29,
+     "depth": 0.5492520710059163
+    }
+   },
+   "radius": 12.6,
+   "states": {
+    "midi": {
+     "raw": {
+      "hour": 50,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 52,
+      "windForce": 154,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 81,
+      "seed": 16660043
+     },
+     "state": {
+      "hour": 50,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 52,
+      "windForce": 154,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 81,
+      "seed": 16660043
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie": {
+     "raw": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.204,
+      "keyMax": 0.085,
+      "heroMax": 0.035,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume": {
+     "raw": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 113,
+      "fogDensity": 124,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 92,
+      "fogDensity": 101,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.249,
+      "keyMax": 0.077,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "nuit": {
+     "raw": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    }
+   }
+  }
+ },
+ "pageErrors": []
+}

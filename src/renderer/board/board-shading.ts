@@ -16,12 +16,15 @@ import type { GeneratedMap } from '../../core/types';
 import type { SurfaceOptions } from '../../core/terrain/surface';
 import { BoardTextures } from './board-textures';
 import { boardUvTransform } from './board-uv';
-import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, modeGround, modeReadsMaps, modeWater } from './board-plugin';
+import { BoardFamily, BoardShadingMode, BoardShadingParams, BoardShadingPlugin, atmosphereActive, modeGround, modeReadsMaps, modeWater } from './board-plugin';
 import { FluidSurface } from './fluid-surface-mesh';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { SOL_PATH_COLOR, buildTilePalette, defaultSolLook, keyShapes, pathAxes, pathAxisDistance } from './ground-sol';
 import { GAIT_REFERENCE_HEIGHT, HERO_DISPLAY_HEIGHT } from '../../core/movement/gait';
+import { KEY_LEVEL } from '../../core/board';
+import type { LegibilityBoard } from '../../core/atmosphere';
+import { AtmosphereChoice, DEFAULT_ATMOSPHERE, ResolvedAtmosphere, atmosphereUniformValues, mapLegibility, neutralAtmosphereUniforms, resolveAtmosphere } from './atmosphere-render';
 
 /** Direction vers le soleil : celle de la lumière `sunLight` de `diorama-scene.ts` ((−1, −2, −1) inversée). */
 export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
@@ -72,7 +75,8 @@ export function defaultBoardParams(): BoardShadingParams {
     pathColor: SOL_PATH_COLOR,
     keys: [],
     fluid: null,
-    fluidSurface: false
+    fluidSurface: false,
+    atmosphere: neutralAtmosphereUniforms()
   };
 }
 
@@ -93,10 +97,20 @@ export class BoardShading {
   lastMapsMs = 0;
   /** Durée du dernier calcul de la palette par tuile (ms). */
   lastTilesMs = 0;
+  /** Durée du dernier calcul du masque de lisibilité (ms). */
+  lastLegibilityMs = 0;
   /** [SPEC-WAT-003] Surface des fluides (créée à la première demande du mode `toon-eau`). */
   private fluid: FluidSurface | null = null;
   /** La carte courante est-elle affichée en diorama (et non en calque de diagnostic) ? */
   private diorama = true;
+  /** [SPEC-RND-007] Atmosphère choisie (défaut : midi clair), résolue pour la carte courante. */
+  private atmosphereChoice: AtmosphereChoice = DEFAULT_ATMOSPHERE;
+  private resolved: ResolvedAtmosphere | null = null;
+  /** Masque de lisibilité de la carte (calculé avec les cartes de plateau) et ses portes, une case par tuile. */
+  private legibility: LegibilityBoard | null = null;
+  private doorTiles: Uint8Array | null = null;
+  /** Appelé après chaque changement de l'atmosphère résolue (la scène y règle fond et lumières de Babylon). */
+  onAtmosphere: ((a: ResolvedAtmosphere) => void) | null = null;
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -124,11 +138,14 @@ export class BoardShading {
     this.surface = { ...surface };
     this.diorama = diorama;
     this.maps = null;
+    this.legibility = null;
+    this.doorTiles = null;
     this.params.xform = boardUvTransform(map);
     this.params.grid = { width: map.width, height: map.height, organic: !surface.terraceMode };
     if (modeReadsMaps(this.params.mode)) this.ensureMaps();
     if (modeGround(this.params.mode)) this.ensureTiles();
     this.syncFluid();
+    this.resolveAtmosphere();
     for (const e of this.entries.values()) if (e.plugin) e.plugin.refresh();
   }
 
@@ -138,7 +155,64 @@ export class BoardShading {
     if (modeReadsMaps(mode)) this.ensureMaps();
     if (modeGround(mode)) this.ensureTiles();
     this.syncFluid();
+    this.resolveAtmosphere();
     for (const e of this.entries.values()) this.apply(e);
+  }
+
+  /** [SPEC-RND-007] Atmosphère affichée : état de référence ou état dérivé de la carte (`carte`). */
+  setAtmosphere(choice: AtmosphereChoice): void {
+    if (choice === this.atmosphereChoice) return;
+    this.atmosphereChoice = choice;
+    this.resolveAtmosphere();
+  }
+
+  get atmosphere(): AtmosphereChoice {
+    return this.atmosphereChoice;
+  }
+
+  /** Atmosphère résolue pour la carte courante (null avant la première carte). */
+  getResolvedAtmosphere(): ResolvedAtmosphere | null {
+    return this.resolved;
+  }
+
+  /** Masque de lisibilité de la carte courante (null tant que les cartes de plateau n'ont pas été demandées). */
+  getLegibility(): LegibilityBoard | null {
+    return this.legibility;
+  }
+
+  /**
+   * État borné par le masque de la carte (s'il est calculé), paramètres du cœur poussés dans les uniformes : bandes du
+   * toon, gain de la carte de lumière, brume, nuages, vent. À midi clair : exactement les constantes du rendu validé.
+   */
+  private resolveAtmosphere(): void {
+    if (!this.map || !this.surface) return;
+    const r = resolveAtmosphere(this.atmosphereChoice, this.map, this.legibility, this.surface);
+    const p = r.params;
+    this.params.toonHi = [...p.toonHi];
+    this.params.toonMid = [...p.toonMid];
+    this.params.toonLo = [...p.toonLo];
+    this.params.toonLoKit = [...p.toonLoKit];
+    this.params.lightGain = p.lightGain;
+    const wasActive = atmosphereActive(this.params);
+    this.params.atmosphere = atmosphereUniformValues(p, r.state);
+    // brume ou nuages apparus ou disparus : défines relus (variante du shader avec ou sans HC_BOARD_ATMOS)
+    if (atmosphereActive(this.params) !== wasActive) for (const e of this.entries.values()) if (e.plugin) e.plugin.refresh();
+    this.resolved = r;
+    this.onAtmosphere?.(r);
+  }
+
+  /**
+   * [SPEC-ATM-005] Le masque de lisibilité du cœur remplace `overlay.B` (même octet, portes portées à 255) dans la copie
+   * téléversée ; `texels` borne la réécriture (rectangle sale), sinon toute la carte.
+   */
+  private writeLegibilityMask(texels?: TexelRect): void {
+    const m = this.maps, map = this.map, doors = this.doorTiles;
+    if (!m || !map || !doors) return;
+    const sub = m.width / map.width;
+    const r = texels ?? { x0: 0, y0: 0, x1: m.width - 1, y1: m.height - 1 };
+    for (let sy = r.y0; sy <= r.y1; sy++) {
+      for (let sx = r.x0; sx <= r.x1; sx++) if (doors[Math.floor(sy / sub) * map.width + Math.floor(sx / sub)]) m.overlay[4 * (sy * m.width + sx) + 2] = KEY_LEVEL;
+    }
   }
 
   /** [SPEC-WAT-003] Surface des fluides, ou null si le mode `toon-eau` n'a jamais été demandé. */
@@ -204,6 +278,7 @@ export class BoardShading {
   placementsChanged(rect: TileRect, changed?: readonly Pick<Placement, 'pieceId'>[]): TexelRect | null {
     if (!this.maps || !this.map) return null;
     const dirty = updateBoardMaps(this.maps, this.map, rect);
+    this.writeLegibilityMask(dirty);
     this.textures?.applyDirty(dirty, changed ? changed.some(emitsLight) : true);
     return dirty;
   }
@@ -269,6 +344,13 @@ export class BoardShading {
     const t0 = performance.now();
     this.maps = computeBoardMaps(this.map, { surface: this.surface });
     this.lastMapsMs = performance.now() - t0;
+    // [SPEC-RND-007] masque de lisibilité (une fois par carte), écrit dans overlay.B avant le téléversement
+    const t1 = performance.now();
+    this.legibility = mapLegibility(this.map, this.maps, this.surface);
+    this.doorTiles = new Uint8Array(this.map.width * this.map.height);
+    for (const d of this.legibility.doors) this.doorTiles[d.y * this.map.width + d.x] = 1;
+    this.writeLegibilityMask();
+    this.lastLegibilityMs = performance.now() - t1;
     if (this.textures && this.textures.fits(this.maps)) this.textures.replace(this.maps);
     else {
       this.textures?.dispose();

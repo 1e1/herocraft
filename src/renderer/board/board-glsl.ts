@@ -7,8 +7,9 @@
  * - la lecture de la carte `overlay` ([SPEC-BRD-001]) : occlusion cuite, hauteur d'ombre, chemin, rivage ;
  * - la lecture de `boardLight` ;
  * - la composition `hcShade(albedo, n, posW)`, qui REMPLACE l'éclairage de Babylon (pas d'addition) ;
- * - des blocs réservés, au corps neutre, pour les jalons suivants : couches de sol (A2), ombres de nuages,
- *   brume de hauteur et masque de lisibilité (A4). Leurs signatures sont gelées ici.
+ * - des blocs réservés, signatures gelées ici : couches de sol (A2, corps neutre) ; ombres de nuages, brume de
+ *   hauteur et masque de lisibilité (A4, [SPEC-RND-007], maquette) : corps neutres sans le défine `HC_BOARD_ATMOS`
+ *   (texte du shader de midi clair inchangé, donc image inchangée), corps réels avec.
  *
  * Uniformes (tampon `Material` du matériau, posés par le greffon) et échantillonneurs : voir `BOARD_UBO`.
  * Coordonnées du plateau : uv = posW.xz · hcBoardXform.xy + hcBoardXform.zw (voir `board-uv.ts`), v = 0 au nord.
@@ -16,6 +17,8 @@
 
 import { FLUID_COLORS, FLUID_LOOK, WATER_SHADER } from './water-surface';
 import { PATH_AXIS_STEP, SOL_LOOK } from './ground-sol';
+import { legibilityCapGlsl } from './atmosphere-render';
+import { CELL_SIZE } from '../../core/terrain/surface';
 
 const glf = (n: number) => n.toFixed(4);
 const glv3 = (c: readonly number[]) => `vec3(${c.map(glf).join(', ')})`;
@@ -40,7 +43,7 @@ export const BOARD_UBO = [
   'hcToonThr',
   /** x part de l'occlusion, y gain de `boardLight`, z demi-largeur du bord d'ombre (unités), w plage d'ombre (8). */
   'hcMapGains',
-  /** x temps de rendu (s, 0 en temps figé) ; y, z, w réservés A4 (nuages, brume). */
+  /** x temps de rendu (s, 0 en temps figé) ; y, z, w libres (l'atmosphère A4 a ses propres uniformes, plus bas). */
   'hcAtmos',
   /** Ombres : x force (1 = bande basse pleine), y rayon du flou en texels, z, w libres. */
   'hcShadowP',
@@ -87,7 +90,17 @@ export const BOARD_UBO = [
    */
   'hcWaterP',
   /** Lumière ajoutée (`boardLight`) par famille : x gain, y part reçue par les faces verticales (0 : dessus seulement). */
-  'hcLightP'
+  'hcLightP',
+  /**
+   * [SPEC-RND-007] Atmosphère (A4), empaquetage de `atmosphereUniforms` du cœur, lus seulement sous `HC_BOARD_ATMOS` :
+   * brume (x plafond en Y monde, y frange, z densité, w libre), couleur de la brume, nuages (x échelle, y couverture,
+   * z force de l'ombre, w décalage du bruit tiré de la graine), vent (xy vitesse des nuages en unités monde par seconde,
+   * z force, w gain de la carte de lumière, celui de `hcMapGains.y`).
+   */
+  'hcFog',
+  'hcFogColor',
+  'hcCloud',
+  'hcWind'
 ] as const;
 
 /** Échantillonneurs lus en A1 (déclarés seulement sous `HC_BOARD_MAPS`). */
@@ -102,7 +115,8 @@ export const BOARD_RESERVED_SAMPLERS = ['hcSurfaceSampler', 'hcGroundStateSample
 /**
  * Corps de la bibliothèque. Défines lus : `HC_BOARD_MAPS` (lecture des cartes), `HC_BOARD_DEBUG_PATH` (contrôle
  * d'orientation : masque de chemin en magenta, points clés en cyan), `HC_BOARD_GROUND` ([SPEC-TEX-002], sol net :
- * famille terrain seulement, toujours avec `HC_BOARD_MAPS`).
+ * famille terrain seulement, toujours avec `HC_BOARD_MAPS`), `HC_BOARD_ATMOS` ([SPEC-RND-007], brume et ombres de
+ * nuages : seulement avec `HC_BOARD_MAPS` — sans masque de lisibilité, pas d'atmosphère — et quand l'état en porte).
  */
 export const BOARD_GLSL = /* glsl */ `
 // ${BOARD_GLSL_MARKER} — bibliothèque commune du plateau (terrain, kit ; eau en A3)
@@ -166,14 +180,16 @@ float hcHeroShadow(vec3 posW) {
 // ---- Réservé (interfaces gelées en A1, corps neutres) ----
 // A2 : couches de sol peintes (surface, tableau de couches) ; renvoie l'albédo du sol.
 vec3 hcGroundLayers(vec3 albedo, vec2 uv, vec3 posW, vec3 n) { return albedo; }
+#ifndef HC_BOARD_ATMOS
 // A4 : ombre de nuage, 0 = aucune, 1 = pleine.
 float hcCloudShadow(vec3 posW, float t) { return 0.0; }
 // A4 : plafond d'opacité des effets selon le masque de lisibilité (overlay.B) ; 1 = sans plafond.
 float hcLegibilityCap(float legibility) { return 1.0; }
 // A4 : brume de hauteur, appliquée après l'éclairage.
 vec3 hcHeightFog(vec3 color, vec3 posW, float cap) { return color; }
+#endif
 
-#if defined(HC_BOARD_GROUND) || defined(HC_BOARD_WATER)
+#if defined(HC_BOARD_GROUND) || defined(HC_BOARD_WATER) || defined(HC_BOARD_ATMOS)
 // Réseaux de bruit tournés par rapport à la grille des tuiles (36,9° et 73,7°) : la grille ne se devine pas.
 const mat2 hcRotA = mat2(0.8, -0.6, 0.6, 0.8);
 const mat2 hcRotB = mat2(0.28, 0.96, -0.96, 0.28);
@@ -182,6 +198,37 @@ float hcVNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hcHash12(i), hcHash12(i + vec2(1.0, 0.0)), f.x), mix(hcHash12(i + vec2(0.0, 1.0)), hcHash12(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+#endif
+
+#ifdef HC_BOARD_ATMOS
+// ---- A4 : atmosphère ([SPEC-RND-007], maquette ; paramètres du cœur, [SPEC-ATM-004], [SPEC-ATM-005]) ----
+// Atténuation de lisibilité k (cœur : legibilityAttenuation) de l'octet de masque, lu en bilinéaire dans overlay.B
+// (remplacé par le masque du cœur, portes à 255) : 1 hors chemin, 0,5 sur le squelette, 0,15 sur un point clé,
+// linéaire entre. Elle multiplie la brume et l'ombre de nuage, comme le modèle d'opacité du cœur.
+${legibilityCapGlsl()}
+// Ombre de nuage, en part de la force de l'ombre portée (hcShadowP.x) : combinée par max avec l'ombre cuite, elle tire
+// vers la bande basse (soleil caché) avec une opacité hcShadowP.x × valeur = force du cœur (0,35 × couverture) × motif ;
+// pas de double assombrissement dans une ombre portée. Bruit de valeur à deux octaves, sans texture, en position monde
+// projetée sur le sol le long du soleil, décalée par le vent (hcWind.xy × t) et par la graine (hcCloud.w) ; la
+// couverture hcCloud.y règle la part du sol à l'ombre (1 : ciel couvert, voile uniforme). Temps figé : t = 0.
+float hcCloudShadow(vec3 posW, float t) {
+  if (hcCloud.y <= 0.0 || hcCloud.z <= 0.0) return 0.0;
+  vec2 q = (posW.xz - hcSunDir.xz * (posW.y / hcSunDir.y) - hcWind.xy * t) * hcCloud.x + hcCloud.w;
+  float n = 0.65 * hcVNoise(hcRotA * q) + 0.35 * hcVNoise(hcRotB * q * 2.3 + 5.1);
+  float edge = mix(0.78, 0.18, hcCloud.y);
+  return min(1.0, hcCloud.z * smoothstep(edge - 0.08, edge + 0.08, n) / hcShadowP.x);
+}
+// Brume de hauteur, après l'éclairage : opacité = densité × clamp((plafond − y) / frange, 0, 1) × cap (cœur :
+// fogOpacity × k). Le plafond est abaissé par endroits (jamais relevé : l'opacité reste sous le modèle du cœur) par un
+// bruit lent qui dérive avec le vent : le bord de la nappe n'est pas une ligne de niveau. Les creux se remplissent,
+// les hauteurs émergent. cap = 0 : ni brume ni nuage (tranches du diorama).
+vec3 hcHeightFog(vec3 color, vec3 posW, float cap) {
+  if (hcFog.z <= 0.0 || cap <= 0.0) return color;
+  vec2 q = (posW.xz - hcWind.xy * (hcAtmos.x * 0.25)) * 0.18;
+  float dip = 0.6 * hcVNoise(hcRotB * q + 3.3) + 0.4 * hcVNoise(hcRotA * q * 2.7 + 1.7);
+  float a = hcFog.z * clamp((hcFog.x - hcFog.y * 0.7 * dip - posW.y) / hcFog.y, 0.0, 1.0) * cap;
+  return mix(color, hcFogColor.rgb, a);
 }
 #endif
 
@@ -471,11 +518,21 @@ vec3 hcWaterShade(vec4 F, vec3 posW, vec4 vc) {
   c = mix(HC_WATER_DEEP * 0.7, c, vc.a);
   // éclairage : surface plane, bande haute du toon ; ombres portées cuites et ombre du héros
   c *= hcToon3(dot(vec3(0.0, 1.0, 0.0), hcSunDir.xyz));
+#ifdef HC_BOARD_ATMOS
+  // A4 : même lecture d'overlay (ombre cuite et masque de lisibilité) ; la jupe du bord du plateau reste hors de
+  // l'atmosphère ; ombre de nuage combinée à l'ombre portée comme sur le terrain
+  hcOverlay o = hcReadOverlay(hcBoardUV(posW));
+  float cap = hcLegibilityCap(o.path) * vc.a;
+  float sh = max(max(hcCastShadow(o, posW.y), hcHeroShadow(posW)), hcCloudShadow(posW, hcAtmos.x) * cap);
+  c = mix(c, c * hcToonLo.rgb, sh * hcShadowP.x);
+  return hcHeightFog(c, posW, cap);
+#else
 #ifdef HC_BOARD_MAPS
   float sh = max(hcCastShadow(hcReadOverlay(hcBoardUV(posW)), posW.y), hcHeroShadow(posW));
   c = mix(c, c * hcToonLo.rgb, sh * hcShadowP.x);
 #endif
   return hcHeightFog(c, posW, 1.0);
+#endif
 }
 #endif
 
@@ -488,6 +545,11 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
 #ifdef HC_BOARD_MAPS
   hcOverlay o = hcReadOverlay(uv);
   cap = hcLegibilityCap(o.path);
+#ifdef HC_BOARD_ATMOS
+  // A4 : tranches du diorama (faces verticales posées sur les centres des tuiles de bord, socle) hors de l'atmosphère
+  vec2 hcEdgeIn = 0.5 - abs(uv - 0.5) - ${glf(0.75 * CELL_SIZE)} * abs(hcBoardXform.xy);
+  if (n.y < 0.05 && min(hcEdgeIn.x, hcEdgeIn.y) < 0.0) cap = 0.0;
+#endif
   sh = max(max(hcSoftShadow(uv, posW.y), hcHeroShadow(posW)), hcCloudShadow(posW, hcAtmos.x) * cap);
 #endif
 #ifdef HC_BOARD_GROUND
