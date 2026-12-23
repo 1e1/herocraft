@@ -168,6 +168,13 @@ const pushArr = (arr, Type) => {
   return at;
 };
 const manifestPieces = [];
+/** Source de lumière d'une pièce (`LIGHTS` de pieces.mjs) : couleur en composantes 0…1, rayon (tuiles), intensité. */
+const lightOf = l => {
+  const hex = l.color.replace('#', '');
+  const c = i => r6(parseInt(hex.slice(i, i + 2), 16) / 255);
+  if (!(l.radius > 0) || !(l.intensity > 0 && l.intensity <= 1)) fail('light', `réglage invalide ${JSON.stringify(l)}`);
+  return { r: c(0), g: c(2), b: c(4), radius: l.radius, intensity: l.intensity };
+};
 const renderPieces = {};
 const report = [];
 
@@ -219,7 +226,8 @@ for (const p of PIECES) {
       support: p.support.slice(),
       maxRelief: p.maxRelief,
       tris,
-      tags: [...p.tags, ...v.tags, 'gen' in p.src ? 'generated' : `pack:${p.src.pack}`],
+      tags: [...p.tags, ...v.tags, ...(p.light ? ['light'] : []), 'gen' in p.src ? 'generated' : `pack:${p.src.pack}`],
+      ...(p.light ? { light: lightOf(p.light) } : {}),
     });
     renderPieces[v.id] = { mesh: meshId, scaleY: r6(v.scaleY), overhang: g.overhang, totalHeight };
     report.push({ id: v.id, footprint: `${p.footprint.w}×${p.footprint.h}`, height, totalHeight, sink: g.sink, tris, overhang: g.overhang, src: 'gen' in p.src ? 'généré' : `${p.src.pack}/${p.src.file}`, volume: r6(g.vol), winding: r6(g.wind) });

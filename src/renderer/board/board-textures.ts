@@ -41,7 +41,7 @@ export class BoardTextures {
   private maps: BoardMaps;
   readonly textures: Record<BoardMapName, RawTexture>;
   /** Téléversements depuis la création (complets et partiels), pour les sondes et les tests. */
-  readonly uploads = { full: 0, partial: 0, texels: 0 };
+  readonly uploads = { full: 0, partial: 0, texels: 0, light: 0 };
 
   constructor(scene: Scene, maps: BoardMaps) {
     this.scene = scene;
@@ -73,9 +73,10 @@ export class BoardTextures {
 
   /**
    * Rectangle sale de `updateBoardMaps` (texels des cartes 4×4) : `surface` et `overlay` sont réécrites dans ce
-   * rectangle seulement ; `groundState` et `boardLight` ne dépendent pas des poses ([SPEC-BRD-001]).
+   * rectangle seulement ; `groundState` ne dépend pas des poses. `boardLight` (réécrite en entier par le cœur, une
+   * pose du kit pouvant porter une lumière, `emitsLight`) est renvoyée en entier si `light` ([SPEC-BRD-001]).
    */
-  applyDirty(rect: TexelRect): void {
+  applyDirty(rect: TexelRect, light = false): void {
     // `updateTextureData` est sur ThinEngine (WebGL), WebGPU et NullEngine hérité ; absent du type AbstractEngine
     const engine = this.scene.getEngine() as unknown as { updateTextureData(t: InternalTexture, d: ArrayBufferView, x: number, y: number, w: number, h: number): void };
     for (const n of ['surface', 'overlay'] as const) {
@@ -85,6 +86,13 @@ export class BoardTextures {
       engine.updateTextureData(tex, extractRect(this.maps[n], this.maps.width, rect), rect.x0, rect.y0, w, h);
       this.uploads.partial++;
       this.uploads.texels += w * h;
+    }
+    if (light) {
+      const tex = this.textures.boardLight.getInternalTexture();
+      if (tex) {
+        engine.updateTextureData(tex, this.maps.boardLight, 0, 0, this.maps.lightWidth, this.maps.lightHeight);
+        this.uploads.light++;
+      }
     }
   }
 

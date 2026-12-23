@@ -20,7 +20,7 @@ import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture
 import '@babylonjs/core/Meshes/thinInstanceMesh';
 import { MapGenerator } from '../../core/generator/map-generator';
 import type { GeneratedMap } from '../../core/types';
-import { BOARD_SUB, LIGHT_SUB, computeBoardMaps, placementRect } from '../../core/board';
+import { BOARD_SUB, LIGHT_SUB, computeBoardMaps, emitsLight, placementRect } from '../../core/board';
 import { DEFAULT_SURFACE_OPTIONS, tileToWorld } from '../../core/terrain/surface';
 import { boardUvTransform, uvToTexel, worldToBoardUV } from '../board/board-uv';
 import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GLSL_MARKER, BOARD_GROUND_SAMPLER } from '../board/board-glsl';
@@ -407,9 +407,10 @@ describe('cartes de plateau en textures', () => {
     const calls: { x: number; y: number; w: number; h: number; data: Uint8Array }[] = [];
     const eng = scene.getEngine() as unknown as { updateTextureData: (...a: unknown[]) => void };
     eng.updateTextureData = (_t: unknown, d: unknown, x: unknown, y: unknown, w: unknown, h: unknown) => { calls.push({ x: x as number, y: y as number, w: w as number, h: h as number, data: d as Uint8Array }); };
-    const p = m.placements[0];
-    m.placements.splice(0, 1);
-    const rect = shading.placementsChanged(placementRect(p))!;
+    const i = m.placements.findIndex(q => !emitsLight(q)); // pose sans lumière (le cas lumineux : témoin suivant)
+    const p = m.placements[i];
+    m.placements.splice(i, 1);
+    const rect = shading.placementsChanged(placementRect(p), [p])!;
     expect(rect).not.toBeNull();
     expect(calls.length).toBe(2); // surface et overlay ; ni groundState ni boardLight
     const full = computeBoardMaps(m, { surface: DEFAULT_SURFACE_OPTIONS });
@@ -420,6 +421,34 @@ describe('cartes de plateau en textures', () => {
     }
     expect(calls[1].data).toEqual(extractRect(full.overlay, W, rect));
     expect(shading.getTextures()!.uploads.partial).toBe(2);
+    expect(shading.getTextures()!.uploads.light).toBe(0);
+    scene.dispose();
+  });
+
+  it('[SPEC-BRD-001] une pose lumineuse retirée : boardLight renvoyée en entier, octets du calcul complet', () => {
+    const scene = newScene();
+    const m = MapGenerator.generate({ seed: 's1' });
+    const shading = new BoardShading(scene);
+    shading.setMap(m, DEFAULT_SURFACE_OPTIONS);
+    shading.setMode('toon-cartes');
+    const calls: { w: number; h: number; data: Uint8Array }[] = [];
+    const eng = scene.getEngine() as unknown as { updateTextureData: (...a: unknown[]) => void };
+    eng.updateTextureData = (_t: unknown, d: unknown, _x: unknown, _y: unknown, w: unknown, h: unknown) => { calls.push({ w: w as number, h: h as number, data: d as Uint8Array }); };
+    const i = m.placements.findIndex(emitsLight);
+    expect(i).toBeGreaterThanOrEqual(0);
+    const before = Uint8Array.from(shading.getMaps()!.boardLight);
+    const p = m.placements[i];
+    m.placements.splice(i, 1);
+    shading.placementsChanged(placementRect(p), [p]);
+    const full = computeBoardMaps(m, { surface: DEFAULT_SURFACE_OPTIONS });
+    expect(calls.length).toBe(3); // surface, overlay et boardLight
+    expect([calls[2].w, calls[2].h]).toEqual([full.lightWidth, full.lightHeight]);
+    expect(calls[2].data).toEqual(full.boardLight);
+    expect(calls[2].data).not.toEqual(before); // le feu retiré change bien la lumière
+    expect(shading.getTextures()!.uploads.light).toBe(1);
+    // appelant qui ne dit pas quelles poses ont changé : renvoi par prudence
+    shading.placementsChanged(placementRect(p));
+    expect(shading.getTextures()!.uploads.light).toBe(2);
     scene.dispose();
   });
 });

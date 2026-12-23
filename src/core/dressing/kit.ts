@@ -45,7 +45,7 @@ export const KIT_TRIANGLE_BUDGET = 85_000;
 export const KIT_MAX_SOURCE_MESHES = 35;
 /** Plafond de maillages sources du manifeste entier (P3 : 48 ; V1 : 64). Le budget de 35 reste par carte. */
 export const KIT_MANIFEST_MAX_SOURCE_MESHES = 64;
-/** Hauteur d'un palier du mode terrasses (HEIGHT_SCALE / DEFAULT_TERRACE_STEPS = 3,8 / 8). */
+/** Hauteur d'un palier du mode terrasses (TERRACE_HEIGHT_SCALE / DEFAULT_TERRACE_STEPS = 3,8 / 8). */
 export const KIT_TERRACE_STEP = 0.475;
 /** Plafond de hauteur des variantes basses (décision D2). */
 export const KIT_LOW_HEIGHT_CAP = 1.2;

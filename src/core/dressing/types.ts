@@ -40,6 +40,11 @@ export interface PieceDef {
   tris: number;
   /** Étiquettes libres : thème, faction, biome, rôle. */
   tags: string[];
+  /**
+   * Source de lumière ([SPEC-BRD-001], carte `boardLight`) d'une pièce étiquetée `light` : couleur (composantes 0…1),
+   * rayon en tuiles autour du centre de l'empreinte, intensité au centre (0…1).
+   */
+  light?: { r: number; g: number; b: number; radius: number; intensity: number };
 }
 
 export interface Placement {

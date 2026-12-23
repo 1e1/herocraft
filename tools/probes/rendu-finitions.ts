@@ -10,6 +10,9 @@
  *   maquette   avant (dépôt à HEAD, copie dans $TMPDIR, `toon=toon-eau`) contre après (défaut, sans paramètre), 3 graines
  *              × vue de jeu, vue entière ; gros plans limite de biome, chemin, falaise, rive
  *   budget     draw calls, textures par matériau, triangles, programmes, durées de construction, 6 graines
+ *   final      captures du rendu par défaut (sans paramètre de rendu), 3 graines × 2 vues, gros plans d'une enceinte en
+ *              pente (module de mur de 2 tuiles) et d'une pièce lumineuse (allumée / lumière coupée)
+ *   `--sortie <dossier>` : dossier sous tools/probes/reports (défaut rendu-finitions)
  * Jeu réel (`index.html`), relief par défaut (continu), `fige=1`, 1920×1080, interface masquée.
  * RF_PORT : port de Vite (défaut 5262 ; celui de débogage de Chromium en dérive).
  */
@@ -25,8 +28,8 @@ import { GROUND_KIND, SOL_LOOK, buildTilePalette, drawnGroundKind, pathAxes, pat
 import { HERO_DISPLAY_HEIGHT } from '../../src/core/movement/gait';
 
 const repo = resolve('.');
-const out = join(repo, 'tools/probes/reports/rendu-finitions');
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+const out = join(repo, 'tools/probes/reports', arg('--sortie') ?? 'rendu-finitions');
 const CHROME = arg('--chrome') ?? DEFAULT_CHROME;
 const PORT = Number(process.env.RF_PORT ?? 5262);
 const cmd = process.argv[2];
@@ -290,23 +293,68 @@ async function budget(b: Browser, base: string) {
     const row: Record<string, unknown> = { seed, state: toon || 'defaut', readyMs };
     for (const [v, name] of VIEWS) {
       await setView(b, v, 800);
-      const c = await b.evalJs<{ drawCalls: number; activeMeshes: number }>('__herocraft.camera()');
+      const c = await b.evalJs<{ drawCalls: number; activeMeshes: number; activeTriangles: number }>('__herocraft.camera()');
       row[`drawCalls_${name}`] = c.drawCalls;
+      row[`triangles_${name}`] = c.activeTriangles;
     }
     row.shading = await b.evalJs('__herocraft.shading()');
     rows.push(row);
     console.log(`${seed} ${toon || 'defaut'} : mesuré`);
   }
   write('budget/budget.json', JSON.stringify({ rows, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
-  const L = ['| graine | draw calls jeu : ancien → défaut | entière : ancien → défaut | textures terrain ; eau | triangles eau | programmes compilés ancien → défaut | cartes (ms) | palette + axes (ms) | eau (ms) | page prête (s) ancien → défaut |', '|---|---:|---:|---|---:|---:|---:|---:|---:|---:|'];
+  const L = ['| graine | draw calls jeu : ancien → défaut | entière : ancien → défaut | triangles rendus, vue entière : ancien → défaut | textures terrain ; eau | triangles eau | programmes compilés ancien → défaut | cartes (ms) | palette + axes (ms) | eau (ms) | page prête (s) ancien → défaut |', '|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|'];
   for (const seed of seeds) {
     const a = rows.find(r => r.seed === seed && r.state === 'actuel') as any, d = rows.find(r => r.seed === seed && r.state === 'defaut') as any;
     const mats = d.shading.materials as { name: string; textures: string[] }[];
     const t = (n: string) => { const x = mats.find(m => m.name === n); return x ? `${x.textures.length}` : '–'; };
-    L.push(`| ${seed} | ${a.drawCalls_jeu} → ${d.drawCalls_jeu} | ${a.drawCalls_entiere} → ${d.drawCalls_entiere} | ${t('terrain_mat')} ; ${t('fluid_mat')} | ${d.shading.fluid?.triangles ?? '–'} | ${a.shading.shaderCompileCount} → ${d.shading.shaderCompileCount} | ${r2(d.shading.boardMapsMs)} | ${r2(d.shading.groundTilesMs)} | ${r2(d.shading.fluid?.buildMs ?? NaN)} | ${r2(a.readyMs / 1000)} → ${r2(d.readyMs / 1000)} |`);
+    L.push(`| ${seed} | ${a.drawCalls_jeu} → ${d.drawCalls_jeu} | ${a.drawCalls_entiere} → ${d.drawCalls_entiere} | ${a.triangles_entiere} → ${d.triangles_entiere} | ${t('terrain_mat')} ; ${t('fluid_mat')} | ${d.shading.fluid?.triangles ?? '–'} | ${a.shading.shaderCompileCount} → ${d.shading.shaderCompileCount} | ${r2(d.shading.boardMapsMs)} | ${r2(d.shading.groundTilesMs)} | ${r2(d.shading.fluid?.buildMs ?? NaN)} | ${r2(a.readyMs / 1000)} → ${r2(d.readyMs / 1000)} |`);
   }
   write('budget/budget.md', L.join('\n') + '\n');
   console.log(L.join('\n'));
+}
+
+/** Gros plans de l'intégration : module de mur de 2 tuiles au plus fort dénivelé, pièce lumineuse (feu de camp d'abord). */
+function integrationSpots(map: GeneratedMap): { name: string; x: number; y: number; note: string }[] {
+  const out: { name: string; x: number; y: number; note: string }[] = [];
+  const two = map.placements.filter(p => /(wall\.straight|palisade\.2|fence\.straight)/.test(p.pieceId));
+  let best: { d: number; x: number; y: number; id: string } | null = null;
+  for (const p of two) {
+    const horiz = p.rot === 0 || p.rot === 2;
+    const a = map.tiles[p.y]?.[p.x], b = horiz ? map.tiles[p.y]?.[p.x + 1] : map.tiles[p.y + 1]?.[p.x];
+    if (!a || !b) continue;
+    const d = Math.abs(a.elevation - b.elevation);
+    if (!best || d > best.d) best = { d, x: p.x, y: p.y, id: p.pieceId };
+  }
+  if (best) out.push({ name: 'enceinte-en-pente', x: best.x, y: best.y, note: `${best.id}, écart d'élévation ${r3(best.d)} entre ses deux tuiles` });
+  const lights = map.placements.filter(p => p.pieceId === 'gen.campfire').concat(map.placements.filter(p => /lantern/.test(p.pieceId)));
+  if (lights.length) out.push({ name: 'lumiere', x: lights[0].x, y: lights[0].y, note: lights[0].pieceId });
+  return out;
+}
+
+/** Captures finales du rendu par défaut (sans paramètre de rendu) et gros plans de l'intégration. */
+async function final(b: Browser, base: string) {
+  const seeds = (arg('--seeds') ?? 's24,s19,s1').split(',');
+  const notes: Record<string, unknown> = {};
+  for (const seed of seeds) {
+    await openGame(b, base, `seed=${seed}&fige=1`);
+    for (const [v, name] of VIEWS) { await setView(b, v); write(`${seed}-${name}.jpg`, await b.shootJpeg(72)); }
+    await setView(b, 'suivi');
+    const radius = (await b.evalJs<{ radius: number }>('__herocraft.camera()')).radius * 0.4;
+    const spots = integrationSpots(MapGenerator.generate({ seed }));
+    for (const c of spots) {
+      if (c.name === 'lumiere') {
+        const on = await closeUpShot(b, c, radius);
+        await b.evalJs('__herocraft.setLightGain(0)');
+        const off = await closeUpShot(b, c, radius);
+        await b.evalJs('__herocraft.setLightGain(1)');
+        write(`gros-plans/${seed}-lumiere.jpg`, await composeJpeg(b, [on, off], [`${seed} · ${c.note} · lumière du plateau`, `${seed} · même cadrage, lumière du plateau coupée`], 0.6));
+      } else write(`gros-plans/${seed}-${c.name}.jpg`, await composeJpeg(b, [await closeUpShot(b, c, radius)], [`${seed} · ${c.name} · ${c.note}`], 0.7));
+    }
+    await b.evalJs('__herocraft.closeUp(0, 0, null)');
+    notes[seed] = spots;
+    console.log(`${seed} : écrit`, JSON.stringify(spots));
+  }
+  write('captures.json', JSON.stringify({ notes, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
 }
 
 async function main() {
@@ -321,6 +369,7 @@ async function main() {
     else if (cmd === 'heros') await heros(b, base);
     else if (cmd === 'maquette') await maquette(b, base);
     else if (cmd === 'budget') await budget(b, base);
+    else if (cmd === 'final') await final(b, base);
     else throw new Error(`commande inconnue : ${cmd}`);
     if (b.pageErrors.some(e => /error/i.test(e) && /shader|compile|glsl/i.test(e))) { console.error('erreurs de shader :', b.pageErrors.slice(0, 5)); code = 1; }
   } catch (e) {

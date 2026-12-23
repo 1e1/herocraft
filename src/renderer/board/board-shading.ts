@@ -9,7 +9,8 @@
  */
 import type { Scene } from '@babylonjs/core/scene';
 import type { Material } from '@babylonjs/core/Materials/material';
-import { computeBoardMaps, updateBoardMaps } from '../../core/board';
+import { computeBoardMaps, emitsLight, updateBoardMaps } from '../../core/board';
+import type { Placement } from '../../core/dressing/types';
 import type { BoardMaps, TexelRect, TileRect } from '../../core/board';
 import type { GeneratedMap } from '../../core/types';
 import type { SurfaceOptions } from '../../core/terrain/surface';
@@ -166,13 +167,14 @@ export class BoardShading {
 
   /**
    * Une pose a été ajoutée ou retirée sur `rect` (tuiles) : recalcul partiel des cartes ([SPEC-BRD-001],
-   * OMB-1) et téléversement du seul rectangle sale. Sans cartes calculées, rien à faire (elles le seront à la
-   * demande, à jour).
+   * OMB-1) et téléversement du seul rectangle sale ; `boardLight` est renvoyée en entier si une des poses `changed`
+   * porte une lumière (`emitsLight` : feu de camp, torche, lanterne), ou si l'appelant ne dit pas lesquelles ont changé.
+   * Sans cartes calculées, rien à faire (elles le seront à la demande, à jour).
    */
-  placementsChanged(rect: TileRect): TexelRect | null {
+  placementsChanged(rect: TileRect, changed?: readonly Pick<Placement, 'pieceId'>[]): TexelRect | null {
     if (!this.maps || !this.map) return null;
     const dirty = updateBoardMaps(this.maps, this.map, rect);
-    this.textures?.applyDirty(dirty);
+    this.textures?.applyDirty(dirty, changed ? changed.some(emitsLight) : true);
     return dirty;
   }
 

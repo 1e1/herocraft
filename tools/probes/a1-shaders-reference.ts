@@ -10,6 +10,10 @@
  * `compare` refait les captures et les compare aux références : un pixel compte comme différent si un canal
  * s'écarte de plus de `--seuil` (défaut 2) ; échec (code 1) si plus de `--max-pct` % des pixels (défaut 0,01 %)
  * diffèrent sur une image. Les écarts exacts (seuil 0) sont toujours rapportés. Images des écarts : $TMPDIR.
+ * Références **allégées** (le dépôt est public, chaque régénération pèse dans l'historique) : capture 1920×1080 réduite
+ * par 3 (moyenne 3×3) en 640×360, PNG RGB filtré (Paeth), ≈ 1,8 Mo pour les 12 images ; la comparaison réduit de même
+ * la capture du moment (un écart de plus de 2 niveaux sur la moyenne d'un bloc 3×3 = 18 niveaux sur un seul pixel).
+ * `--pleine` : pleine résolution, PNG RGBA.
  * Rendu logiciel (SwiftShader) : les références valent pour ce rendu ; sur une autre machine ou un autre Chromium,
  * refaire `capture` avant de comparer.
  * `--sans-fige` (mutation, pour vérifier que le témoin mord) : captures sans le temps figé.
@@ -19,7 +23,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DEFAULT_CHROME, openGame, setView, startChrome, startVite } from './a1-shaders-cdp';
-import { decodePng, diffImages, encodePng } from './png';
+import { decodePng, diffImages, encodePng, encodePngCompact, downscale } from './png';
 import { DEFAULT_BOARD_SHADING } from '../../src/renderer/board/board-plugin';
 
 const repo = resolve('.');
@@ -33,6 +37,7 @@ const MAX_PCT = Number(arg('--max-pct') ?? 0.01);
 export const REFERENCE_SEEDS = ['s1', 's3', 's7', 's10', 's21', 's42'];
 const VIEWS = [['suivi', 'jeu'], ['reperage', 'entiere']] as const;
 const refDir = join(repo, 'tools/probes/reports/a1-shaders/reference', STATE);
+const FULL = process.argv.includes('--pleine');
 
 if (cmd !== 'capture' && cmd !== 'compare') { console.error('usage : capture | compare'); process.exit(2); }
 mkdirSync(refDir, { recursive: true });
@@ -46,9 +51,11 @@ try {
     await openGame(b, `http://127.0.0.1:${PORT}`, `seed=${seed}${process.argv.includes('--sans-fige') ? '' : '&fige=1'}&toon=${STATE}`);
     for (const [view, name] of VIEWS) {
       await setView(b, view);
-      const shot = await b.shoot();
+      const raw = await b.shoot();
+      const img = FULL ? raw.img : downscale(raw.img, 3);
+      const shot = { png: FULL ? raw.png : encodePngCompact(img), img };
       const file = join(refDir, `${seed}-${name}.png`);
-      if (cmd === 'capture') { writeFileSync(file, shot.png); rows.push(`${seed} ${name} : écrite`); continue; }
+      if (cmd === 'capture') { writeFileSync(file, shot.png); rows.push(`${seed} ${name} : écrite (${shot.png.length} octets)`); continue; }
       if (!existsSync(file)) { failures++; rows.push(`${seed} ${name} : RÉFÉRENCE ABSENTE`); continue; }
       const ref = decodePng(new Uint8Array(readFileSync(file)));
       const exact = diffImages(ref, shot.img, 0);

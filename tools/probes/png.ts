@@ -84,3 +84,37 @@ export function diffImages(a: Image, b: Image, threshold = 0): { differing: numb
   }
   return { differing, maxDelta, total: a.width * a.height, bbox: x1 >= 0 ? [x0, y0, x1, y1] : null, diff: { width: a.width, height: a.height, data: diff } };
 }
+
+/** Réduction par `k` (moyenne de chaque bloc k×k, arrondie) : références REG-1 allégées. */
+export function downscale(img: Image, k: number): Image {
+  const w = Math.floor(img.width / k), h = Math.floor(img.height / k), out = new Uint8Array(w * h * 4), n = k * k;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 4; c++) {
+    let acc = 0;
+    for (let yy = 0; yy < k; yy++) for (let xx = 0; xx < k; xx++) acc += img.data[((k * y + yy) * img.width + k * x + xx) * 4 + c];
+    out[(y * w + x) * 4 + c] = Math.round(acc / n);
+  }
+  return { width: w, height: h, data: out };
+}
+
+/** PNG RGB (alpha jeté), filtre de Paeth sur chaque ligne : 3 à 4 fois plus léger que `encodePng` sur une capture. */
+export function encodePngCompact(img: Image): Uint8Array {
+  const { width, height, data } = img;
+  const stride = width * 3;
+  const raw = new Uint8Array(height * (stride + 1));
+  let prev = new Uint8Array(stride), cur = new Uint8Array(stride);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) cur[x * 3 + c] = data[(y * width + x) * 4 + c];
+    const o = y * (stride + 1);
+    raw[o] = 4;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= 3 ? cur[i - 3] : 0, b = prev[i], c = i >= 3 ? prev[i - 3] : 0;
+      const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c);
+      raw[o + 1 + i] = (cur[i] - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+    }
+    [prev, cur] = [cur, prev];
+  }
+  const ihdr = new Uint8Array(13); const dv = new DataView(ihdr.buffer);
+  dv.setUint32(0, width); dv.setUint32(4, height); ihdr[8] = 8; ihdr[9] = 2;
+  const parts = [new Uint8Array(SIG), chunk('IHDR', ihdr), chunk('IDAT', new Uint8Array(deflateSync(raw, { level: 9 }))), chunk('IEND', new Uint8Array(0))];
+  const out = new Uint8Array(parts.reduce((s, q) => s + q.length, 0)); let o = 0; for (const q of parts) { out.set(q, o); o += q.length; } return out;
+}

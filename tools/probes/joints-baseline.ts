@@ -10,13 +10,15 @@ import { BuildingSystem } from '../../src/core/construction/building-system';
 import { NavigationAnalyzer } from '../../src/core/navigation/clearance';
 import { ReachabilityGuard } from '../../src/core/navigation/reachability';
 import { GeneratedMap, MAP_CONFIG, PropType, RoomPOIType, TileData } from '../../src/core/types';
-import { HEIGHT_SCALE } from '../../src/core/terrain/surface';
+import { TERRACE_HEIGHT_SCALE } from '../../src/core/terrain/surface';
+/** Amplitude du rendu copié (ligne de base figée, avant le relief continu) : 3,8, celle que gardent les terrasses. */
+const HEIGHT_SCALE = TERRACE_HEIGHT_SCALE;
 
 const T0 = performance.now();
 const SEEDS = Array.from({ length: 200 }, (_, i) => `s${i}`);
 
 // ---------------------------------------------------------------- Constantes renderer
-// copié de src/renderer/diorama-scene.ts:102 (heightScale terrain = HEIGHT_SCALE du cœur)
+// copié de src/renderer/diorama-scene.ts:102 (heightScale terrain = 3,8 à l époque)
 const TERRAIN_HS = HEIGHT_SCALE;
 // copié de src/renderer/props-mesh.ts:41 (renderProps(mapData) appelé sans heightScale -> 3.5, diorama-scene.ts:110)
 const PROPS_HS = 3.5;

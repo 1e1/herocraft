@@ -1,0 +1,1001 @@
+{
+ "rows": [
+  {
+   "seed": "s1",
+   "state": "actuel",
+   "readyMs": 2960,
+   "drawCalls_jeu": 30,
+   "triangles_jeu": 30009,
+   "drawCalls_entiere": 34,
+   "triangles_entiere": 31223,
+   "shading": {
+    "mode": "actuel",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "groundTextureBytes": 0,
+    "groundTilesMs": 0,
+    "uploads": null,
+    "fluid": null,
+    "shaderCompileMs": 2.3999999910593033,
+    "shaderCompileCount": 14
+   }
+  },
+  {
+   "seed": "s1",
+   "state": "defaut",
+   "readyMs": 1706,
+   "drawCalls_jeu": 31,
+   "triangles_jeu": 30435,
+   "drawCalls_entiere": 35,
+   "triangles_entiere": 31649,
+   "shading": {
+    "mode": "toon-eau",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "fluid_mat",
+      "family": "water",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_fluid"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_tiles"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 111.6000000089407,
+    "groundTextureBytes": 11520,
+    "groundTilesMs": 9.100000008940697,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0,
+     "light": 0
+    },
+    "fluid": {
+     "visible": true,
+     "triangles": 426,
+     "skirtTriangles": 4,
+     "cells": 211,
+     "vertices": 298,
+     "fieldBytes": 11520,
+     "buildMs": 17.099999994039536
+    },
+    "shaderCompileMs": 1.5000000149011612,
+    "shaderCompileCount": 16
+   }
+  },
+  {
+   "seed": "s3",
+   "state": "actuel",
+   "readyMs": 1998,
+   "drawCalls_jeu": 21,
+   "triangles_jeu": 27247,
+   "drawCalls_entiere": 28,
+   "triangles_entiere": 29465,
+   "shading": {
+    "mode": "actuel",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "groundTextureBytes": 0,
+    "groundTilesMs": 0,
+    "uploads": null,
+    "fluid": null,
+    "shaderCompileMs": 1.699999988079071,
+    "shaderCompileCount": 14
+   }
+  },
+  {
+   "seed": "s3",
+   "state": "defaut",
+   "readyMs": 2202,
+   "drawCalls_jeu": 22,
+   "triangles_jeu": 27601,
+   "drawCalls_entiere": 29,
+   "triangles_entiere": 29819,
+   "shading": {
+    "mode": "toon-eau",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "fluid_mat",
+      "family": "water",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_fluid"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_tiles"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 197.3999999910593,
+    "groundTextureBytes": 11520,
+    "groundTilesMs": 12,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0,
+     "light": 0
+    },
+    "fluid": {
+     "visible": true,
+     "triangles": 354,
+     "skirtTriangles": 4,
+     "cells": 175,
+     "vertices": 241,
+     "fieldBytes": 11520,
+     "buildMs": 34.599999994039536
+    },
+    "shaderCompileMs": 2.300000011920929,
+    "shaderCompileCount": 16
+   }
+  },
+  {
+   "seed": "s7",
+   "state": "actuel",
+   "readyMs": 1589,
+   "drawCalls_jeu": 25,
+   "triangles_jeu": 30404,
+   "drawCalls_entiere": 31,
+   "triangles_entiere": 32456,
+   "shading": {
+    "mode": "actuel",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "groundTextureBytes": 0,
+    "groundTilesMs": 0,
+    "uploads": null,
+    "fluid": null,
+    "shaderCompileMs": 1.2000000178813934,
+    "shaderCompileCount": 14
+   }
+  },
+  {
+   "seed": "s7",
+   "state": "defaut",
+   "readyMs": 1773,
+   "drawCalls_jeu": 26,
+   "triangles_jeu": 30750,
+   "drawCalls_entiere": 32,
+   "triangles_entiere": 32802,
+   "shading": {
+    "mode": "toon-eau",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "fluid_mat",
+      "family": "water",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_fluid"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_tiles"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 144.8999999910593,
+    "groundTextureBytes": 11520,
+    "groundTilesMs": 7.399999991059303,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0,
+     "light": 0
+    },
+    "fluid": {
+     "visible": true,
+     "triangles": 346,
+     "skirtTriangles": 8,
+     "cells": 169,
+     "vertices": 264,
+     "fieldBytes": 11520,
+     "buildMs": 22.099999994039536
+    },
+    "shaderCompileMs": 1.5000000149011612,
+    "shaderCompileCount": 16
+   }
+  },
+  {
+   "seed": "s10",
+   "state": "actuel",
+   "readyMs": 2204,
+   "drawCalls_jeu": 33,
+   "triangles_jeu": 42927,
+   "drawCalls_entiere": 33,
+   "triangles_entiere": 42927,
+   "shading": {
+    "mode": "actuel",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "groundTextureBytes": 0,
+    "groundTilesMs": 0,
+    "uploads": null,
+    "fluid": null,
+    "shaderCompileMs": 1.5000000149011612,
+    "shaderCompileCount": 14
+   }
+  },
+  {
+   "seed": "s10",
+   "state": "defaut",
+   "readyMs": 1761,
+   "drawCalls_jeu": 34,
+   "triangles_jeu": 43479,
+   "drawCalls_entiere": 34,
+   "triangles_entiere": 43479,
+   "shading": {
+    "mode": "toon-eau",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "fluid_mat",
+      "family": "water",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_fluid"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_tiles"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 143.30000001192093,
+    "groundTextureBytes": 11520,
+    "groundTilesMs": 8.599999994039536,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0,
+     "light": 0
+    },
+    "fluid": {
+     "visible": true,
+     "triangles": 552,
+     "skirtTriangles": 0,
+     "cells": 276,
+     "vertices": 348,
+     "fieldBytes": 11520,
+     "buildMs": 22.19999998807907
+    },
+    "shaderCompileMs": 1.0999999940395355,
+    "shaderCompileCount": 16
+   }
+  },
+  {
+   "seed": "s21",
+   "state": "actuel",
+   "readyMs": 1600,
+   "drawCalls_jeu": 31,
+   "triangles_jeu": 40936,
+   "drawCalls_entiere": 35,
+   "triangles_entiere": 42182,
+   "shading": {
+    "mode": "actuel",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "groundTextureBytes": 0,
+    "groundTilesMs": 0,
+    "uploads": null,
+    "fluid": null,
+    "shaderCompileMs": 1.199999988079071,
+    "shaderCompileCount": 14
+   }
+  },
+  {
+   "seed": "s21",
+   "state": "defaut",
+   "readyMs": 2035,
+   "drawCalls_jeu": 32,
+   "triangles_jeu": 41310,
+   "drawCalls_entiere": 36,
+   "triangles_entiere": 42556,
+   "shading": {
+    "mode": "toon-eau",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "fluid_mat",
+      "family": "water",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_fluid"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_tiles"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 146.79999999701977,
+    "groundTextureBytes": 11520,
+    "groundTilesMs": 7.9000000059604645,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0,
+     "light": 0
+    },
+    "fluid": {
+     "visible": true,
+     "triangles": 374,
+     "skirtTriangles": 0,
+     "cells": 187,
+     "vertices": 259,
+     "fieldBytes": 11520,
+     "buildMs": 22.5
+    },
+    "shaderCompileMs": 1.1999999582767487,
+    "shaderCompileCount": 16
+   }
+  },
+  {
+   "seed": "s42",
+   "state": "actuel",
+   "readyMs": 1303,
+   "drawCalls_jeu": 32,
+   "triangles_jeu": 36992,
+   "drawCalls_entiere": 33,
+   "triangles_entiere": 37018,
+   "shading": {
+    "mode": "actuel",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     }
+    ],
+    "boardTextureBytes": 0,
+    "boardMapsMs": 0,
+    "groundTextureBytes": 0,
+    "groundTilesMs": 0,
+    "uploads": null,
+    "fluid": null,
+    "shaderCompileMs": 0.8999999910593033,
+    "shaderCompileCount": 14
+   }
+  },
+  {
+   "seed": "s42",
+   "state": "defaut",
+   "readyMs": 1941,
+   "drawCalls_jeu": 33,
+   "triangles_jeu": 37352,
+   "drawCalls_entiere": 34,
+   "triangles_entiere": 37378,
+   "shading": {
+    "mode": "toon-eau",
+    "frozen": true,
+    "ready": {
+     "scene": true,
+     "kit": true,
+     "hero": true,
+     "boardTextures": true
+    },
+    "materials": [
+     {
+      "name": "fluid_mat",
+      "family": "water",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_fluid"
+      ]
+     },
+     {
+      "name": "kit_atlas",
+      "family": "kit",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "http://127.0.0.1:5300/kit/atlas.png"
+      ]
+     },
+     {
+      "name": "knight_texture",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": [
+       "knight_texture (Base Color)"
+      ]
+     },
+     {
+      "name": "semis_objective_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "semis_ore_mat",
+      "family": null,
+      "plugin": false,
+      "pluginEnabled": false,
+      "textures": []
+     },
+     {
+      "name": "terrain_mat",
+      "family": "terrain",
+      "plugin": true,
+      "pluginEnabled": true,
+      "textures": [
+       "board_overlay",
+       "board_boardLight",
+       "board_tiles"
+      ]
+     }
+    ],
+    "boardTextureBytes": 599040,
+    "boardMapsMs": 140.40000000596046,
+    "groundTextureBytes": 11520,
+    "groundTilesMs": 8.399999991059303,
+    "uploads": {
+     "full": 4,
+     "partial": 0,
+     "texels": 0,
+     "light": 0
+    },
+    "fluid": {
+     "visible": true,
+     "triangles": 360,
+     "skirtTriangles": 4,
+     "cells": 178,
+     "vertices": 255,
+     "fieldBytes": 11520,
+     "buildMs": 21.099999994039536
+    },
+    "shaderCompileMs": 1.4000000208616257,
+    "shaderCompileCount": 16
+   }
+  }
+ ],
+ "pageErrors": []
+}

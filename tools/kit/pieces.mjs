@@ -48,6 +48,19 @@ const cornerSockets = fam => ({ n: fam, e: fam, s: 'none', w: 'none' });
  *   `PieceDef.height` (hauteur occultante lue par le moteur) ; la hauteur totale, mât compris, va dans
  *   `kit.json` (`totalHeight`). Le mât et la bannière sont fins : ils ne cachent pas le chemin.
  */
+/**
+ * Sources de lumière du kit (carte `boardLight`, [SPEC-BRD-001]) : couleur, rayon en tuiles, intensité (0…1, au
+ * centre). Réglages PRUDENTS, à juger sur capture ; une pièce qui en porte reçoit l'étiquette `light`.
+ */
+export const LIGHTS = {
+  /** Feu de camp : flamme orangée, la plus forte. */
+  campfire: { color: '#ff9a3c', radius: 2.5, intensity: 0.45 },
+  /** Torche allumée. */
+  torch: { color: '#ffae4a', radius: 1.6, intensity: 0.3 },
+  /** Lanterne (sur pied, ou sur la potence d'un poteau de porte de clôture). */
+  lantern: { color: '#ffd27a', radius: 1.4, intensity: 0.25 },
+};
+
 export const PIECES = [
   // ---------------------------------------------------------------- enceinte de pierre (Dungeon, ×0,5)
   { id: 'dgn.wall.straight', src: { pack: 'dgn', file: 'wall.gltf.glb' }, scale: 0.5, linear: true, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: wallSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'wall'] },
@@ -67,13 +80,13 @@ export const PIECES = [
   { id: 'gen.palisade.post', src: { gen: 'palisadePost' }, scale: 1, linear: true, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('palisade'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['camp', 'post'] },
   // ---------------------------------------------------------------- camp
   { id: 'gen.tent', src: { gen: 'tent' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'anchor'] },
-  { id: 'gen.campfire', src: { gen: 'campfire' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'anchor', 'ambient'] },
+  { id: 'gen.campfire', src: { gen: 'campfire' }, scale: 1, light: LIGHTS.campfire, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['camp', 'anchor', 'ambient'] },
   { id: 'gen.banner', src: { gen: 'banner' }, scale: 1, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 0, tags: ['camp', 'prop'] },
   { id: 'dgn.barrel.small', src: { pack: 'dgn', file: 'barrel_small.gltf.glb' }, scale: PROP_SCALE, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.3, noBuildHalo: 0, tags: ['camp', 'village', 'prop'] },
   { id: 'dgn.box.small', src: { pack: 'dgn', file: 'box_small.gltf.glb' }, scale: PROP_SCALE, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry', 'shore'], maxRelief: 0.3, noBuildHalo: 0, tags: ['camp', 'village', 'prop'] },
-  { id: 'dgn.torch.lit', src: { pack: 'dgn', file: 'torch_lit.gltf.glb' }, scale: PROP_SCALE, sinkFromFile: true, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 0, tags: ['camp', 'sanctuary', 'ruin', 'ambient'] },
+  { id: 'dgn.torch.lit', src: { pack: 'dgn', file: 'torch_lit.gltf.glb' }, scale: PROP_SCALE, light: LIGHTS.torch, sinkFromFile: true, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 0, tags: ['camp', 'sanctuary', 'ruin', 'ambient'] },
   // ---------------------------------------------------------------- village, sanctuaire, ruine
-  { id: 'hlw.lantern.standing', src: { pack: 'hlw', file: 'lantern_standing.gltf' }, scale: PROP_SCALE, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ambient'] },
+  { id: 'hlw.lantern.standing', src: { pack: 'hlw', file: 'lantern_standing.gltf' }, scale: PROP_SCALE, light: LIGHTS.lantern, footprint: { w: 1, h: 1 }, pathMask: [0], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ambient'] },
   { id: 'hlw.bench', src: { pack: 'hlw', file: 'bench.gltf' }, scale: PROP_SCALE, footprint: { w: 2, h: 1 }, pathMask: fill(2, 1, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'prop'] },
   { id: 'hlw.shrine', src: { pack: 'hlw', file: 'shrine.gltf' }, scale: PROP_SCALE, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['sanctuary', 'anchor'] },
   { id: 'hlw.gravestone', src: { pack: 'hlw', file: 'gravestone.gltf' }, scale: GRAVESTONE_SCALE, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: NONE, support: ['dry'], maxRelief: 0.3, noBuildHalo: 0, tags: ['sanctuary', 'ruin', 'prop'] },
@@ -132,7 +145,7 @@ export const PIECES = [
   // élément fin au-dessus (mât à bannière rouge ; lanterne sur potence pour la clôture), hauteur totale dans kit.json.
   { id: 'gen.gatepost.stone', src: { gen: 'gatepostStone' }, scale: 1, occludingHeight: 1.2, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('wall'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'ruin', 'post', 'gate-post', 'mast'] },
   { id: 'gen.gatepost.palisade', src: { gen: 'gatepostPalisade' }, scale: 1, occludingHeight: 1.2, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('palisade'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['camp', 'post', 'gate-post', 'mast'] },
-  { id: 'gen.gatepost.fence', src: { gen: 'gatepostFence' }, scale: 1, occludingHeight: 1.15, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('fence'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'post', 'gate-post', 'mast'] },
+  { id: 'gen.gatepost.fence', src: { gen: 'gatepostFence' }, scale: 1, light: LIGHTS.lantern, occludingHeight: 1.15, footprint: { w: 1, h: 1 }, pathMask: [1], sockets: postSockets('fence'), support: ['dry'], maxRelief: 0.15, noBuildHalo: 0, tags: ['village', 'sanctuary', 'post', 'gate-post', 'mast'] },
   // Village : maison 2×2 générée (même style que la 3×3, 2,6 de haut), ancre avec liseré comme les autres bâtiments.
   { id: 'gen.house.2', src: { gen: 'house2' }, scale: 1, footprint: { w: 2, h: 2 }, pathMask: fill(2, 2, 1), sockets: NONE, support: ['dry'], maxRelief: 0.15, noBuildHalo: 1, tags: ['village', 'anchor', 'building'] },
   // Ancres de village SANS liseré (`noBuildHalo: 0`) : posables dans la salle de l'objectif (7×7, liseré réservé 5×5).

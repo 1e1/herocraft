@@ -17,7 +17,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DEFAULT_TERRACE_STEPS, HEIGHT_SCALE } from '../../src/core/terrain/surface';
+import { DEFAULT_TERRACE_STEPS, TERRACE_HEIGHT_SCALE } from '../../src/core/terrain/surface';
 
 const repo = resolve('.');
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -26,7 +26,7 @@ mkdirSync(out, { recursive: true });
 const tmp = mkdtempSync(join(tmpdir(), 'hm-shots-'));
 const CHROME = arg('--chrome') ?? '/Applications/Chromium.app/Contents/MacOS/Chromium';
 const PORT = Number(process.env.HM_PORT ?? 5193), DBG = PORT + 4160;
-const PALIER = HEIGHT_SCALE / DEFAULT_TERRACE_STEPS;
+const PALIER = TERRACE_HEIGHT_SCALE / DEFAULT_TERRACE_STEPS; // palier des terrasses (amplitude fixe 3,8)
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 async function waitHttp(url: string, tries = 300) {
   for (let i = 0; i < tries; i++) { try { const r = await fetch(url); if (r.ok) return r; } catch { /* attente */ } await sleep(200); }

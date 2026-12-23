@@ -2,7 +2,7 @@
  * Sonde « reprise du générateur d'architecture sur le plateau 72×40 avec eau » ([SPEC-DRS-003]).
  *
  * Usage (racine du dépôt) :
- *   npx vite-node tools/probes/reprise-architecture-72x40.ts mesure <étiquette> [--quick] [--terrasses]
+ *   npx vite-node tools/probes/reprise-architecture-72x40.ts mesure <étiquette> [--quick] [--terrasses] [--hauteur <amplitude>]
  *       → échantillons A (s0…s199 et s0…s49 × 4 cataclysmes) et B (s200…s399 et s200…s249 × 4 cataclysmes) :
  *         C1 à C5, budgets, solution, liberté de mouvement (s0…s199 et s200…s399), temps de génération, diagnostic
  *         des ouvertures ; écrit tools/probes/reports/reprise-architecture-72x40/mesures-<étiquette>.json
@@ -23,7 +23,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { MapGenerator } from '../../src/core/generator/map-generator';
 import { DressingSession } from '../../src/core/dressing/session';
 import { EnclosureBuilder } from '../../src/core/dressing/architecture/enclosure';
-import { kitPiece } from '../../src/core/dressing/kit';
+import { kitPiece, kitTriangleCount } from '../../src/core/dressing/kit';
 import { footprintCells } from '../../src/core/dressing/geometry';
 import { legacyBudget } from '../../src/core/dressing/legacy-props';
 import { RESERVED } from '../../src/core/navigation/nav-skeleton';
@@ -40,7 +40,9 @@ import { encodePng, decodePng } from '../kit/lib/png.mjs';
 const OUT = 'tools/probes/reports/reprise-architecture-72x40';
 const QUICK = process.argv.includes('--quick');
 /** `--terrasses` : relief en terrasses (le défaut du jeu est le relief organique depuis la fusion du relief). */
-const RELIEF: MapGenOptions = process.argv.includes('--terrasses') ? { terraceMode: true } : {};
+const HAUTEUR = (() => { const i = process.argv.indexOf('--hauteur'); return i > 0 ? Number(process.argv[i + 1]) : undefined; })();
+/** `--hauteur <valeur>` : amplitude du relief organique (`MapGenOptions.heightScale`). */
+const RELIEF: MapGenOptions = { ...(process.argv.includes('--terrasses') ? { terraceMode: true } : {}), ...(HAUTEUR !== undefined ? { heightScale: HAUTEUR } : {}) };
 const CATACLYSMS = ['CRATER', 'VOLCANO', 'RIFT', 'NONE'] as const;
 
 // ---------------------------------------------------------------------------------------------
@@ -254,6 +256,11 @@ interface CaseMeasure {
   diag: EnclosureDiag[];
   /** Pour chaque enceinte tentée en portes de 3 puis reprise en porte large : ce qui a fait échouer la première. */
   fallbackReasons: string[];
+  /** Modules de mur de 2 tuiles, de 1 tuile ; poses ; triangles des poses du kit (hors semis). */
+  walls2: number;
+  walls1: number;
+  poses: number;
+  kitTris: number;
   /** Variante retenue par salle (identifiant → nombre). */
   variants: Record<string, number>;
   freedom?: { fits4Mobile: boolean[]; fits4: boolean[]; leaving4: boolean; cut: boolean };
@@ -297,6 +304,10 @@ function measureCase(label: string, opts: MapGenOptions, isDefault: boolean, fre
     meshes: b.kitSourceMeshes, triangles: b.triangles, drawCalls: 1 + b.kitSourceMeshes + b.proceduralSources, budgetOk: b.ok,
     breaks: solutionBreaks(m), afterDressing: m.navRepairs.afterDressing.length, refusals: m.architecture!.refusals, levels,
     wideFallback: m.architecture!.rooms.filter(r => r.failures.some(f => f.startsWith('gates-width'))).length, failures, diag, fallbackReasons,
+    walls2: m.placements.filter(p => def(p).tags.includes('wall') && def(p).footprint.w * def(p).footprint.h === 2).length,
+    walls1: m.placements.filter(p => def(p).tags.includes('wall') && def(p).footprint.w * def(p).footprint.h === 1).length,
+    poses: m.placements.length,
+    kitTris: kitTriangleCount(m.placements),
     variants: m.architecture!.rooms.reduce((a: Record<string, number>, r) => { inc(a, r.variant); return a; }, {}), freedom: fr
   };
 }
@@ -349,6 +360,12 @@ function metrics(cs: CaseMeasure[]): [string, string][] {
   return [
     ['C1 portes jugées ; largeur moyenne (seuil d\'origine ≤ 5)', `${widths.length} ; ${fr(mean(widths))}`],
     ['C1 portes de 3 tuiles ; de plus de 5 tuiles', `${pc(widths.filter(w => w === 3).length / widths.length)} ; ${pc(widths.filter(w => w > 5).length / widths.length)}`],
+    ['Modules de mur : de 2 tuiles ; de 1 tuile ; part des modules de 2', (() => {
+      const w2 = cs.reduce((a, c) => a + (c.walls2 ?? 0), 0);
+      const w1 = cs.reduce((a, c) => a + (c.walls1 ?? 0), 0);
+      return `${w2} ; ${w1} ; ${pc(w2 / (w1 + w2))}`;
+    })()],
+    ['Poses par carte ; triangles des poses du kit par carte (moyenne ; max)', `${fr(mean(cs.map(c => c.poses ?? NaN)), 1)} ; ${Math.round(mean(cs.map(c => c.kitTris ?? NaN)))} ; ${Math.max(...cs.map(c => c.kitTris ?? 0))}`],
     ['C1 enceintes complètes bâties ; dont à ≤ 2 ouvertures (nombre)', `${enc.length} ; ${enc.filter(e => e.openings <= 2).length}`],
     ['C1 part à ≤ 2 ouvertures (seuil d\'origine ≥ 0,55)', fr(enc.filter(e => e.openings <= 2).length / enc.length, 3)],
     ['C1 ouvertures moyennes ; fermeture moyenne (seuil ≥ 0,70)', `${fr(mean(enc.map(e => e.openings)))} ; ${fr(mean(enc.map(e => e.closure)), 3)}`],
@@ -543,7 +560,9 @@ function render(m: GeneratedMap): { width: number; height: number; data: Uint8Ar
     let c: RGB = [230, 140, 40];
     if (tags.includes('gate-post')) c = [210, 30, 30];
     else if (tags.includes('post')) c = [90, 40, 40];
-    else if (tags.includes('wall') || tags.includes('corner')) c = [30, 30, 35];
+    // Module de mur de 2 tuiles : noir ; module de 1 et angle : gris foncé (on lit la découpe de l'enceinte).
+    else if (tags.includes('wall') && d.footprint.w * d.footprint.h === 2) c = [20, 20, 25];
+    else if (tags.includes('wall') || tags.includes('corner')) c = [95, 95, 110];
     else if (tags.includes('building')) c = [120, 60, 160];
     else if (tags.includes('anchor')) c = [200, 90, 140];
     else if (!d.pathMask.includes(1)) c = [250, 220, 120];
@@ -586,7 +605,7 @@ function vues(tag: string, ref?: string) {
 
 // ---------------------------------------------------------------------------------------------
 
-const [cmd, ...args] = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const [cmd, ...args] = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--hauteur');
 if (cmd === 'mesure') await mesure(args[0] ?? 'courant');
 else if (cmd === 'tableau') tableau(args);
 else if (cmd === 'vues') vues(args[0] ?? 'courant', args[1]);

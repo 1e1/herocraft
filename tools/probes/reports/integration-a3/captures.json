@@ -1,0 +1,47 @@
+{
+ "notes": {
+  "s24": [
+   {
+    "name": "enceinte-en-pente",
+    "x": 60,
+    "y": 29,
+    "note": "gen.palisade.2, écart d'élévation 0.027 entre ses deux tuiles"
+   },
+   {
+    "name": "lumiere",
+    "x": 42,
+    "y": 14,
+    "note": "gen.campfire"
+   }
+  ],
+  "s19": [
+   {
+    "name": "enceinte-en-pente",
+    "x": 31,
+    "y": 25,
+    "note": "dgn.wall.straight, écart d'élévation 0.02 entre ses deux tuiles"
+   },
+   {
+    "name": "lumiere",
+    "x": 10,
+    "y": 16,
+    "note": "gen.campfire"
+   }
+  ],
+  "s1": [
+   {
+    "name": "enceinte-en-pente",
+    "x": 12,
+    "y": 0,
+    "note": "gen.palisade.2, écart d'élévation 0.027 entre ses deux tuiles"
+   },
+   {
+    "name": "lumiere",
+    "x": 12,
+    "y": 6,
+    "note": "gen.campfire"
+   }
+  ]
+ },
+ "pageErrors": []
+}

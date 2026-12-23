@@ -7,14 +7,23 @@
  *
  * - Mode organique : un sommet au centre de chaque tuile, quads coupés par la diagonale
  *   (x+1, y)–(x, y+1). `surfaceY` interpole exactement sur ces triangles.
- * - Mode terrasses : une dalle plate par tuile à la cote de son palier `floor(e·K)/K · 3,8`.
+ * - Mode terrasses : une dalle plate par tuile à la cote de son palier `floor(e·K)/K · 3,8` (`TERRACE_HEIGHT_SCALE`).
  *   Les faces verticales entre paliers n'ont pas d'emprise au sol.
  * - Eau profonde : cote du niveau d'eau global × 0,95 (traitement historique conservé).
  */
 import { GeneratedMap, MAP_CONFIG, TileData } from '../types';
 
-/** Échelle verticale unique : 1,0 d'élévation = 3,8 unités monde. */
-export const HEIGHT_SCALE = 3.8;
+/**
+ * Amplitude du relief organique (défaut) : 1,0 d'élévation = `HEIGHT_SCALE` unités monde. 4,75 = 3,8 × 1,25 depuis
+ * `GEN_VERSION` 9 (demande du propriétaire : relief un peu plus accentué ; mesures :
+ * tools/probes/reports/coeur-murs-relief-lumieres/). Réglable par carte et par vue avec `SurfaceOptions.heightScale`
+ * (sondes : `HEIGHT_SCALE_CHOICES`).
+ */
+export const HEIGHT_SCALE = 4.75;
+/** Amplitude du mode terrasses, fixe : les marches et socles du kit rachètent un palier de 3,8 / 8. */
+export const TERRACE_HEIGHT_SCALE = 3.8;
+/** Amplitudes comparées par la sonde `tools/probes/coeur-amplitude.ts` (actuelle, ×1,25, ×1,5). */
+export const HEIGHT_SCALE_CHOICES = Object.freeze({ x1: 3.8, 'x1.25': 4.75, 'x1.5': 5.7 });
 /** Pas horizontal : 1 tuile = 1 unité monde. */
 export const CELL_SIZE = 1;
 /** Nombre de paliers par défaut du mode terrasses. */
@@ -25,6 +34,8 @@ export const DEEP_WATER_FACTOR = 0.95;
 export interface SurfaceOptions {
   terraceMode: boolean;
   terraceSteps: number;
+  /** Amplitude du relief organique (absente : `HEIGHT_SCALE`) ; sans effet en terrasses. */
+  heightScale?: number;
 }
 
 export const DEFAULT_SURFACE_OPTIONS: Readonly<SurfaceOptions> = Object.freeze({
@@ -72,9 +83,9 @@ function isDeepWater(t: TileData): boolean {
 
 /** Élévation (0..1) → Y monde selon le mode. */
 function elevationToY(e: number, opts: SurfaceOptions): number {
-  if (!opts.terraceMode) return e * HEIGHT_SCALE;
+  if (!opts.terraceMode) return e * (opts.heightScale ?? HEIGHT_SCALE);
   const k = opts.terraceSteps;
-  return (Math.floor(e * k) / k) * HEIGHT_SCALE;
+  return (Math.floor(e * k) / k) * TERRACE_HEIGHT_SCALE;
 }
 
 /** Cote du dessus de la tuile (x, y), coordonnées hors carte ramenées au bord. */

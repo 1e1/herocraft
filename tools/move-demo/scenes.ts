@@ -9,13 +9,13 @@
 import type { GeneratedMap } from '../../src/core/types';
 import type { Pt } from '../../src/core/movement/movement-model';
 import type { Pathfinder } from './time-astar';
-import { DEFAULT_TERRACE_STEPS, HEIGHT_SCALE } from '../../src/core/terrain/surface';
+import { DEFAULT_TERRACE_STEPS, TERRACE_HEIGHT_SCALE } from '../../src/core/terrain/surface';
 
 export type SceneId = 'ligne' | 'virage' | 'montee' | 'eau';
 export const SCENE_IDS: readonly SceneId[] = ['ligne', 'virage', 'montee', 'eau'];
 export interface Scene { id: SceneId; stops: Pt[] }
 
-const PALIER = HEIGHT_SCALE / DEFAULT_TERRACE_STEPS;
+const PALIER = TERRACE_HEIGHT_SCALE / DEFAULT_TERRACE_STEPS; // palier des terrasses (amplitude fixe 3,8)
 const DIRS: Pt[] = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
 
 export function findScene(map: GeneratedMap, pf: Pathfinder, id: SceneId): Scene | null {

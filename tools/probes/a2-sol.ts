@@ -20,7 +20,7 @@ import { DEFAULT_CHROME, composeJpeg, openGame, setView, sleep, startChrome, sta
 import { pixel, type Image } from './png';
 
 const repo = resolve('.');
-const out = join(repo, 'tools/probes/reports/a2-sol');
+const out = join(repo, 'tools/probes/reports', process.argv.includes('--sortie') ? process.argv[process.argv.indexOf('--sortie') + 1] : 'a2-sol');
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const CHROME = arg('--chrome') ?? DEFAULT_CHROME;
 const PORT = Number(process.env.A1S_PORT ?? 5193);
@@ -30,11 +30,13 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 
 type View = 'suivi' | 'reperage';
 const VIEWS: [View, string][] = [['suivi', 'jeu'], ['reperage', 'entiere']];
-const STATES = [
+const ALL_STATES = [
   { key: 'c-toon-cartes', mode: 'toon-cartes', label: '(c) toon + cartes' },
   { key: 'd-sol-net', mode: 'toon-sol', label: '(d) toon + cartes + sol net' },
   { key: 'e-sol-net-biomes', mode: 'toon-sol-biomes', label: '(d\') sol net, biomes nets' }
 ] as const;
+// `--etats toon-eau,actuel` : mesurer d'autres modes (rendu par défaut) ; sans option, les trois états de la maquette A2
+const STATES: readonly { key: string; mode: string; label: string }[] = arg('--etats') ? arg('--etats')!.split(',').map(m => ({ key: m, mode: m, label: m })) : ALL_STATES;
 
 async function setShading(b: Browser, mode: string): Promise<number> {
   const t0 = Date.now();

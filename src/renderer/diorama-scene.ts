@@ -237,8 +237,8 @@ export class DioramaScene {
    * [SPEC-RND-005] Une pose (ou un prop du semis) a changé sur `rect` (tuiles) : cartes du plateau recalculées
    * et téléversées dans le seul rectangle sale. Sans effet tant que le rendu du plateau ne les a pas demandées.
    */
-  public placementsChanged(rect: TileRect): TexelRect | null {
-    return this.shading.placementsChanged(rect);
+  public placementsChanged(rect: TileRect, changed?: readonly { pieceId: string }[]): TexelRect | null {
+    return this.shading.placementsChanged(rect, changed);
   }
 
   public getCameraView(): CameraView {
@@ -322,12 +322,12 @@ export class DioramaScene {
    * Sondes de navigateur (lecture seule) : pose de la caméra, vue, draw calls de la dernière image (compteur
    * créé au premier appel seulement), maillages actifs.
    */
-  public probeCamera(): { alpha: number; beta: number; radius: number; target: { x: number; y: number; z: number }; view: CameraView; free: boolean; drawCalls: number | null; activeMeshes: number } {
+  public probeCamera(): { alpha: number; beta: number; radius: number; target: { x: number; y: number; z: number }; view: CameraView; free: boolean; drawCalls: number | null; activeMeshes: number; activeTriangles: number } {
     this.instrumentation ??= new SceneInstrumentation(this.scene);
     const t = this.camera.target;
     return {
       alpha: this.camera.alpha, beta: this.camera.beta, radius: this.camera.radius, target: { x: t.x, y: t.y, z: t.z },
-      view: this.view, free: this.freeCamera, drawCalls: this.instrumentation.drawCallsCounter.current, activeMeshes: this.scene.getActiveMeshes().length
+      view: this.view, free: this.freeCamera, drawCalls: this.instrumentation.drawCallsCounter.current, activeMeshes: this.scene.getActiveMeshes().length, activeTriangles: this.scene.getActiveIndices() / 3
     };
   }
 

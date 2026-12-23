@@ -107,7 +107,7 @@ Les 10 draw calls d'ambiance : ombres rondes sous les unités 1, poussière et �
 | Ressource | Plafond | Répartition | Niveau de preuve |
 |---|---|---|---|
 | Triangles | 100 000 | terrain 10 000, eau 1 500, kit et semis **45 000**, héros 21 000, monstres 12 000, ambiance 8 000 | kit et héros mesurés ; le reste supposé |
-| Textures | 48 Mio | atlas du kit 21, héros 5, couches de sol 1, cartes de plateau 0,4, particules 0,5, réserve monstres 20 | atlas et héros mesurés ; plafond proposé, sous les 380 Mo documentés par Samsung |
+| Textures | 48 Mio | atlas du kit 21, héros 5, couches de sol 1, cartes de plateau 0,6 (mesuré 0,57 sur 72×40), particules 0,5, réserve monstres 20 | atlas et héros mesurés ; plafond proposé, sous les 380 Mo documentés par Samsung |
 | Cibles de rendu | 0 | — | choix de conception |
 | Post-traitements | 0 | teinte et vignette dans le matériau | choix de conception |
 | Voix audio | 16 sur téléviseur, 32 sur ordinateur | ambiance 8, pas 2, jeu 6 | supposé, non mesuré sur appareil |
@@ -141,7 +141,7 @@ Le plafond de triangles du kit passe de 85 000 à 45 000 (D4) : le maximum mesur
 | SND-4 | Chaque fichier son a une entrée de provenance à licence admise | test du registre |
 | ETA-1 | L'état de règle (L1) évolue à pas fixe, en entiers ; un instantané suivi de ses deltas redonne l'état | cœur pur |
 | REG-1 | En mode « temps figé », les captures de référence sont stables | comparaison d'images, 6 graines |
-| PERF-1 | Génération complète ≤ 60 ms en moyenne sous Node | mesure dans le test |
+| PERF-1 | Génération complète ≤ 150 ms en moyenne sous Node sur le plateau 72×40 (60 ms valait pour 54×30) | mesure dans le test |
 
 Les seuils de LIS-1 à LIS-4, de BUD-2 et de PERF-1 sont des propositions, à confirmer par l'essai sur téléviseur et par les maquettes.
 
@@ -208,6 +208,8 @@ Chaque jalon suit le contrat d'acceptation : témoins écrits et relus avant le 
 | D9 | Ordre avec le reste | **A0 et A1 d'abord ; H6 après l'hydrologie ; la boucle de jeu en parallèle de A2 à A6** | Finir toute l'ambiance avant la boucle de jeu | Un diorama très vivant où l'on ne joue pas encore ; la réserve pour les monstres resterait une supposition |
 
 **Décisions du propriétaire, le 21/12/2026 : les neuf options recommandées sont validées.** Pour D8, il lancera lui-même la page d'essai, sur une autre machine, une fois le travail commité et poussé ; la page d'essai (jalon A0) est donc construite en premier.
+
+**Décisions du propriétaire, le 22/12/2026, sur les maquettes des jalons A1 à A3.** Le relief du jeu est le relief continu (mode organique), pas les terrasses : ce plan, écrit pour les terrasses, se lit désormais dans ce mode (les « bords de dalles » et « faces de palier » du jalon A2 deviennent des limites de sol nettes et des falaises). Sont validés : le toon à 3 bandes avec ombres et lumière de carte, le sol net à mélanges de biomes avec chemins peints, la surface opaque d'eau et de lave ; l'ensemble devient le rendu par défaut après finitions. Demandes associées : un héros un peu plus petit, un relief un peu plus accentué, et des limites de terrain qui ne soient pas forcément lisses (hachures, enclaves, péninsules, grain). Budgets révisés : cartes de plateau 0,6 Mio, génération 150 ms (PERF-1). Une animation de chargement fera patienter pendant la génération et le calcul des cartes : à ajouter, hors des jalons A0 à A6. Les pièces de mur de deux tuiles sont autorisées sur pente douce. Feu de camp, torche et lanterne deviennent des sources de la carte de lumière.
 
 **Question du plateau et de la caméra, tranchée le 22/12/2026 (A1 n'est plus suspendu).** Après deux explorations mesurées (`tools/probes/reports/explo-plateau/`, `tools/probes/reports/explo-camera/`), le propriétaire retient : grille carrée conservée ; plateau **72×40** par défaut (préréglage `large`, `GEN_VERSION` 5) ; caméra à **angle fixe qui glisse** pour suivre l'action au zoom moyen, avec dézoom sur le barycentre à plusieurs héros et vue entière à la demande. Le plateau hexagonal et la caméra tournante sont écartés : la rotation bascule de 163 à 189° chaque fois que l'action traverse le centre, quelle que soit la taille du plateau. L'angle ne changeant jamais, la règle d'occultation de l'habillage reste valable.
 
