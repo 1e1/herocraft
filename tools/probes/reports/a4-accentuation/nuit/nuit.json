@@ -1,0 +1,181 @@
+{
+ "seeds": [
+  "s1",
+  "s3",
+  "s7",
+  "s10",
+  "s21",
+  "s42"
+ ],
+ "medians": {
+  "midi-actuel": {
+   "héros|jeu": {
+    "n": 6,
+    "median": 1.96,
+    "p10": 1.1
+   },
+   "rive|jeu": {
+    "n": 458,
+    "median": 1.7,
+    "p10": 1.18
+   },
+   "points clés|jeu": {
+    "n": 367,
+    "median": 1.3,
+    "p10": 1.02
+   },
+   "chemin|jeu": {
+    "n": 1014,
+    "median": 1.13,
+    "p10": 1.01
+   },
+   "héros|entiere": {
+    "n": 6,
+    "median": 1.89,
+    "p10": 1.35
+   },
+   "rive|entiere": {
+    "n": 610,
+    "median": 1.66,
+    "p10": 1.26
+   },
+   "points clés|entiere": {
+    "n": 452,
+    "median": 1.28,
+    "p10": 1.02
+   },
+   "chemin|entiere": {
+    "n": 1452,
+    "median": 1.14,
+    "p10": 1.01
+   }
+  },
+  "nuit-actuel": {
+   "héros|jeu": {
+    "n": 6,
+    "median": 1.4,
+    "p10": 1.12
+   },
+   "rive|jeu": {
+    "n": 458,
+    "median": 1.63,
+    "p10": 1.16
+   },
+   "points clés|jeu": {
+    "n": 367,
+    "median": 1.23,
+    "p10": 1.02
+   },
+   "chemin|jeu": {
+    "n": 1014,
+    "median": 1.1,
+    "p10": 1.01
+   },
+   "héros|entiere": {
+    "n": 6,
+    "median": 1.39,
+    "p10": 1.09
+   },
+   "rive|entiere": {
+    "n": 610,
+    "median": 1.6,
+    "p10": 1.24
+   },
+   "points clés|entiere": {
+    "n": 452,
+    "median": 1.22,
+    "p10": 1.02
+   },
+   "chemin|entiere": {
+    "n": 1452,
+    "median": 1.1,
+    "p10": 1.01
+   }
+  },
+  "nuit-franc": {
+   "héros|jeu": {
+    "n": 6,
+    "median": 1.23,
+    "p10": 1.13
+   },
+   "rive|jeu": {
+    "n": 458,
+    "median": 1.23,
+    "p10": 1.06
+   },
+   "points clés|jeu": {
+    "n": 367,
+    "median": 1.13,
+    "p10": 1.01
+   },
+   "chemin|jeu": {
+    "n": 1014,
+    "median": 1.05,
+    "p10": 1.01
+   },
+   "héros|entiere": {
+    "n": 6,
+    "median": 1.28,
+    "p10": 1.03
+   },
+   "rive|entiere": {
+    "n": 610,
+    "median": 1.22,
+    "p10": 1.09
+   },
+   "points clés|entiere": {
+    "n": 452,
+    "median": 1.12,
+    "p10": 1.01
+   },
+   "chemin|entiere": {
+    "n": 1452,
+    "median": 1.05,
+    "p10": 1
+   }
+  },
+  "nuit-fort": {
+   "héros|jeu": {
+    "n": 6,
+    "median": 1.23,
+    "p10": 1.16
+   },
+   "rive|jeu": {
+    "n": 458,
+    "median": 1.12,
+    "p10": 1.04
+   },
+   "points clés|jeu": {
+    "n": 367,
+    "median": 1.08,
+    "p10": 1.01
+   },
+   "chemin|jeu": {
+    "n": 1014,
+    "median": 1.03,
+    "p10": 1
+   },
+   "héros|entiere": {
+    "n": 6,
+    "median": 1.27,
+    "p10": 1.03
+   },
+   "rive|entiere": {
+    "n": 610,
+    "median": 1.11,
+    "p10": 1.05
+   },
+   "points clés|entiere": {
+    "n": 452,
+    "median": 1.08,
+    "p10": 1.01
+   },
+   "chemin|entiere": {
+    "n": 1452,
+    "median": 1.03,
+    "p10": 1
+   }
+  }
+ },
+ "pageErrors": []
+}

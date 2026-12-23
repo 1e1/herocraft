@@ -100,7 +100,15 @@ export const BOARD_UBO = [
   'hcFog',
   'hcFogColor',
   'hcCloud',
-  'hcWind'
+  'hcWind',
+  /**
+   * [SPEC-ATM-007] Accentuation (lus sous `HC_BOARD_ATMOS`) : x, y atténuations du masque de lisibilité (squelette, point
+   * clé), z désaturation de l'eau la nuit, w opacité maximale des bancs de brouillard ; pluie : x voile (pluie ou neige),
+   * y sol mouillé, z 1 si neige, w variante (0 averses localisées, 1 voile doux). `hcFog.w` : forme de la frange (0
+   * linéaire, celle d'A4 ; 1 quadratique, sans cassure au bord haut).
+   */
+  'hcAccent',
+  'hcRain'
 ] as const;
 
 /** Échantillonneurs lus en A1 (déclarés seulement sous `HC_BOARD_MAPS`). */
@@ -204,9 +212,42 @@ float hcVNoise(vec2 p) {
 #ifdef HC_BOARD_ATMOS
 // ---- A4 : atmosphère ([SPEC-RND-007], maquette ; paramètres du cœur, [SPEC-ATM-004], [SPEC-ATM-005]) ----
 // Atténuation de lisibilité k (cœur : legibilityAttenuation) de l'octet de masque, lu en bilinéaire dans overlay.B
-// (remplacé par le masque du cœur, portes à 255) : 1 hors chemin, 0,5 sur le squelette, 0,15 sur un point clé,
-// linéaire entre. Elle multiplie la brume et l'ombre de nuage, comme le modèle d'opacité du cœur.
+// (remplacé par le masque du cœur, portes à 255) : 1 hors chemin, hcAccent.x sur le squelette (0,5 d'origine),
+// hcAccent.y sur un point clé (0,15), linéaire entre. Elle multiplie brume, bancs, voile de pluie et ombre de nuage,
+// comme le modèle d'opacité du cœur.
 ${legibilityCapGlsl()}
+// [SPEC-ATM-007] Masque élargi au bord irrégulier : maximum du masque au point et en un point décalé d'au plus 0,6 tuile
+// par un bruit lent (1 lecture de plus, la 12ᵉ du terrain). Le masque ne peut que monter, donc k que baisser : l'opacité
+// reste sous le modèle du cœur ; le couloir de lisibilité perd ses bords droits et s'élargit en rampe.
+float hcLegibilityMask(vec2 uv, vec3 posW, float here) {
+  vec2 q = posW.xz * 0.55;
+  vec2 off = vec2(hcVNoise(hcRotA * q + 1.3), hcVNoise(hcRotB * q + 8.7)) - 0.5;
+  float there = texture2D(hcOverlaySampler, uv + off * 1.2 * ${glf(CELL_SIZE)} * abs(hcBoardXform.xy)).b;
+  return max(here, there);
+}
+// [SPEC-ATM-007] Pluie : champ des averses (0..1). Variante averses : 4 averses tirées de la graine, intensité en cloche
+// (gaussienne, écart-type 13 % du plateau) autour de leur centre, qui dérivent avec le vent et bouclent sur le plateau.
+// Variante voile : 1 partout.
+float hcRainField(vec3 posW) {
+  if (hcRain.w > 0.5) return 1.0;
+  vec2 ext = ${glf(CELL_SIZE)} / abs(hcBoardXform.xy);
+  float f = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    vec2 c = (vec2(hcHash12(vec2(fi * 3.1, hcCloud.w)), hcHash12(vec2(hcCloud.w, fi * 5.3 + 7.0))) - 0.5) * ext * 0.8 + hcWind.xy * hcAtmos.x;
+    c = mod(c + 0.5 * ext, ext) - 0.5 * ext;
+    vec2 d = (posW.xz - c) / (ext.x * 0.13);
+    f = max(f, exp(-0.5 * dot(d, d)));
+  }
+  return f;
+}
+// Sol mouillé sous la pluie : albédo plus sombre et plus saturé (faces tournées vers le haut), selon le champ des averses.
+vec3 hcWet(vec3 a, vec3 posW, vec3 n) {
+  if (hcRain.y <= 0.0 || n.y < 0.05) return a;
+  float wet = hcRain.y * hcRainField(posW) * smoothstep(0.05, 0.5, n.y);
+  vec3 g = vec3(dot(a, vec3(0.3, 0.59, 0.11)));
+  return max(mix(g, a, 1.0 + 0.7 * wet), 0.0) * (1.0 - wet);
+}
 // Ombre de nuage, en part de la force de l'ombre portée (hcShadowP.x) : combinée par max avec l'ombre cuite, elle tire
 // vers la bande basse (soleil caché) avec une opacité hcShadowP.x × valeur = force du cœur (0,35 × couverture) × motif ;
 // pas de double assombrissement dans une ombre portée. Bruit de valeur à deux octaves, sans texture, en position monde
@@ -223,12 +264,30 @@ float hcCloudShadow(vec3 posW, float t) {
 // fogOpacity × k). Le plafond est abaissé par endroits (jamais relevé : l'opacité reste sous le modèle du cœur) par un
 // bruit lent qui dérive avec le vent : le bord de la nappe n'est pas une ligne de niveau. Les creux se remplissent,
 // les hauteurs émergent. cap = 0 : ni brume ni nuage (tranches du diorama).
+// [SPEC-ATM-007] Frange quadratique (hcFog.w = 1) : t² ≤ t, sans cassure au bord haut ; bancs de brouillard (hcAccent.w) :
+// motif localisé de bruit à deux octaves, à l'échelle de 11 tuiles, qui dérive avec le vent ; voile de pluie ou de neige
+// (hcRain.x) : sous les averses (plus dense au loin : rideaux), ou partout en estompant les lointains (variante voile).
+// Chaque couche est atténuée par cap ; opacité cumulée = 1 − Π(1 − aᵢ), le modèle du cœur.
 vec3 hcHeightFog(vec3 color, vec3 posW, float cap) {
-  if (hcFog.z <= 0.0 || cap <= 0.0) return color;
-  vec2 q = (posW.xz - hcWind.xy * (hcAtmos.x * 0.25)) * 0.18;
-  float dip = 0.6 * hcVNoise(hcRotB * q + 3.3) + 0.4 * hcVNoise(hcRotA * q * 2.7 + 1.7);
-  float a = hcFog.z * clamp((hcFog.x - hcFog.y * 0.7 * dip - posW.y) / hcFog.y, 0.0, 1.0) * cap;
-  return mix(color, hcFogColor.rgb, a);
+  if (cap <= 0.0) return color;
+  if (hcFog.z > 0.0) {
+    vec2 q = (posW.xz - hcWind.xy * (hcAtmos.x * 0.25)) * 0.18;
+    float dip = 0.6 * hcVNoise(hcRotB * q + 3.3) + 0.4 * hcVNoise(hcRotA * q * 2.7 + 1.7);
+    float t = clamp((hcFog.x - hcFog.y * mix(0.7, 0.9, hcFog.w) * dip - posW.y) / hcFog.y, 0.0, 1.0);
+    color = mix(color, hcFogColor.rgb, hcFog.z * mix(t, t * t, hcFog.w) * cap);
+  }
+  if (hcAccent.w > 0.0) {
+    vec2 b = (posW.xz - hcWind.xy * (hcAtmos.x * 0.6)) * 0.09 + hcCloud.w * 1.7;
+    float nb = 0.6 * hcVNoise(hcRotA * b) + 0.4 * hcVNoise(hcRotB * b * 2.2 + 3.1);
+    color = mix(color, hcFogColor.rgb, hcAccent.w * smoothstep(0.5, 0.72, nb) * cap);
+  }
+  if (hcRain.x > 0.0) {
+    float far = smoothstep(25.0, 85.0, length(vEyePosition.xyz - posW));
+    float v = hcRain.w > 0.5 ? far : hcRainField(posW) * mix(0.55, 1.0, far);
+    vec3 vc = hcRain.z > 0.5 ? vec3(0.86, 0.88, 0.92) : mix(hcFogColor.rgb, vec3(0.56, 0.6, 0.66), 0.65) * 0.7; // gris d'ardoise
+    color = mix(color, vc, hcRain.x * v * cap);
+  }
+  return color;
 }
 #endif
 
@@ -522,9 +581,11 @@ vec3 hcWaterShade(vec4 F, vec3 posW, vec4 vc) {
   // A4 : même lecture d'overlay (ombre cuite et masque de lisibilité) ; la jupe du bord du plateau reste hors de
   // l'atmosphère ; ombre de nuage combinée à l'ombre portée comme sur le terrain
   hcOverlay o = hcReadOverlay(hcBoardUV(posW));
-  float cap = hcLegibilityCap(o.path) * vc.a;
+  float cap = hcLegibilityCap(hcLegibilityMask(hcBoardUV(posW), posW, o.path)) * vc.a;
   float sh = max(max(hcCastShadow(o, posW.y), hcHeroShadow(posW)), hcCloudShadow(posW, hcAtmos.x) * cap);
   c = mix(c, c * hcToonLo.rgb, sh * hcShadowP.x);
+  // [SPEC-ATM-007] eau de nuit : bleu calmé (désaturée)
+  c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), hcAccent.z);
   return hcHeightFog(c, posW, cap);
 #else
 #ifdef HC_BOARD_MAPS
@@ -546,6 +607,7 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   hcOverlay o = hcReadOverlay(uv);
   cap = hcLegibilityCap(o.path);
 #ifdef HC_BOARD_ATMOS
+  cap = hcLegibilityCap(hcLegibilityMask(uv, posW, o.path));
   // A4 : tranches du diorama (faces verticales posées sur les centres des tuiles de bord, socle) hors de l'atmosphère
   vec2 hcEdgeIn = 0.5 - abs(uv - 0.5) - ${glf(0.75 * CELL_SIZE)} * abs(hcBoardXform.xy);
   if (n.y < 0.05 && min(hcEdgeIn.x, hcEdgeIn.y) < 0.0) cap = 0.0;
@@ -556,6 +618,9 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   vec3 a = hcGroundSol(albedo, uv, posW, n, o.path);
 #else
   vec3 a = hcGroundLayers(albedo, uv, posW, n);
+#endif
+#ifdef HC_BOARD_ATMOS
+  a = hcWet(a, posW, n);
 #endif
   vec3 c = a * hcToon3(ndl);
 #ifdef HC_BOARD_MAPS

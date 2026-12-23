@@ -1,0 +1,562 @@
+{
+ "notes": {
+  "s19": {
+   "spots": {
+    "fire": {
+     "x": 10,
+     "y": 16,
+     "id": "gen.campfire"
+    },
+    "lava": null,
+    "hollow": {
+     "x": 63,
+     "y": 31,
+     "depth": 0.47886094674556423
+    }
+   },
+   "states": {
+    "nuit-actuel": {
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "nuit-franc": {
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "nuit-fort": {
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume-actuel": {
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 92,
+      "fogDensity": 101,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.24867281814686648,
+      "keyMax": 0.07722761245674747,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume-franc": {
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 111,
+      "fogDensity": 122,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.23908519092041514,
+      "keyMax": 0.09996196269087898,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume-fort": {
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 98,
+      "fogDensity": 107,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.19359567863496185,
+      "keyMax": 0.09983001398853975,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie-actuel": {
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.20372941176470594,
+      "keyMax": 0.085495294117647,
+      "heroMax": 0.034823529411764705,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie-franc": {
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.1780879658961937,
+      "keyMax": 0.09335744450878891,
+      "heroMax": 0.034823529411764705,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie-fort": {
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.1481817027056056,
+      "keyMax": 0.09232843467294127,
+      "heroMax": 0.034823529411764705,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "aube-franc": {
+     "state": {
+      "hour": 26,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 66,
+      "windForce": 113,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 141,
+      "seed": 5850872
+     },
+     "report": {
+      "skeletonMax": 0.040000000000000036,
+      "keyMax": 0.016000000000000014,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "crepuscule-franc": {
+     "state": {
+      "hour": 74,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 175,
+      "windForce": 63,
+      "cloudCover": 0,
+      "fogDensity": 1,
+      "fogHeight": 99,
+      "seed": 6157067
+     },
+     "report": {
+      "skeletonMax": 0.0012549019607842604,
+      "keyMax": 0.0005019607843137486,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "orage-franc": {
+     "state": {
+      "hour": 56,
+      "weather": 3,
+      "precipitation": 204,
+      "windDir": 26,
+      "windForce": 191,
+      "cloudCover": 196,
+      "fogDensity": 4,
+      "fogHeight": 78,
+      "seed": 10337711
+     },
+     "report": {
+      "skeletonMax": 0.17500752297409206,
+      "keyMax": 0.09993547902333333,
+      "heroMax": 0.048,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "neige-franc": {
+     "state": {
+      "hour": 58,
+      "weather": 5,
+      "precipitation": 204,
+      "windDir": 243,
+      "windForce": 119,
+      "cloudCover": 95,
+      "fogDensity": 26,
+      "fogHeight": 93,
+      "seed": 3533872
+     },
+     "report": {
+      "skeletonMax": 0.1521473819666549,
+      "keyMax": 0.09995015095459969,
+      "heroMax": 0.064,
+      "lis1": true,
+      "lis2": true
+     }
+    }
+   }
+  },
+  "s1": {
+   "spots": {
+    "fire": {
+     "x": 12,
+     "y": 6,
+     "id": "gen.campfire"
+    },
+    "lava": {
+     "x": 30,
+     "y": 27
+    },
+    "hollow": {
+     "x": 33,
+     "y": 29,
+     "depth": 0.5492520710059163
+    }
+   },
+   "states": {
+    "nuit-actuel": {
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "nuit-franc": {
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "nuit-fort": {
+     "state": {
+      "hour": 1,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 27,
+      "windForce": 165,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 119,
+      "seed": 4497852
+     },
+     "report": {
+      "skeletonMax": 0,
+      "keyMax": 0,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume-actuel": {
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 92,
+      "fogDensity": 101,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.24867281814686648,
+      "keyMax": 0.07722761245674747,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume-franc": {
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 111,
+      "fogDensity": 122,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.23908519092041514,
+      "keyMax": 0.09996196269087898,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "brume-fort": {
+     "state": {
+      "hour": 27,
+      "weather": 4,
+      "precipitation": 0,
+      "windDir": 25,
+      "windForce": 63,
+      "cloudCover": 98,
+      "fogDensity": 107,
+      "fogHeight": 166,
+      "seed": 5710284
+     },
+     "report": {
+      "skeletonMax": 0.19359567863496185,
+      "keyMax": 0.09983001398853975,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie-actuel": {
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.20372941176470594,
+      "keyMax": 0.085495294117647,
+      "heroMax": 0.034823529411764705,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie-franc": {
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.1780879658961937,
+      "keyMax": 0.09335744450878891,
+      "heroMax": 0.034823529411764705,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "pluie-fort": {
+     "state": {
+      "hour": 37,
+      "weather": 2,
+      "precipitation": 148,
+      "windDir": 7,
+      "windForce": 83,
+      "cloudCover": 255,
+      "fogDensity": 0,
+      "fogHeight": 98,
+      "seed": 15374217
+     },
+     "report": {
+      "skeletonMax": 0.1481817027056056,
+      "keyMax": 0.09232843467294127,
+      "heroMax": 0.034823529411764705,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "aube-franc": {
+     "state": {
+      "hour": 26,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 66,
+      "windForce": 113,
+      "cloudCover": 0,
+      "fogDensity": 0,
+      "fogHeight": 141,
+      "seed": 5850872
+     },
+     "report": {
+      "skeletonMax": 0.040000000000000036,
+      "keyMax": 0.016000000000000014,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "crepuscule-franc": {
+     "state": {
+      "hour": 74,
+      "weather": 0,
+      "precipitation": 0,
+      "windDir": 175,
+      "windForce": 63,
+      "cloudCover": 0,
+      "fogDensity": 1,
+      "fogHeight": 99,
+      "seed": 6157067
+     },
+     "report": {
+      "skeletonMax": 0.0011022404127501995,
+      "keyMax": 0.0004870037691649953,
+      "heroMax": 0,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "orage-franc": {
+     "state": {
+      "hour": 56,
+      "weather": 3,
+      "precipitation": 204,
+      "windDir": 26,
+      "windForce": 191,
+      "cloudCover": 198,
+      "fogDensity": 4,
+      "fogHeight": 78,
+      "seed": 10337711
+     },
+     "report": {
+      "skeletonMax": 0.17443940891064846,
+      "keyMax": 0.09983322337971534,
+      "heroMax": 0.048,
+      "lis1": true,
+      "lis2": true
+     }
+    },
+    "neige-franc": {
+     "state": {
+      "hour": 58,
+      "weather": 5,
+      "precipitation": 204,
+      "windDir": 243,
+      "windForce": 119,
+      "cloudCover": 99,
+      "fogDensity": 27,
+      "fogHeight": 93,
+      "seed": 3533872
+     },
+     "report": {
+      "skeletonMax": 0.149446393876971,
+      "keyMax": 0.0999563969073054,
+      "heroMax": 0.064,
+      "lis1": true,
+      "lis2": true
+     }
+    }
+   }
+  }
+ },
+ "pageErrors": []
+}

@@ -22,20 +22,28 @@ import { DEFAULT_SURFACE_OPTIONS } from '../../core/terrain/surface';
 import {
   REFERENCE_ATMOSPHERES,
   REFERENCE_NAMES,
+  ACCENT_LEVELS,
+  LEGIBILITY_ATTENUATION,
   atmosphereForMap,
+  atmosphereParams,
   atmosphereUniforms,
   checkAtmosphere,
   legibilityAttenuation,
   legibilityBoard
 } from '../../core/atmosphere';
 import { BOARD_GLSL } from '../board/board-glsl';
-import { BoardShading, TOON_LEVELS } from '../board/board-shading';
+import { BoardShading, TOON_LEVELS, TRANSITION_S } from '../board/board-shading';
+import { FROZEN_STEP_S } from '../render-clock';
+import { decodeAtmosphere, deriveAtmosphere, atmosphereContext, hourOf } from '../../core/atmosphere';
 import { atmosphereActive } from '../board/board-plugin';
 import {
   ATMOSPHERE_CHOICES,
   DEFAULT_ATMOSPHERE,
   SCENE_LOOK_REFERENCE,
+  EXPLORATION_BYTES,
+  accentFromUrl,
   atmosphereFromUrl,
+  rainVariantFromUrl,
   legibilityCapGlsl,
   resolveAtmosphere,
   sceneLook
@@ -85,7 +93,15 @@ describe('[SPEC-RND-007] lisibilité : la formule du shader est celle du cœur',
     expect(BOARD_GLSL).toContain(src);
     // GLSL → JS : types retirés, même texte sinon
     const body = src.slice(src.indexOf('{') + 1, src.lastIndexOf('}')).replace(/\bfloat\s+/g, 'let ');
-    const cap = new Function('legibility', body) as (l: number) => number;
+    const capAt = new Function('legibility', 'hcAccent', body) as (l: number, a: { x: number; y: number }) => number;
+    // atténuations du niveau : celles que le greffon pousse dans hcAccent.xy (cœur : AtmosphereParams.legibility)
+    for (const level of ACCENT_LEVELS) {
+      const att = atmosphereParams(REFERENCE_ATMOSPHERES.brume, undefined, level).legibility;
+      const u = atmosphereUniforms(atmosphereParams(REFERENCE_ATMOSPHERES.brume, undefined, level)).hcAccent;
+      expect([u[0], u[1]]).toEqual([att.path, att.key]);
+      for (let m = 0; m <= 255; m++) expect(Math.abs(capAt(m / 255, { x: u[0], y: u[1] }) - legibilityAttenuation(m, att))).toBeLessThan(1e-6);
+    }
+    const cap = (l: number) => capAt(l, { x: LEGIBILITY_ATTENUATION.path, y: LEGIBILITY_ATTENUATION.key });
     for (let m = 0; m <= 255; m++) expect(Math.abs(cap(m / 255) - legibilityAttenuation(m))).toBeLessThan(1e-6);
     // entre deux octets (lecture bilinéaire) : linéaire par morceaux, monotone, bornée par ses extrémités
     for (let m = 0; m < 255; m++) {
@@ -93,9 +109,9 @@ describe('[SPEC-RND-007] lisibilité : la formule du shader est celle du cœur',
       expect(mid).toBeLessThanOrEqual(legibilityAttenuation(m) + 1e-9);
       expect(mid).toBeGreaterThanOrEqual(legibilityAttenuation(m + 1) - 1e-9);
     }
-    // mutation : une constante recopiée de travers ferait diverger la formule
-    const wrong = new Function('legibility', body.replace('0.150000', '0.250000')) as (l: number) => number;
-    expect(Math.abs(wrong(1) - legibilityAttenuation(255))).toBeGreaterThan(0.05);
+    // mutation : un niveau de masque recopié de travers ferait diverger la formule
+    const wrong = new Function('legibility', 'hcAccent', body.replace('255.0', '250.0')) as (l: number, a: { x: number; y: number }) => number;
+    expect(Math.abs(wrong(0.9, { x: 0.5, y: 0.15 }) - legibilityAttenuation(0.9 * 255))).toBeGreaterThan(0.005);
   });
 });
 
@@ -103,8 +119,10 @@ describe('[SPEC-RND-007] défaut : midi clair, rendu validé inchangé', () => {
   it('sans paramètre d\'URL : midi ; valeur inconnue : midi ; les cinq choix', () => {
     expect(DEFAULT_ATMOSPHERE).toBe('midi');
     expect(atmosphereFromUrl(null)).toBe('midi');
-    expect(atmosphereFromUrl('orage')).toBe('midi');
-    expect(ATMOSPHERE_CHOICES).toEqual(['midi', 'pluie', 'brume', 'nuit', 'carte']);
+    expect(atmosphereFromUrl('tempete')).toBe('midi');
+    expect(ATMOSPHERE_CHOICES).toEqual(['midi', 'pluie', 'brume', 'nuit', 'aube', 'crepuscule', 'orage', 'neige', 'carte']);
+    expect(accentFromUrl(null)).toBe('actuel');
+    expect(rainVariantFromUrl(null)).toBe('averses');
     for (const c of ATMOSPHERE_CHOICES) expect(atmosphereFromUrl(c)).toBe(c);
   });
 
@@ -249,6 +267,91 @@ describe('[SPEC-ATM-005] masque de lisibilité téléversé à la place d\'overl
     }
     expect(checked).toBeGreaterThan(0);
     expect(uploads.length).toBe(2);
+    scene.dispose();
+  });
+});
+
+describe('[SPEC-ATM-007] accentuation, variantes de pluie, états d\'exploration, transition de carte', () => {
+  it('franc et fort : uniformes du niveau poussés, défine posé la nuit (eau calmée) ; actuel la nuit : pas de défine', async () => {
+    const scene = newScene();
+    const box = CreateBox('t', { size: 1 }, scene);
+    const mat = new StandardMaterial('terrain_mat', scene);
+    box.material = mat;
+    const shading = new BoardShading(scene);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    shading.register(mat, 'terrain');
+    shading.setMode('toon-cartes');
+    markReady(shading.params.overlay, shading.params.boardLight);
+    shading.setAtmosphere('nuit');
+    expect(defined(await fragmentOf(box), 'HC_BOARD_ATMOS')).toBe(false);
+    for (const level of ['franc', 'fort'] as const) {
+      shading.setAccent(level);
+      const r = shading.getResolvedAtmosphere()!;
+      expect(r.params.accent).toBe(level);
+      const want = atmosphereUniforms(r.params);
+      const u = bindValues(shading, mat, scene);
+      expect(u.hcAccent).toEqual(want.hcAccent);
+      expect(u.hcToonHi).toEqual(want.hcToonHi);
+      expect(u.hcMapGains[1]).toBe(r.params.lightGain);
+      expect(defined(await fragmentOf(box), 'HC_BOARD_ATMOS')).toBe(true);
+    }
+    // pluie : variante averses (w = 0) ou voile (w = 1)
+    shading.setAtmosphere('pluie');
+    expect(bindValues(shading, mat, scene).hcRain[3]).toBe(0);
+    shading.setRainVariant('voile');
+    const rain = bindValues(shading, mat, scene).hcRain;
+    expect(rain[3]).toBe(1);
+    expect(rain[0]).toBeGreaterThan(0);
+    expect(rain[1]).toBeGreaterThan(0);
+    // retour à actuel et midi : constantes du rendu validé, aucun défine
+    shading.setAccent('actuel');
+    shading.setAtmosphere('midi');
+    expect(f32(bindValues(shading, mat, scene).hcToonMid)).toEqual(f32([0.72, 0.72, 0.72, 1]));
+    expect(defined(await fragmentOf(box), 'HC_BOARD_ATMOS')).toBe(false);
+    scene.dispose();
+  });
+
+  it('états d\'exploration : chacun est l\'état dérivé du secteur (0, 0) de sa graine, à l\'heure et la météo annoncées', () => {
+    const where = { aube: ['s38', 6.5, 0], crepuscule: ['s96', 18.5, 0], orage: ['s20', 14, 3], neige: ['s108', 14.5, 5] } as const;
+    for (const [name, [seed, hour, weather]] of Object.entries(where)) {
+      const s = decodeAtmosphere(Uint8Array.from(EXPLORATION_BYTES[name as keyof typeof EXPLORATION_BYTES]));
+      expect(deriveAtmosphere(atmosphereContext(MapGenerator.generate({ seed })))).toEqual(s);
+      expect(hourOf(s)).toBe(hour);
+      expect(s.weather).toBe(weather);
+    }
+  });
+
+  it('passage de carte : transition de 3 s, image par image en temps figé, de l\'atmosphère affichée à celle de la nouvelle carte', () => {
+    const scene = newScene();
+    const shading = new BoardShading(scene);
+    shading.setMode('toon-cartes');
+    shading.setAtmosphere('midi');
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    expect(shading.transitionProgress).toBeNull(); // première carte : pas de transition
+    const fromHi = [...shading.params.toonHi];
+    shading.setAtmosphere('nuit'); // changement de choix : immédiat
+    expect(shading.transitionProgress).toBeNull();
+    const nightHi = [...shading.params.toonHi];
+    shading.setAtmosphere('midi');
+    expect(shading.params.toonHi).toEqual(fromHi);
+    // état dérivé de chaque carte : s1 puis s106 (secteur de la nuit de référence) ; départ exactement de l'atmosphère
+    // affichée sur s1, arrivée à celle de s106 après 3 s
+    shading.setAtmosphere('carte');
+    const startHi = [...shading.params.toonHi];
+    shading.setMap(MapGenerator.generate({ seed: 's106' }), DEFAULT_SURFACE_OPTIONS);
+    expect(shading.transitionProgress).toBe(0);
+    expect(shading.params.toonHi).toEqual(startHi);
+    const endHi = [...atmosphereParams(shading.getResolvedAtmosphere()!.state, shading.getResolvedAtmosphere()!.board!.relief).toonHi];
+    expect(endHi).not.toEqual(startHi);
+    const frames = Math.round(TRANSITION_S / FROZEN_STEP_S);
+    for (let i = 0; i < frames / 2; i++) shading.advanceTransition(FROZEN_STEP_S);
+    const mid = shading.params.toonHi;
+    for (let c = 0; c < 3; c++) expect(Math.abs(mid[c] - (startHi[c] + endHi[c]) / 2)).toBeLessThan(0.02);
+    expect(shading.transitionProgress).toBeCloseTo(0.5, 1);
+    for (let i = 0; i < frames; i++) shading.advanceTransition(FROZEN_STEP_S);
+    expect(shading.transitionProgress).toBeNull();
+    expect(shading.params.toonHi).toEqual(endHi);
+    expect(nightHi).not.toEqual(fromHi);
     scene.dispose();
   });
 });

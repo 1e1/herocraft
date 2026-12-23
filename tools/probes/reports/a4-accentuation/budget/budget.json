@@ -1,0 +1,389 @@
+{
+ "rows": [
+  {
+   "seed": "s1",
+   "state": "midi",
+   "switchMs": 917,
+   "active": false,
+   "legibilityMs": 26.099999994039536,
+   "drawCalls_jeu": 31,
+   "drawCalls_entiere": 35,
+   "programs": 16,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s1",
+   "state": "pluie",
+   "switchMs": 912,
+   "active": true,
+   "legibilityMs": 26.099999994039536,
+   "drawCalls_jeu": 31,
+   "drawCalls_entiere": 35,
+   "programs": 22,
+   "newPrograms": 6,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s1",
+   "state": "brume",
+   "switchMs": 941,
+   "active": true,
+   "legibilityMs": 26.099999994039536,
+   "drawCalls_jeu": 31,
+   "drawCalls_entiere": 35,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s1",
+   "state": "nuit",
+   "switchMs": 911,
+   "active": true,
+   "legibilityMs": 26.099999994039536,
+   "drawCalls_jeu": 31,
+   "drawCalls_entiere": 35,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s3",
+   "state": "midi",
+   "switchMs": 946,
+   "active": false,
+   "legibilityMs": 25.100000008940697,
+   "drawCalls_jeu": 22,
+   "drawCalls_entiere": 29,
+   "programs": 16,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s3",
+   "state": "pluie",
+   "switchMs": 984,
+   "active": true,
+   "legibilityMs": 25.100000008940697,
+   "drawCalls_jeu": 22,
+   "drawCalls_entiere": 29,
+   "programs": 22,
+   "newPrograms": 6,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s3",
+   "state": "brume",
+   "switchMs": 947,
+   "active": true,
+   "legibilityMs": 25.100000008940697,
+   "drawCalls_jeu": 22,
+   "drawCalls_entiere": 29,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s3",
+   "state": "nuit",
+   "switchMs": 942,
+   "active": true,
+   "legibilityMs": 25.100000008940697,
+   "drawCalls_jeu": 22,
+   "drawCalls_entiere": 29,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s7",
+   "state": "midi",
+   "switchMs": 926,
+   "active": false,
+   "legibilityMs": 27,
+   "drawCalls_jeu": 26,
+   "drawCalls_entiere": 32,
+   "programs": 16,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s7",
+   "state": "pluie",
+   "switchMs": 924,
+   "active": true,
+   "legibilityMs": 27,
+   "drawCalls_jeu": 26,
+   "drawCalls_entiere": 32,
+   "programs": 22,
+   "newPrograms": 6,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s7",
+   "state": "brume",
+   "switchMs": 940,
+   "active": true,
+   "legibilityMs": 27,
+   "drawCalls_jeu": 26,
+   "drawCalls_entiere": 32,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s7",
+   "state": "nuit",
+   "switchMs": 923,
+   "active": true,
+   "legibilityMs": 27,
+   "drawCalls_jeu": 26,
+   "drawCalls_entiere": 32,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s10",
+   "state": "midi",
+   "switchMs": 960,
+   "active": false,
+   "legibilityMs": 30,
+   "drawCalls_jeu": 34,
+   "drawCalls_entiere": 34,
+   "programs": 16,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s10",
+   "state": "pluie",
+   "switchMs": 922,
+   "active": true,
+   "legibilityMs": 30,
+   "drawCalls_jeu": 34,
+   "drawCalls_entiere": 34,
+   "programs": 22,
+   "newPrograms": 6,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s10",
+   "state": "brume",
+   "switchMs": 940,
+   "active": true,
+   "legibilityMs": 30,
+   "drawCalls_jeu": 34,
+   "drawCalls_entiere": 34,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s10",
+   "state": "nuit",
+   "switchMs": 910,
+   "active": true,
+   "legibilityMs": 30,
+   "drawCalls_jeu": 34,
+   "drawCalls_entiere": 34,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s21",
+   "state": "midi",
+   "switchMs": 954,
+   "active": false,
+   "legibilityMs": 25.900000005960464,
+   "drawCalls_jeu": 32,
+   "drawCalls_entiere": 36,
+   "programs": 16,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s21",
+   "state": "pluie",
+   "switchMs": 943,
+   "active": true,
+   "legibilityMs": 25.900000005960464,
+   "drawCalls_jeu": 32,
+   "drawCalls_entiere": 36,
+   "programs": 22,
+   "newPrograms": 6,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s21",
+   "state": "brume",
+   "switchMs": 944,
+   "active": true,
+   "legibilityMs": 25.900000005960464,
+   "drawCalls_jeu": 32,
+   "drawCalls_entiere": 36,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s21",
+   "state": "nuit",
+   "switchMs": 955,
+   "active": true,
+   "legibilityMs": 25.900000005960464,
+   "drawCalls_jeu": 32,
+   "drawCalls_entiere": 36,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s42",
+   "state": "midi",
+   "switchMs": 923,
+   "active": false,
+   "legibilityMs": 27.299999997019768,
+   "drawCalls_jeu": 33,
+   "drawCalls_entiere": 34,
+   "programs": 16,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s42",
+   "state": "pluie",
+   "switchMs": 936,
+   "active": true,
+   "legibilityMs": 27.299999997019768,
+   "drawCalls_jeu": 33,
+   "drawCalls_entiere": 34,
+   "programs": 22,
+   "newPrograms": 6,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s42",
+   "state": "brume",
+   "switchMs": 969,
+   "active": true,
+   "legibilityMs": 27.299999997019768,
+   "drawCalls_jeu": 33,
+   "drawCalls_entiere": 34,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  },
+  {
+   "seed": "s42",
+   "state": "nuit",
+   "switchMs": 948,
+   "active": true,
+   "legibilityMs": 27.299999997019768,
+   "drawCalls_jeu": 33,
+   "drawCalls_entiere": 34,
+   "programs": 22,
+   "newPrograms": 0,
+   "textures": {
+    "fluid_mat": 3,
+    "kit_atlas": 3,
+    "terrain_mat": 3
+   }
+  }
+ ],
+ "pageErrors": []
+}

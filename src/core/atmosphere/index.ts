@@ -12,7 +12,7 @@ import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions } from '../terrain/surface';
 import type { GeneratedMap } from '../types';
 import { DeriveOptions, atmosphereContext, deriveAtmosphere } from './derive';
 import { LegibilityBoard, LegibilityReport, boundAtmosphere, checkAtmosphere, legibilityBoard } from './legibility';
-import { AtmosphereParams, atmosphereParams } from './params';
+import { AccentLevel, AtmosphereParams, atmosphereParams } from './params';
 import { AtmosphereState, encodeAtmosphere } from './state';
 
 export * from './state';
@@ -27,6 +27,8 @@ export interface MapAtmosphereOptions extends DeriveOptions {
   /** Cartes de plateau déjà calculées (sinon calculées ici, ≈ 25 ms). Seul `overlay.B` est lu. */
   maps?: Pick<BoardMaps, 'width' | 'height' | 'overlay'>;
   surface?: SurfaceOptions;
+  /** [SPEC-ATM-007] Niveau d'accentuation (défaut `actuel`). */
+  accent?: AccentLevel;
 }
 
 export interface MapAtmosphere {
@@ -50,6 +52,7 @@ export function atmosphereForMap(map: GeneratedMap, options: MapAtmosphereOption
   const surface = options.surface ?? DEFAULT_SURFACE_OPTIONS;
   const raw = deriveAtmosphere(atmosphereContext(map), options);
   const board = legibilityBoard(map, options.maps ?? computeBoardMaps(map, { surface }), surface);
-  const state = boundAtmosphere(raw, board);
-  return { raw, state, bytes: encodeAtmosphere(state), params: atmosphereParams(state, board.relief), board, report: checkAtmosphere(state, board) };
+  const accent = options.accent ?? 'actuel';
+  const state = boundAtmosphere(raw, board, accent);
+  return { raw, state, bytes: encodeAtmosphere(state), params: atmosphereParams(state, board.relief, accent), board, report: checkAtmosphere(state, board, accent) };
 }

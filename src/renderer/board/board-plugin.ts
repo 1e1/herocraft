@@ -124,7 +124,9 @@ const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: fa
  * neutres de la bibliothèque : même texte qu'avant A4, aucun coût.
  */
 export function atmosphereActive(p: Pick<BoardShadingParams, 'atmosphere'>): boolean {
-  return p.atmosphere.fog[2] > 0 || (p.atmosphere.cloud[1] > 0 && p.atmosphere.cloud[2] > 0);
+  const a = p.atmosphere;
+  // brume, nuages ; [SPEC-ATM-007] eau de nuit, bancs de brouillard, voile de pluie ou de neige, sol mouillé
+  return a.fog[2] > 0 || (a.cloud[1] > 0 && a.cloud[2] > 0) || a.accent[2] > 0 || a.accent[3] > 0 || a.rain[0] > 0 || a.rain[1] > 0;
 }
 
 export class BoardShadingPlugin extends MaterialPluginBase {
@@ -232,6 +234,8 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     ubo.updateFloat4('hcFogColor', a.fogColor[0], a.fogColor[1], a.fogColor[2], 0);
     ubo.updateFloat4('hcCloud', a.cloud[0], a.cloud[1], a.cloud[2], a.cloud[3]);
     ubo.updateFloat4('hcWind', a.wind[0], a.wind[1], a.wind[2], a.wind[3]);
+    ubo.updateFloat4('hcAccent', a.accent[0], a.accent[1], a.accent[2], a.accent[3]);
+    ubo.updateFloat4('hcRain', a.rain[0], a.rain[1], a.rain[2], a.rain[3]);
     if (modeReadsMaps(p.mode)) {
       ubo.setTexture('hcOverlaySampler', p.overlay);
       ubo.setTexture('hcBoardLightSampler', p.boardLight);

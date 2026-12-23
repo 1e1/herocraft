@@ -14,6 +14,8 @@
  *   que le héros, les gabarits procéduraux et les bâtiments du joueur (les familles du plateau ont le greffon).
  */
 import {
+  AccentLevel,
+  ACCENT_LEVELS,
   AtmosphereParams,
   AtmosphereState,
   LEGIBILITY_ATTENUATION,
@@ -27,6 +29,7 @@ import {
   atmosphereUniforms,
   boundAtmosphere,
   checkAtmosphere,
+  decodeAtmosphere,
   deriveAtmosphere,
   legibilityBoard,
   reliefSpan
@@ -36,13 +39,45 @@ import type { BoardMaps } from '../../core/board';
 import type { GeneratedMap } from '../../core/types';
 import type { SurfaceOptions } from '../../core/terrain/surface';
 
-export type AtmosphereChoice = ReferenceName | 'carte';
-export const ATMOSPHERE_CHOICES: readonly AtmosphereChoice[] = ['midi', 'pluie', 'brume', 'nuit', 'carte'];
+/**
+ * [SPEC-RND-007] Exploration (A4, accentuation) : états jamais vus jusqu'ici, chacun exactement l'état dérivé du secteur
+ * (0, 0) d'une graine du jeu (choisis parmi s0…s199) : aube s38 (6 h 30, clair), crépuscule s96 (18 h 30, clair),
+ * orage s20 (14 h, précipitations 0,8), neige s108 (14 h 30, 0,8).
+ */
+export const EXPLORATION_BYTES = {
+  aube: [26, 0, 0, 66, 113, 0, 0, 141, 1, 248, 70, 89],
+  crepuscule: [74, 0, 0, 175, 63, 0, 1, 99, 1, 11, 243, 93],
+  orage: [56, 3, 204, 26, 191, 255, 6, 78, 1, 175, 189, 157],
+  neige: [58, 5, 204, 243, 119, 255, 72, 93, 1, 48, 236, 53]
+} as const;
+export type ExplorationName = keyof typeof EXPLORATION_BYTES;
+const EXPLORATION: Record<ExplorationName, AtmosphereState> = Object.fromEntries(Object.entries(EXPLORATION_BYTES).map(([k, v]) => [k, decodeAtmosphere(Uint8Array.from(v))])) as Record<ExplorationName, AtmosphereState>;
+
+export type AtmosphereChoice = ReferenceName | ExplorationName | 'carte';
+export const ATMOSPHERE_CHOICES: readonly AtmosphereChoice[] = ['midi', 'pluie', 'brume', 'nuit', 'aube', 'crepuscule', 'orage', 'neige', 'carte'];
 /** Défaut : midi clair (rendu validé inchangé) tant que le propriétaire n'a pas jugé la maquette. */
 export const DEFAULT_ATMOSPHERE: AtmosphereChoice = 'midi';
 
 export function atmosphereFromUrl(v: string | null): AtmosphereChoice {
   return ATMOSPHERE_CHOICES.includes(v as AtmosphereChoice) ? (v as AtmosphereChoice) : DEFAULT_ATMOSPHERE;
+}
+
+/** [SPEC-ATM-007] Niveau d'accentuation : `actuel` par défaut (réglages de la première maquette). */
+export const DEFAULT_ACCENT: AccentLevel = 'actuel';
+export function accentFromUrl(v: string | null): AccentLevel {
+  return ACCENT_LEVELS.includes(v as AccentLevel) ? (v as AccentLevel) : DEFAULT_ACCENT;
+}
+
+/**
+ * Variante de la pluie (sans gouttes, A5) : `averses` (averses localisées, intensité en cloche autour de leur centre,
+ * qui dérivent avec le vent ; sol mouillé et rideaux sous les averses) ou `voile` (voile doux uniforme qui estompe les
+ * lointains ; sol mouillé partout).
+ */
+export type RainVariant = 'averses' | 'voile';
+export const RAIN_VARIANTS: readonly RainVariant[] = ['averses', 'voile'];
+export const DEFAULT_RAIN_VARIANT: RainVariant = 'averses';
+export function rainVariantFromUrl(v: string | null): RainVariant {
+  return RAIN_VARIANTS.includes(v as RainVariant) ? (v as RainVariant) : DEFAULT_RAIN_VARIANT;
 }
 
 /** Atmosphère résolue pour une carte. */
@@ -68,11 +103,11 @@ export function mapLegibility(map: GeneratedMap, maps: Pick<BoardMaps, 'width' |
  * (état borné par le masque, paramètres au relief de la carte) ; sans, paramètres de l'état brut (toon et lumières
  * seulement, le shader coupe brume et nuages faute de masque).
  */
-export function resolveAtmosphere(choice: AtmosphereChoice, map: GeneratedMap, board: LegibilityBoard | null, surface: SurfaceOptions): ResolvedAtmosphere {
-  const raw = choice === 'carte' ? deriveAtmosphere(atmosphereContext(map)) : REFERENCE_ATMOSPHERES[choice];
-  if (!board) return { choice, raw, state: raw, params: atmosphereParams(raw, reliefSpan(map, surface)), board: null, report: null };
-  const state = boundAtmosphere(raw, board);
-  return { choice, raw, state, params: atmosphereParams(state, board.relief), board, report: checkAtmosphere(state, board) };
+export function resolveAtmosphere(choice: AtmosphereChoice, map: GeneratedMap, board: LegibilityBoard | null, surface: SurfaceOptions, accent: AccentLevel = DEFAULT_ACCENT): ResolvedAtmosphere {
+  const raw = choice === 'carte' ? deriveAtmosphere(atmosphereContext(map)) : choice in EXPLORATION ? EXPLORATION[choice as ExplorationName] : REFERENCE_ATMOSPHERES[choice as ReferenceName];
+  if (!board) return { choice, raw, state: raw, params: atmosphereParams(raw, reliefSpan(map, surface), accent), board: null, report: null };
+  const state = boundAtmosphere(raw, board, accent);
+  return { choice, raw, state, params: atmosphereParams(state, board.relief, accent), board, report: checkAtmosphere(state, board, accent) };
 }
 
 const glf = (n: number) => {
@@ -82,18 +117,21 @@ const glf = (n: number) => {
 
 /**
  * Corps GLSL de `hcLegibilityCap` : l'atténuation `k` de `legibilityAttenuation` (cœur, [SPEC-ATM-005]) pour l'octet
- * de masque lu en bilinéaire (`legibility` dans 0..1). Écrit à partir des constantes du cœur, pas recopié. Le corps
- * n'utilise que `float`, des opérations et un ternaire : le témoin l'évalue tel quel (types retirés) sur les 256 octets.
+ * de masque lu en bilinéaire (`legibility` dans 0..1). Niveaux du masque écrits à partir des constantes du cœur ;
+ * atténuations du squelette et d'un point clé lues dans `hcAccent.xy` (celles du niveau d'accentuation,
+ * `AtmosphereParams.legibility` ; d'origine `LEGIBILITY_ATTENUATION`). Le corps n'utilise que `float`, des opérations et
+ * un ternaire : le témoin l'évalue tel quel (types retirés) sur les 256 octets.
  */
 export function legibilityCapGlsl(): string {
-  const { path, key } = LEGIBILITY_ATTENUATION;
   return [
     'float hcLegibilityCap(float legibility) {',
     '  float m = legibility * 255.0;',
-    `  return m <= ${glf(PATH_LEVEL)} ? 1.0 + (${glf(path)} - 1.0) * (m / ${glf(PATH_LEVEL)}) : ${glf(path)} + (${glf(key)} - ${glf(path)}) * ((m - ${glf(PATH_LEVEL)}) / ${glf(KEY_LEVEL - PATH_LEVEL)});`,
+    `  return m <= ${glf(PATH_LEVEL)} ? 1.0 + (hcAccent.x - 1.0) * (m / ${glf(PATH_LEVEL)}) : hcAccent.x + (hcAccent.y - hcAccent.x) * ((m - ${glf(PATH_LEVEL)}) / ${glf(KEY_LEVEL - PATH_LEVEL)});`,
     '}'
   ].join('\n');
 }
+/** Atténuations d'origine (niveau `actuel`), pour mémoire du témoin. */
+export const ORIGINAL_ATTENUATION = LEGIBILITY_ATTENUATION;
 
 /** Graine des nuages → décalage du bruit (unités de bruit), entier : même motif sur deux téléviseurs. */
 export function cloudSeedOffset(seed: number): number {
@@ -109,22 +147,36 @@ export interface AtmosphereUniformValues {
   cloud: [number, number, number, number];
   /** xy vitesse des nuages (monde, unités/s), z force du vent, w gain de la carte de lumière. */
   wind: [number, number, number, number];
+  /** [SPEC-ATM-007] x, y atténuations du masque (squelette, point clé), z désaturation de l'eau (nuit), w bancs. */
+  accent: [number, number, number, number];
+  /** x voile de pluie ou de neige, y sol mouillé, z 1 si neige, w variante (0 averses, 1 voile). */
+  rain: [number, number, number, number];
 }
 
 /** Uniformes A4 de l'état : `atmosphereUniforms` du cœur, w des nuages = décalage tiré de la graine. */
-export function atmosphereUniformValues(p: AtmosphereParams, state: Pick<AtmosphereState, 'seed'>): AtmosphereUniformValues {
+export function atmosphereUniformValues(p: AtmosphereParams, state: Pick<AtmosphereState, 'seed'>, variant: RainVariant = DEFAULT_RAIN_VARIANT): AtmosphereUniformValues {
   const u = atmosphereUniforms(p);
   return {
-    fog: [u.hcFog[0], u.hcFog[1], u.hcFog[2], 0],
+    // w : forme de la frange, quadratique dès qu'on accentue (bord haut sans cassure)
+    fog: [u.hcFog[0], u.hcFog[1], u.hcFog[2], p.accent === 'actuel' ? 0 : 1],
     fogColor: [u.hcFogColor[0], u.hcFogColor[1], u.hcFogColor[2]],
     cloud: [u.hcCloud[0], u.hcCloud[1], u.hcCloud[2], cloudSeedOffset(state.seed)],
-    wind: [u.hcWind[0], u.hcWind[1], u.hcWind[2], u.hcWind[3]]
+    wind: [u.hcWind[0], u.hcWind[1], u.hcWind[2], u.hcWind[3]],
+    accent: [u.hcAccent[0], u.hcAccent[1], u.hcAccent[2], u.hcAccent[3]],
+    rain: [u.hcRain[0], u.hcRain[1], u.hcRain[2], variant === 'voile' ? 1 : 0]
   };
 }
 
 /** Uniformes neutres : ni brume ni nuage. */
 export function neutralAtmosphereUniforms(): AtmosphereUniformValues {
-  return { fog: [0, 1, 0, 0], fogColor: [0, 0, 0], cloud: [1 / 12, 0, 0, 0], wind: [0, 0, 0, 1] };
+  const a = LEGIBILITY_ATTENUATION;
+  return { fog: [0, 1, 0, 0], fogColor: [0, 0, 0], cloud: [1 / 12, 0, 0, 0], wind: [0, 0, 0, 1], accent: [a.path, a.key, 0, 0], rain: [0, 0, 0, 0] };
+}
+
+/** Mélange linéaire de deux jeux d'uniformes (transition au passage de carte). `t` = 0 : `a` exactement ; 1 : `b`. */
+export function mixAtmosphereUniforms(a: AtmosphereUniformValues, b: AtmosphereUniformValues, t: number): AtmosphereUniformValues {
+  const m = <T extends number[]>(x: T, y: T): T => x.map((v, i) => v + (y[i] - v) * t) as T;
+  return { fog: m(a.fog, b.fog), fogColor: m(a.fogColor, b.fogColor), cloud: m(a.cloud, b.cloud), wind: m(a.wind, b.wind), accent: m(a.accent, b.accent), rain: m(a.rain, b.rain) };
 }
 
 /** Lumières de Babylon et fond de scène du rendu validé (midi clair), ceux de `diorama-scene.ts`. */
@@ -163,5 +215,11 @@ export function sceneLook(p: AtmosphereParams): SceneLook {
   }
   const d = p.fog.density;
   if (d > 0) clear = clear.map((c, i) => c + (p.fog.color[i] * 0.35 - c) * Math.min(1, d)) as [number, number, number];
+  // [SPEC-ATM-007] pluie : ciel plombé (fond assombri par le voile)
+  if (p.rain.veil > 0 && !p.rain.snow) {
+    const lead = [0.16, 0.17, 0.19];
+    const k = Math.min(1, 2 * p.rain.veil);
+    clear = clear.map((c, i) => c + (lead[i] - c) * k) as [number, number, number];
+  }
   return { clear, hemiDiffuse: mul(R.hemiDiffuse, amb), hemiGround: mul(R.hemiGround, amb), sunDiffuse: mul(R.sunDiffuse, sun) };
 }

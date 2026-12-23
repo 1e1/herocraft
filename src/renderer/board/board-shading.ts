@@ -24,7 +24,8 @@ import { SOL_PATH_COLOR, buildTilePalette, defaultSolLook, keyShapes, pathAxes, 
 import { GAIT_REFERENCE_HEIGHT, HERO_DISPLAY_HEIGHT } from '../../core/movement/gait';
 import { KEY_LEVEL } from '../../core/board';
 import type { LegibilityBoard } from '../../core/atmosphere';
-import { AtmosphereChoice, DEFAULT_ATMOSPHERE, ResolvedAtmosphere, atmosphereUniformValues, mapLegibility, neutralAtmosphereUniforms, resolveAtmosphere } from './atmosphere-render';
+import type { AccentLevel } from '../../core/atmosphere';
+import { AtmosphereChoice, AtmosphereUniformValues, DEFAULT_ACCENT, DEFAULT_ATMOSPHERE, DEFAULT_RAIN_VARIANT, RainVariant, ResolvedAtmosphere, SceneLook, atmosphereUniformValues, mapLegibility, mixAtmosphereUniforms, neutralAtmosphereUniforms, resolveAtmosphere, sceneLook } from './atmosphere-render';
 
 /** Direction vers le soleil : celle de la lumière `sunLight` de `diorama-scene.ts` ((−1, −2, −1) inversée). */
 export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
@@ -46,6 +47,30 @@ export const SHADOW_LOOK = { strength: 0.6, softness: 0.35, blur: 1.2, heroRadiu
  * hors du toon) reçoit la lumière lue sous ses pieds en couleur émissive, × 0,4 (0,9 essayé : héros délavé, blanchâtre, debout près du feu du spawn).
  */
 export const LIGHT_LOOK = { terrainGain: 1, kitGain: 1.3, kitSide: 0.6, heroGain: 0.4 } as const;
+
+/** [SPEC-RND-007] Durée de la transition d'atmosphère au passage de carte (chapitre 10 : 3 s). */
+export const TRANSITION_S = 3;
+
+/** Ce que l'atmosphère règle à l'écran : bandes du toon, gain de la carte de lumière, uniformes A4, fond et lumières. */
+export interface AtmosphereSnapshot {
+  toonHi: [number, number, number];
+  toonMid: [number, number, number];
+  toonLo: [number, number, number];
+  toonLoKit: [number, number, number];
+  lightGain: number;
+  atmosphere: AtmosphereUniformValues;
+  look: SceneLook;
+}
+
+export function mixSnapshots(a: AtmosphereSnapshot, b: AtmosphereSnapshot, t: number): AtmosphereSnapshot {
+  const m3 = (x: number[], y: number[]) => x.map((v, i) => v + (y[i] - v) * t) as [number, number, number];
+  return {
+    toonHi: m3(a.toonHi, b.toonHi), toonMid: m3(a.toonMid, b.toonMid), toonLo: m3(a.toonLo, b.toonLo), toonLoKit: m3(a.toonLoKit, b.toonLoKit),
+    lightGain: a.lightGain + (b.lightGain - a.lightGain) * t,
+    atmosphere: mixAtmosphereUniforms(a.atmosphere, b.atmosphere, t),
+    look: { clear: m3(a.look.clear, b.look.clear), hemiDiffuse: m3(a.look.hemiDiffuse, b.look.hemiDiffuse), hemiGround: m3(a.look.hemiGround, b.look.hemiGround), sunDiffuse: m3(a.look.sunDiffuse, b.look.sunDiffuse) }
+  };
+}
 
 export function defaultBoardParams(): BoardShadingParams {
   const g = (v: number): [number, number, number] => [v, v, v];
@@ -106,11 +131,18 @@ export class BoardShading {
   /** [SPEC-RND-007] Atmosphère choisie (défaut : midi clair), résolue pour la carte courante. */
   private atmosphereChoice: AtmosphereChoice = DEFAULT_ATMOSPHERE;
   private resolved: ResolvedAtmosphere | null = null;
+  private accentLevel: AccentLevel = DEFAULT_ACCENT;
+  private rainVariant: RainVariant = DEFAULT_RAIN_VARIANT;
+  /** Ce qui est affiché (toon, gain, uniformes A4, fond et lumières) ; cible et départ d'une transition de carte. */
+  private shown: AtmosphereSnapshot | null = null;
+  private transition: { from: AtmosphereSnapshot; to: AtmosphereSnapshot; elapsed: number } | null = null;
+  /** Prochain `setMap` : transition depuis l'atmosphère affichée (vrai dès qu'une carte a été affichée). */
+  private pendingTransition = false;
   /** Masque de lisibilité de la carte (calculé avec les cartes de plateau) et ses portes, une case par tuile. */
   private legibility: LegibilityBoard | null = null;
   private doorTiles: Uint8Array | null = null;
   /** Appelé après chaque changement de l'atmosphère résolue (la scène y règle fond et lumières de Babylon). */
-  onAtmosphere: ((a: ResolvedAtmosphere) => void) | null = null;
+  onAtmosphere: ((a: ResolvedAtmosphere, look: SceneLook) => void) | null = null;
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -145,7 +177,9 @@ export class BoardShading {
     if (modeReadsMaps(this.params.mode)) this.ensureMaps();
     if (modeGround(this.params.mode)) this.ensureTiles();
     this.syncFluid();
-    this.resolveAtmosphere();
+    // [SPEC-RND-007] passage d'une carte à la suivante : l'atmosphère passe de l'une à l'autre en TRANSITION_S
+    this.resolveAtmosphere(this.pendingTransition);
+    this.pendingTransition = true;
     for (const e of this.entries.values()) if (e.plugin) e.plugin.refresh();
   }
 
@@ -166,6 +200,48 @@ export class BoardShading {
     this.resolveAtmosphere();
   }
 
+  /** [SPEC-ATM-007] Niveau d'accentuation (`actuel`, `franc`, `fort`). */
+  setAccent(level: AccentLevel): void {
+    if (level === this.accentLevel) return;
+    this.accentLevel = level;
+    this.resolveAtmosphere();
+  }
+
+  get accent(): AccentLevel {
+    return this.accentLevel;
+  }
+
+  /** Variante de la pluie (`averses`, `voile`). */
+  setRainVariant(v: RainVariant): void {
+    if (v === this.rainVariant) return;
+    this.rainVariant = v;
+    this.resolveAtmosphere();
+  }
+
+  get rain(): RainVariant {
+    return this.rainVariant;
+  }
+
+  /** Transition en cours : part atteinte (0..1), ou null. */
+  get transitionProgress(): number | null {
+    return this.transition ? Math.min(1, this.transition.elapsed / TRANSITION_S) : null;
+  }
+
+  /**
+   * Avance la transition de carte de `dt` secondes (appelé une fois par image avec le pas de l'horloge de rendu : en
+   * temps figé, 1/60 s par image, donc vérifiable image par image).
+   */
+  advanceTransition(dt: number): void {
+    const tr = this.transition;
+    if (!tr) return;
+    tr.elapsed += dt;
+    const t = Math.min(1, tr.elapsed / TRANSITION_S);
+    // rampe douce (lisse aux deux bouts)
+    const k = t * t * (3 - 2 * t);
+    this.applySnapshot(t >= 1 ? tr.to : mixSnapshots(tr.from, tr.to, k));
+    if (t >= 1) this.transition = null;
+  }
+
   get atmosphere(): AtmosphereChoice {
     return this.atmosphereChoice;
   }
@@ -184,21 +260,31 @@ export class BoardShading {
    * État borné par le masque de la carte (s'il est calculé), paramètres du cœur poussés dans les uniformes : bandes du
    * toon, gain de la carte de lumière, brume, nuages, vent. À midi clair : exactement les constantes du rendu validé.
    */
-  private resolveAtmosphere(): void {
+  private resolveAtmosphere(transition = false): void {
     if (!this.map || !this.surface) return;
-    const r = resolveAtmosphere(this.atmosphereChoice, this.map, this.legibility, this.surface);
+    const r = resolveAtmosphere(this.atmosphereChoice, this.map, this.legibility, this.surface, this.accentLevel);
     const p = r.params;
-    this.params.toonHi = [...p.toonHi];
-    this.params.toonMid = [...p.toonMid];
-    this.params.toonLo = [...p.toonLo];
-    this.params.toonLoKit = [...p.toonLoKit];
-    this.params.lightGain = p.lightGain;
-    const wasActive = atmosphereActive(this.params);
-    this.params.atmosphere = atmosphereUniformValues(p, r.state);
-    // brume ou nuages apparus ou disparus : défines relus (variante du shader avec ou sans HC_BOARD_ATMOS)
-    if (atmosphereActive(this.params) !== wasActive) for (const e of this.entries.values()) if (e.plugin) e.plugin.refresh();
+    const to: AtmosphereSnapshot = {
+      toonHi: [...p.toonHi], toonMid: [...p.toonMid], toonLo: [...p.toonLo], toonLoKit: [...p.toonLoKit],
+      lightGain: p.lightGain, atmosphere: atmosphereUniformValues(p, r.state, this.rainVariant), look: sceneLook(p)
+    };
     this.resolved = r;
-    this.onAtmosphere?.(r);
+    this.transition = transition && this.shown ? { from: this.shown, to, elapsed: 0 } : null;
+    this.applySnapshot(this.transition ? this.transition.from : to);
+  }
+
+  private applySnapshot(s: AtmosphereSnapshot): void {
+    this.params.toonHi = [...s.toonHi];
+    this.params.toonMid = [...s.toonMid];
+    this.params.toonLo = [...s.toonLo];
+    this.params.toonLoKit = [...s.toonLoKit];
+    this.params.lightGain = s.lightGain;
+    const wasActive = atmosphereActive(this.params);
+    this.params.atmosphere = s.atmosphere;
+    // effets apparus ou disparus : défines relus (variante du shader avec ou sans HC_BOARD_ATMOS)
+    if (atmosphereActive(this.params) !== wasActive) for (const e of this.entries.values()) if (e.plugin) e.plugin.refresh();
+    this.shown = s;
+    if (this.resolved) this.onAtmosphere?.(this.resolved, s.look);
   }
 
   /**
@@ -247,7 +333,7 @@ export class BoardShading {
    * Lumière ajoutée (`boardLight`, rgb 0…1, filtrage bilinéaire comme le shader) au point monde (x, z), × `lightGain` ;
    * noire si le mode ne lit pas les cartes. Sert à éclairer le héros près d'un feu (`LIGHT_LOOK.heroGain`).
    */
-  lightAt(x: number, z: number): [number, number, number] {
+  lightAt(x: number, z: number, maxGain = Infinity): [number, number, number] {
     const m = this.maps;
     if (!m || !modeReadsMaps(this.params.mode) || this.params.mode === 'controle') return [0, 0, 0];
     const t = this.params.xform;
@@ -259,7 +345,7 @@ export class BoardShading {
     const out: [number, number, number] = [0, 0, 0];
     for (let c = 0; c < 3; c++) {
       const top = at(x0, y0, c) * (1 - ax) + at(x0 + 1, y0, c) * ax, bot = at(x0, y0 + 1, c) * (1 - ax) + at(x0 + 1, y0 + 1, c) * ax;
-      out[c] = (top * (1 - ay) + bot * ay) * this.params.lightGain;
+      out[c] = (top * (1 - ay) + bot * ay) * Math.min(this.params.lightGain, maxGain);
     }
     return out;
   }

@@ -18,21 +18,23 @@ interface Key {
   lightGain: number;
   /** Propension de l'heure à la brume, 0..1 (aube forte, nuit moyenne, après-midi nulle). */
   mist: number;
+  /** Part de nuit de l'heure, 0..1 (1 en pleine nuit) : poids des réglages d'accentuation de la nuit (`ACCENT`). */
+  night: number;
 }
 
-const NIGHT: Omit<Key, 'h'> = { sun: [0.24, 0.27, 0.34], ambient: [0.34, 0.38, 0.5], fog: [0.34, 0.38, 0.48], lightGain: 2.2, mist: 0.55 };
+const NIGHT: Omit<Key, 'h'> = { sun: [0.24, 0.27, 0.34], ambient: [0.34, 0.38, 0.5], fog: [0.34, 0.38, 0.48], lightGain: 2.2, mist: 0.55, night: 1 };
 
 /** Heures clés, croissantes, dans [0, 24). La rampe boucle de la dernière à la première. */
 export const HOUR_KEYS: readonly Key[] = [
   { h: 0, ...NIGHT },
   { h: 4.5, ...NIGHT, mist: 0.75 },
-  { h: 6, sun: [0.5, 0.42, 0.35], ambient: [0.42, 0.4, 0.44], fog: [0.9, 0.84, 0.78], lightGain: 1.5, mist: 1 },
-  { h: 7.5, sun: [0.55, 0.52, 0.48], ambient: [0.44, 0.44, 0.46], fog: [0.84, 0.84, 0.84], lightGain: 1.15, mist: 0.6 },
-  { h: 10, sun: [0.55, 0.55, 0.55], ambient: [0.45, 0.45, 0.45], fog: [0.8, 0.83, 0.86], lightGain: 1, mist: 0.15 },
-  { h: 14, sun: [0.55, 0.55, 0.55], ambient: [0.45, 0.45, 0.45], fog: [0.8, 0.83, 0.86], lightGain: 1, mist: 0 },
-  { h: 16.5, sun: [0.55, 0.53, 0.49], ambient: [0.45, 0.44, 0.45], fog: [0.84, 0.82, 0.8], lightGain: 1.1, mist: 0.05 },
-  { h: 18, sun: [0.52, 0.41, 0.35], ambient: [0.42, 0.39, 0.43], fog: [0.88, 0.8, 0.74], lightGain: 1.5, mist: 0.25 },
-  { h: 19.5, sun: [0.3, 0.31, 0.38], ambient: [0.36, 0.38, 0.48], fog: [0.46, 0.5, 0.6], lightGain: 1.8, mist: 0.4 },
+  { h: 6, sun: [0.5, 0.42, 0.35], ambient: [0.42, 0.4, 0.44], fog: [0.9, 0.84, 0.78], lightGain: 1.5, mist: 1, night: 0.3 },
+  { h: 7.5, sun: [0.55, 0.52, 0.48], ambient: [0.44, 0.44, 0.46], fog: [0.84, 0.84, 0.84], lightGain: 1.15, mist: 0.6, night: 0 },
+  { h: 10, sun: [0.55, 0.55, 0.55], ambient: [0.45, 0.45, 0.45], fog: [0.8, 0.83, 0.86], lightGain: 1, mist: 0.15, night: 0 },
+  { h: 14, sun: [0.55, 0.55, 0.55], ambient: [0.45, 0.45, 0.45], fog: [0.8, 0.83, 0.86], lightGain: 1, mist: 0, night: 0 },
+  { h: 16.5, sun: [0.55, 0.53, 0.49], ambient: [0.45, 0.44, 0.45], fog: [0.84, 0.82, 0.8], lightGain: 1.1, mist: 0.05, night: 0 },
+  { h: 18, sun: [0.52, 0.41, 0.35], ambient: [0.42, 0.39, 0.43], fog: [0.88, 0.8, 0.74], lightGain: 1.5, mist: 0.25, night: 0.15 },
+  { h: 19.5, sun: [0.3, 0.31, 0.38], ambient: [0.36, 0.38, 0.48], fog: [0.46, 0.5, 0.6], lightGain: 1.8, mist: 0.4, night: 0.7 },
   { h: 21.5, ...NIGHT }
 ];
 
@@ -53,7 +55,8 @@ export function rampAt(h: number): Omit<Key, 'h'> {
     ambient: lerp3(a.ambient, b.ambient, t),
     fog: lerp3(a.fog, b.fog, t),
     lightGain: lerp(a.lightGain, b.lightGain, t),
-    mist: lerp(a.mist, b.mist, t)
+    mist: lerp(a.mist, b.mist, t),
+    night: lerp(a.night, b.night, t)
   };
 }
 

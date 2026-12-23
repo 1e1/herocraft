@@ -29,7 +29,8 @@ import { BoardShading, LIGHT_LOOK } from './board/board-shading';
 import { BoardShadingMode, DEFAULT_BOARD_SHADING, atmosphereActive } from './board/board-plugin';
 import type { TexelRect, TileRect } from '../core/board';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { AtmosphereChoice, ResolvedAtmosphere, SCENE_LOOK_REFERENCE, sceneLook } from './board/atmosphere-render';
+import { AtmosphereChoice, RainVariant, SCENE_LOOK_REFERENCE, SceneLook } from './board/atmosphere-render';
+import type { AccentLevel } from '../core/atmosphere';
 
 /** Options de la scène. */
 export interface DioramaSceneOptions {
@@ -43,6 +44,10 @@ export interface DioramaSceneOptions {
   measureShaders?: boolean;
   /** [SPEC-RND-007] Atmosphère affichée (maquette A4) ; défaut `midi` (rendu validé inchangé). */
   atmosphere?: AtmosphereChoice;
+  /** [SPEC-ATM-007] Niveau d'accentuation ; défaut `actuel`. */
+  accent?: AccentLevel;
+  /** Variante de la pluie ; défaut `averses`. */
+  rain?: RainVariant;
 }
 
 /** Relevé des sondes du rendu du plateau (lecture seule). */
@@ -65,8 +70,11 @@ export interface ShadingProbe {
   shaderCompileMs: number | null;
   shaderCompileCount: number | null;
   /** [SPEC-RND-007] Atmosphère : choix, état affiché (12 champs), lisibilité du cœur, calcul du masque (ms). */
-  atmosphere: { choice: AtmosphereChoice; raw: object | null; state: object | null; report: object | null; legibilityMs: number; clear: [number, number, number]; active: boolean };
+  atmosphere: { choice: AtmosphereChoice; accent: AccentLevel; rain: RainVariant; raw: object | null; state: object | null; params: object | null; report: object | null; legibilityMs: number; clear: [number, number, number]; active: boolean; transition: number | null };
 }
+
+/** Gain maximal de la lumière des feux reçue par le héros (au-delà, il paraît délavé, crème, près d'un feu de nuit). */
+const HERO_LIGHT_GAIN_MAX = 1.2;
 
 export class DioramaScene {
   private engine: Engine;
@@ -134,7 +142,7 @@ export class DioramaScene {
 
     this.kitRenderer = new KitRenderer(this.scene);
     this.shading = new BoardShading(this.scene);
-    this.shading.onAtmosphere = a => this.applyAtmosphereLook(a);
+    this.shading.onAtmosphere = (_a, look) => this.applyAtmosphereLook(look);
     this.configure({ ...opts, shading: opts.shading ?? DEFAULT_BOARD_SHADING });
     this.kitRenderer.setMaterialHook(m => this.shading.register(m, 'kit'));
     // [V1-semis] le semis passe par le même rendu du kit que les poses : maillages sources partagés
@@ -153,6 +161,8 @@ export class DioramaScene {
     // [SPEC-SYS-001] La caméra suit l'action à angle fixe ; rien ne bouge en caméra libre de débogage.
     this.scene.onBeforeRenderObservable.add(() => {
       this.shading.setTime(this.clock.advance(this.frameDt()));
+      // [SPEC-RND-007] transition d'atmosphère au passage de carte (pas de l'horloge : 1/60 s par image en temps figé)
+      this.shading.advanceTransition(this.frameDt());
       // [SPEC-RND-003] ombre du héros (maquette) : tache au sol sous sa position affichée
       const pawn = this.propsRenderer.getHeroPawn();
       this.shading.setHero(pawn ? { x: pawn.position.x, y: pawn.position.y, z: pawn.position.z } : null);
@@ -174,7 +184,9 @@ export class DioramaScene {
     if (!mat?.emissiveColor) return;
     if (this.heroEmissive?.mat !== mat) this.heroEmissive = { mat, base: mat.emissiveColor.clone() };
     const base = this.heroEmissive.base;
-    const l = pawn ? this.shading.lightAt(pawn.position.x, pawn.position.z) : [0, 0, 0];
+    // [SPEC-ATM-007] gain des feux sur le héros plafonné à 1,2 (midi : 1, inchangé) : la nuit accentuée assombrit
+    // le décor, pas le héros délavé près d'un feu
+    const l = pawn ? this.shading.lightAt(pawn.position.x, pawn.position.z, HERO_LIGHT_GAIN_MAX) : [0, 0, 0];
     mat.emissiveColor.set(base.r + l[0] * LIGHT_LOOK.heroGain, base.g + l[1] * LIGHT_LOOK.heroGain, base.b + l[2] * LIGHT_LOOK.heroGain);
   }
   private heroEmissive: { mat: object; base: Color3 } | null = null;
@@ -186,8 +198,7 @@ export class DioramaScene {
    * joueur). Le héros prend la couleur de l'heure sans brume ni ombre de nuage (contrat du cœur : il reste lisible) ; la
    * lumière des feux sous ses pieds suit le gain de l'heure (`lightAt`). Midi clair : valeurs du rendu validé.
    */
-  private applyAtmosphereLook(a: ResolvedAtmosphere): void {
-    const l = sceneLook(a.params);
+  private applyAtmosphereLook(l: SceneLook): void {
     this.scene.clearColor = new Color4(l.clear[0], l.clear[1], l.clear[2], 1.0);
     this.hemiLight.diffuse = new Color3(...l.hemiDiffuse);
     this.hemiLight.groundColor = new Color3(...l.hemiGround);
@@ -236,7 +247,9 @@ export class DioramaScene {
    * Options de rendu à appliquer avant la première image (le jeu les lit dans l'URL) : temps figé, rendu du
    * plateau, chronométrage des shaders. Sans option, rien ne change.
    */
-  public configure(opts: Pick<DioramaSceneOptions, 'frozenTime' | 'shading' | 'measureShaders' | 'atmosphere'>): void {
+  public configure(opts: Pick<DioramaSceneOptions, 'frozenTime' | 'shading' | 'measureShaders' | 'atmosphere' | 'accent' | 'rain'>): void {
+    if (opts.accent) this.shading.setAccent(opts.accent);
+    if (opts.rain) this.shading.setRainVariant(opts.rain);
     if (opts.frozenTime !== undefined) this.clock.frozen = opts.frozenTime;
     if (opts.shading) this.shading.setMode(opts.shading);
     if (opts.atmosphere) this.shading.setAtmosphere(opts.atmosphere);
@@ -276,6 +289,16 @@ export class DioramaScene {
 
   public getAtmosphere(): AtmosphereChoice {
     return this.shading.atmosphere;
+  }
+
+  /** [SPEC-ATM-007] Niveau d'accentuation de l'atmosphère (`actuel`, `franc`, `fort`). */
+  public setAccent(level: AccentLevel): void {
+    this.shading.setAccent(level);
+  }
+
+  /** Variante de la pluie (`averses`, `voile`). */
+  public setRainVariant(v: RainVariant): void {
+    this.shading.setRainVariant(v);
   }
 
   public getBoardShading(): BoardShading {
@@ -413,7 +436,7 @@ export class DioramaScene {
       atmosphere: (() => {
         const a = this.shading.getResolvedAtmosphere();
         const cc = this.scene.clearColor;
-        return { choice: this.shading.atmosphere, raw: a ? { ...a.raw } : null, state: a ? { ...a.state } : null, report: a?.report ? { ...a.report } : null, legibilityMs: this.shading.lastLegibilityMs, clear: [cc.r, cc.g, cc.b], active: atmosphereActive(this.shading.params) };
+        return { choice: this.shading.atmosphere, accent: this.shading.accent, rain: this.shading.rain, raw: a ? { ...a.raw } : null, state: a ? { ...a.state } : null, params: a ? JSON.parse(JSON.stringify(a.params)) : null, report: a?.report ? { ...a.report } : null, legibilityMs: this.shading.lastLegibilityMs, clear: [cc.r, cc.g, cc.b], active: atmosphereActive(this.shading.params), transition: this.shading.transitionProgress };
       })()
     };
   }

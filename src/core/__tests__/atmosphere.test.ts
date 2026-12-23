@@ -13,8 +13,10 @@ import type { BoardMaps } from '../board';
 import { RandomStream, simulationStream } from '../math/streams';
 import { PRNG } from '../math/prng';
 import {
+  ACCENT_LEVELS,
   ATMOSPHERE_BYTES,
   AtmosphereState,
+  LEGIBILITY_ATTENUATION,
   LIS_LIMITS,
   REFERENCE_ATMOSPHERES,
   REFERENCE_BYTES,
@@ -337,6 +339,74 @@ describe('paramètres de rendu', () => {
       const p = atmosphereParams({ ...REFERENCE_ATMOSPHERES.midi, hour: q });
       expect(luminance(p.toonHi) / noon).toBeGreaterThanOrEqual(0.6);
     }
+  });
+});
+
+describe('[SPEC-ATM-007] accentuation (franc, fort)', () => {
+  it('niveau actuel : paramètres identiques à ceux d\'avant l\'accentuation (aucun banc, aucun voile, atténuations d\'origine)', () => {
+    for (const r of REFERENCE_NAMES) {
+      const a = atmosphereParams(REFERENCE_ATMOSPHERES[r]);
+      expect(atmosphereParams(REFERENCE_ATMOSPHERES[r], undefined, 'actuel')).toEqual(a);
+      expect(a.fog.banks).toBe(0);
+      expect(a.rain).toEqual({ veil: 0, wet: 0, snow: false });
+      expect(a.legibility).toEqual(LEGIBILITY_ATTENUATION);
+    }
+  });
+
+  it('nuit plus sombre : bande haute en pleine nuit ≥ 35 % de midi (franc), ≥ 25 % (fort) ; ambiante moins bleue ; feux plus forts ; L5 tient', () => {
+    const noon = luminance(atmosphereParams(REFERENCE_ATMOSPHERES.midi).toonHi);
+    const floor = { actuel: 0.6, franc: 0.35, fort: 0.25 } as const;
+    let prevNight = Infinity;
+    for (const a of ACCENT_LEVELS) {
+      let min = Infinity;
+      for (let q = 0; q < 96; q++) {
+        const p = atmosphereParams({ ...REFERENCE_ATMOSPHERES.midi, hour: q }, undefined, a);
+        min = Math.min(min, luminance(p.toonHi) / noon);
+        expect(saturation(p.ambientColor)).toBeLessThanOrEqual(0.35);
+        expect(saturation(p.sunColor)).toBeLessThanOrEqual(0.35);
+      }
+      expect(min, a).toBeGreaterThanOrEqual(floor[a]);
+      const n = atmosphereParams(REFERENCE_ATMOSPHERES.nuit, undefined, a);
+      expect(luminance(n.toonHi)).toBeLessThan(prevNight); // chaque niveau plus sombre que le précédent
+      prevNight = luminance(n.toonHi);
+      if (a !== 'actuel') {
+        expect(saturation(n.ambientColor)).toBeLessThan(saturation(atmosphereParams(REFERENCE_ATMOSPHERES.nuit).ambientColor));
+        expect(n.lightGain).toBeGreaterThan(atmosphereParams(REFERENCE_ATMOSPHERES.nuit).lightGain);
+      }
+      // midi clair ne bouge pas, quel que soit le niveau
+      const m = atmosphereParams(REFERENCE_ATMOSPHERES.midi, undefined, a);
+      expect(m.toonHi).toEqual(atmosphereParams(REFERENCE_ATMOSPHERES.midi).toonHi);
+      expect(m.lightGain).toBe(1);
+    }
+  });
+
+  it('brume plus dense et bancs, pluie plombée : franc et fort au-delà de l\'actuel, toujours dans LIS-1 et LIS-2 après le masque (6 graines × 4 états)', () => {
+    for (const a of ['franc', 'fort'] as const) {
+      for (const [k, leg] of legs.entries()) {
+        for (const r of REFERENCE_NAMES) {
+          const s = boundAtmosphere(REFERENCE_ATMOSPHERES[r], leg, a);
+          const rep = checkAtmosphere(s, leg, a);
+          expect(rep.lis1 && rep.lis2, `${a} ${LIS_SEEDS[k]} × ${r}`).toBe(true);
+        }
+        const before = atmosphereParams(boundAtmosphere(REFERENCE_ATMOSPHERES.brume, leg), leg.relief);
+        const after = atmosphereParams(boundAtmosphere(REFERENCE_ATMOSPHERES.brume, leg, a), leg.relief, a);
+        expect(after.fog.density, `${a} ${LIS_SEEDS[k]}`).toBeGreaterThan(before.fog.density * 1.2);
+        expect(after.fog.banks).toBeGreaterThan(0);
+      }
+      const rain = atmosphereParams(REFERENCE_ATMOSPHERES.pluie, undefined, a);
+      expect(rain.rain.veil).toBeGreaterThan(0);
+      expect(rain.rain.wet).toBeGreaterThan(0);
+      expect(luminance(rain.sunColor)).toBeLessThan(luminance(atmosphereParams(REFERENCE_ATMOSPHERES.pluie).sunColor));
+    }
+  });
+
+  it('mutation : bancs de brouillard comptés sans atténuation du masque → LIS-2 échoue (fort, brume)', () => {
+    const leg = legs[0];
+    const p = atmosphereParams(boundAtmosphere(REFERENCE_ATMOSPHERES.brume, leg, 'fort'), leg.relief, 'fort');
+    expect(checkLegibility(p, leg).lis2).toBe(true);
+    p.fog.banks = 1;
+    p.legibility = { path: 1, key: 1 };
+    expect(checkLegibility(p, leg).lis2).toBe(false);
   });
 });
 

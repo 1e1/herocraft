@@ -1,0 +1,521 @@
+{
+ "seeds": [
+  "s1",
+  "s3",
+  "s7",
+  "s10",
+  "s21",
+  "s42"
+ ],
+ "core": {
+  "midi": [
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   }
+  ],
+  "pluie": [
+   {
+    "skeletonMax": 0.1780879658961937,
+    "keyMax": 0.09335744450878891,
+    "heroMax": 0.034823529411764705,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.1780879658961937,
+    "keyMax": 0.09335744450878891,
+    "heroMax": 0.034823529411764705,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.1780879658961937,
+    "keyMax": 0.09335744450878891,
+    "heroMax": 0.034823529411764705,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.1780879658961937,
+    "keyMax": 0.09335744450878891,
+    "heroMax": 0.034823529411764705,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.1780879658961937,
+    "keyMax": 0.09335744450878891,
+    "heroMax": 0.034823529411764705,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.1780879658961937,
+    "keyMax": 0.09335744450878891,
+    "heroMax": 0.034823529411764705,
+    "lis1": true,
+    "lis2": true
+   }
+  ],
+  "brume": [
+   {
+    "skeletonMax": 0.23908519092041514,
+    "keyMax": 0.09996196269087898,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.23908519092041514,
+    "keyMax": 0.09996196269087898,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.23908519092041514,
+    "keyMax": 0.09996196269087898,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.23908519092041514,
+    "keyMax": 0.09996196269087898,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.23908519092041514,
+    "keyMax": 0.09996196269087898,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0.23908519092041514,
+    "keyMax": 0.09996196269087898,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   }
+  ],
+  "nuit": [
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   },
+   {
+    "skeletonMax": 0,
+    "keyMax": 0,
+    "heroMax": 0,
+    "lis1": true,
+    "lis2": true
+   }
+  ]
+ },
+ "col": {
+  "midi|jeu": {
+   "dry": 204157,
+   "inWater": 0,
+   "lavaLike": 15
+  },
+  "midi|entiere": {
+   "dry": 347605,
+   "inWater": 1,
+   "lavaLike": 9
+  },
+  "pluie|jeu": {
+   "dry": 204157,
+   "inWater": 0,
+   "lavaLike": 275
+  },
+  "pluie|entiere": {
+   "dry": 347604,
+   "inWater": 0,
+   "lavaLike": 275
+  },
+  "brume|jeu": {
+   "dry": 204157,
+   "inWater": 0,
+   "lavaLike": 297
+  },
+  "brume|entiere": {
+   "dry": 347605,
+   "inWater": 0,
+   "lavaLike": 269
+  },
+  "nuit|jeu": {
+   "dry": 204157,
+   "inWater": 176,
+   "lavaLike": 424
+  },
+  "nuit|entiere": {
+   "dry": 347605,
+   "inWater": 328,
+   "lavaLike": 568
+  }
+ },
+ "counts": {
+  "midi|sol seul|jeu|normale": {
+   "n": 187,
+   "atLeast15": 72.73,
+   "median": 2.54,
+   "p10": 1.1
+  },
+  "midi|sol seul|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 72.73,
+   "median": 2.54,
+   "p10": 1.1
+  },
+  "midi|sol seul|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 72.19,
+   "median": 2.54,
+   "p10": 1.1
+  },
+  "midi|sol seul|entiere|normale": {
+   "n": 303,
+   "atLeast15": 72.61,
+   "median": 2.24,
+   "p10": 1.13
+  },
+  "midi|sol seul|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 72.61,
+   "median": 2.2,
+   "p10": 1.13
+  },
+  "midi|sol seul|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 72.94,
+   "median": 2.25,
+   "p10": 1.13
+  },
+  "midi|scène complète|jeu|normale": {
+   "n": 187,
+   "atLeast15": 70.05,
+   "median": 2.33,
+   "p10": 1.1
+  },
+  "midi|scène complète|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 70.05,
+   "median": 2.3,
+   "p10": 1.09
+  },
+  "midi|scène complète|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 70.05,
+   "median": 2.33,
+   "p10": 1.1
+  },
+  "midi|scène complète|entiere|normale": {
+   "n": 303,
+   "atLeast15": 68.32,
+   "median": 2,
+   "p10": 1.12
+  },
+  "midi|scène complète|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 67.99,
+   "median": 1.98,
+   "p10": 1.12
+  },
+  "midi|scène complète|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 68.65,
+   "median": 2,
+   "p10": 1.12
+  },
+  "pluie|sol seul|jeu|normale": {
+   "n": 187,
+   "atLeast15": 53.48,
+   "median": 1.54,
+   "p10": 1.05
+  },
+  "pluie|sol seul|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 52.41,
+   "median": 1.53,
+   "p10": 1.05
+  },
+  "pluie|sol seul|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 54.01,
+   "median": 1.54,
+   "p10": 1.04
+  },
+  "pluie|sol seul|entiere|normale": {
+   "n": 303,
+   "atLeast15": 46.86,
+   "median": 1.47,
+   "p10": 1.06
+  },
+  "pluie|sol seul|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 45.21,
+   "median": 1.46,
+   "p10": 1.06
+  },
+  "pluie|sol seul|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 47.19,
+   "median": 1.47,
+   "p10": 1.06
+  },
+  "pluie|scène complète|jeu|normale": {
+   "n": 187,
+   "atLeast15": 52.41,
+   "median": 1.54,
+   "p10": 1.04
+  },
+  "pluie|scène complète|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 51.34,
+   "median": 1.51,
+   "p10": 1.05
+  },
+  "pluie|scène complète|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 52.41,
+   "median": 1.52,
+   "p10": 1.04
+  },
+  "pluie|scène complète|entiere|normale": {
+   "n": 303,
+   "atLeast15": 41.91,
+   "median": 1.44,
+   "p10": 1.05
+  },
+  "pluie|scène complète|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 40.92,
+   "median": 1.42,
+   "p10": 1.05
+  },
+  "pluie|scène complète|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 41.58,
+   "median": 1.45,
+   "p10": 1.06
+  },
+  "brume|sol seul|jeu|normale": {
+   "n": 187,
+   "atLeast15": 41.18,
+   "median": 1.38,
+   "p10": 1.07
+  },
+  "brume|sol seul|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 40.11,
+   "median": 1.38,
+   "p10": 1.07
+  },
+  "brume|sol seul|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 41.71,
+   "median": 1.38,
+   "p10": 1.07
+  },
+  "brume|sol seul|entiere|normale": {
+   "n": 303,
+   "atLeast15": 39.93,
+   "median": 1.39,
+   "p10": 1.06
+  },
+  "brume|sol seul|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 40.26,
+   "median": 1.39,
+   "p10": 1.06
+  },
+  "brume|sol seul|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 39.93,
+   "median": 1.4,
+   "p10": 1.06
+  },
+  "brume|scène complète|jeu|normale": {
+   "n": 187,
+   "atLeast15": 41.71,
+   "median": 1.38,
+   "p10": 1.07
+  },
+  "brume|scène complète|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 40.64,
+   "median": 1.38,
+   "p10": 1.07
+  },
+  "brume|scène complète|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 42.25,
+   "median": 1.38,
+   "p10": 1.07
+  },
+  "brume|scène complète|entiere|normale": {
+   "n": 303,
+   "atLeast15": 37.95,
+   "median": 1.38,
+   "p10": 1.05
+  },
+  "brume|scène complète|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 37.62,
+   "median": 1.37,
+   "p10": 1.05
+  },
+  "brume|scène complète|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 37.95,
+   "median": 1.38,
+   "p10": 1.05
+  },
+  "nuit|sol seul|jeu|normale": {
+   "n": 187,
+   "atLeast15": 7.49,
+   "median": 1.32,
+   "p10": 1.02
+  },
+  "nuit|sol seul|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 6.42,
+   "median": 1.32,
+   "p10": 1.02
+  },
+  "nuit|sol seul|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 7.49,
+   "median": 1.32,
+   "p10": 1.02
+  },
+  "nuit|sol seul|entiere|normale": {
+   "n": 303,
+   "atLeast15": 5.61,
+   "median": 1.28,
+   "p10": 1.03
+  },
+  "nuit|sol seul|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 3.96,
+   "median": 1.28,
+   "p10": 1.03
+  },
+  "nuit|sol seul|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 5.61,
+   "median": 1.28,
+   "p10": 1.03
+  },
+  "nuit|scène complète|jeu|normale": {
+   "n": 187,
+   "atLeast15": 7.49,
+   "median": 1.29,
+   "p10": 1.02
+  },
+  "nuit|scène complète|jeu|protanopie": {
+   "n": 187,
+   "atLeast15": 6.95,
+   "median": 1.3,
+   "p10": 1.02
+  },
+  "nuit|scène complète|jeu|deuteranopie": {
+   "n": 187,
+   "atLeast15": 7.49,
+   "median": 1.29,
+   "p10": 1.02
+  },
+  "nuit|scène complète|entiere|normale": {
+   "n": 303,
+   "atLeast15": 4.62,
+   "median": 1.25,
+   "p10": 1.03
+  },
+  "nuit|scène complète|entiere|protanopie": {
+   "n": 303,
+   "atLeast15": 3.63,
+   "median": 1.25,
+   "p10": 1.03
+  },
+  "nuit|scène complète|entiere|deuteranopie": {
+   "n": 303,
+   "atLeast15": 4.62,
+   "median": 1.26,
+   "p10": 1.03
+  }
+ },
+ "pageErrors": []
+}

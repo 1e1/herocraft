@@ -17,6 +17,11 @@
  *              gamme de l'eau) et teinte de lave sur sol sec, 6 graines × 4 états, sol seul et scène complète ;
  *              LIS-1 / LIS-2 du cœur sur l'état affiché
  *   budget     draw calls, textures par matériau, programmes compilés, masque de lisibilité (ms), 6 graines × 4 états
+ *   gamme      [SPEC-ATM-007] s19 et s1 : nuit, brume, pluie × actuel, franc, fort (planches), deux variantes de pluie,
+ *              aube, crépuscule, orage, neige (franc), gros plans feu, lave, banc de brouillard
+ *   nuit       témoin de nuit (remplace L6) : héros, chemin, points clés, rive, midi et nuit × 3 niveaux, 6 graines
+ * Options : `--sortie <dossier de rapport>` (défaut a4-rendu), `--accent actuel|franc|fort` (lis, essai, budget ; nuit :
+ * niveau jugé, défaut franc).
  * Jeu réel (`index.html`), relief par défaut (continu), interface masquée. A1S_PORT : port de Vite (défaut 5193).
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,10 +29,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DEFAULT_CHROME, openGame, setView, sleep, startChrome, startVite, waitReady, type Browser } from './a1-shaders-cdp';
 import { decodePng, diffImages, pixel, type Image } from './png';
+import { HERO_DISPLAY_HEIGHT as HERO_H } from '../../src/core/movement/gait';
 
 const repo = resolve('.');
-const out = join(repo, 'tools/probes/reports/a4-rendu');
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+const out = join(repo, 'tools/probes/reports', arg('--sortie') ?? 'a4-rendu');
+/** [SPEC-ATM-007] Niveau d'accentuation appliqué par `lis` et `essai` (`--accent franc`) ; sans option, celui du jeu. */
+const ACCENT_ARG = arg('--accent');
 const CHROME = arg('--chrome') ?? DEFAULT_CHROME;
 const PORT = Number(process.env.A1S_PORT ?? 5193);
 const cmd = process.argv[2];
@@ -41,7 +49,9 @@ const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
 interface AtmoProbe { choice: string; raw: Record<string, number>; state: Record<string, number>; report: { skeletonMax: number; keyMax: number; heroMax: number; lis1: boolean; lis2: boolean } | null; legibilityMs: number; clear: [number, number, number]; active: boolean }
 
-async function setAtmosphere(b: Browser, s: string): Promise<AtmoProbe> {
+async function setAtmosphere(b: Browser, s: string, accent = ACCENT_ARG, rain?: string): Promise<AtmoProbe> {
+  if (accent) await b.evalJs(`__herocraft.setAccent(${JSON.stringify(accent)})`);
+  if (rain) await b.evalJs(`__herocraft.setRain(${JSON.stringify(rain)})`);
   const a = await b.evalJs<AtmoProbe>(`__herocraft.setAtmosphere(${JSON.stringify(s)})`);
   await waitReady(b);
   await sleep(700);
@@ -295,8 +305,9 @@ async function lis(b: Browser, base: string) {
     const rs = core[st] ?? [];
     L.push(`| ${st} | ${r3(Math.max(0, ...rs.map(r => r.skeletonMax)))} | ${r3(Math.max(0, ...rs.map(r => r.keyMax)))} | ${r3(Math.max(0, ...rs.map(r => r.heroMax)))} | ${rs.filter(r => r.lis1 && r.lis2).length} / ${rs.length} |`);
   }
-  write('lis/lis.md', L.join('\n') + '\n');
-  write('lis/lis.json', JSON.stringify({ seeds, core, col, counts: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, { n: v.length, atLeast15: pct(v), median: r2(quant(v, 0.5)), p10: r2(quant(v, 0.1)) }])), pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
+  const sfx = ACCENT_ARG ? `-${ACCENT_ARG}` : '';
+  write(`lis/lis${sfx}.md`, L.join('\n') + '\n');
+  write(`lis/lis${sfx}.json`, JSON.stringify({ seeds, core, col, counts: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, { n: v.length, atLeast15: pct(v), median: r2(quant(v, 0.5)), p10: r2(quant(v, 0.1)) }])), pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
   writeFileSync(join(tmpdir(), 'a4-rendu-lis-diag.json'), JSON.stringify(diag, null, 1));
   console.log(L.join('\n'));
 }
@@ -337,6 +348,164 @@ async function budget(b: Browser, base: string) {
   console.log(L.join('\n'));
 }
 
+
+// ---------------------------------------------------------------------------------------------------------
+// [SPEC-ATM-007] Accentuation : gamme de réglages (actuel, franc, fort), variantes de pluie, états d'exploration
+
+const LEVELS = ['actuel', 'franc', 'fort'] as const;
+const VIEW_LABEL = { jeu: 'jeu', entiere: 'entière' } as const;
+
+async function gamme(b: Browser, base: string) {
+  const seeds = (arg('--seeds') ?? 's19,s1').split(',');
+  const notes: Record<string, unknown> = {};
+  for (const seed of seeds) {
+    await openGame(b, base, `seed=${seed}&fige=1`);
+    const m = await pageMap(b);
+    const sp = spots(m);
+    const st: Record<string, unknown> = {};
+    // trois niveaux par état, même cadrage
+    for (const state of ['nuit', 'brume', 'pluie'] as const) {
+      const shots: Record<string, Uint8Array> = {};
+      for (const lv of LEVELS) {
+        const a = await setAtmosphere(b, state, lv, 'averses');
+        st[`${state}-${lv}`] = { state: a.state, report: a.report };
+        for (const [v, name] of VIEWS) {
+          await setView(b, v);
+          shots[`${name}-${lv}`] = (await b.shoot()).png;
+          if (lv === 'franc') write(`${seed}-${name}-${state}-franc.jpg`, await gridJpeg(b, [shots[`${name}-${lv}`]], [`${seed} · ${VIEW_LABEL[name]} · ${state} · franc`], 1, 1, 0.75));
+        }
+      }
+      for (const [, name] of VIEWS) write(`${seed}-${name}-${state}-niveaux.jpg`, await gridJpeg(b, LEVELS.map(lv => shots[`${name}-${lv}`]), LEVELS.map(lv => `${seed} · ${VIEW_LABEL[name]} · ${state} · ${lv}`), 3, 0.5, 0.8));
+    }
+    // deux variantes de pluie (niveau franc)
+    {
+      const shots: Uint8Array[] = [], labels: string[] = [];
+      for (const rv of ['averses', 'voile']) {
+        await setAtmosphere(b, 'pluie', 'franc', rv);
+        for (const [v, name] of VIEWS) { await setView(b, v); shots.push((await b.shoot()).png); labels.push(`${seed} · ${VIEW_LABEL[name]} · pluie franc · ${rv}`); }
+      }
+      write(`${seed}-pluie-variantes.jpg`, await gridJpeg(b, shots, labels, 2, 0.5, 0.8));
+      await b.evalJs('__herocraft.setRain("averses")');
+    }
+    // aube, crépuscule, orage, neige (franc, vue de jeu)
+    {
+      const shots: Uint8Array[] = [], labels: string[] = [];
+      await setView(b, 'suivi');
+      for (const e of ['aube', 'crepuscule', 'orage', 'neige']) {
+        const a = await setAtmosphere(b, e, 'franc');
+        st[`${e}-franc`] = { state: a.state, report: a.report };
+        shots.push((await b.shoot()).png); labels.push(`${seed} · jeu · ${e} · franc`);
+      }
+      write(`${seed}-exploration.jpg`, await gridJpeg(b, shots, labels, 2, 0.5, 0.8));
+    }
+    // gros plans : feu et lave de nuit, banc de brouillard (brume), trois niveaux
+    await setView(b, 'suivi');
+    const radius = (await b.evalJs<{ radius: number }>('__herocraft.camera()')).radius * 0.45;
+    const cps: [string, { x: number; y: number } | null, string][] = [['feu', sp.fire, 'nuit'], ['lave', sp.lava, 'nuit'], ['brouillard', sp.hollow, 'brume']];
+    for (const [name, c, state] of cps) {
+      if (!c) continue;
+      const img: Uint8Array[] = [];
+      for (const lv of LEVELS) { await setAtmosphere(b, state, lv); img.push(await closeUpShot(b, c, radius)); }
+      write(`gros-plans/${seed}-${name}-${state}.jpg`, await gridJpeg(b, img, LEVELS.map(lv => `${seed} · ${name} (${c.x}, ${c.y}) · ${state} · ${lv}`), 3, 0.5, 0.8));
+      await b.evalJs('__herocraft.closeUp(0, 0, null)'); await sleep(400);
+    }
+    await setAtmosphere(b, 'midi', 'actuel');
+    notes[seed] = { spots: sp, states: st };
+    console.log(`${seed} : gamme écrite`);
+  }
+  write('gamme.json', JSON.stringify({ notes, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
+}
+
+/**
+ * Témoin de nuit (remplace L6, « bande haute ≥ 60 % de midi ») : ce qui doit rester trouvable la nuit, mesuré sur
+ * captures, 6 graines, vue de jeu et vue entière, à midi (référence) et de nuit aux trois niveaux :
+ * - héros : contraste de luminance entre ses pixels (image avec et sans lui) et ce qu'il cache ;
+ * - chemin principal : tuiles du squelette (masque ≥ 170) / tuile praticable voisine hors chemin, sol seul ;
+ * - objectif, sorties, départ, portes (masque 255) / anneau des tuiles voisines hors point clé, sol seul ;
+ * - rive : tuile d'eau / tuile sèche voisine, sol seul (surface de l'eau gardée).
+ * Contraste WCAG de moyennes 5×5 px au centre des tuiles visibles. Proposition de seuil : médiane de nuit ≥ 85 % de celle
+ * de midi pour chaque élément, et héros ≥ 1,5 (code 1 sinon, au niveau `--accent`, défaut franc).
+ */
+async function nuit(b: Browser, base: string): Promise<number> {
+  const seeds = (arg('--seeds') ?? REG_SEEDS.join(',')).split(',');
+  const target = arg('--accent') ?? 'franc';
+  const runs: [string, string][] = [['midi', 'actuel'], ['nuit', 'actuel'], ['nuit', 'franc'], ['nuit', 'fort']];
+  const acc: Record<string, Record<string, number[]>> = {};
+  const push = (run: string, k: string, v: number) => ((acc[run] ??= {})[k] ??= []).push(v);
+  for (const seed of seeds) {
+    await openGame(b, base, `seed=${seed}&fige=1`);
+    const m = await pageMap(b);
+    const path = await b.evalJs<number[][]>('__herocraft.boardPath()');
+    const kind = (x: number, y: number) => m.kinds[y]?.[x] ?? -1;
+    const walk = (x: number, y: number) => kind(x, y) === 0;
+    const pts: Record<string, (null | { x: number; y: number })[][]> = {};
+    for (const [st, lv] of runs) {
+      const run = `${st}-${lv}`;
+      await setAtmosphere(b, st, lv);
+      for (const [v, name] of VIEWS) {
+        await setView(b, v);
+        // héros : avec et sans lui (scène complète)
+        const withHero = (await b.shoot()).img;
+        await b.evalJs('__herocraft.heroScale(0.001)'); await sleep(400);
+        const without = (await b.shoot()).img;
+        await b.evalJs(`__herocraft.heroScale(${HERO_H})`); await sleep(300);
+        const hp: number[] = [0, 0, 0], bp: number[] = [0, 0, 0]; let n = 0;
+        for (let i = 0; i < withHero.data.length; i += 4) {
+          const d = Math.abs(withHero.data[i] - without.data[i]) + Math.abs(withHero.data[i + 1] - without.data[i + 1]) + Math.abs(withHero.data[i + 2] - without.data[i + 2]);
+          if (d < 24) continue;
+          for (let c = 0; c < 3; c++) { hp[c] += withHero.data[i + c]; bp[c] += without.data[i + c]; }
+          n++;
+        }
+        if (n > 20) push(run, `héros|${name}`, contrast(luminance(hp.map(x => x / n)), luminance(bp.map(x => x / n))));
+        // sol seul (surface de l'eau gardée)
+        await b.evalJs('__herocraft.groundOnly(true, true)'); await sleep(500);
+        const img = (await b.shoot()).img;
+        if (!pts[v]) pts[v] = await b.evalJs<(null | { x: number; y: number })[][]>(`(() => { const o = []; for (let y = 0; y < ${m.height}; y++) { const r = []; for (let x = 0; x < ${m.width}; x++) { const p = __herocraft.gridToScreen(x, y); const t = p && __herocraft.pickTile(p.x, p.y); r.push(p && t && t.x === x && t.y === y ? p : null); } o.push(r); } return o; })()`);
+        const P = pts[v];
+        const L = (x: number, y: number) => { const p = P[y]?.[x]; return p ? luminance(mean5(img, p.x, p.y)) : null; };
+        for (let y = 1; y < m.height - 1; y++) for (let x = 1; x < m.width - 1; x++) {
+          const here = L(x, y); if (here === null) continue;
+          const pv = path[y][x];
+          if (walk(x, y) && pv >= 170 && pv < 255) {
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (walk(x + dx, y + dy) && path[y + dy][x + dx] < 60) { const o = L(x + dx, y + dy); if (o !== null) push(run, `chemin|${name}`, contrast(here, o)); }
+          }
+          if (pv === 255 && walk(x, y)) {
+            const ring: number[] = [];
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ((Math.abs(dx) === 2 || Math.abs(dy) === 2) && walk(x + dx, y + dy) && (path[y + dy]?.[x + dx] ?? 255) < 170) { const o = L(x + dx, y + dy); if (o !== null) ring.push(o); }
+            if (ring.length) push(run, `points clés|${name}`, contrast(here, ring.reduce((a, c) => a + c, 0) / ring.length));
+          }
+          if ((m.fluids[y][x] & 3) === 1 || (m.fluids[y][x] & 3) === 2) {
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (walk(x + dx, y + dy) && (m.fluids[y + dy][x + dx] & 3) === 0) { const o = L(x + dx, y + dy); if (o !== null) push(run, `rive|${name}`, contrast(here, o)); }
+          }
+        }
+        await b.evalJs('__herocraft.groundOnly(false)'); await sleep(300);
+      }
+    }
+    await setAtmosphere(b, 'midi', 'actuel');
+    console.log(`${seed} : nuit mesurée`);
+  }
+  const keys = ['héros', 'chemin', 'points clés', 'rive'];
+  const med = (a: number[] | undefined) => (a && a.length ? quant(a, 0.5) : NaN);
+  const Lines = ['| élément | vue | midi (réf.) | nuit actuel | nuit franc | nuit fort | mesures (midi) |', '|---|---|---:|---:|---:|---:|---:|'];
+  let fail = 0;
+  for (const k of keys) for (const [, v] of VIEWS) {
+    const ref = med(acc['midi-actuel']?.[`${k}|${v}`]);
+    const cells = runs.map(([st, lv]) => {
+      const x = med(acc[`${st}-${lv}`]?.[`${k}|${v}`]);
+      return `${r2(x)} (${Math.round((x / ref) * 100)} %)`;
+    });
+    const t = med(acc[`nuit-${target}`]?.[`${k}|${v}`]);
+    const ok = k === 'héros' ? t >= 1.5 : t >= 0.85 * ref;
+    if (!ok) fail++;
+    Lines.push(`| ${k} | ${v} | ${cells.join(' | ')} | ${acc['midi-actuel']?.[`${k}|${v}`]?.length ?? 0} |`);
+  }
+  Lines.push('', `Contraste WCAG médian (entre parenthèses : part de midi). Proposition de témoin, niveau ${target} : héros ≥ 1,5 ; chemin, points clés, rive ≥ 85 % de midi. ${fail ? `${fail} critère(s) non tenu(s).` : 'Tous tenus.'}`);
+  write(`nuit/nuit.md`, Lines.join('\n') + '\n');
+  write(`nuit/nuit.json`, JSON.stringify({ seeds, medians: Object.fromEntries(Object.entries(acc).map(([r, o]) => [r, Object.fromEntries(Object.entries(o).map(([k, a]) => [k, { n: a.length, median: r2(med(a)), p10: r2(quant(a, 0.1)) }]))])), pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
+  console.log(Lines.join('\n'));
+  return fail ? 1 : 0;
+}
+
 async function main() {
   const server = await startVite(repo, PORT);
   const b = await startChrome(CHROME, PORT + 4160, 1920, 1080);
@@ -348,6 +517,8 @@ async function main() {
     else if (cmd === 'maquette') await maquette(b, base);
     else if (cmd === 'lis') await lis(b, base);
     else if (cmd === 'budget') await budget(b, base);
+    else if (cmd === 'gamme') await gamme(b, base);
+    else if (cmd === 'nuit') code = await nuit(b, base);
     else throw new Error(`commande inconnue : ${cmd}`);
     if (b.pageErrors.some(e => /error/i.test(e) && /shader|compile|glsl/i.test(e))) { console.error('erreurs de shader :', b.pageErrors.slice(0, 5)); code = 1; }
   } catch (e) {

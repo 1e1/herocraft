@@ -18,7 +18,8 @@ import { HeroMotion } from './core/movement/hero-motion';
 import { terrainOf } from './core/movement/terrain';
 import { BOARD_SHADING_MODES, BoardShadingMode, DEFAULT_BOARD_SHADING } from './renderer/board/board-plugin';
 import { HERO_DISPLAY_HEIGHT } from './core/movement/gait';
-import { AtmosphereChoice, atmosphereFromUrl } from './renderer/board/atmosphere-render';
+import { AtmosphereChoice, RainVariant, accentFromUrl, atmosphereFromUrl, rainVariantFromUrl } from './renderer/board/atmosphere-render';
+import type { AccentLevel } from './core/atmosphere';
 
 /**
  * Paramètres d'URL (tous facultatifs) :
@@ -32,7 +33,9 @@ import { AtmosphereChoice, atmosphereFromUrl } from './renderer/board/atmosphere
  *   couleur du biome dominant, variante écartée) ;
  * - `atmo` : [SPEC-RND-007] atmosphère affichée (maquette A4, en attente de validation) : `midi` (défaut, rendu validé
  *   inchangé), `pluie`, `brume`, `nuit` (états de référence du cœur, bornés par le masque de lisibilité de la carte) ou
- *   `carte` (état dérivé de la carte, comportement visé par le plan) ;
+ *   `carte` (état dérivé de la carte, comportement visé par le plan) ; exploration : `aube`, `crepuscule`, `orage`, `neige` ;
+ * - `accent` : [SPEC-ATM-007] niveau d'accentuation de l'atmosphère, `actuel` (défaut), `franc` ou `fort` ;
+ * - `pluie` : variante de la pluie sans gouttes, `averses` (défaut) ou `voile` ;
  * - `fige=1` : [SPEC-RND-006] temps figé (captures de référence) ;
  * - `mesure=1` : chronométrage de la compilation des shaders (sondes).
  */
@@ -68,6 +71,8 @@ const state = {
   shading: shadingFromUrl(urlParams.get('toon')),
   /** [SPEC-RND-007] Atmosphère (maquette A4) : midi clair par défaut tant que le propriétaire n'a pas validé. */
   atmosphere: atmosphereFromUrl(urlParams.get('atmo')),
+  accent: accentFromUrl(urlParams.get('accent')),
+  rainVariant: rainVariantFromUrl(urlParams.get('pluie')),
   // Interaction & Construction [SPEC-BLD-003]
   actionMode: 'HERO_MOVE' as 'HERO_MOVE' | 'BUILD_MODE',
   selectedStructure: 'STRUCTURE_CAMP' as StructureType,
@@ -109,7 +114,7 @@ const canvas = document.getElementById('renderCanvas') as HTMLCanvasElement;
 // [SPEC-SYS-001] Caméra du jeu : vue de suivi à angle fixe, vue de repérage à la demande (touche V).
 const dioramaScene = new DioramaScene(canvas, { followCamera: true });
 // Options de l'URL, avant la première image : temps figé, rendu du plateau (maquette A1), mesure des shaders.
-dioramaScene.configure({ frozenTime: urlParams.get('fige') === '1', shading: state.shading, measureShaders: urlParams.get('mesure') === '1', atmosphere: state.atmosphere });
+dioramaScene.configure({ frozenTime: urlParams.get('fige') === '1', shading: state.shading, measureShaders: urlParams.get('mesure') === '1', atmosphere: state.atmosphere, accent: state.accent, rain: state.rainVariant });
 
 function getActiveBiomesFromPreset(preset: string): BiomeType[] {
   switch (preset) {
@@ -308,9 +313,19 @@ fView.add(state, 'atmosphere', {
   'Pluie (lumière, nuages, brume ; sans précipitations)': 'pluie',
   'Brume': 'brume',
   'Nuit': 'nuit',
+  'Aube (exploration)': 'aube',
+  'Crépuscule (exploration)': 'crepuscule',
+  'Orage (exploration)': 'orage',
+  'Neige (exploration)': 'neige',
   'État dérivé de la carte': 'carte'
 }).name('Atmosphère (maquette A4)').onChange((choice: AtmosphereChoice) => {
   dioramaScene.setAtmosphere(choice);
+});
+fView.add(state, 'accent', { 'Actuel (première maquette)': 'actuel', 'Franc': 'franc', 'Fort': 'fort' }).name('Accentuation (maquette)').onChange((level: AccentLevel) => {
+  dioramaScene.setAccent(level);
+});
+fView.add(state, 'rainVariant', { 'Averses localisées': 'averses', 'Voile doux': 'voile' }).name('Pluie : variante').onChange((v: RainVariant) => {
+  dioramaScene.setRainVariant(v);
 });
 fView.add(state, 'debugFreeCamera').name('🐞 Caméra libre (débogage)').onChange((enabled: boolean) => {
   dioramaScene.setFreeCamera(enabled);
@@ -503,6 +518,9 @@ regenerate();
   /** [SPEC-RND-007] Atmosphère affichée (maquette A4) et son relevé (état borné, lisibilité du cœur). */
   setAtmosphere: (choice: AtmosphereChoice) => { state.atmosphere = choice; dioramaScene.setAtmosphere(choice); return dioramaScene.probeShading().atmosphere; },
   atmosphere: () => dioramaScene.probeShading().atmosphere,
+  /** [SPEC-ATM-007] Niveau d'accentuation et variante de pluie (maquette). */
+  setAccent: (level: AccentLevel) => { state.accent = level; dioramaScene.setAccent(level); return dioramaScene.probeShading().atmosphere; },
+  setRain: (v: RainVariant) => { state.rainVariant = v; dioramaScene.setRainVariant(v); return dioramaScene.probeShading().atmosphere; },
   /** Octet B de `overlay` (chemin et lisibilité) au centre de chaque tuile, ou null sans cartes calculées. */
   boardPath: () => {
     const m = dioramaScene.getBoardShading().getMaps();

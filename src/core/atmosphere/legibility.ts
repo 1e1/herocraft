@@ -26,7 +26,7 @@ import { rotatedSize } from '../dressing/geometry';
 import { RESERVED } from '../navigation/nav-skeleton';
 import { DEFAULT_SURFACE_OPTIONS, SurfaceOptions, surfaceY, tileToWorld, tileTopY } from '../terrain/surface';
 import type { GeneratedMap, Point } from '../types';
-import { AtmosphereParams, PRECIP_ALPHA, ReliefSpan, atmosphereParams, fogOpacity, precipitationKind } from './params';
+import { AccentLevel, AtmosphereParams, PRECIP_ALPHA, ReliefSpan, atmosphereParams, fogOpacity, precipitationKind } from './params';
 import type { AtmosphereState } from './state';
 
 export const LIS_LIMITS = { skeleton: 0.25, key: 0.1, hero: 0.1 } as const;
@@ -35,9 +35,13 @@ export const LEGIBILITY_ATTENUATION = { path: 0.5, key: 0.15 } as const;
 /** Sous-échantillonnage du masque (celui de la carte `overlay`). */
 export const LEGIBILITY_SUB = 4;
 
-/** Atténuation `k` pour un octet de masque (0 libre, 170 squelette, 255 point clé). Monotone : juste en bilinéaire. */
-export function legibilityAttenuation(mask: number): number {
-  const { path, key } = LEGIBILITY_ATTENUATION;
+/**
+ * Atténuation `k` pour un octet de masque (0 libre, 170 squelette, 255 point clé). Monotone : juste en bilinéaire.
+ * `att` : atténuations du squelette et d'un point clé (d'origine `LEGIBILITY_ATTENUATION` ; [SPEC-ATM-007] : celles du
+ * niveau d'accentuation, `AtmosphereParams.legibility`).
+ */
+export function legibilityAttenuation(mask: number, att: { path: number; key: number } = LEGIBILITY_ATTENUATION): number {
+  const { path, key } = att;
   if (mask <= PATH_LEVEL) return 1 + (path - 1) * (mask / PATH_LEVEL);
   return path + (key - path) * ((mask - PATH_LEVEL) / (KEY_LEVEL - PATH_LEVEL));
 }
@@ -131,10 +135,14 @@ export function legibilityBoard(map: LegibilityMap, maps: Pick<BoardMaps, 'width
   return { width: W, height: H, mask, groundY, skeleton: Uint32Array.from(skeleton), keys: Uint32Array.from(keys), relief: reliefSpan(map, surface), doors };
 }
 
-/** Opacité cumulée au-dessus du texel `i` (modèle de l'en-tête). */
+/**
+ * Opacité cumulée au-dessus du texel `i` (modèle de l'en-tête). [SPEC-ATM-007] : s'y ajoutent, atténués par `k` comme
+ * la brume, les bancs de brouillard (pris au pire, `fog.banks`) et le voile de pluie (au pire, `rain.veil`) ; nuls au
+ * niveau `actuel`.
+ */
 export function opacityAt(p: AtmosphereParams, board: LegibilityBoard, i: number): number {
-  const k = legibilityAttenuation(board.mask[i]);
-  return 1 - (1 - k * fogOpacity(p, board.groundY[i])) * (1 - k * p.cloud.strength) * (1 - p.precipitation.alpha);
+  const k = legibilityAttenuation(board.mask[i], p.legibility);
+  return 1 - (1 - k * fogOpacity(p, board.groundY[i])) * (1 - k * p.fog.banks) * (1 - k * p.rain.veil) * (1 - k * p.cloud.strength) * (1 - p.precipitation.alpha);
 }
 
 /** Opacité cumulée sur tout le plateau (un nombre par texel de la carte `overlay`). */
@@ -171,18 +179,18 @@ export function checkLegibility(p: AtmosphereParams, board: LegibilityBoard): Le
   };
 }
 
-/** Vérifie un état sur une carte (paramètres calculés avec le relief de la carte). */
-export function checkAtmosphere(s: AtmosphereState, board: LegibilityBoard): LegibilityReport {
-  return checkLegibility(atmosphereParams(s, board.relief), board);
+/** Vérifie un état sur une carte (paramètres calculés avec le relief de la carte, au niveau `accent`). */
+export function checkAtmosphere(s: AtmosphereState, board: LegibilityBoard, accent: AccentLevel = 'actuel'): LegibilityReport {
+  return checkLegibility(atmosphereParams(s, board.relief, accent), board);
 }
 
 /**
  * Masque de lisibilité côté état : le plus grand état sous `s` (brume et nuages réduits d'un même facteur, puis
  * précipitations) qui tient LIS-1 et LIS-2 sur la carte. Rend `s` lui-même s'il tient déjà. Déterministe, entier.
  */
-export function boundAtmosphere(s: AtmosphereState, board: LegibilityBoard): AtmosphereState {
+export function boundAtmosphere(s: AtmosphereState, board: LegibilityBoard, accent: AccentLevel = 'actuel'): AtmosphereState {
   const ok = (c: AtmosphereState) => {
-    const r = checkAtmosphere(c, board);
+    const r = checkAtmosphere(c, board, accent);
     return r.lis1 && r.lis2;
   };
   if (ok(s)) return s;
