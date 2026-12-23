@@ -15,7 +15,7 @@
  */
 
 import { FLUID_COLORS, FLUID_LOOK, WATER_SHADER } from './water-surface';
-import { PATH_AXIS_STEP } from './ground-sol';
+import { PATH_AXIS_STEP, SOL_LOOK } from './ground-sol';
 
 const glf = (n: number) => n.toFixed(4);
 const glv3 = (c: readonly number[]) => `vec3(${c.map(glf).join(', ')})`;
@@ -68,6 +68,12 @@ export const BOARD_UBO = [
   'hcGroundU',
   'hcGroundV',
   'hcGroundW',
+  /**
+   * X : contraste des falaises avec le sol praticable voisin (retouches) : x rapport sur un sol clair (falaise plus
+   * sombre), y rapport sur un sol sombre (falaise plus claire), z, w luminances du sol entre lesquelles on passe de l'un à
+   * l'autre.
+   */
+  'hcGroundX',
   /** Points clés en formes arrondies (`keyShapes`) : xy centre (grille), zw demi-côtés ; z ≤ 0 : aucun. */
   'hcKey0',
   'hcKey1',
@@ -79,7 +85,9 @@ export const BOARD_UBO = [
    * [SPEC-WAT-003] Surface des fluides (A3), lue seulement sous `HC_BOARD_WATER` (famille eau) : x, y taille de la
    * carte en tuiles, z, w décodage des coefficients du champ (lo, hi − lo ; `FIELD_RANGE`).
    */
-  'hcWaterP'
+  'hcWaterP',
+  /** Lumière ajoutée (`boardLight`) par famille : x gain, y part reçue par les faces verticales (0 : dessus seulement). */
+  'hcLightP'
 ] as const;
 
 /** Échantillonneurs lus en A1 (déclarés seulement sous `HC_BOARD_MAPS`). */
@@ -190,7 +198,8 @@ const float HC_WET_TINT = ${glf(FLUID_COLORS.wetTint)};
 vec4 hcTile(ivec2 c) { return texelFetch(hcTileSampler, clamp(c, ivec2(0), ivec2(hcGroundP.xy) - 1), 0); }
 float hcByte(vec4 t) { return floor(t.a * 255.0 + 0.5); }
 float hcKindOfByte(float b) { return b - 4.0 * floor(b * 0.25); }
-float hcPathDistOfByte(float b) { return floor(b * 0.25) * ${glf(PATH_AXIS_STEP)}; }
+float hcPathDistOfByte(float b) { return floor(b * 0.125) * ${glf(PATH_AXIS_STEP)}; }
+float hcPathSecOfByte(float b) { float h = floor(b * 0.25); return h - 2.0 * floor(h * 0.5); }
 
 // Grain : un point rond par cellule (rayon 0,22 cellule, position et signe tirés au hasard, une cellule sur deux
 // vide) ; 0 hors des points. Pas de damier de cellules carrées.
@@ -241,6 +250,8 @@ vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
   vec3 dry;
   float cliff, cliffB, fluid, pathD = 99.0;
   vec2 dC = vec2(0.0);
+  float pathSec = 0.0, gW = 0.0; // part secondaire du chemin, poids et couleur du sol praticable des 4 tuiles
+  vec3 gRgb = vec3(0.0);
   if (hcGroundP.z > 0.5) {
     vec2 gw = g + (vec2(nA, nB) - 0.5) * hcGroundQ.w;
     vec2 i0 = floor(gw);
@@ -257,6 +268,10 @@ vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
       key[i] = dot(t[i].rgb, HC_CLASS_AXIS);
       ic[i] = abs(kd[i] - 1.0) < 0.5 ? 1.0 : 0.0;
       pathD += w[i] * hcPathDistOfByte(by);
+      pathSec += w[i] * hcPathSecOfByte(by);
+      float isWalk = kd[i] < 0.5 ? 1.0 : 0.0;
+      gW += w[i] * isWalk;
+      gRgb += w[i] * isWalk * t[i].rgb;
     }
     dry = vec3(0.0);
     float kSum = 0.0, kCliff = 0.0;
@@ -319,7 +334,18 @@ vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
   // falaise (infranchissable) : roche relevée vers une luminance lisible, strates (cote et profondeur dans la falaise),
   // arête claire du côté où le sol praticable est en haut, pied sombre du côté où il est en bas, trait à la limite
   float lum = dot(dry, vec3(0.3, 0.59, 0.11));
-  vec3 rock = dry * clamp(hcGroundW.w / max(lum, 0.02), hcGroundS.y, 1.8);
+  // luminance visée : celle de la roche (hcGroundW.w) loin du sol praticable ; près de lui, décalée pour s'en séparer :
+  // plus sombre que le sol clair (prairie), plus claire que le sol sombre (cratère, basalte)
+  float target = hcGroundW.w;
+  if (gW > 0.02) {
+    float lg = dot(gRgb / gW, vec3(0.3, 0.59, 0.11));
+    float wantDark = min(target, lg * hcGroundX.x), wantLight = max(target, lg * hcGroundX.y + 0.04);
+    target = mix(target, mix(wantLight, wantDark, smoothstep(hcGroundX.z, hcGroundX.w, lg)), smoothstep(0.02, 0.25, gW));
+  }
+  float rk = clamp(target / max(lum, 0.02), 0.45, 2.4);
+  vec3 rock = dry * rk;
+  // roche éclaircie (sol sombre) : ramenée vers le gris, sinon le basalte brun-rouge vire au rose
+  rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.59, 0.11))), 0.45 * smoothstep(1.0, 1.8, rk));
   float su = posW.y / hcGroundT.x + cliffB * hcGroundW.z + (nA - 0.5) * 0.8;
   float sf = fract(su);
   float sw = max(fwidth(su), 1e-4);
@@ -338,7 +364,10 @@ vec3 hcGroundSol(vec3 albedo, vec2 uv, vec3 posW, vec3 n, float pathByte) {
   // chemin peint sur l'axe du squelette (distance interpolée), bord irrégulier ; points clés arrondis
   float pn = hcVNoise(hcRotB * g * 2.3 + 5.0);
   float pe = (pn - 0.5) * hcGroundV.y + P * 0.08;
-  float pm = (1.0 - smoothstep(hcGroundV.x - 0.05, hcGroundV.x + 0.05, pathD + pe)) * (1.0 - cliff);
+  // chemin secondaire (salles hors itinéraire principal) : plus étroit et plus pâle
+  float sec = hcGroundP.z > 0.5 ? smoothstep(0.3, 0.7, pathSec) : 0.0;
+  float hw = hcGroundV.x * mix(1.0, ${glf(SOL_LOOK.secondaryWidth)}, sec);
+  float pm = (1.0 - smoothstep(hw - 0.05, hw + 0.05, pathD + pe)) * (1.0 - cliff) * mix(1.0, ${glf(SOL_LOOK.secondaryStrength)}, sec);
   float ke = (pn - 0.5) * 0.25;
   float km = max(max(max(hcKeyMask(hcKey0, g, ke), hcKeyMask(hcKey1, g, ke)), max(hcKeyMask(hcKey2, g, ke), hcKeyMask(hcKey3, g, ke))), max(hcKeyMask(hcKey4, g, ke), hcKeyMask(hcKey5, g, ke))) * (1.0 - cliff);
   dry = mix(dry, hcGroundR.rgb * vary * (1.0 + hcGroundU.w * 0.04 * speck), pm * hcGroundR.w) * (1.0 - hcGroundT.w * 4.0 * pm * (1.0 - pm));
@@ -472,7 +501,7 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   c = mix(c, min(c, a * hcToonLo.rgb), sh * hcShadowP.x);
   // occlusion après la quantification (chapitre 07, f), puis lumière ajoutée, sur les faces tournées vers le haut
   c *= mix(1.0, o.ao, hcMapGains.x);
-  c += a * hcReadBoardLight(uv) * hcMapGains.y * smoothstep(0.35, 0.85, n.y);
+  c += a * hcReadBoardLight(uv) * hcMapGains.y * hcLightP.x * mix(hcLightP.y, 1.0, smoothstep(0.35, 0.85, n.y));
 #endif
   c = hcHeightFog(c, posW, cap);
 #if defined(HC_BOARD_MAPS) && defined(HC_BOARD_DEBUG_PATH)

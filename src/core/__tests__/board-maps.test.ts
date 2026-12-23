@@ -20,6 +20,7 @@ import {
   TexelRect,
   boardLightSources,
   emitsLight,
+  slimOccluder,
   computeBoardMaps,
   decodeSurfaceTexel,
   layerContext,
@@ -440,6 +441,26 @@ describe('OMB-1 — recalcul par rectangle identique au calcul complet', () => {
     expect(trees).toBeGreaterThan(50);
     expect(shadedFoot / trees).toBeGreaterThan(0.95);
     expect(freeCorner / trees).toBeGreaterThan(0.95);
+  });
+
+  // Retouches du rendu (23/12/2026) : un poteau ou un mur fin occulte sa largeur réelle, pas sa tuile entière ; son ombre
+  // touche son pied (texel juste au sud-ouest du fût) au lieu de commencer au bord de la tuile.
+  it('pièces fines : ombre au pied du poteau (texel sud-ouest du fût) et bord de tuile libre d’occulteur', () => {
+    let posts = 0, shadedFoot = 0, freeEdge = 0;
+    maps.forEach((m, k) => {
+      const b = boards[k];
+      for (const p of m.placements) {
+        const def = requireKitPiece(p.pieceId);
+        if (slimOccluder(def) !== 'post') continue;
+        posts++;
+        const x0 = p.x * BOARD_SUB, y0 = p.y * BOARD_SUB;
+        if (b.overlay[4 * ((y0 + 3) * b.width + x0) + 1] > 0) shadedFoot++; // diagonale sud-ouest du fût (x0+1, y0+2)
+        if (b.internal.shadowField[(y0 + 3) * b.width + x0] < b.internal.shadowField[(y0 + 2) * b.width + x0 + 1]) freeEdge++;
+      }
+    });
+    expect(posts).toBeGreaterThan(20);
+    expect(shadedFoot / posts).toBeGreaterThan(0.9);
+    expect(freeEdge / posts).toBeGreaterThan(0.95);
   });
 
   // [SPEC-RND-004] Le défaut est l'organique (toute la suite tourne donc en organique) ; les terrasses gardent leur témoin.

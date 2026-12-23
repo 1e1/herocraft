@@ -133,6 +133,16 @@ export function placementRect(p: Placement): TileRect {
  * arbre, 2×2 texels centraux sinon ; sommet = dessus de la tuile − enfoncement + hauteur × échelle.
  * Arbres : 60 % de la hauteur pour l'AO, 70 % pour l'ombre.
  */
+/**
+ * Pièces fines du kit (étiquettes de rôle) : poteaux, mâts, piliers et angles occupent le centre de leur tuile ; murs,
+ * clôtures et palissades une bande le long de leur axe (x à la rotation 0). Les autres pièces occultent leur tuile entière.
+ */
+export function slimOccluder(def: Pick<PieceDef, 'tags'>): 'post' | 'wall' | null {
+  if (def.tags.includes('wall')) return 'wall';
+  if (def.tags.includes('post') || def.tags.includes('mast') || def.tags.includes('corner')) return 'post';
+  return null;
+}
+
 function buildFields(map: BoardMap, opts: SurfaceOptions): { ao: Float64Array; shadow: Float64Array; receiver: Float64Array } {
   const W = map.width * BOARD_SUB;
   const H = map.height * BOARD_SUB;
@@ -177,9 +187,16 @@ function buildFields(map: BoardMap, opts: SurfaceOptions): { ao: Float64Array; s
     const def = requireKitPiece(p.pieceId);
     const { w, h } = rotatedSize(def, p.rot);
     const base = pieceBaseY(map, p.x, p.y, w, h, opts) - def.sink;
+    const slim = slimOccluder(def);
     for (const c of blockedCells(def, p)) {
-      if (isFoliage(def)) raiseTree(c.x * BOARD_SUB, c.y * BOARD_SUB, base, def.height);
-      else raise(c.x * BOARD_SUB, c.y * BOARD_SUB, c.x * BOARD_SUB + BOARD_SUB - 1, c.y * BOARD_SUB + BOARD_SUB - 1, base, def.height, false);
+      const x0 = c.x * BOARD_SUB, y0 = c.y * BOARD_SUB;
+      if (isFoliage(def)) raiseTree(x0, y0, base, def.height);
+      // pièce fine : l'occulteur suit la pièce (fût de 2×2 texels, ou bande de 2 texels le long du mur), pas sa tuile
+      // entière, si bien que l'ombre et l'occlusion touchent son pied au lieu de dessiner un carré décalé
+      else if (slim === 'post') raise(x0 + 1, y0 + 1, x0 + 2, y0 + 2, base, def.height, false);
+      else if (slim === 'wall' && p.rot % 2 === 0) raise(x0, y0 + 1, x0 + BOARD_SUB - 1, y0 + 2, base, def.height, false);
+      else if (slim === 'wall') raise(x0 + 1, y0, x0 + 2, y0 + BOARD_SUB - 1, base, def.height, false);
+      else raise(x0, y0, x0 + BOARD_SUB - 1, y0 + BOARD_SUB - 1, base, def.height, false);
     }
   }
   for (const pose of legacyPropPoses(map)) {

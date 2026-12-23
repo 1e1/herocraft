@@ -16,8 +16,9 @@ import { SHADOW_LOOK } from '../board/board-shading';
 import { BOARD_SHADING_MODES, DEFAULT_BOARD_SHADING, modeGround, modeReadsMaps, modeWater } from '../board/board-plugin';
 import {
   GROUND_KIND, MAX_KEYS, PATH_AXIS_MAX, PATH_AXIS_STEP, SOL_LOOK, buildTilePalette, defaultSolLook, drawnGroundKind, edgePattern,
-  keyShapes, packTileAlpha, pathAxes, pathAxisDistance
+  PATH_MERGE_DISTANCE, keyShapes, packTileAlpha, pathAxes, pathAxisDistance
 } from '../board/ground-sol';
+import { NavSkeletonBuilder } from '../../core/navigation/nav-skeleton';
 
 const SEEDS = ['s1', 's19', 's24'];
 const maps = SEEDS.map(seed => MapGenerator.generate({ seed }));
@@ -92,9 +93,36 @@ describe('[SPEC-TEX-002] chemins sur l\'axe du squelette, points clés arrondis'
       // une bande d'environ 1,5 tuile : des tuiles à 0,5 de l'axe, aucune tuile du masque à plus de 2,5 tuiles d'un axe
       expect([...d].filter(v => v <= SOL_LOOK.pathHalfWidth).length).toBeGreaterThan(20);
     }
-    expect(packTileAlpha(GROUND_KIND.CLIFF, 0.5)).toBe(1 | (8 << 2));
-    expect(packTileAlpha(GROUND_KIND.FLUID, Infinity) >> 2).toBe(PATH_AXIS_MAX);
-    expect(PATH_AXIS_MAX * PATH_AXIS_STEP).toBeGreaterThan(3.9);
+    // retouches du 23/12/2026 : bit 2 = axe secondaire, distance sur les 5 bits hauts (pas de 1/8 tuile)
+    expect(packTileAlpha(GROUND_KIND.CLIFF, 0.5)).toBe(1 | (4 << 3));
+    expect(packTileAlpha(GROUND_KIND.CLIFF, 0.5, true)).toBe(1 | 4 | (4 << 3));
+    expect(packTileAlpha(GROUND_KIND.FLUID, Infinity) >> 3).toBe(PATH_AXIS_MAX);
+    expect(PATH_AXIS_MAX * PATH_AXIS_STEP).toBeGreaterThan(3.8);
+  });
+
+  it('règle de dessin : itinéraire principal franc, salles en chemin secondaire ; chaque salle reliée par un tracé (6 graines)', () => {
+    for (const seed of ['s1', 's3', 's7', 's10', 's21', 's42']) {
+      const map = MapGenerator.generate({ seed });
+      const axes = pathAxes(map);
+      expect(axes.some(a => !a.secondary), seed).toBe(true);
+      const drawn = axes.flat();
+      const sk = NavSkeletonBuilder.build(map.tiles.map(r => r.map(t => t.clearance)), map);
+      // chaque ancre de chaque chemin vers une salle est à moins de PATH_MERGE_DISTANCE d'un axe dessiné, l'ancre
+      // d'arrivée comprise : le tracé visible mène à chaque salle (aucun chemin retiré de la navigation)
+      for (const path of sk.paths.rooms) {
+        expect(path.length, seed).toBeGreaterThan(0);
+        for (const a of path) {
+          const d = Math.min(...drawn.map(q => Math.hypot(a.x + 0.5 - q.x, a.y + 0.5 - q.y)));
+          expect(d, `${seed} (${a.x}, ${a.y})`).toBeLessThanOrEqual(PATH_MERGE_DISTANCE + 0.5);
+        }
+      }
+      // le marquage secondaire est porté par la palette
+      const dist = pathAxisDistance(map, axes);
+      const pal = buildTilePalette(map, 'organique', undefined, false, dist);
+      let sec = 0;
+      for (let i = 0; i < dist.length; i++) if (dist[i] < 0.75 && dist.secondary[i]) { sec++; expect(pal[4 * i + 3] & 4).toBe(4); }
+      if (axes.some(a => a.secondary)) expect(sec, seed).toBeGreaterThan(0);
+    }
   });
 
   it('points clés : spawn d\'abord, centré sur son empreinte 2×2 ; au plus MAX_KEYS', () => {

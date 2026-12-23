@@ -28,12 +28,13 @@ import { COMMON_COLORS } from '../palette';
 
 /**
  * Nature du sol rangée dans les 2 bits bas de l'alpha de la palette par tuile ; les 6 bits hauts portent la distance
- * du centre de la tuile à l'axe du chemin le plus proche (`PATH_AXIS_STEP` tuile par pas, saturée à 63 pas).
+ * du centre de la tuile à l'axe du chemin le plus proche : bit 2 = cet axe est secondaire (chemin vers une salle hors
+ * de l'itinéraire principal), bits 3 à 7 = distance (`PATH_AXIS_STEP` tuile par pas, saturée à 31 pas, 3,9 tuiles).
  */
 export const GROUND_KIND = { WALKABLE: 0, CLIFF: 1, FLUID: 2 } as const;
 /** Pas de quantification de la distance à l'axe du chemin (tuiles) ; 63 pas = 3,94 tuiles, « loin de tout chemin ». */
-export const PATH_AXIS_STEP = 1 / 16;
-export const PATH_AXIS_MAX = 63;
+export const PATH_AXIS_STEP = 1 / 8;
+export const PATH_AXIS_MAX = 31;
 export type GroundKind = (typeof GROUND_KIND)[keyof typeof GROUND_KIND];
 
 /**
@@ -87,12 +88,29 @@ export const SOL_LOOK = {
   /** Chemin : demi-largeur sur l'axe du squelette (0,75 : environ 1,5 tuile de large) et bruit de son bord (tuiles). */
   pathHalfWidth: 0.75,
   pathEdgeNoise: 0.3,
+  /**
+   * Chemins secondaires (retouches du 23/12/2026) : un chemin vers une salle hors de l'itinéraire principal (départ →
+   * objectif, sorties) est peint plus étroit (× 0,85 de la demi-largeur, soit ≈ 1,3 tuile : sous 0,5 / 0,75 il
+   * disparaîtrait, la distance interpolée valant 0,5 entre les deux rangées de tuiles de l'axe) et plus pâle (× 0,7 de la force du chemin).
+   */
+  secondaryWidth: 0.85,
+  secondaryStrength: 0.7,
   /** Falaises : arête claire (gain sur le bord haut), pied sombre (perte sur le bord bas), strates par unité de champ. */
   cliffRim: 0.6,
   cliffFoot: 0.4,
   cliffBands: 1.5,
   /** Luminance visée de la roche (les roches sombres, basalte, sont relevées vers elle, sans changer leur teinte). */
   rockLum: 0.3,
+  /**
+   * Contraste avec le sol praticable voisin (retouches) : près d'un sol clair (prairie), la roche vise sa luminance × 0,62
+   * (plus sombre) ; près d'un sol sombre (cratère, basalte), × 1,55 + 0,04 (plus claire, ramenée vers le gris) ; bascule
+   * entre 0,26 et 0,40 de luminance du sol. Loin de tout sol praticable, `rockLum`. Mesuré (LIS-3, 6 graines) : 72,7 %
+   * des paires ≥ 1,5 contre 71,1 % avant ; essayé aussi « toujours plus sombre » (× 0,58, plancher 0,12) : 70,6 %.
+   */
+  cliffDarkRatio: 0.62,
+  cliffLightRatio: 1.55,
+  cliffPivotLo: 0.26,
+  cliffPivotHi: 0.4,
   simNear: 0.06,
   simFar: 0.14,
   warpFreq: 0.9,
@@ -121,6 +139,8 @@ export function defaultSolLook(): SolLook {
 export const SOL_PATH_COLOR: readonly [number, number, number] = [COMMON_COLORS.PATH_WAY.r, COMMON_COLORS.PATH_WAY.g, COMMON_COLORS.PATH_WAY.b];
 
 export type Pt = { x: number; y: number };
+/** Axe de chemin dessiné ; `secondary` : chemin vers une salle, hors de l'itinéraire principal départ → objectif, sorties. */
+export type PathAxis = Pt[] & { secondary: boolean };
 
 /**
  * Axes des chemins du squelette de navigation ([SPEC-NAV-005]), en coordonnées de grille (centres des tuiles aux
@@ -129,7 +149,7 @@ export type Pt = { x: number; y: number };
  * quatre tuiles), puis lissés (moyenne glissante sur 5 ancres, extrémités gardées) : plus d'escalier en diagonale,
  * coudes arrondis. Une ancre dont l'empreinte sort du masque `PATH | SPAWN` de la carte est écartée (garde-fou).
  */
-export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 'reserved' | 'heroSpawn' | 'objective' | 'exits' | 'rooms' | 'corridors'>): Pt[][] {
+export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 'reserved' | 'heroSpawn' | 'objective' | 'exits' | 'rooms' | 'corridors'>): PathAxis[] {
   const clearance = map.tiles.map(r => r.map(t => t.clearance));
   const sk = NavSkeletonBuilder.build(clearance, map);
   const inMask = (a: Pt) => {
@@ -139,7 +159,7 @@ export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 
     }
     return true;
   };
-  const out: Pt[][] = [];
+  const out: PathAxis[] = [];
   const kept: Pt[] = [];
   const near = (p: Pt) => kept.some(q => Math.hypot(p.x - q.x, p.y - q.y) < PATH_MERGE_DISTANCE);
   const smooth = (pts: Pt[]) => pts.map((p, i) => {
@@ -148,7 +168,9 @@ export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 
     for (let k = Math.max(0, i - 2); k <= Math.min(pts.length - 1, i + 2); k++) { x += pts[k].x; y += pts[k].y; n++; }
     return { x: x / n, y: y / n };
   });
-  for (const path of [sk.paths.objective, ...sk.paths.exits, ...sk.paths.rooms]) {
+  // itinéraire principal d'abord (objectif, sorties), puis les salles : celles-ci n'ajoutent que leurs tronçons nouveaux
+  const paths = [...[sk.paths.objective, ...sk.paths.exits].map(p => ({ p, secondary: false })), ...sk.paths.rooms.map(p => ({ p, secondary: true }))];
+  for (const { p: path, secondary } of paths) {
     const pts = path.filter(inMask).map(a => ({ x: a.x + 0.5, y: a.y + 0.5 }));
     // portions nouvelles seulement : un tronçon qui longe à moins de PATH_MERGE_DISTANCE un chemin déjà tracé n'est
     // pas redessiné (plus de bandes parallèles) ; chaque portion est raccordée au point dessiné le plus proche
@@ -161,7 +183,7 @@ export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 
       run.push(p);
     });
     if (run) runs.push(run);
-    for (const r of runs) if (r.length >= 2) { out.push(smooth(r)); kept.push(...r); }
+    for (const r of runs) if (r.length >= 2) { out.push(Object.assign(smooth(r), { secondary })); kept.push(...r); }
   }
   return out;
 }
@@ -169,9 +191,12 @@ export function pathAxes(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles' | 
 /** Deux chemins plus proches que cette distance (tuiles) n'en dessinent qu'un. */
 export const PATH_MERGE_DISTANCE = 3.5;
 
-/** Distance (tuiles) du centre de chaque tuile à l'axe de chemin le plus proche ; `Infinity` sans chemin. */
-export function pathAxisDistance(map: Pick<GeneratedMap, 'width' | 'height'>, axes: Pt[][]): Float32Array {
-  const W = map.width, H = map.height, out = new Float32Array(W * H).fill(Infinity);
+/**
+ * Distance (tuiles) du centre de chaque tuile à l'axe de chemin le plus proche (`Infinity` sans chemin), et, dans
+ * `secondary`, 1 si cet axe est secondaire.
+ */
+export function pathAxisDistance(map: Pick<GeneratedMap, 'width' | 'height'>, axes: readonly (Pt[] & { secondary?: boolean })[]): Float32Array & { secondary: Uint8Array } {
+  const W = map.width, H = map.height, out = Object.assign(new Float32Array(W * H).fill(Infinity), { secondary: new Uint8Array(W * H) });
   const reach = PATH_AXIS_MAX * PATH_AXIS_STEP + 1;
   for (const axis of axes) for (let i = 1; i < axis.length; i++) {
     const a = axis[i - 1], b = axis[i];
@@ -181,16 +206,16 @@ export function pathAxisDistance(map: Pick<GeneratedMap, 'width' | 'height'>, ax
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - a.x) * ex + (y - a.y) * ey) / l2)) : 0;
       const d = Math.hypot(x - a.x - t * ex, y - a.y - t * ey);
-      if (d < out[y * W + x]) out[y * W + x] = d;
+      if (d < out[y * W + x]) { out[y * W + x] = d; out.secondary[y * W + x] = axis.secondary ? 1 : 0; }
     }
   }
   return out;
 }
 
-/** Octet alpha de la palette : nature (2 bits bas) et distance quantifiée à l'axe du chemin (6 bits hauts). */
-export function packTileAlpha(kind: GroundKind, pathDistance: number): number {
+/** Octet alpha de la palette : nature (bits 0-1), axe secondaire (bit 2), distance quantifiée à l'axe (bits 3-7). */
+export function packTileAlpha(kind: GroundKind, pathDistance: number, secondary = false): number {
   const q = Math.min(PATH_AXIS_MAX, Math.round(pathDistance / PATH_AXIS_STEP));
-  return kind | (q << 2);
+  return kind | (secondary ? 4 : 0) | (q << 3);
 }
 
 /**
@@ -223,7 +248,7 @@ export function dominantBiomeTile(t: TileData): TileData {
  * du jeu (`dioramaGroundColor`, mode de relief donné ; teinte de couloir selon `corridorTint` ; biome dominant seul selon
  * `biomeSharp`), A = `packTileAlpha(groundKind, distance à l'axe du chemin)` (distance saturée sans `pathDistance`).
  */
-export function buildTilePalette(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles'>, relief: 'terrasses' | 'organique', corridorTint: boolean = SOL_LOOK.corridorTint, biomeSharp = false, pathDistance?: Float32Array): Uint8Array {
+export function buildTilePalette(map: Pick<GeneratedMap, 'width' | 'height' | 'tiles'>, relief: 'terrasses' | 'organique', corridorTint: boolean = SOL_LOOK.corridorTint, biomeSharp = false, pathDistance?: Float32Array & { secondary?: Uint8Array }): Uint8Array {
   const out = new Uint8Array(map.width * map.height * 4);
   const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let y = 0; y < map.height; y++) {
@@ -234,7 +259,7 @@ export function buildTilePalette(map: Pick<GeneratedMap, 'width' | 'height' | 't
       out[o] = byte(c.r);
       out[o + 1] = byte(c.g);
       out[o + 2] = byte(c.b);
-      out[o + 3] = packTileAlpha(groundKind(t), pathDistance ? pathDistance[y * map.width + x] : Infinity);
+      out[o + 3] = packTileAlpha(groundKind(t), pathDistance ? pathDistance[y * map.width + x] : Infinity, !!pathDistance?.secondary?.[y * map.width + x]);
     }
   }
   return out;

@@ -31,10 +31,18 @@ export const TOON_LEVELS = { hi: 1.0, mid: 0.72, lo: 0.45, loKit: 0.6, threshold
 
 /**
  * Ombres de la maquette, corrigées après le premier jugement (22/12/2026) : force 0,6 (ombre éclaircie), bord sur
- * 0,35 unité au-dessus du point (pas de liseré des pièces basses), flou de 0,8 texel ; tache du héros de 0,6 tuile
+ * 0,35 unité au-dessus du point (pas de liseré des pièces basses), flou de 1,2 texel (0,8 avant les retouches du 23/12/2026 : gradins visibles) ; tache du héros de 0,6 tuile
  * pour un héros de 2,5, proportionnelle à sa taille affichée (0,53 à 2,2).
  */
-export const SHADOW_LOOK = { strength: 0.6, softness: 0.35, blur: 0.8, heroRadius: (0.6 * HERO_DISPLAY_HEIGHT) / GAIT_REFERENCE_HEIGHT } as const;
+export const SHADOW_LOOK = { strength: 0.6, softness: 0.35, blur: 1.2, heroRadius: (0.6 * HERO_DISPLAY_HEIGHT) / GAIT_REFERENCE_HEIGHT } as const;
+
+/**
+ * [SPEC-BRD-001] Lumière ajoutée des feux, lanternes et de la lave (`boardLight`), retouches du 23/12/2026 : le sol la
+ * reçoit sur ses faces tournées vers le haut (gain 1, comme avant) ; les pièces du kit plus fort (gain 1,3) et aussi sur
+ * leurs faces verticales (60 %), pour qu'une tente ou un tonneau près d'un feu en soient teintés ; le héros (matériau
+ * hors du toon) reçoit la lumière lue sous ses pieds en couleur émissive, × 0,4 (0,9 essayé : héros délavé, blanchâtre, debout près du feu du spawn).
+ */
+export const LIGHT_LOOK = { terrainGain: 1, kitGain: 1.3, kitSide: 0.6, heroGain: 0.4 } as const;
 
 export function defaultBoardParams(): BoardShadingParams {
   const g = (v: number): [number, number, number] => [v, v, v];
@@ -49,6 +57,7 @@ export function defaultBoardParams(): BoardShadingParams {
     thresholds: [TOON_LEVELS.thresholdHi, TOON_LEVELS.thresholdLo, TOON_LEVELS.aaWidth],
     aoStrength: { terrain: 0.6, kit: 0.3, water: 0 },
     lightGain: 1.0,
+    lightFamily: { terrain: { gain: LIGHT_LOOK.terrainGain, side: 0 }, kit: { gain: LIGHT_LOOK.kitGain, side: LIGHT_LOOK.kitSide }, water: { gain: 1, side: 0 } },
     shadowSoftness: SHADOW_LOOK.softness,
     shadowRange: 8,
     time: 0,
@@ -158,6 +167,27 @@ export class BoardShading {
   /** Ombre du héros : centre monde de son empreinte et cote de ses pieds ; `null` l'efface. */
   setHero(p: { x: number; y: number; z: number } | null): void {
     this.params.hero = p ? [p.x, p.y, p.z, SHADOW_LOOK.heroRadius] : [0, 0, 0, 0];
+  }
+
+  /**
+   * Lumière ajoutée (`boardLight`, rgb 0…1, filtrage bilinéaire comme le shader) au point monde (x, z), × `lightGain` ;
+   * noire si le mode ne lit pas les cartes. Sert à éclairer le héros près d'un feu (`LIGHT_LOOK.heroGain`).
+   */
+  lightAt(x: number, z: number): [number, number, number] {
+    const m = this.maps;
+    if (!m || !modeReadsMaps(this.params.mode) || this.params.mode === 'controle') return [0, 0, 0];
+    const t = this.params.xform;
+    const u = x * t[0] + t[2], v = z * t[1] + t[3];
+    const W = m.lightWidth, H = m.lightHeight;
+    const fx = u * W - 0.5, fy = v * H - 0.5;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+    const at = (xx: number, yy: number, c: number) => m.boardLight[4 * (Math.min(H - 1, Math.max(0, yy)) * W + Math.min(W - 1, Math.max(0, xx))) + c] / 255;
+    const out: [number, number, number] = [0, 0, 0];
+    for (let c = 0; c < 3; c++) {
+      const top = at(x0, y0, c) * (1 - ax) + at(x0 + 1, y0, c) * ax, bot = at(x0, y0 + 1, c) * (1 - ax) + at(x0 + 1, y0 + 1, c) * ax;
+      out[c] = (top * (1 - ay) + bot * ay) * this.params.lightGain;
+    }
+    return out;
   }
 
   /** Temps de rendu transmis aux shaders (0 en temps figé). */

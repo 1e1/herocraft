@@ -425,6 +425,33 @@ describe('cartes de plateau en textures', () => {
     scene.dispose();
   });
 
+  it('[SPEC-BRD-001] lumière lue sous le héros (lightAt) : chaude près d\'un feu, nulle loin de toute source et dans l\'ancien rendu', () => {
+    const scene = newScene();
+    const m = MapGenerator.generate({ seed: 's1' });
+    const shading = new BoardShading(scene);
+    shading.setMap(m, DEFAULT_SURFACE_OPTIONS);
+    const fire = m.placements.find(p => p.pieceId === 'gen.campfire')!;
+    const w = tileToWorld(m, fire.x, fire.y);
+    expect(shading.lightAt(w.x, w.z)).toEqual([0, 0, 0]); // ancien rendu : rien
+    shading.setMode('toon-eau');
+    const at = shading.lightAt(w.x, w.z);
+    expect(at[0]).toBeGreaterThan(0.2);
+    expect(at[0]).toBeGreaterThan(at[2]); // lumière chaude
+    // loin de toute source (aucune pièce lumineuse ni lave à 4 tuiles)
+    const far = (() => {
+      for (let y = 4; y < m.height - 4; y++) for (let x = 4; x < m.width - 4; x++) {
+        let clear = true;
+        for (const p of m.placements) if (emitsLight(p) && Math.hypot(p.x - x, p.y - y) < 4) clear = false;
+        for (let dy = -4; dy <= 4 && clear; dy++) for (let dx = -4; dx <= 4; dx++) if (m.tiles[y + dy][x + dx].fluid === 'LAVA') clear = false;
+        if (clear) return { x, y };
+      }
+      return null;
+    })()!;
+    const wf = tileToWorld(m, far.x, far.y);
+    expect(shading.lightAt(wf.x, wf.z)).toEqual([0, 0, 0]);
+    scene.dispose();
+  });
+
   it('[SPEC-BRD-001] une pose lumineuse retirée : boardLight renvoyée en entier, octets du calcul complet', () => {
     const scene = newScene();
     const m = MapGenerator.generate({ seed: 's1' });

@@ -12,6 +12,7 @@ export {
   SHORE_ZERO,
   boardLightSources,
   emitsLight,
+  slimOccluder,
   computeBoardMaps,
   decodeSurfaceTexel,
   dirtyTexelRect,

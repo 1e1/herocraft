@@ -12,6 +12,7 @@
  *   budget     draw calls, textures par matériau, triangles, programmes, durées de construction, 6 graines
  *   final      captures du rendu par défaut (sans paramètre de rendu), 3 graines × 2 vues, gros plans d'une enceinte en
  *              pente (module de mur de 2 tuiles) et d'une pièce lumineuse (allumée / lumière coupée)
+ *   retouches  avant (HEAD) / après des retouches : ombres des pièces fines, feu de camp, falaise, chemins du cratère
  *   `--sortie <dossier>` : dossier sous tools/probes/reports (défaut rendu-finitions)
  * Jeu réel (`index.html`), relief par défaut (continu), `fige=1`, 1920×1080, interface masquée.
  * RF_PORT : port de Vite (défaut 5262 ; celui de débogage de Chromium en dérive).
@@ -164,6 +165,7 @@ async function essai(b: Browser, base: string) {
   for (const seed of (arg('--seeds') ?? 's24').split(',')) {
     await openGame(b, base, `seed=${seed}&fige=1${arg('--toon') ? `&toon=${arg('--toon')}` : ''}`);
     if (arg('--sol')) { await b.evalJs(`__herocraft.setSol(${arg('--sol')})`); await sleep(500); }
+    if (arg('--js')) { await b.evalJs(arg('--js')!); await sleep(500); }
     for (const [v, name] of VIEWS) { await setView(b, v); writeFileSync(join(dir, `${seed}-${name}.jpg`), await b.shootJpeg(80)); }
     await setView(b, 'suivi');
     const radius = (await b.evalJs<{ radius: number }>('__herocraft.camera()')).radius * 0.45;
@@ -357,6 +359,72 @@ async function final(b: Browser, base: string) {
   write('captures.json', JSON.stringify({ notes, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
 }
 
+/** Cadrages des retouches (23/12/2026) : ombres au pied des pièces fines, falaises, chemins du cratère, feu de camp. */
+function retouchSpots(seed: string): { name: string; x: number; y: number; hero?: { x: number; y: number } }[] {
+  const map = MapGenerator.generate({ seed });
+  const out: { name: string; x: number; y: number; hero?: { x: number; y: number } }[] = [];
+  const fire = map.placements.find(p => p.pieceId === 'gen.campfire');
+  if (fire) {
+    out.push({ name: 'ombres', x: fire.x, y: fire.y });
+    // héros sur l'ancre libre la plus proche du feu (à côté, pas dessus)
+    let best: { x: number; y: number; d: number } | null = null;
+    for (let y = 0; y < map.height - 1; y++) for (let x = 0; x < map.width - 1; x++) {
+      if (map.tiles[y][x].clearance < 2) continue;
+      const d = Math.hypot(x + 1 - fire.x - 0.5, y + 1 - fire.y - 0.5);
+      if (d >= 1.6 && (!best || d < best.d)) best = { x, y, d };
+    }
+    if (best) out.push({ name: 'feu', x: fire.x, y: fire.y, hero: { x: best.x, y: best.y } });
+  }
+  const cliff = closeUps(seed).find(c => c.name === 'falaise');
+  if (cliff) out.push({ name: 'falaise', ...cliff });
+  let cx = 0, cy = 0, n = 0;
+  for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
+    const l = map.tiles[y][x].lithology;
+    if (l === 'LITHO_VOLCANIC' || l === 'LITHO_METEORIC') { cx += x; cy += y; n++; }
+  }
+  if (n > 40) out.push({ name: 'chemins', x: Math.round(cx / n), y: Math.round(cy / n) });
+  return out;
+}
+
+async function retouchShots(b: Browser, base: string, seed: string, spots: ReturnType<typeof retouchSpots>): Promise<Record<string, Uint8Array>> {
+  const shots: Record<string, Uint8Array> = {};
+  await openGame(b, base, `seed=${seed}&fige=1`);
+  for (const [v, name] of VIEWS) { await setView(b, v); shots[name] = (await b.shoot()).png; }
+  await setView(b, 'suivi');
+  const radius = (await b.evalJs<{ radius: number }>('__herocraft.camera()')).radius;
+  for (const c of spots) {
+    if (c.hero) { await b.evalJs(`__herocraft.placeHero(${c.hero.x}, ${c.hero.y})`); await sleep(400); }
+    shots[c.name] = await closeUpShot(b, c, radius * (c.name === 'chemins' ? 0.75 : c.name === 'ombres' ? 0.3 : 0.4));
+  }
+  await b.evalJs('__herocraft.closeUp(0, 0, null)');
+  return shots;
+}
+
+/** Avant (dépôt à HEAD) / après (arbre de travail), cadrages identiques, rendu par défaut sans paramètre. */
+async function retouches(b: Browser, base: string) {
+  const seeds = (arg('--seeds') ?? 's1,s24,s19').split(',');
+  const head = mkdtempSync(join(tmpdir(), 'rf-head-'));
+  execSync(`git archive HEAD | tar -x -C "${head}"`, { cwd: repo });
+  symlinkSync(join(repo, 'node_modules'), join(head, 'node_modules'));
+  const headRev = execSync('git rev-parse --short HEAD', { cwd: repo }).toString().trim();
+  const headServer = await startVite(head, PORT + 1);
+  const notes: Record<string, unknown> = { head: headRev };
+  try {
+    for (const seed of seeds) {
+      const spots = retouchSpots(seed);
+      const before = await retouchShots(b, `http://127.0.0.1:${PORT + 1}`, seed, spots);
+      const after = await retouchShots(b, base, seed, spots);
+      for (const [, name] of VIEWS) write(`${seed}-${name}.jpg`, await composeJpeg(b, [after[name]], [`${seed} · ${name === 'jeu' ? 'vue de jeu' : 'vue entière'} · après les retouches`], 0.75));
+      for (const c of spots) write(`gros-plans/${c.name}-${seed}.jpg`, await composeJpeg(b, [before[c.name], after[c.name]], [`${seed} · ${c.name} · avant (${headRev})`, `${seed} · ${c.name} · après`], 0.6));
+      notes[seed] = spots;
+      console.log(`${seed} : écrit`, JSON.stringify(spots));
+    }
+  } finally {
+    await headServer.close();
+  }
+  write('captures.json', JSON.stringify({ notes, pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
+}
+
 async function main() {
   if (cmd === 'ecart') { ecart(); process.exit(0); }
   const server = await startVite(repo, PORT);
@@ -370,10 +438,12 @@ async function main() {
     else if (cmd === 'maquette') await maquette(b, base);
     else if (cmd === 'budget') await budget(b, base);
     else if (cmd === 'final') await final(b, base);
+    else if (cmd === 'retouches') await retouches(b, base);
     else throw new Error(`commande inconnue : ${cmd}`);
     if (b.pageErrors.some(e => /error/i.test(e) && /shader|compile|glsl/i.test(e))) { console.error('erreurs de shader :', b.pageErrors.slice(0, 5)); code = 1; }
   } catch (e) {
     console.error(e);
+    if (b.pageErrors.length) console.error('messages de la page :', b.pageErrors.filter(e => /ERROR|Error:/.test(e)).map(e => e.slice(0, 400)).slice(0, 8));
     code = 1;
   } finally {
     b.close();

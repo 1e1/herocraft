@@ -81,6 +81,8 @@ export interface BoardShadingParams {
   /** Part de l'occlusion par famille (chapitre 07, f : 60 % sur le sol). */
   aoStrength: Record<BoardFamily, number>;
   lightGain: number;
+  /** Lumière ajoutée par famille : gain et part reçue par les faces verticales (voir `LIGHT_LOOK`). */
+  lightFamily: Record<BoardFamily, { gain: number; side: number }>;
   /** Demi-largeur du bord d'ombre, unités monde. */
   shadowSoftness: number;
   /** Plage de la hauteur d'ombre codée sur un octet (SHADOW_RANGE). */
@@ -210,6 +212,8 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     ubo.updateFloat4('hcAtmos', p.time, 0, 0, 0);
     ubo.updateFloat4('hcShadowP', p.shadowStrength, p.shadowBlur, 0, 0);
     ubo.updateFloat4('hcHero', p.hero[0], p.hero[1], p.hero[2], p.hero[3]);
+    const lp = p.lightFamily[this.family];
+    ubo.updateFloat4('hcLightP', lp.gain, lp.side, 0, 0);
     if (modeReadsMaps(p.mode)) {
       ubo.setTexture('hcOverlaySampler', p.overlay);
       ubo.setTexture('hcBoardLightSampler', p.boardLight);
@@ -224,6 +228,7 @@ export class BoardShadingPlugin extends MaterialPluginBase {
       ubo.updateFloat4('hcGroundU', s.edgeMode, s.edgeClassAmp, s.edgeKindAmp, s.interior);
       ubo.updateFloat4('hcGroundV', s.pathHalfWidth, s.pathEdgeNoise, s.hatchFreq, s.grainCells);
       ubo.updateFloat4('hcGroundW', s.cliffRim, s.cliffFoot, s.cliffBands, s.rockLum);
+      ubo.updateFloat4('hcGroundX', s.cliffDarkRatio, s.cliffLightRatio, s.cliffPivotLo, s.cliffPivotHi);
       for (let i = 0; i < MAX_KEYS; i++) {
         const k = p.keys[i];
         ubo.updateFloat4(`hcKey${i}`, k ? k[0] : 0, k ? k[1] : 0, k ? k[2] : 0, k ? k[3] : 0);

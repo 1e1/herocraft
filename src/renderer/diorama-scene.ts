@@ -25,7 +25,7 @@ import { fetchKit } from './kit/kit-data';
 import { HERO_CHARACTER_PATH, loadHeroCharacter } from './hero-character';
 import { MapObjectRenderers, loadMapObjects, refreshMapProps } from './map-objects';
 import { RenderClock } from './render-clock';
-import { BoardShading } from './board/board-shading';
+import { BoardShading, LIGHT_LOOK } from './board/board-shading';
 import { BoardShadingMode, DEFAULT_BOARD_SHADING } from './board/board-plugin';
 import type { TexelRect, TileRect } from '../core/board';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
@@ -147,6 +147,7 @@ export class DioramaScene {
       // [SPEC-RND-003] ombre du héros (maquette) : tache au sol sous sa position affichée
       const pawn = this.propsRenderer.getHeroPawn();
       this.shading.setHero(pawn ? { x: pawn.position.x, y: pawn.position.y, z: pawn.position.z } : null);
+      this.lightHero(pawn);
       this.updateCamera();
     });
 
@@ -154,6 +155,20 @@ export class DioramaScene {
       this.scene.render();
     });
   }
+
+  /**
+   * [SPEC-BRD-001] Le héros (matériau du glTF, hors du toon) reçoit la lumière des feux et de la lave lue sous ses pieds,
+   * en couleur émissive (`LIGHT_LOOK.heroGain`) ; rien dans l'ancien rendu. Aucun draw call, une lecture CPU par image.
+   */
+  private lightHero(pawn: { position: { x: number; z: number } } | null): void {
+    const mat = this.propsRenderer.getHeroCharacter()?.mesh.material as { emissiveColor?: Color3 } | null | undefined;
+    if (!mat?.emissiveColor) return;
+    if (this.heroEmissive?.mat !== mat) this.heroEmissive = { mat, base: mat.emissiveColor.clone() };
+    const base = this.heroEmissive.base;
+    const l = pawn ? this.shading.lightAt(pawn.position.x, pawn.position.z) : [0, 0, 0];
+    mat.emissiveColor.set(base.r + l[0] * LIGHT_LOOK.heroGain, base.g + l[1] * LIGHT_LOOK.heroGain, base.b + l[2] * LIGHT_LOOK.heroGain);
+  }
+  private heroEmissive: { mat: object; base: Color3 } | null = null;
 
   /**
    * Points d'intérêt de la caméra (positions monde, base au sol). Un seul héros aujourd'hui ; le contrôleur

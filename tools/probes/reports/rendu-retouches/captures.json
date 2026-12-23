@@ -1,0 +1,79 @@
+{
+ "notes": {
+  "head": "a6ffdc1",
+  "s1": [
+   {
+    "name": "ombres",
+    "x": 12,
+    "y": 6
+   },
+   {
+    "name": "feu",
+    "x": 12,
+    "y": 6,
+    "hero": {
+     "x": 10,
+     "y": 7
+    }
+   },
+   {
+    "name": "falaise",
+    "x": 25,
+    "y": 17
+   },
+   {
+    "name": "chemins",
+    "x": 30,
+    "y": 26
+   }
+  ],
+  "s24": [
+   {
+    "name": "ombres",
+    "x": 42,
+    "y": 14
+   },
+   {
+    "name": "feu",
+    "x": 42,
+    "y": 14,
+    "hero": {
+     "x": 40,
+     "y": 12
+    }
+   },
+   {
+    "name": "falaise",
+    "x": 26,
+    "y": 33
+   }
+  ],
+  "s19": [
+   {
+    "name": "ombres",
+    "x": 10,
+    "y": 16
+   },
+   {
+    "name": "feu",
+    "x": 10,
+    "y": 16,
+    "hero": {
+     "x": 11,
+     "y": 14
+    }
+   },
+   {
+    "name": "falaise",
+    "x": 50,
+    "y": 13
+   },
+   {
+    "name": "chemins",
+    "x": 33,
+    "y": 18
+   }
+  ]
+ },
+ "pageErrors": []
+}
