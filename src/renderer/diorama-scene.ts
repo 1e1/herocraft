@@ -29,7 +29,7 @@ import { BoardShading, LIGHT_LOOK } from './board/board-shading';
 import { BoardShadingMode, DEFAULT_BOARD_SHADING, atmosphereActive } from './board/board-plugin';
 import type { TexelRect, TileRect } from '../core/board';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { AtmosphereChoice, RainVariant, SCENE_LOOK_REFERENCE, SceneLook } from './board/atmosphere-render';
+import { AtmosphereChoice, HERO_GLOW_EMISSIVE, HERO_NIGHT_FIRE, RainVariant, SCENE_LOOK_REFERENCE, SceneLook } from './board/atmosphere-render';
 import type { AccentLevel } from '../core/atmosphere';
 
 /** Options de la scène. */
@@ -165,7 +165,7 @@ export class DioramaScene {
       this.shading.advanceTransition(this.frameDt());
       // [SPEC-RND-003] ombre du héros (maquette) : tache au sol sous sa position affichée
       const pawn = this.propsRenderer.getHeroPawn();
-      this.shading.setHero(pawn ? { x: pawn.position.x, y: pawn.position.y, z: pawn.position.z } : null);
+      this.shading.setHero(pawn && !this.heroHidden ? { x: pawn.position.x, y: pawn.position.y, z: pawn.position.z } : null);
       this.lightHero(pawn);
       this.updateCamera();
     });
@@ -187,9 +187,22 @@ export class DioramaScene {
     // [SPEC-ATM-007] gain des feux sur le héros plafonné à 1,2 (midi : 1, inchangé) : la nuit accentuée assombrit
     // le décor, pas le héros délavé près d'un feu
     const l = pawn ? this.shading.lightAt(pawn.position.x, pawn.position.z, HERO_LIGHT_GAIN_MAX) : [0, 0, 0];
-    mat.emissiveColor.set(base.r + l[0] * LIGHT_LOOK.heroGain, base.g + l[1] * LIGHT_LOOK.heroGain, base.b + l[2] * LIGHT_LOOK.heroGain);
+    // [SPEC-RND-007] nuit franche : lueur propre du héros (nulle de jour et au niveau actuel)
+    const g = this.shading.params.atmosphere.heroGlow;
+    const k = HERO_GLOW_EMISSIVE;
+    const r = this.shading.getResolvedAtmosphere();
+    const fire = LIGHT_LOOK.heroGain * (r && r.params.accent !== 'actuel' ? 1 - (1 - HERO_NIGHT_FIRE) * r.params.night : 1);
+    mat.emissiveColor.set(base.r + l[0] * fire + g[0] * k, base.g + l[1] * fire + g[1] * k, base.b + l[2] * fire + g[2] * k);
   }
   private heroEmissive: { mat: object; base: Color3 } | null = null;
+  /** Sondes (témoin de nuit) : héros retiré de l'image, ombre, flaque et anneau compris. */
+  private heroHidden = false;
+
+  public probeHideHero(on: boolean): void {
+    this.heroHidden = on;
+    const ch = this.propsRenderer.getHeroCharacter();
+    if (ch) ch.mesh.isVisible = !on;
+  }
   private readonly hemiLight: HemisphericLight;
   private readonly sunLight: DirectionalLight;
 

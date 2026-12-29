@@ -547,6 +547,8 @@ regenerate();
   /** Sondes : gain de la lumière ajoutée (`boardLight` : lave et pièces lumineuses), pour comparer allumé / éteint. */
   setLightGain: (g: number) => { dioramaScene.getBoardShading().params.lightGain = g; return g; },
   /** Taille affichée du héros pour une capture (mise à l'échelle du personnage, l'empreinte ne change pas). */
+  /** Témoin de nuit : retire le héros de l'image (personnage, ombre, flaque et anneau). */
+  hideHero: (on: boolean) => { dioramaScene.probeHideHero(on); return on; },
   heroScale: (h: number) => { const ch = dioramaScene.getPropsRenderer().getHeroCharacter(); if (!ch) return false; ch.root.scaling.setAll(h / HERO_DISPLAY_HEIGHT); return true; },
   /** Replace le héros sur l'ancre 2×2 (x, y), sans transition (captures). */
   placeHero: (x: number, y: number) => { placeHeroAt({ x, y }); return { ...heroPos }; },

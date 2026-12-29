@@ -44,6 +44,9 @@ import {
   accentFromUrl,
   atmosphereFromUrl,
   rainVariantFromUrl,
+  wideLegibilityMask,
+  atmosphereUniformValues,
+  NIGHT_FOG_LOOK,
   legibilityCapGlsl,
   resolveAtmosphere,
   sceneLook
@@ -121,7 +124,9 @@ describe('[SPEC-RND-007] défaut : midi clair, rendu validé inchangé', () => {
     expect(atmosphereFromUrl(null)).toBe('midi');
     expect(atmosphereFromUrl('tempete')).toBe('midi');
     expect(ATMOSPHERE_CHOICES).toEqual(['midi', 'pluie', 'brume', 'nuit', 'aube', 'crepuscule', 'orage', 'neige', 'carte']);
-    expect(accentFromUrl(null)).toBe('actuel');
+    // décision du 24/12/2026 : le niveau franc est la référence (midi clair reste identique à tous les niveaux)
+    expect(accentFromUrl(null)).toBe('franc');
+    expect(accentFromUrl('actuel')).toBe('actuel');
     expect(rainVariantFromUrl(null)).toBe('averses');
     for (const c of ATMOSPHERE_CHOICES) expect(atmosphereFromUrl(c)).toBe(c);
   });
@@ -149,7 +154,7 @@ describe('[SPEC-RND-007] défaut : midi clair, rendu validé inchangé', () => {
     shading.register(mat, 'terrain');
     shading.setMode('toon-eau');
     expect(shading.atmosphere).toBe('midi');
-    markReady(shading.params.overlay, shading.params.boardLight, shading.params.tiles, shading.params.fluid);
+    markReady(shading.params.overlay, shading.params.boardLight, shading.params.tiles, shading.params.fluid, shading.params.legibilityWide);
     const u = bindValues(shading, mat, scene);
     expect(f32(u.hcToonHi)).toEqual(f32([1, 1, 1, 1]));
     expect(f32(u.hcToonMid)).toEqual(f32([0.72, 0.72, 0.72, 1]));
@@ -177,8 +182,9 @@ describe('[SPEC-RND-007] paramètres du cœur poussés dans les uniformes', () =
     shading.register(tm, 'terrain');
     shading.register(km, 'kit');
     shading.setMode('toon-eau');
-    markReady(shading.params.overlay, shading.params.boardLight, shading.params.tiles, shading.params.fluid);
+    markReady(shading.params.overlay, shading.params.boardLight, shading.params.tiles, shading.params.fluid, shading.params.legibilityWide);
     const fluidMat = shading.getFluidSurface()!.material as StandardMaterial;
+    shading.setAccent('actuel'); // la première maquette (franc : voir plus bas)
     const expected = atmosphereForMap(map, { maps: shading.getMaps()! });
     for (const choice of ['pluie', 'brume', 'nuit', 'carte'] as const) {
       shading.setAtmosphere(choice);
@@ -281,7 +287,8 @@ describe('[SPEC-ATM-007] accentuation, variantes de pluie, états d\'exploration
     shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
     shading.register(mat, 'terrain');
     shading.setMode('toon-cartes');
-    markReady(shading.params.overlay, shading.params.boardLight);
+    markReady(shading.params.overlay, shading.params.boardLight, shading.params.legibilityWide);
+    shading.setAccent('actuel');
     shading.setAtmosphere('nuit');
     expect(defined(await fragmentOf(box), 'HC_BOARD_ATMOS')).toBe(false);
     for (const level of ['franc', 'fort'] as const) {
@@ -341,7 +348,7 @@ describe('[SPEC-ATM-007] accentuation, variantes de pluie, états d\'exploration
     shading.setMap(MapGenerator.generate({ seed: 's106' }), DEFAULT_SURFACE_OPTIONS);
     expect(shading.transitionProgress).toBe(0);
     expect(shading.params.toonHi).toEqual(startHi);
-    const endHi = [...atmosphereParams(shading.getResolvedAtmosphere()!.state, shading.getResolvedAtmosphere()!.board!.relief).toonHi];
+    const endHi = [...shading.getResolvedAtmosphere()!.params.toonHi];
     expect(endHi).not.toEqual(startHi);
     const frames = Math.round(TRANSITION_S / FROZEN_STEP_S);
     for (let i = 0; i < frames / 2; i++) shading.advanceTransition(FROZEN_STEP_S);
@@ -352,6 +359,64 @@ describe('[SPEC-ATM-007] accentuation, variantes de pluie, états d\'exploration
     expect(shading.transitionProgress).toBeNull();
     expect(shading.params.toonHi).toEqual(endHi);
     expect(nightHi).not.toEqual(fromHi);
+    scene.dispose();
+  });
+});
+
+describe('[SPEC-RND-007] niveau franc corrigé (24/12/2026)', () => {
+  it('masque étendu : jamais sous le masque net réduit sur le squelette, décroît sur plusieurs tuiles hors chemin', () => {
+    const board = legibilityBoard(map, computeBoardMaps(map, { surface: DEFAULT_SURFACE_OPTIONS }), DEFAULT_SURFACE_OPTIONS);
+    const wm = wideLegibilityMask(board);
+    expect([wm.width, wm.height]).toEqual([board.width / 2, board.height / 2]);
+    // au moins une tuile hors du squelette à 2 tuiles d'un chemin reçoit un masque étendu non nul (la brume s'amincit)
+    let ramp = 0;
+    for (let y = 0; y < wm.height; y++) for (let x = 0; x < wm.width; x++) {
+      const net = board.mask[(2 * y) * board.width + 2 * x];
+      if (net === 0 && wm.data[4 * (y * wm.width + x)] > 40) ramp++;
+    }
+    expect(ramp).toBeGreaterThan(200);
+  });
+
+  it('nuit franche : lueur du héros, écume et gué éclairés, plancher du kit ; brume réduite sur le kit et l\'eau ; rien à midi ni au niveau actuel', () => {
+    const night = atmosphereParams(REFERENCE_ATMOSPHERES.nuit, undefined, 'franc');
+    const u = atmosphereUniformValues(night, REFERENCE_ATMOSPHERES.nuit);
+    const L = NIGHT_FOG_LOOK.franc;
+    expect(u.heroGlow[3]).toBe(L.heroGlowRadius);
+    expect(u.heroGlow[0]).toBeGreaterThan(0);
+    expect(u.night[0]).toBeCloseTo(L.shoreGlow, 12);
+    expect(u.family[0]).toBeCloseTo(L.kitFloor, 12);
+    expect(u.family[1]).toBe(L.kitFog);
+    expect(u.family[2]).toBe(L.waterFog);
+    for (const [s, lv] of [[REFERENCE_ATMOSPHERES.midi, 'franc'], [REFERENCE_ATMOSPHERES.nuit, 'actuel']] as const) {
+      const v = atmosphereUniformValues(atmosphereParams(s, undefined, lv), s);
+      expect(v.heroGlow.slice(0, 3)).toEqual([0, 0, 0]);
+      expect(v.night.slice(0, 2)).toEqual([0, 0]);
+      expect(v.family[0]).toBe(0);
+    }
+  });
+
+  it('NullEngine : la famille kit reçoit son plancher et sa part de brume (hcLightP.zw), le terrain 0 et 1 ; le masque étendu est lié sous HC_BOARD_ATMOS', async () => {
+    const scene = newScene();
+    const terrain = CreateBox('t', { size: 1 }, scene);
+    const kit = CreateBox('k', { size: 1 }, scene);
+    const tm = new StandardMaterial('terrain_mat', scene), km = new StandardMaterial('kit_atlas', scene);
+    terrain.material = tm; kit.material = km;
+    const shading = new BoardShading(scene);
+    shading.setMap(map, DEFAULT_SURFACE_OPTIONS);
+    shading.register(tm, 'terrain');
+    shading.register(km, 'kit');
+    shading.setMode('toon-cartes');
+    expect(shading.accent).toBe('franc');
+    shading.setAtmosphere('nuit');
+    markReady(shading.params.overlay, shading.params.boardLight, shading.params.legibilityWide);
+    const k = bindValues(shading, km, scene).hcLightP, t = bindValues(shading, tm, scene).hcLightP;
+    expect(k[2]).toBeCloseTo(NIGHT_FOG_LOOK.franc.kitFloor, 12);
+    expect(k[3]).toBe(NIGHT_FOG_LOOK.franc.kitFog);
+    expect([t[2], t[3]]).toEqual([0, 1]);
+    const frag = await fragmentOf(terrain);
+    expect(defined(frag, 'HC_BOARD_ATMOS')).toBe(true);
+    expect(frag).toContain('uniform sampler2D hcLegibilitySampler');
+    expect(shading.params.legibilityWide?.name).toBe('board_legibility_wide');
     scene.dispose();
   });
 });

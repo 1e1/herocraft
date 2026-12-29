@@ -19,7 +19,10 @@
  *   budget     draw calls, textures par matériau, programmes compilés, masque de lisibilité (ms), 6 graines × 4 états
  *   gamme      [SPEC-ATM-007] s19 et s1 : nuit, brume, pluie × actuel, franc, fort (planches), deux variantes de pluie,
  *              aube, crépuscule, orage, neige (franc), gros plans feu, lave, banc de brouillard
- *   nuit       témoin de nuit (remplace L6) : héros, chemin, points clés, rive, midi et nuit × 3 niveaux, 6 graines
+ *   nuit       témoin de nuit (remplace L6 et, la nuit, LIS-3) : héros, chemin, points clés, rive, midi et nuit × 3 niveaux
+ *   franc <dossier> <étiquette>   nuit et brume franches (s19, s1), gros plans (héros loin des feux, rive, chemin et lac
+ *              dans la brume), contraste gué / eau profonde (6 graines) : PNG et mesures dans <dossier> hors du dépôt
+ *   planche <avant> <après>       planches avant / après dans le dossier de rapport
  * Options : `--sortie <dossier de rapport>` (défaut a4-rendu), `--accent actuel|franc|fort` (lis, essai, budget ; nuit :
  * niveau jugé, défaut franc).
  * Jeu réel (`index.html`), relief par défaut (continu), interface masquée. A1S_PORT : port de Vite (défaut 5193).
@@ -55,7 +58,16 @@ async function setAtmosphere(b: Browser, s: string, accent = ACCENT_ARG, rain?: 
   const a = await b.evalJs<AtmoProbe>(`__herocraft.setAtmosphere(${JSON.stringify(s)})`);
   await waitReady(b);
   await sleep(700);
+  await frames(b);
   return a;
+}
+
+/**
+ * Attend que 3 images aient été rendues : une variante de shader neuve se compile pendant une image longue, et une
+ * capture faite avant montrerait encore l'image précédente (constaté : fond de midi capturé sous la pluie).
+ */
+async function frames(b: Browser, n = 3): Promise<void> {
+  await b.evalJs(`new Promise(r => { let k = 0; const f = () => (++k >= ${n} ? r(true) : requestAnimationFrame(f)); requestAnimationFrame(f); })`);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -247,7 +259,7 @@ async function lis(b: Browser, base: string) {
       if (a.report) (core[st] ??= []).push(a.report);
       const bg = a.clear.map(c => Math.round(c * 255));
       for (const ground of [true, false]) {
-        await b.evalJs(`__herocraft.groundOnly(${ground})`); await sleep(500);
+        await b.evalJs(`__herocraft.groundOnly(${ground})`); await sleep(500); await frames(b);
         for (const [v, name] of VIEWS) {
           await setView(b, v);
           const img = (await b.shoot()).img;
@@ -419,19 +431,42 @@ async function gamme(b: Browser, base: string) {
 /**
  * Témoin de nuit (remplace L6, « bande haute ≥ 60 % de midi ») : ce qui doit rester trouvable la nuit, mesuré sur
  * captures, 6 graines, vue de jeu et vue entière, à midi (référence) et de nuit aux trois niveaux :
- * - héros : contraste de luminance entre ses pixels (image avec et sans lui) et ce qu'il cache ;
+ * - héros : contraste de luminance entre ses pixels (image avec et sans lui : personnage, ombre, flaque et anneau) et ce
+ *   qu'il cache ;
  * - chemin principal : tuiles du squelette (masque ≥ 170) / tuile praticable voisine hors chemin, sol seul ;
  * - objectif, sorties, départ, portes (masque 255) / anneau des tuiles voisines hors point clé, sol seul ;
  * - rive : tuile d'eau / tuile sèche voisine, sol seul (surface de l'eau gardée).
  * Contraste WCAG de moyennes 5×5 px au centre des tuiles visibles. Proposition de seuil : médiane de nuit ≥ 85 % de celle
  * de midi pour chaque élément, et héros ≥ 1,5 (code 1 sinon, au niveau `--accent`, défaut franc).
  */
+/**
+ * [SPEC-RND-007] Seuils du témoin de nuit (décision du 24/12/2026, conséquence du niveau franc ; remplace LIS-3 la nuit) :
+ * héros (avec ombre, flaque et anneau) / ce qu'il cache ≥ 1,25 (contraste WCAG, médiane) ; chemin, points clés, rive :
+ * contraste médian ≥ une part de celui de midi sur les mêmes tuiles.
+ */
+const NIGHT_WITNESS = { hero: 1.25, chemin: 0.9, 'points clés': 0.95, rive: 0.8 } as const;
+
 async function nuit(b: Browser, base: string): Promise<number> {
   const seeds = (arg('--seeds') ?? REG_SEEDS.join(',')).split(',');
   const target = arg('--accent') ?? 'franc';
   const runs: [string, string][] = [['midi', 'actuel'], ['nuit', 'actuel'], ['nuit', 'franc'], ['nuit', 'fort']];
   const acc: Record<string, Record<string, number[]>> = {};
   const push = (run: string, k: string, v: number) => ((acc[run] ??= {})[k] ??= []).push(v);
+  /** Héros : contraste entre ses pixels (image avec et sans lui) et ce qu'il cache, scène complète. */
+  const heroContrast = async (run: string, name: string) => {
+          const withHero = (await b.shoot()).img;
+          await b.evalJs('__herocraft.hideHero ? __herocraft.hideHero(true) : __herocraft.heroScale(0.001)'); await sleep(400); await frames(b);
+          const without = (await b.shoot()).img;
+          await b.evalJs(`__herocraft.hideHero ? __herocraft.hideHero(false) : __herocraft.heroScale(${HERO_H})`); await sleep(300); await frames(b);
+          const hp: number[] = [0, 0, 0], bp: number[] = [0, 0, 0]; let n = 0;
+          for (let i = 0; i < withHero.data.length; i += 4) {
+            const d = Math.abs(withHero.data[i] - without.data[i]) + Math.abs(withHero.data[i + 1] - without.data[i + 1]) + Math.abs(withHero.data[i + 2] - without.data[i + 2]);
+            if (d < 24) continue;
+            for (let c = 0; c < 3; c++) { hp[c] += withHero.data[i + c]; bp[c] += without.data[i + c]; }
+            n++;
+          }
+          if (n > 20) push(run, `héros|${name}`, contrast(luminance(hp.map(x => x / n)), luminance(bp.map(x => x / n))));
+  };
   for (const seed of seeds) {
     await openGame(b, base, `seed=${seed}&fige=1`);
     const m = await pageMap(b);
@@ -444,21 +479,9 @@ async function nuit(b: Browser, base: string): Promise<number> {
       await setAtmosphere(b, st, lv);
       for (const [v, name] of VIEWS) {
         await setView(b, v);
-        // héros : avec et sans lui (scène complète)
-        const withHero = (await b.shoot()).img;
-        await b.evalJs('__herocraft.heroScale(0.001)'); await sleep(400);
-        const without = (await b.shoot()).img;
-        await b.evalJs(`__herocraft.heroScale(${HERO_H})`); await sleep(300);
-        const hp: number[] = [0, 0, 0], bp: number[] = [0, 0, 0]; let n = 0;
-        for (let i = 0; i < withHero.data.length; i += 4) {
-          const d = Math.abs(withHero.data[i] - without.data[i]) + Math.abs(withHero.data[i + 1] - without.data[i + 1]) + Math.abs(withHero.data[i + 2] - without.data[i + 2]);
-          if (d < 24) continue;
-          for (let c = 0; c < 3; c++) { hp[c] += withHero.data[i + c]; bp[c] += without.data[i + c]; }
-          n++;
-        }
-        if (n > 20) push(run, `héros|${name}`, contrast(luminance(hp.map(x => x / n)), luminance(bp.map(x => x / n))));
+        await heroContrast(run, name);
         // sol seul (surface de l'eau gardée)
-        await b.evalJs('__herocraft.groundOnly(true, true)'); await sleep(500);
+        await b.evalJs('__herocraft.groundOnly(true, true)'); await sleep(500); await frames(b);
         const img = (await b.shoot()).img;
         if (!pts[v]) pts[v] = await b.evalJs<(null | { x: number; y: number })[][]>(`(() => { const o = []; for (let y = 0; y < ${m.height}; y++) { const r = []; for (let x = 0; x < ${m.width}; x++) { const p = __herocraft.gridToScreen(x, y); const t = p && __herocraft.pickTile(p.x, p.y); r.push(p && t && t.x === x && t.y === y ? p : null); } o.push(r); } return o; })()`);
         const P = pts[v];
@@ -481,6 +504,15 @@ async function nuit(b: Browser, base: string): Promise<number> {
         await b.evalJs('__herocraft.groundOnly(false)'); await sleep(300);
       }
     }
+    // héros loin de toute lumière (deuxième mesure par graine et par vue)
+    const spawn = await b.evalJs<{ x: number; y: number }>('__herocraft.hero()');
+    const far = (await francSpots(b, m)).hero;
+    await b.evalJs(`__herocraft.placeHero(${far.x}, ${far.y})`); await sleep(500);
+    for (const [st, lv] of runs) {
+      await setAtmosphere(b, st, lv);
+      for (const [v, name] of VIEWS) { await setView(b, v); await heroContrast(`${st}-${lv}`, name); }
+    }
+    await b.evalJs(`__herocraft.placeHero(${spawn.x}, ${spawn.y})`);
     await setAtmosphere(b, 'midi', 'actuel');
     console.log(`${seed} : nuit mesurée`);
   }
@@ -495,15 +527,120 @@ async function nuit(b: Browser, base: string): Promise<number> {
       return `${r2(x)} (${Math.round((x / ref) * 100)} %)`;
     });
     const t = med(acc[`nuit-${target}`]?.[`${k}|${v}`]);
-    const ok = k === 'héros' ? t >= 1.5 : t >= 0.85 * ref;
+    const ok = k === 'héros' ? t >= NIGHT_WITNESS.hero : t >= NIGHT_WITNESS[k as 'chemin' | 'points clés' | 'rive'] * ref;
     if (!ok) fail++;
     Lines.push(`| ${k} | ${v} | ${cells.join(' | ')} | ${acc['midi-actuel']?.[`${k}|${v}`]?.length ?? 0} |`);
   }
-  Lines.push('', `Contraste WCAG médian (entre parenthèses : part de midi). Proposition de témoin, niveau ${target} : héros ≥ 1,5 ; chemin, points clés, rive ≥ 85 % de midi. ${fail ? `${fail} critère(s) non tenu(s).` : 'Tous tenus.'}`);
+  Lines.push('', `Contraste WCAG médian (entre parenthèses : part de midi). Témoin de nuit (décision du 24/12/2026), niveau ${target} : héros ≥ ${NIGHT_WITNESS.hero} ; chemin ≥ ${NIGHT_WITNESS.chemin * 100} %, points clés ≥ ${NIGHT_WITNESS['points clés'] * 100} %, rive ≥ ${NIGHT_WITNESS.rive * 100} % de midi. ${fail ? `${fail} critère(s) non tenu(s).` : 'Tous tenus.'}`);
   write(`nuit/nuit.md`, Lines.join('\n') + '\n');
   write(`nuit/nuit.json`, JSON.stringify({ seeds, medians: Object.fromEntries(Object.entries(acc).map(([r, o]) => [r, Object.fromEntries(Object.entries(o).map(([k, a]) => [k, { n: a.length, median: r2(med(a)), p10: r2(quant(a, 0.1)) }]))])), pageErrors: b.pageErrors.slice(0, 20) }, null, 1) + '\n');
   console.log(Lines.join('\n'));
   return fail ? 1 : 0;
+}
+
+
+// ---------------------------------------------------------------------------------------------------------
+// [SPEC-RND-007] Niveau franc corrigé (24/12/2026) : captures avant / après et contraste gué / eau profonde
+
+/** Lieux des gros plans du niveau franc : ancre loin de toute lumière, rive (gué de préférence), chemin bas, lac. */
+async function francSpots(b: Browser, m: PageMap) {
+  const clr = await b.evalJs<number[][]>('__herocraft.map().clearance');
+  const lights = m.placements.filter(p => /campfire|lantern|torch|brazier/.test(p.id)).map(p => [p.x, p.y]);
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) if ((m.fluids[y][x] & 3) === 3) lights.push([x, y]);
+  const dLight = (x: number, y: number) => Math.min(99, ...lights.map(([a, c]) => Math.hypot(a - x, c - y)));
+  const path = await b.evalJs<number[][]>('__herocraft.boardPath()');
+  let hero = { x: 10, y: 10, d: -1 }, shore = { x: 10, y: 10, s: -1 }, lake = { x: 10, y: 10, n: -1 }, lane = { x: 10, y: 10, s: -Infinity };
+  for (let y = 4; y < m.height - 5; y++) for (let x = 4; x < m.width - 5; x++) {
+    const water = (xx: number, yy: number) => (m.fluids[yy]?.[xx] ?? 0) & 3;
+    if ((clr[y]?.[x] ?? 0) >= 2 && m.kinds[y][x] === 0 && (path[y][x] ?? 0) >= 170) { const d = dLight(x, y); if (d > hero.d) hero = { x, y, d }; }
+    if (water(x, y) === 1 || water(x, y) === 2) {
+      let land = 0, ford = 0, deep = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const w = water(x + dx, y + dy); if (w === 0) land++; else if (w === 1) ford++; else if (w === 2) deep++; }
+      const sc = Math.min(land, 8) + Math.min(ford, 8) + Math.min(deep, 8);
+      if (sc > shore.s) shore = { x, y, s: sc };
+      let n = 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (water(x + dx, y + dy)) n++;
+      if (n > lake.n) lake = { x, y, n };
+    }
+    if ((path[y][x] ?? 0) >= 170 && m.kinds[y][x] === 0) { const s2 = -(m.baseY[Math.min(y, m.baseY.length - 1)]?.[Math.min(x, m.baseY[0].length - 1)] ?? 0); if (s2 > lane.s) lane = { x, y, s: s2 }; }
+  }
+  return { hero, shore, lake, lane };
+}
+
+/** Contraste WCAG médian gué / eau profonde voisins (centres des tuiles, 5×5 px), sol seul et surface de l'eau gardée. */
+async function fordDeepContrast(b: Browser, m: PageMap, v: 'suivi' | 'reperage'): Promise<number[]> {
+  await setView(b, v);
+  await b.evalJs('__herocraft.groundOnly(true, true)'); await sleep(500); await frames(b);
+  const img = (await b.shoot()).img;
+  const P = await b.evalJs<(null | { x: number; y: number })[][]>(`(() => { const o = []; for (let y = 0; y < ${m.height}; y++) { const r = []; for (let x = 0; x < ${m.width}; x++) { const p = __herocraft.gridToScreen(x, y); const t = p && __herocraft.pickTile(p.x, p.y); r.push(p && t && t.x === x && t.y === y ? p : null); } o.push(r); } return o; })()`);
+  const out: number[] = [];
+  for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
+    if ((m.fluids[y][x] & 3) !== 1 || !P[y][x]) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if ((m.fluids[y + dy]?.[x + dx] ?? 0) % 4 !== 2 || !P[y + dy][x + dx]) continue;
+      const a = P[y][x]!, c = P[y + dy][x + dx]!;
+      out.push(contrast(luminance(mean5(img, a.x, a.y)), luminance(mean5(img, c.x, c.y))));
+    }
+  }
+  await b.evalJs('__herocraft.groundOnly(false)'); await sleep(300);
+  return out;
+}
+
+/** `franc <dossier> <étiquette>` : PNG nuit et brume (franc), gros plans, contraste gué / profond, dans <dossier>. */
+async function franc(b: Browser, base: string) {
+  const dir = process.argv[3];
+  const tag = process.argv[4] ?? 'apres';
+  if (!dir) throw new Error('usage : franc <dossier> <étiquette>');
+  mkdirSync(dir, { recursive: true });
+  const notes: Record<string, unknown> = {};
+  for (const seed of (arg('--seeds') ?? 's19,s1').split(',')) {
+    await openGame(b, base, `seed=${seed}&fige=1`);
+    const m = await pageMap(b);
+    const sp = await francSpots(b, m);
+    for (const st of ['nuit', 'brume']) {
+      await setAtmosphere(b, st, 'franc');
+      for (const [v, name] of VIEWS) { await setView(b, v); writeFileSync(join(dir, `${seed}-${name}-${st}.png`), (await b.shoot()).png); }
+    }
+    await setView(b, 'suivi');
+    const radius = (await b.evalJs<{ radius: number }>('__herocraft.camera()')).radius * 0.4;
+    const cps: [string, string, { x: number; y: number }][] = [['heros', 'nuit', sp.hero], ['rive', 'nuit', sp.shore], ['chemin', 'brume', sp.lane], ['lac', 'brume', sp.lake]];
+    for (const [name, st, c] of cps) {
+      await setAtmosphere(b, st, 'franc');
+      if (name === 'heros') { await b.evalJs(`__herocraft.placeHero(${c.x}, ${c.y})`); await sleep(500); }
+      writeFileSync(join(dir, `${seed}-gros-plan-${name}.png`), await closeUpShot(b, { x: c.x + 1, y: c.y + 1 }, radius));
+      await b.evalJs('__herocraft.closeUp(0, 0, null)'); await sleep(400);
+    }
+    notes[seed] = { spots: sp };
+  }
+  // contraste gué / eau profonde dans la brume franche, 6 graines
+  const fd: Record<string, number[]> = {};
+  for (const seed of REG_SEEDS) {
+    await openGame(b, base, `seed=${seed}&fige=1`);
+    const m = await pageMap(b);
+    for (const st of ['midi', 'brume']) {
+      await setAtmosphere(b, st, 'franc');
+      for (const [v, name] of VIEWS) (fd[`${st}|${name}`] ??= []).push(...await fordDeepContrast(b, m, v));
+    }
+  }
+  const summary = Object.fromEntries(Object.entries(fd).map(([k, a]) => [k, { n: a.length, median: r2(quant(a, 0.5)), p10: r2(quant(a, 0.1)), atLeast12: pct12(a) }]));
+  writeFileSync(join(dir, `mesures-${tag}.json`), JSON.stringify({ notes, fordDeep: summary, pageErrors: b.pageErrors.slice(0, 20) }, null, 1));
+  console.log(tag, JSON.stringify(summary));
+}
+const pct12 = (cs: number[]) => r2(cs.filter(c => c >= 1.2).length / Math.max(1, cs.length) * 100);
+
+/** `planche <dossier avant> <dossier après>` : avant / après côte à côte, JPEG dans le dossier de rapport. */
+async function planche(b: Browser, base: string) {
+  const [before, after] = [process.argv[3], process.argv[4]];
+  await b.navigate(`${base}/?seed=s1&fige=1`); await sleep(3000);
+  for (const seed of (arg('--seeds') ?? 's19,s1').split(',')) {
+    for (const st of ['nuit', 'brume']) for (const name of ['jeu', 'entiere']) {
+      const f = `${seed}-${name}-${st}.png`;
+      write(`${seed}-${name}-${st}.jpg`, await gridJpeg(b, [readFileSync(join(before, f)), readFileSync(join(after, f))].map(x => new Uint8Array(x)), [`${seed} · ${name === 'jeu' ? 'jeu' : 'entière'} · ${st} franc · avant (f2899e5)`, `${seed} · ${name === 'jeu' ? 'jeu' : 'entière'} · ${st} franc · après`], 2, 0.5, 0.8));
+    }
+    for (const name of ['heros', 'rive', 'chemin', 'lac']) {
+      const f = `${seed}-gros-plan-${name}.png`;
+      write(`gros-plans/${seed}-${name}.jpg`, await gridJpeg(b, [readFileSync(join(before, f)), readFileSync(join(after, f))].map(x => new Uint8Array(x)), [`${seed} · ${name} · avant`, `${seed} · ${name} · après`], 2, 0.5, 0.8));
+    }
+  }
 }
 
 async function main() {
@@ -519,6 +656,8 @@ async function main() {
     else if (cmd === 'budget') await budget(b, base);
     else if (cmd === 'gamme') await gamme(b, base);
     else if (cmd === 'nuit') code = await nuit(b, base);
+    else if (cmd === 'franc') await franc(b, base);
+    else if (cmd === 'planche') await planche(b, base);
     else throw new Error(`commande inconnue : ${cmd}`);
     if (b.pageErrors.some(e => /error/i.test(e) && /shader|compile|glsl/i.test(e))) { console.error('erreurs de shader :', b.pageErrors.slice(0, 5)); code = 1; }
   } catch (e) {

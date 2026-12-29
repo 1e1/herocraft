@@ -25,7 +25,7 @@ import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import type { SubMesh } from '@babylonjs/core/Meshes/subMesh';
 import type { Nullable } from '@babylonjs/core/types';
 import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
-import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
+import { BOARD_FLUID_SAMPLER, BOARD_GLSL, BOARD_GLSL_INCLUDE, BOARD_GROUND_SAMPLER, BOARD_LEGIBILITY_SAMPLER, BOARD_SAMPLERS, BOARD_UBO } from './board-glsl';
 import { FIELD_RANGE } from './water-surface';
 import { MAX_KEYS, type SolLook } from './ground-sol';
 import type { AtmosphereUniformValues } from './atmosphere-render';
@@ -108,6 +108,8 @@ export interface BoardShadingParams {
   /** [SPEC-WAT-003] Champ des fluides (W × H) ; vrai quand la surface des fluides est construite et affichée. */
   fluid: BaseTexture | null;
   fluidSurface: boolean;
+  /** [SPEC-RND-007] Masque de lisibilité étendu (brume franche : couloirs fondus), lu sous `HC_BOARD_ATMOS`. */
+  legibilityWide: BaseTexture | null;
   /** [SPEC-RND-007] Brume, nuages et vent (A4) ; neutres (aucun effet) par défaut et à midi clair. */
   atmosphere: AtmosphereUniformValues;
 }
@@ -126,7 +128,8 @@ const DEFINES = { HC_BOARD: false, HC_BOARD_MAPS: false, HC_BOARD_DEBUG_PATH: fa
 export function atmosphereActive(p: Pick<BoardShadingParams, 'atmosphere'>): boolean {
   const a = p.atmosphere;
   // brume, nuages ; [SPEC-ATM-007] eau de nuit, bancs de brouillard, voile de pluie ou de neige, sol mouillé
-  return a.fog[2] > 0 || (a.cloud[1] > 0 && a.cloud[2] > 0) || a.accent[2] > 0 || a.accent[3] > 0 || a.rain[0] > 0 || a.rain[1] > 0;
+  return a.fog[2] > 0 || (a.cloud[1] > 0 && a.cloud[2] > 0) || a.accent[2] > 0 || a.accent[3] > 0 || a.rain[0] > 0 || a.rain[1] > 0
+    || a.night[0] > 0 || a.night[1] > 0 || a.family[0] > 0 || a.heroGlow[0] > 0;
 }
 
 export class BoardShadingPlugin extends MaterialPluginBase {
@@ -197,7 +200,13 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     if (!this._enabled || !modeReadsMaps(this.params.mode)) return true;
     if (this.ground && !this.params.tiles?.isReady()) return false;
     if (this.water && !this.params.fluid?.isReady()) return false;
+    if (this.atmos && !this.params.legibilityWide?.isReady()) return false;
     return !!this.params.overlay?.isReady() && !!this.params.boardLight?.isReady();
+  }
+
+  /** [SPEC-RND-007] Variante avec atmosphère (défine `HC_BOARD_ATMOS`) active sur ce matériau. */
+  private get atmos(): boolean {
+    return this._enabled && modeReadsMaps(this.params.mode) && atmosphereActive(this.params);
   }
 
   override getUniforms(): { ubo: { name: string; size: number; type: string }[]; fragment: string } {
@@ -211,6 +220,7 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     samplers.push(...BOARD_SAMPLERS);
     if (this.family === 'terrain') samplers.push(BOARD_GROUND_SAMPLER);
     if (this.family === 'water') samplers.push(BOARD_FLUID_SAMPLER);
+    samplers.push(BOARD_LEGIBILITY_SAMPLER);
   }
 
   override bindForSubMesh(ubo: UniformBuffer, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): void {
@@ -228,14 +238,20 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     ubo.updateFloat4('hcShadowP', p.shadowStrength, p.shadowBlur, 0, 0);
     ubo.updateFloat4('hcHero', p.hero[0], p.hero[1], p.hero[2], p.hero[3]);
     const lp = p.lightFamily[this.family];
-    ubo.updateFloat4('hcLightP', lp.gain, lp.side, 0, 0);
     const a = p.atmosphere;
+    // z : plancher de luminosité (kit, nuit franche) ; w : part de la brume reçue (kit, eau) — lus sous HC_BOARD_ATMOS
+    const floor = this.family === 'kit' ? a.family[0] : 0;
+    const fogPart = this.family === 'kit' ? a.family[1] : this.family === 'water' ? a.family[2] : 1;
+    ubo.updateFloat4('hcLightP', lp.gain, lp.side, floor, fogPart);
     ubo.updateFloat4('hcFog', a.fog[0], a.fog[1], a.fog[2], a.fog[3]);
     ubo.updateFloat4('hcFogColor', a.fogColor[0], a.fogColor[1], a.fogColor[2], 0);
     ubo.updateFloat4('hcCloud', a.cloud[0], a.cloud[1], a.cloud[2], a.cloud[3]);
     ubo.updateFloat4('hcWind', a.wind[0], a.wind[1], a.wind[2], a.wind[3]);
     ubo.updateFloat4('hcAccent', a.accent[0], a.accent[1], a.accent[2], a.accent[3]);
     ubo.updateFloat4('hcRain', a.rain[0], a.rain[1], a.rain[2], a.rain[3]);
+    ubo.updateFloat4('hcNight', a.night[0], a.night[1], a.night[2], a.night[3]);
+    ubo.updateFloat4('hcHeroGlow', a.heroGlow[0], a.heroGlow[1], a.heroGlow[2], a.heroGlow[3]);
+    if (this.atmos && p.legibilityWide) ubo.setTexture(BOARD_LEGIBILITY_SAMPLER, p.legibilityWide);
     if (modeReadsMaps(p.mode)) {
       ubo.setTexture('hcOverlaySampler', p.overlay);
       ubo.setTexture('hcBoardLightSampler', p.boardLight);
@@ -269,11 +285,12 @@ export class BoardShadingPlugin extends MaterialPluginBase {
     if (this.params.boardLight) active.push(this.params.boardLight);
     if (this.ground && this.params.tiles) active.push(this.params.tiles);
     if (this.water && this.params.fluid) active.push(this.params.fluid);
+    if (this.atmos && this.params.legibilityWide) active.push(this.params.legibilityWide);
   }
 
   override hasTexture(texture: BaseTexture): boolean {
     if (!this._enabled || !modeReadsMaps(this.params.mode)) return false;
-    return texture === this.params.overlay || texture === this.params.boardLight || (this.ground && texture === this.params.tiles) || (this.water && texture === this.params.fluid);
+    return texture === this.params.overlay || texture === this.params.boardLight || (this.ground && texture === this.params.tiles) || (this.water && texture === this.params.fluid) || (this.atmos && texture === this.params.legibilityWide);
   }
 
   override getCustomCode(shaderType: string): Nullable<{ [pointName: string]: string }> {
@@ -289,6 +306,9 @@ export class BoardShadingPlugin extends MaterialPluginBase {
         '#endif',
         '#ifdef HC_BOARD_WATER',
         `uniform sampler2D ${BOARD_FLUID_SAMPLER};`,
+        '#endif',
+        '#ifdef HC_BOARD_ATMOS',
+        `uniform sampler2D ${BOARD_LEGIBILITY_SAMPLER};`,
         '#endif',
         `#include<${BOARD_GLSL_INCLUDE}>`,
         '#endif'

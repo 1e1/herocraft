@@ -108,13 +108,22 @@ export const BOARD_UBO = [
    * linéaire, celle d'A4 ; 1 quadratique, sans cassure au bord haut).
    */
   'hcAccent',
-  'hcRain'
+  'hcRain',
+  /**
+   * [SPEC-RND-007] Nuit et brume franches (24/12/2026) : x écume du rivage lumineuse, y reflet du gué, z brume retirée sur
+   * la bande du rivage et du tombant, w chemin et points clés éclaircis la nuit ; lueur du héros : rgb couleur × force, w rayon (tuiles). `hcLightP.z` :
+   * plancher de luminosité de la famille (kit, nuit) ; `hcLightP.w` : part de la brume reçue par la famille.
+   */
+  'hcNight',
+  'hcHeroGlow'
 ] as const;
 
 /** Échantillonneurs lus en A1 (déclarés seulement sous `HC_BOARD_MAPS`). */
 export const BOARD_SAMPLERS = ['hcOverlaySampler', 'hcBoardLightSampler'] as const;
 /** [SPEC-TEX-002] Palette par tuile du sol net (déclarée seulement sous `HC_BOARD_GROUND`, terrain seul). */
 export const BOARD_GROUND_SAMPLER = 'hcTileSampler';
+/** [SPEC-RND-007] Masque de lisibilité étendu (2 texels par tuile, flouté, bilinéaire ; sous `HC_BOARD_ATMOS`). */
+export const BOARD_LEGIBILITY_SAMPLER = 'hcLegibilitySampler';
 /** [SPEC-WAT-003] Champ des fluides (W × H, bilinéaire, famille eau seulement, sous `HC_BOARD_WATER`). */
 export const BOARD_FLUID_SAMPLER = 'hcFluidSampler';
 /** Échantillonneurs réservés (noms gelés, non déclarés en A1) : couches de sol (A2), état du sol (A5). */
@@ -216,14 +225,19 @@ float hcVNoise(vec2 p) {
 // hcAccent.y sur un point clé (0,15), linéaire entre. Elle multiplie brume, bancs, voile de pluie et ombre de nuage,
 // comme le modèle d'opacité du cœur.
 ${legibilityCapGlsl()}
-// [SPEC-ATM-007] Masque élargi au bord irrégulier : maximum du masque au point et en un point décalé d'au plus 0,6 tuile
-// par un bruit lent (1 lecture de plus, la 12ᵉ du terrain). Le masque ne peut que monter, donc k que baisser : l'opacité
-// reste sous le modèle du cœur ; le couloir de lisibilité perd ses bords droits et s'élargit en rampe.
+// [SPEC-RND-007] Masque élargi (brume franche, 24/12/2026) : maximum du masque net au point et du masque étendu
+// (flouté sur ≈ 2 tuiles, wideLegibilityMask), lu en un point déformé d'au plus 0,8 tuile par un bruit lent et modulé
+// par un second bruit : la brume s'amincit vers le chemin en volutes, sur plusieurs tuiles, au lieu de s'arrêter net
+// (1 lecture de plus, la 12ᵉ du terrain). Le masque ne peut que monter, donc k que baisser : l'opacité reste sous le
+// modèle du cœur, LIS-1 et LIS-2 tiennent.
+float hcWideMask = 0.0; // dernier masque étendu lu (chemin éclairci la nuit, sans les carrés des portes)
 float hcLegibilityMask(vec2 uv, vec3 posW, float here) {
-  vec2 q = posW.xz * 0.55;
-  vec2 off = vec2(hcVNoise(hcRotA * q + 1.3), hcVNoise(hcRotB * q + 8.7)) - 0.5;
-  float there = texture2D(hcOverlaySampler, uv + off * 1.2 * ${glf(CELL_SIZE)} * abs(hcBoardXform.xy)).b;
-  return max(here, there);
+  vec2 q = posW.xz * 0.3;
+  vec2 warp = vec2(hcVNoise(hcRotA * q + 1.3), hcVNoise(hcRotB * q + 8.7)) - 0.5;
+  float swirl = 0.6 * hcVNoise(hcRotB * posW.xz * 0.45 + 4.1) + 0.4 * hcVNoise(hcRotA * posW.xz * 1.1 + 2.7);
+  float wide = texture2D(hcLegibilitySampler, uv + warp * 1.6 * ${glf(CELL_SIZE)} * abs(hcBoardXform.xy)).r;
+  hcWideMask = wide;
+  return max(here, wide * (0.45 + 0.9 * swirl));
 }
 // [SPEC-ATM-007] Pluie : champ des averses (0..1). Variante averses : 4 averses tirées de la graine, intensité en cloche
 // (gaussienne, écart-type 13 % du plateau) autour de leur centre, qui dérivent avec le vent et bouclent sur le plateau.
@@ -586,7 +600,13 @@ vec3 hcWaterShade(vec4 F, vec3 posW, vec4 vc) {
   c = mix(c, c * hcToonLo.rgb, sh * hcShadowP.x);
   // [SPEC-ATM-007] eau de nuit : bleu calmé (désaturée)
   c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), hcAccent.z);
-  return hcHeightFog(c, posW, cap);
+  // [SPEC-RND-007] nuit franche : écume du rivage un peu lumineuse, reflet clair sur le gué (l'eau profonde reste sombre)
+  c += hcNight.x * foam * vc.a * vec3(0.5, 0.58, 0.64);
+  c += hcNight.y * (1.0 - deep) * vc.a * vec3(0.07, 0.09, 0.1);
+  // brume franche : la nappe flotte au-dessus de l'eau (part hcLightP.w) et se retire sur la bande du rivage et du
+  // tombant gué | profond, qui restent lisibles
+  float band = max(1.0 - smoothstep(0.0, 0.45, F.x - HC_FLUID_THRESHOLD), 4.0 * deep * (1.0 - deep));
+  return hcHeightFog(c, posW, cap * hcLightP.w * (1.0 - hcNight.z * band));
 #else
 #ifdef HC_BOARD_MAPS
   float sh = max(hcCastShadow(hcReadOverlay(hcBoardUV(posW)), posW.y), hcHeroShadow(posW));
@@ -630,7 +650,27 @@ vec3 hcShade(vec3 albedo, vec3 n, vec3 posW) {
   c *= mix(1.0, o.ao, hcMapGains.x);
   c += a * hcReadBoardLight(uv) * hcMapGains.y * hcLightP.x * mix(hcLightP.y, 1.0, smoothstep(0.35, 0.85, n.y));
 #endif
+#ifdef HC_BOARD_ATMOS
+  // [SPEC-RND-007] nuit franche : plancher de luminosité de la famille (kit : silhouettes gardées), lueur du héros
+  // (flaque au sol, sur les surfaces proches de ses pieds)
+  c = max(c, a * hcLightP.z);
+  // chemin un peu éclairci la nuit : masque net (sur le squelette) × masque étendu (lisse ; une porte isolée, carré de
+  // masque 255 hors chemin, n'en reçoit presque rien)
+  c += a * hcNight.w * smoothstep(0.4, 0.66, o.path) * smoothstep(0.45, 0.8, hcWideMask);
+  if (hcHeroGlow.w > 0.0 && hcHero.w > 0.0) {
+    float dh = length(posW.xz - hcHero.xz);
+    float nearH = 1.0 - smoothstep(0.3, 1.2, abs(posW.y - hcHero.y));
+    float pool = (1.0 - smoothstep(0.15 * hcHeroGlow.w, hcHeroGlow.w, dh)) * nearH;
+    c += a * hcHeroGlow.rgb * pool;
+    // anneau à la couleur du héros (rgb normalisé de hcHeroGlow), lumineux, autour de ses pieds : trouvable sans torche
+    float gmax = max(max(hcHeroGlow.r, hcHeroGlow.g), hcHeroGlow.b);
+    float ring = (smoothstep(0.5, 0.6, dh) - smoothstep(0.76, 0.88, dh)) * nearH;
+    c = mix(c, hcHeroGlow.rgb / max(gmax, 1e-4) * 0.95, ring * min(0.85, 2.4 * gmax));
+  }
+  c = hcHeightFog(c, posW, cap * hcLightP.w);
+#else
   c = hcHeightFog(c, posW, cap);
+#endif
 #if defined(HC_BOARD_MAPS) && defined(HC_BOARD_DEBUG_PATH)
   float pathMask = clamp(o.path * (255.0 / 170.0), 0.0, 1.0);
   c = mix(c, vec3(1.0, 0.0, 1.0), pathMask * 0.85);

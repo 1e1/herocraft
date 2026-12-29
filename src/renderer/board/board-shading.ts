@@ -25,7 +25,7 @@ import { GAIT_REFERENCE_HEIGHT, HERO_DISPLAY_HEIGHT } from '../../core/movement/
 import { KEY_LEVEL } from '../../core/board';
 import type { LegibilityBoard } from '../../core/atmosphere';
 import type { AccentLevel } from '../../core/atmosphere';
-import { AtmosphereChoice, AtmosphereUniformValues, DEFAULT_ACCENT, DEFAULT_ATMOSPHERE, DEFAULT_RAIN_VARIANT, RainVariant, ResolvedAtmosphere, SceneLook, atmosphereUniformValues, mapLegibility, mixAtmosphereUniforms, neutralAtmosphereUniforms, resolveAtmosphere, sceneLook } from './atmosphere-render';
+import { AtmosphereChoice, AtmosphereUniformValues, DEFAULT_ACCENT, DEFAULT_ATMOSPHERE, DEFAULT_RAIN_VARIANT, RainVariant, ResolvedAtmosphere, SceneLook, atmosphereUniformValues, mapLegibility, mixAtmosphereUniforms, wideLegibilityMask, neutralAtmosphereUniforms, resolveAtmosphere, sceneLook } from './atmosphere-render';
 
 /** Direction vers le soleil : celle de la lumière `sunLight` de `diorama-scene.ts` ((−1, −2, −1) inversée). */
 export const BOARD_SUN_DIR: [number, number, number] = [1 / Math.sqrt(6), 2 / Math.sqrt(6), 1 / Math.sqrt(6)];
@@ -101,7 +101,8 @@ export function defaultBoardParams(): BoardShadingParams {
     keys: [],
     fluid: null,
     fluidSurface: false,
-    atmosphere: neutralAtmosphereUniforms()
+    atmosphere: neutralAtmosphereUniforms(),
+    legibilityWide: null
   };
 }
 
@@ -141,6 +142,8 @@ export class BoardShading {
   /** Masque de lisibilité de la carte (calculé avec les cartes de plateau) et ses portes, une case par tuile. */
   private legibility: LegibilityBoard | null = null;
   private doorTiles: Uint8Array | null = null;
+  /** [SPEC-RND-007] Masque de lisibilité étendu (brume franche), texture RGBA8 bilinéaire, une par carte. */
+  private wide: RawTexture | null = null;
   /** Appelé après chaque changement de l'atmosphère résolue (la scène y règle fond et lumières de Babylon). */
   onAtmosphere: ((a: ResolvedAtmosphere, look: SceneLook) => void) | null = null;
 
@@ -398,6 +401,8 @@ export class BoardShading {
     this.tiles = null;
     this.fluid?.dispose();
     this.fluid = null;
+    this.wide?.dispose();
+    this.wide = null;
   }
 
   /**
@@ -436,6 +441,16 @@ export class BoardShading {
     this.doorTiles = new Uint8Array(this.map.width * this.map.height);
     for (const d of this.legibility.doors) this.doorTiles[d.y * this.map.width + d.x] = 1;
     this.writeLegibilityMask();
+    const wm = wideLegibilityMask(this.legibility);
+    if (this.wide && this.wide.getSize().width === wm.width && this.wide.getSize().height === wm.height) this.wide.update(wm.data);
+    else {
+      this.wide?.dispose();
+      this.wide = RawTexture.CreateRGBATexture(wm.data, wm.width, wm.height, this.scene, false, false, Texture.BILINEAR_SAMPLINGMODE);
+      this.wide.name = 'board_legibility_wide';
+      this.wide.wrapU = Texture.CLAMP_ADDRESSMODE;
+      this.wide.wrapV = Texture.CLAMP_ADDRESSMODE;
+    }
+    this.params.legibilityWide = this.wide;
     this.lastLegibilityMs = performance.now() - t1;
     if (this.textures && this.textures.fits(this.maps)) this.textures.replace(this.maps);
     else {

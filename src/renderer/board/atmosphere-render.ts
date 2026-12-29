@@ -62,8 +62,71 @@ export function atmosphereFromUrl(v: string | null): AtmosphereChoice {
   return ATMOSPHERE_CHOICES.includes(v as AtmosphereChoice) ? (v as AtmosphereChoice) : DEFAULT_ATMOSPHERE;
 }
 
-/** [SPEC-ATM-007] Niveau d'accentuation : `actuel` par défaut (réglages de la première maquette). */
-export const DEFAULT_ACCENT: AccentLevel = 'actuel';
+/**
+ * [SPEC-ATM-007] Niveau d'accentuation : `franc`, retenu par le propriétaire (24/12/2026) pour la nuit, la brume et la
+ * pluie ; `actuel` (première maquette) et `fort` restent accessibles pour comparer. Midi clair est identique aux trois
+ * niveaux (aucun effet, aucun défine) : le défaut du jeu ne change pas.
+ */
+export const DEFAULT_ACCENT: AccentLevel = 'franc';
+
+/**
+ * [SPEC-RND-007] Nuit franche et brume franche (corrections du 24/12/2026), par niveau ; les quatre premiers sont
+ * pondérés par la part de nuit de l'heure :
+ * - `heroGlow` : lueur propre du héros (flaque au sol sous lui, rayon `heroGlowRadius` tuiles, et émissive discrète sur
+ *   son matériau) ; couleur `HERO_GLOW_COLOR` (couleur d'anneau du héros quand elle existera) ;
+ * - `shoreGlow` : écume du rivage un peu lumineuse ; `fordSheen` : reflet clair sur le gué (pas sur l'eau profonde) ;
+ * - `pathLift` : chemin un peu éclairci la nuit (masque net × masque étendu : pas de carrés aux portes) ;
+ * - `kitFloor` : plancher de luminosité des pièces du kit (part de l'albédo), qui garde leur silhouette ;
+ * - `kitFog`, `waterFog` : part de la brume reçue par le kit (pied des arbres moins voilé) et par l'eau (la nappe flotte
+ *   au-dessus sans effacer gué et eau profonde) ; `shoreFogCut` : brume retirée sur la bande du rivage et du tombant.
+ * Niveau `actuel` : neutre (la première maquette).
+ */
+export const NIGHT_FOG_LOOK: Readonly<Record<AccentLevel, { heroGlow: number; heroGlowRadius: number; pathLift: number; shoreGlow: number; fordSheen: number; kitFloor: number; kitFog: number; waterFog: number; shoreFogCut: number }>> = Object.freeze({
+  actuel: { heroGlow: 0, heroGlowRadius: 1.4, pathLift: 0, shoreGlow: 0, fordSheen: 0, kitFloor: 0, kitFog: 1, waterFog: 1, shoreFogCut: 0 },
+  franc: { heroGlow: 0.5, heroGlowRadius: 1.4, pathLift: 0.14, shoreGlow: 0.4, fordSheen: 0.7, kitFloor: 0.3, kitFog: 0.6, waterFog: 0.5, shoreFogCut: 0.8 },
+  fort: { heroGlow: 0.6, heroGlowRadius: 1.4, pathLift: 0.16, shoreGlow: 0.5, fordSheen: 0.85, kitFloor: 0.34, kitFog: 0.6, waterFog: 0.5, shoreFogCut: 0.8 }
+});
+/** Couleur de la lueur du héros (chaude, neutre) ; à remplacer par la couleur d'anneau de chaque héros. */
+export const HERO_GLOW_COLOR: readonly [number, number, number] = [1.0, 0.84, 0.6];
+/** Part de la lueur reçue en émissive par le matériau du héros : 0 (essayée à 0,45, 0,3 et 0,12 : héros blafard ; flaque et anneau suffisent). */
+export const HERO_GLOW_EMISSIVE = 0;
+/**
+ * Part de la lumière des feux gardée en émissive par le héros en pleine nuit accentuée : l'émissive est plate et, la nuit,
+ * domine son éclairage (héros blafard, délavé) ; 1 de jour et au niveau actuel.
+ */
+export const HERO_NIGHT_FIRE = 0;
+
+/**
+ * [SPEC-RND-007] Masque de lisibilité étendu (brume franche, couloirs fondus) : masque du cœur réduit à 2 texels par
+ * tuile, flouté (deux passes de boîte de rayon `radius` texels, ≈ gaussienne d'écart-type 2 tuiles), multiplié par
+ * `gain` et borné à 255. RGBA8, valeur dans les 4 canaux. Le shader en prend le maximum avec le masque net : le masque
+ * ne peut que monter, l'opacité reste sous le modèle du cœur.
+ */
+export function wideLegibilityMask(board: Pick<LegibilityBoard, 'width' | 'height' | 'mask'>, radius = 5, gain = 2.2): { data: Uint8Array; width: number; height: number } {
+  const w = board.width >> 1, h = board.height >> 1;
+  let a: Float32Array = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = 2 * y * board.width + 2 * x;
+    a[y * w + x] = (board.mask[i] + board.mask[i + 1] + board.mask[i + board.width] + board.mask[i + board.width + 1]) / 4;
+  }
+  const blur = (src: Float32Array, horizontal: boolean): Float32Array => {
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0, n = 0;
+      for (let d = -radius; d <= radius; d++) {
+        const xx = horizontal ? Math.min(w - 1, Math.max(0, x + d)) : x;
+        const yy = horizontal ? y : Math.min(h - 1, Math.max(0, y + d));
+        s += src[yy * w + xx]; n++;
+      }
+      out[y * w + x] = s / n;
+    }
+    return out;
+  };
+  for (let pass = 0; pass < 2; pass++) a = blur(blur(a, true), false);
+  const data = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) { const v = Math.min(255, Math.round(a[i] * gain)); data[4 * i] = data[4 * i + 1] = data[4 * i + 2] = data[4 * i + 3] = v; }
+  return { data, width: w, height: h };
+}
 export function accentFromUrl(v: string | null): AccentLevel {
   return ACCENT_LEVELS.includes(v as AccentLevel) ? (v as AccentLevel) : DEFAULT_ACCENT;
 }
@@ -151,11 +214,19 @@ export interface AtmosphereUniformValues {
   accent: [number, number, number, number];
   /** x voile de pluie ou de neige, y sol mouillé, z 1 si neige, w variante (0 averses, 1 voile). */
   rain: [number, number, number, number];
+  /** [SPEC-RND-007] Nuit et brume franches : x écume lumineuse, y reflet du gué, z brume retirée au rivage, w chemin éclairci. */
+  night: [number, number, number, number];
+  /** Par famille : x plancher du kit, y brume reçue par le kit, z brume reçue par l'eau, w libre. */
+  family: [number, number, number, number];
+  /** Lueur du héros : rgb couleur × force (pondérée par la nuit), w rayon (tuiles). */
+  heroGlow: [number, number, number, number];
 }
 
 /** Uniformes A4 de l'état : `atmosphereUniforms` du cœur, w des nuages = décalage tiré de la graine. */
 export function atmosphereUniformValues(p: AtmosphereParams, state: Pick<AtmosphereState, 'seed'>, variant: RainVariant = DEFAULT_RAIN_VARIANT): AtmosphereUniformValues {
   const u = atmosphereUniforms(p);
+  const L = NIGHT_FOG_LOOK[p.accent];
+  const nw = p.night;
   return {
     // w : forme de la frange, quadratique dès qu'on accentue (bord haut sans cassure)
     fog: [u.hcFog[0], u.hcFog[1], u.hcFog[2], p.accent === 'actuel' ? 0 : 1],
@@ -163,20 +234,23 @@ export function atmosphereUniformValues(p: AtmosphereParams, state: Pick<Atmosph
     cloud: [u.hcCloud[0], u.hcCloud[1], u.hcCloud[2], cloudSeedOffset(state.seed)],
     wind: [u.hcWind[0], u.hcWind[1], u.hcWind[2], u.hcWind[3]],
     accent: [u.hcAccent[0], u.hcAccent[1], u.hcAccent[2], u.hcAccent[3]],
-    rain: [u.hcRain[0], u.hcRain[1], u.hcRain[2], variant === 'voile' ? 1 : 0]
+    rain: [u.hcRain[0], u.hcRain[1], u.hcRain[2], variant === 'voile' ? 1 : 0],
+    night: [L.shoreGlow * nw, L.fordSheen * nw, L.shoreFogCut, L.pathLift * nw],
+    family: [L.kitFloor * nw, L.kitFog, L.waterFog, 0],
+    heroGlow: [HERO_GLOW_COLOR[0] * L.heroGlow * nw, HERO_GLOW_COLOR[1] * L.heroGlow * nw, HERO_GLOW_COLOR[2] * L.heroGlow * nw, L.heroGlowRadius]
   };
 }
 
 /** Uniformes neutres : ni brume ni nuage. */
 export function neutralAtmosphereUniforms(): AtmosphereUniformValues {
   const a = LEGIBILITY_ATTENUATION;
-  return { fog: [0, 1, 0, 0], fogColor: [0, 0, 0], cloud: [1 / 12, 0, 0, 0], wind: [0, 0, 0, 1], accent: [a.path, a.key, 0, 0], rain: [0, 0, 0, 0] };
+  return { fog: [0, 1, 0, 0], fogColor: [0, 0, 0], cloud: [1 / 12, 0, 0, 0], wind: [0, 0, 0, 1], accent: [a.path, a.key, 0, 0], rain: [0, 0, 0, 0], night: [0, 0, 0, 0], family: [0, 1, 1, 0], heroGlow: [0, 0, 0, 1.4] };
 }
 
 /** Mélange linéaire de deux jeux d'uniformes (transition au passage de carte). `t` = 0 : `a` exactement ; 1 : `b`. */
 export function mixAtmosphereUniforms(a: AtmosphereUniformValues, b: AtmosphereUniformValues, t: number): AtmosphereUniformValues {
   const m = <T extends number[]>(x: T, y: T): T => x.map((v, i) => v + (y[i] - v) * t) as T;
-  return { fog: m(a.fog, b.fog), fogColor: m(a.fogColor, b.fogColor), cloud: m(a.cloud, b.cloud), wind: m(a.wind, b.wind), accent: m(a.accent, b.accent), rain: m(a.rain, b.rain) };
+  return { fog: m(a.fog, b.fog), fogColor: m(a.fogColor, b.fogColor), cloud: m(a.cloud, b.cloud), wind: m(a.wind, b.wind), accent: m(a.accent, b.accent), rain: m(a.rain, b.rain), night: m(a.night, b.night), family: m(a.family, b.family), heroGlow: m(a.heroGlow, b.heroGlow) };
 }
 
 /** Lumières de Babylon et fond de scène du rendu validé (midi clair), ceux de `diorama-scene.ts`. */
